@@ -5,15 +5,17 @@ services:
       context: ./dislu-frontend
       dockerfile: Dockerfile.dev
     ports:
-      - "3000:3000"
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     volumes:
       - ./dislu-frontend:/app             # Mount your code
       - /app/node_modules  # Prevent host from overwriting container modules
     depends_on:
       - backend
     environment:
-      - PORT=3000
-      - API_URL=http://backend:4000
+      - PORT=${FRONTEND_PORT}
+      - API_URL=http://backend:${BACKEND_PORT}
+
+
     networks:
       - app-network
 
@@ -24,13 +26,40 @@ services:
     volumes:
       - ./dislu-backend:/app
       - /app/node_modules
+    depends_on:
+        postgressql:
+          condition: service_healthy
     ports:
-      - "4000:4000"
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
     environment:
-      - PORT=4000
+      - PORT=${BACKEND_PORT}
+      - USER_DB=${POSTGRES_USER}
+      - PASSWORD_DB=${POSTGRES_PASSWORD}
+      - NAME_DB=${POSTGRES_DB}
+      - DB_PORT=${DB_PORT}
     networks:
       - app-network
 
+  postgressql:
+    build:
+      context: ./dislu-postgressql
+      dockerfile: Dockerfile.dev
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - PGPORT=${DB_PORT}
+    ports:
+        - "${DB_PORT}:${DB_PORT}"
+    volumes:
+        - db_data:/var/lib/postgresql/data
+    healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+            interval: 5s
+            retries: 5
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  db_data:
