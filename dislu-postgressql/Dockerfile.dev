@@ -1,0 +1,4 @@
+# Dockerfile.dev
+FROM postgres:13.21-alpine3.21
+
+COPY init.sql /docker-entrypoint-initdb.d/
