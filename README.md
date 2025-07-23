@@ -32,11 +32,15 @@ Para correrlo en el directorio del proyecto tiran
 ```bash
   docker compose up --build
 ```
-Y ya esta en el puerto 3000 corre el front y en el 4000 el back. Cuando hagan cambios en los archivos tanto para el back como para el front se reflejan solo sin reiniciar nada.
+Y ya esta en el puerto 3000 corre el front, en el 4000 el back y en el 5000 postgress. 
+Cuando hagan cambios en los archivos tanto para el back como para el front se reflejan solo sin reiniciar nada.
+Para reiniciar y que se cree de cero la base datos corren el reset_db.sh
 
 **Avisen si se les rompe o no funciona algo**
 
 Cuando codeen las llamadas por http al back las ponen como backend *http://backend:4000*
+En vez de la ip ponen el nombre del container como aparece en el docker_compose.yml
+El .env es solo para desarrollo!
 
 
 ## Workflow (Sujeto a cambios nunca labure de dev)
