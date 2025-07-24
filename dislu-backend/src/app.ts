@@ -1,14 +1,12 @@
 import express from "express";
+import router from "./routes/index";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(express.json());
-
-app.get("/api/ping", (_, res) => {
-	res.json({ message: "pong" });
-});
+app.use('/api', router);
 
 app.listen(PORT, () => {
-	console.log(`Backend listening on http://localhost:${PORT}`);
+    console.log(`Backend listening on http://localhost:${PORT}`);
 });
