@@ -8,7 +8,4 @@ router.get('/:organization_id', (req, res) => {
     res.send(CourseController.get_courses(req.params.organization_id))
 })
 
-router.get('')
-
-
 export default router;

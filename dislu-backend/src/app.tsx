@@ -5,7 +5,7 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(express.json());
-app.use('/api', router);
+app.use('/api/v1', router);
 
 app.listen(PORT, () => {
     console.log(`Backend listening on http://localhost:${PORT}`);
