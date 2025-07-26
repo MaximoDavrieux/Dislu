@@ -4,7 +4,9 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-  "dev": "ts-node src/app.tsx"
+    "dev": "nodemon",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/app.js"
   },
   "keywords": [],
   "author": "",
