@@ -1,16 +1,16 @@
-import Professor from "../../professor/professor";
-import Student from "../../student/student";
+//import Professor from "../../professor/models/professor";
+//import Student from "../../student/models/student";
 
 class Course {
     name: string;
-    assigned_professors: Professor[];
-    enrolled_students: Student[];
+    assigned_professors:any;// Professor[];
+    enrolled_students:any;// Student[];
     is_self_enrollment_allowed: boolean;
 
     constructor(
         name: string,
-        assigned_professors: Professor[] = [],
-        enrolled_students: Student[] = [],
+        assigned_professors:any,// Professor[] = [],
+        enrolled_students: any,//Student[] = [],
         is_self_enrollment_allowed: boolean = false
     ) {
         this.name = name;
