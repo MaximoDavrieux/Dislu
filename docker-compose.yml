@@ -13,7 +13,7 @@ services:
       - backend
     environment:
       - PORT=${FRONTEND_PORT}
-      - API_URL=http://backend:${BACKEND_PORT}
+      - API_URL=http://backend:${BACKEND_PORT}/
 
 
     networks:
@@ -37,6 +37,7 @@ services:
       - PASSWORD_DB=${POSTGRES_PASSWORD}
       - NAME_DB=${POSTGRES_DB}
       - DB_PORT=${DB_PORT}
+      - DB_URL="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgressql:${DB_PORT}/${POSTGRES_DB}"
     networks:
       - app-network
 
