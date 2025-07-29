@@ -6,13 +6,13 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(express.json());
-app.use('/api/v1', router);
+app.use('/api/', router);
 
 app.listen(PORT, () => {
     console.log(`Backend listening on http://localhost:${PORT}`);
 });
 
-
+/*
 const DATABASE_URL = "postgres://Dislu:Dislu@postgressql:5000/Dislu_DB";
 
 async function connectToDB() {
@@ -32,3 +32,4 @@ async function connectToDB() {
 }
 
 connectToDB();
+*/

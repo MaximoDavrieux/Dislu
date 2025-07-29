@@ -6,7 +6,7 @@ export async function fetchUserFromAPI(userId: string) {
 }
 //NOTE: Esto se reemplaza por el google Oauth
 export async function dummy_authenticate(email: string, password: string) {
-	const res = await fetch(get_api_url() + 'login', {
+	const res = await fetch(get_api_url() + 'api/auth/login', {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ email, password }),

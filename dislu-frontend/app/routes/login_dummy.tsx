@@ -26,11 +26,13 @@ export async function action({ request }: ActionFunctionArgs) {
     return new Response("Invalid form", { status: 400 });
   }
   const response = await dummy_authenticate(email, password);
+
   if (!response.ok) return new Response("Invalid login", { status: 401 });
   const json = await response.json();
-  if (!json.userId || typeof json.userId !== "string") {
+  console.log(json);
+  console.log(!json.userid || typeof json.userid !== "string");
+  if (!json.userid) {
     return new Response("Login failed: missing user ID", { status: 500 });
   }
-
-  else return login(request, json.userID)
+  else return login(request, json.userid)
 }
