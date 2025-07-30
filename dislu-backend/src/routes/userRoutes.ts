@@ -1,4 +1,9 @@
-import { db } from "../db";
-import { users } from "../db/schema";
+import 'dotenv/config';
+import { usersTable } from '../db/schema';
+import {drizzle} from "drizzle-orm/node-postgres";
 
-const allUsers = await db.select().from(users);
+const db = drizzle(process.env.DATABASE_URL!);
+
+async function main(){
+    const users = await db.select().from(usersTable);
+}
