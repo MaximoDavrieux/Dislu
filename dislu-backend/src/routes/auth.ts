@@ -1,10 +1,9 @@
 import { Router, Request, Response } from "express";
-import pool from '../dummy_db.js'
 import {drizzle} from "drizzle-orm/node-postgres";
-import { usersTable } from '../db/schema';
+import { usersTable } from '../db/schema.js';
 import { eq, and, sql } from 'drizzle-orm';
 
-const db = drizzle(process.env.DATABASE_URL!);
+const db = drizzle(process.env.DB_URL!);
 
 //NOTE: Esto en el realese 4 se tiene que adaptar al Oauth. Hay que ver tambien cual es la diferencia
 //Esto estaria bueno agregarle JWT para auntenticarse
