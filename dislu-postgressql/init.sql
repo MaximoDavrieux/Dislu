@@ -1,5 +1,5 @@
 CREATE DATABASE Dislu_DB;
-
+/*
 CREATE TABLE  IF NOT EXISTS users (
 	userid SERIAL PRIMARY KEY,
 	email VARCHAR(100) NOT NULL,
@@ -7,4 +7,4 @@ CREATE TABLE  IF NOT EXISTS users (
 	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO users (email,pass) VALUES ('pepito@gmail.com','1234');
+INSERT INTO users (email,pass) VALUES ('pepito@gmail.com','1234');*/
