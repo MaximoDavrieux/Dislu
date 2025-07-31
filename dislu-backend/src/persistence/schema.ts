@@ -12,7 +12,7 @@ export const users_table = pgTable("users", {
 
 export const user_x_course_table = pgTable("user_x_course", {
     user_id: integer("user_id").references(() => users_table.user_id),
-    course_id: integer("user_id").references(() => courses_table.course_id),
+    course_id: integer("course_id").references(() => courses_table.course_id),
     role: role_enum(),
     creation_at: timestamp().notNull().defaultNow(),
 }, (table) => [
