@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
 import {drizzle} from "drizzle-orm/node-postgres";
-import { usersTable } from '../db/schema.js';
+import { users_table } from '../persistence/schema.js';
 import { eq, and, sql } from 'drizzle-orm';
 
 const db = drizzle(process.env.DB_URL!);
@@ -14,14 +14,14 @@ router.post('/login', async (req: Request, res: Response) => {
     // Perform login logic
     try {
         //const result = await pool.query('SELECT userid FROM USERS WHERE email= $1 and pass= $2', [email.trim(), password.trim()]);
-        const result = await db.select().from(usersTable).where(
+        const result = await db.select().from(users_table).where(
             and(
-                eq(usersTable.email, email),
-                eq(usersTable.pass, password)
+                eq(users_table.email, email),
+                eq(users_table.pass, password)
             )
         );
-        console.log(result[0].userid);
-        if (result.length > 0) res.json({ message: 'Logged in successfully', userid: result[0].userid, });
+        console.log(result[0].user_id);
+        if (result.length > 0) res.json({ message: 'Logged in successfully', userid: result[0].user_id, });
         else res.status(401).json({ error: 'Invalid credentials' });
     }
     catch (err) {
