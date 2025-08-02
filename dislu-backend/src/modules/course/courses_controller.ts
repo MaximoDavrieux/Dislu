@@ -1,4 +1,4 @@
-import CoursesRepository from "./courses_repository";
+import CoursesRepository from "./courses_repository.js";
 import Course from "./models/course.js";
 
 class CourseController {

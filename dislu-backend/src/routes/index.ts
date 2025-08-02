@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import courseRouter from '../modules/course/course_adapter.js';
+import courseRouter from '../modules/course/courses_adapter.js';
 import authRouter from '../routes/auth.js'
 import userRouter from '../routes/userRoutes.js'
 const router = Router();
