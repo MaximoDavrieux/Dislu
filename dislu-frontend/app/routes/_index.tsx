@@ -13,16 +13,15 @@ export const meta: MetaFunction = () => {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   //TODO: Aca habria que traerse la data del usuario, de momento solo el id para verificar si esta o no logeado
-  const userData = await getSession();
-
+  const userData = await getSession(request);
+  console.log(userData);
   return { userData };
 }
 export default function Index() {
 
-  const { userData } = useLoaderData<{ userData: string }>();
-  return (
+  const { userData } = useLoaderData<{ userData: { userId: string } | null }>(); return (
     <div>
-      <Header userData={userData} />
+      <Header userData={userData ? userData.userId : null} />
       <ul>
         <li>
           <Link to={`/home/`}>Ingresar</Link>

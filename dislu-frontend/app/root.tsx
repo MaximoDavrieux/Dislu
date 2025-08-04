@@ -9,6 +9,7 @@ import {
 import type { LinksFunction, LoaderFunctionArgs } from "@remix-run/node";
 import { getUserFromSession } from "./utils/auth.server"
 import styles from "./tailwind.css"
+import { getSession } from "./utils/fetchUser.server";
 
 
 export const links: LinksFunction = () => [
@@ -24,10 +25,10 @@ export const links: LinksFunction = () => [
   },
   { rel: "stylesheet", href: styles },
 ];
-export async function loader({ request }: LoaderFunctionArgs) {
-  const user = await getUserFromSession(request);
-  return { user };
-}
+//export async function loader({ request }: LoaderFunctionArgs) {
+// const user = await getSession(request);
+// return { user };
+//}
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
