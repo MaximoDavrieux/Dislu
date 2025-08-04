@@ -1,28 +1,27 @@
-//import Professor from "../../professor/models/professor";
-//import Student from "../../student/models/student";
+import CourseParamas from "./course_params";
 
 class Course {
+  id?: number;
   name: string;
-  assigned_professors: any; // Professor[];
-  enrolled_students: any; // Student[];
+  institution_id?: number;
   is_self_enrollment_allowed: boolean;
-  matriculation_key: string;
+  matriculation_key?: string;
+  created_at?: Date;
 
-  constructor(
-    name: string,
-    assigned_professors: any, // Professor[] = [],
-    enrolled_students: any, //Student[] = [],
-    is_self_enrollment_allowed: boolean = false,
-    matriculation_key?: string
-  ) {
+  constructor({
+    id,
+    name,
+    institution_id,
+    is_self_enrollment_allowed = false,
+    matriculation_key,
+    created_at,
+  }: CourseParamas) {
+    this.id = id;
     this.name = name;
-    this.assigned_professors = assigned_professors;
-    this.enrolled_students = enrolled_students;
+    this.institution_id = institution_id;
     this.is_self_enrollment_allowed = is_self_enrollment_allowed;
-
-    if (matriculation_key !== undefined) {
-      this.matriculation_key = matriculation_key;
-    }
+    this.matriculation_key = matriculation_key;
+    this.created_at = created_at;
   }
 
   validate_matriculation_key(matriculation_key: string | undefined) {

@@ -33,11 +33,11 @@ class CourseController {
       throw new HTTPError(403, "User not allowed to enroll");
     }
 
-    const user_x_course = new UserXCourse(
-      enroll_student_dto.user_id,
-      enroll_student_dto.course_id,
-      Role.STUDENT
-    );
+    const user_x_course = new UserXCourse({
+      user_id: enroll_student_dto.user_id,
+      course_id: enroll_student_dto.course_id,
+      role: Role.STUDENT,
+    });
 
     const user_x_course_repository = new UserXCourseRepository();
     const new_user_x_course_id = await user_x_course_repository.create(

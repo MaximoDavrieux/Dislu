@@ -12,8 +12,10 @@ export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
 
 export const users_table = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: varchar({ length: 100 }).notNull(),
+  surname: varchar({ length: 100 }).notNull(),
   email: varchar({ length: 100 }).notNull(),
-  pass: varchar({ length: 100 }).notNull(),
+  password: varchar({ length: 100 }).notNull(),
   created_at: timestamp().notNull().defaultNow(),
 });
 
@@ -27,11 +29,11 @@ export const user_x_course_table = pgTable("user_x_course", {
 
 export const courses_table = pgTable("courses", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  description: varchar({ length: 100 }).notNull(),
+  name: varchar({ length: 100 }).notNull(),
   institution_id: integer().references(() => institutions_table.id),
-  created_at: timestamp().notNull().defaultNow(),
   is_self_enrollment_allowed: boolean().notNull().default(false),
   matriculation_key: varchar({ length: 10 }).notNull(),
+  created_at: timestamp().notNull().defaultNow(),
 });
 
 export const institutions_table = pgTable("institution", {
