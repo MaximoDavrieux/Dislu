@@ -1,10 +1,15 @@
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { eq } from 'drizzle-orm';
-import { courses_table, institutions_table, users_table } from './persistence/schema';
+import { courses_table, institutions_table, users_table } from './persistence/schema.js';
+
 
 const db = drizzle(process.env.DB_URL!);
 async function main() {
+
+    console.log("Insertando datos de prueba");
+    //await migrate(db, { migrationsFolder: './drizzle' });
     const user: typeof users_table.$inferInsert = {
         email: 'pepito@gmail.com',
         pass: '1234',
@@ -36,4 +41,9 @@ async function main() {
     await db.delete(usersTable).where(eq(usersTable.email, user.email));
     console.log('User deleted!')*/
 }
-main();
+if ((await db.select().from(users_table)).length == 0) {
+    await main().catch((err) => {
+        console.error('Fatal error in main():', err);
+    });;
+}
+

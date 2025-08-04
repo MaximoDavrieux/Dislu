@@ -38,6 +38,7 @@ services:
       - NAME_DB=${POSTGRES_DB}
       - DB_PORT=${DB_PORT}
       - DB_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgressql:${DB_PORT}/${POSTGRES_DB}
+      - FRONT_URL=http://frontend-remix:${FRONTEND_PORT}
     networks:
       - app-network
 
