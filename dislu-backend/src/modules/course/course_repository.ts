@@ -1,6 +1,6 @@
-import { courses_table } from "../../persistence/schema";
-import Repository from "../shared/repository";
-import Course from "./models/course";
+import { courses_table } from "../../persistence/schema.js";
+import Repository from "../shared/repository.js";
+import Course from "./models/course.js";
 
 class CourseRepository extends Repository<Course> {
   table = courses_table; //Acá lo obligo a poner el table asignandolo como un atributo abstracto en Repository
