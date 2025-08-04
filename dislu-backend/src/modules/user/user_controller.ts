@@ -1,0 +1,33 @@
+import UsersRepository from "./user_repository";
+import User from "./models/user.js";
+import EnrollStudentDTO from "./models/enroll_student_dto.js";
+import { HTTPError } from "../shared/error/http_error.js";
+import CourseController from "../course/course_controller.js";
+import { Id } from "../shared/utils/types.js";
+
+class UserController {
+  repository: UsersRepository;
+
+  constructor() {
+    this.repository = new UsersRepository();
+  }
+
+  public async enroll(enroll_student_dto: EnrollStudentDTO): Promise<Id> {
+    const course_controller = new CourseController();
+
+    const student = await this.repository.read_by_id(
+      enroll_student_dto.user_id
+    );
+
+    if (!student) {
+      throw new HTTPError(404, "User not found");
+    }
+
+    const enrollment_id: Id = await course_controller.enroll_student(
+      enroll_student_dto
+    );
+    return enrollment_id;
+  }
+}
+
+export default UserController;

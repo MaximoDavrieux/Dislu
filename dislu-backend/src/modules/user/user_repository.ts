@@ -7,3 +7,5 @@ class UserRepository extends Repository<User> {
   //Esto ya toma el CRUD del repository
   //Repositry recibe como parametro Course (parametro de tipo)
 }
+
+export default UserRepository;
