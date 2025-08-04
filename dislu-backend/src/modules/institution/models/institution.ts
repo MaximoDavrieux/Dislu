@@ -1,5 +1,4 @@
 import Params from "../../shared/models/params.js";
-import InstitutionParamas from "./institution_params.js";
 
 class Institution {
   id?: number;

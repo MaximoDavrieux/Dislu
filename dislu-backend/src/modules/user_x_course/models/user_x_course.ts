@@ -1,6 +1,5 @@
 import Params from "../../shared/models/params.js";
 import Role from "./role.js";
-import UserXCourseParams from "./user_x_course_params.js";
 
 class UserXCourse {
   id?: number;

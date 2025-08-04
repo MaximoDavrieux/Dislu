@@ -1,5 +1,4 @@
 import Params from "../../shared/models/params.js";
-import UserParams from "./user_params.js";
 
 class User {
   id?: number;

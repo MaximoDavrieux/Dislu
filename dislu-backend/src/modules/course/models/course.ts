@@ -1,5 +1,4 @@
 import Params from "../../shared/models/params.js";
-import CourseParamas from "./course_params.js";
 
 class Course {
   id?: number;
