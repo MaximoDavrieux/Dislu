@@ -1,3 +1,4 @@
+import Params from "../../shared/models/params.js";
 import UserParams from "./user_params.js";
 
 class User {
@@ -7,7 +8,14 @@ class User {
   email: string;
   password: string;
   created_at?: Date;
-  constructor({ id, name, surname, email, password, created_at }: UserParams) {
+  constructor({
+    id,
+    name,
+    surname,
+    email,
+    password,
+    created_at,
+  }: Params<User>) {
     this.id = id;
     this.name = name;
     this.surname = surname;

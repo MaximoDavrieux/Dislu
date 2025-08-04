@@ -5,12 +5,37 @@ import UserXCourseRepository from "../user_x_course/user_x_course_repository.js"
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
 import { Id } from "../shared/utils/types.js";
+import CreateCourseDTO from "./models/create_course_dto.js";
+import Course from "./models/course.js";
+import InstitutionController from "../institution/institution_controller.js";
 
 class CourseController {
   repository: CourseRepository;
 
   constructor() {
     this.repository = new CourseRepository();
+  }
+
+  public async create(create_course_dto: CreateCourseDTO): Promise<Id> {
+    new InstitutionController().read_by_id(create_course_dto.institution_id);
+
+    const course = new Course(create_course_dto);
+    const created_course_id = await this.repository.create(course);
+
+    if (!created_course_id) {
+      throw new HTTPError(500, "Internal Server Error");
+    }
+
+    return created_course_id;
+  }
+
+  public async read_by_id(id: Id): Promise<Course> {
+    const course = await this.repository.read_by_id(id);
+    if (!course) {
+      throw new HTTPError(404, "Course not found");
+    }
+
+    return course;
   }
 
   public async enroll_student(

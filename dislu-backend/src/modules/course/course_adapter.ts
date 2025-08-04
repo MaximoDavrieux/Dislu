@@ -1,11 +1,26 @@
-import { Router } from "express";
+import { Router, Response } from "express";
 import CourseController from "./course_controller.js";
+import { TypedRequestBody } from "../shared/models/typed_request.js";
+import { Id } from "../shared/utils/types.js";
+import CreateCourseDTO from "./models/create_course_dto.js";
+import { return_http_error } from "../shared/error/http_error.js";
 
 const router = Router();
 
-router.get("/:organization_id", (req, res) => {
-  //Acá podemos hacer alguna que otra validación y ver a que lógica de negocio va a llamar el endpoint
-  res.send(new CourseController().create(req.params.organization_id));
-});
+router.post(
+  "/create",
+  async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
+    try {
+      const course_controller = new CourseController();
+      const create_course_dto = req.body;
+
+      const course_id: Id = await course_controller.create(create_course_dto);
+
+      res.status(200).json({ id: course_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
 
 export default router;

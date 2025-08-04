@@ -1,6 +1,3 @@
-import User from "../../user/user";
+import User from "../../user/user.js";
 
-class Student extends User {
-
-
-}
+class Student extends User {}

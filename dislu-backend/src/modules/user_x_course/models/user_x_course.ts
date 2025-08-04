@@ -1,3 +1,4 @@
+import Params from "../../shared/models/params.js";
 import Role from "./role.js";
 import UserXCourseParams from "./user_x_course_params.js";
 
@@ -8,7 +9,13 @@ class UserXCourse {
   role: Role;
   created_at?: Date;
 
-  constructor({ user_id, course_id, role, created_at, id }: UserXCourseParams) {
+  constructor({
+    user_id,
+    course_id,
+    role,
+    created_at,
+    id,
+  }: Params<UserXCourse>) {
     this.user_id = user_id;
     this.course_id = course_id;
     this.role = role;

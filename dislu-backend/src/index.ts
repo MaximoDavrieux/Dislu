@@ -1,44 +1,32 @@
 import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq } from "drizzle-orm";
-import {
-  courses_table,
-  institutions_table,
-  users_table,
-} from "./persistence/schema.js";
-import Course from "./modules/course/models/course.js";
+import InstitutionController from "./modules/institution/institution_controller.js";
+import CourseController from "./modules/course/course_controller.js";
+import CreateInstitutionDTO from "./modules/institution/models/create_institution_dto.js";
+import CreateCourseDTO from "./modules/course/models/create_course_dto.js";
+
+const institution_controller = new InstitutionController();
+const course_controller = new CourseController();
 
 const db = drizzle(process.env.DB_URL!);
 async function main() {
-  /*
-  const user: typeof users_table.$inferInsert = {
-    email: "pepito@gmail.com",
-    pass: "1234",
-  };
-  const institution: typeof institutions_table.$inferInsert = {
-    name: "Institu prueba",
-  };
-  const course: Course = new Course(
-    description: "Curso prueba",
-    institution_id: 1,
-    matriculation_key: "1234",
+  const create_institution_dto: CreateInstitutionDTO = { name: "maxi_gay" };
+  const institution_id = await institution_controller.create(
+    create_institution_dto
   );
+  console.log("Institution created %d", institution_id);
 
-  await db.insert(users_table).values(user);
-  console.log("New user created!");
-  const users = await db.select().from(users_table);
-  console.log("Getting all users from the database: ", users);
-  await db.insert(institutions_table).values(institution);
-  await db.insert(courses_table).values(course);
+  const institution = await institution_controller.read_by_id(institution_id);
+  console.log(institution);
 
-  /*await db
-        .update(usersTable)
-        .set({
-            email: 'pepito1@gmail.com',
-        })
-        .where(eq(usersTable.email, user.email));
-    console.log('User info updated!')
-    await db.delete(usersTable).where(eq(usersTable.email, user.email));
-    console.log('User deleted!')*/
+  const create_course_dto: CreateCourseDTO = {
+    institution_id: institution.id!,
+    name: "courso",
+  };
+  const course_id = await course_controller.create(create_course_dto);
+  console.log("Course created %d", course_id);
+
+  const course = await course_controller.read_by_id(course_id);
+  console.log(course);
 }
 main();

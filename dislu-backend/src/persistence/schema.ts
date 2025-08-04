@@ -12,11 +12,14 @@ export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
 
 export const users_table = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  institution_id: integer().references(() => institution_table.id),
+  is_admin: boolean().notNull().default(false),
   name: varchar({ length: 100 }).notNull(),
   surname: varchar({ length: 100 }).notNull(),
   email: varchar({ length: 100 }).notNull(),
   password: varchar({ length: 100 }).notNull(),
   created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
 });
 
 export const user_x_course_table = pgTable("user_x_course", {
@@ -25,19 +28,22 @@ export const user_x_course_table = pgTable("user_x_course", {
   course_id: integer("course_id").references(() => courses_table.id),
   role: role_enum(),
   created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
 });
 
 export const courses_table = pgTable("courses", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: varchar({ length: 100 }).notNull(),
-  institution_id: integer().references(() => institutions_table.id),
+  institution_id: integer().references(() => institution_table.id),
   is_self_enrollment_allowed: boolean().notNull().default(false),
-  matriculation_key: varchar({ length: 10 }).notNull(),
+  matriculation_key: varchar({ length: 10 }),
   created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
 });
 
-export const institutions_table = pgTable("institution", {
+export const institution_table = pgTable("institution", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: varchar({ length: 100 }).notNull(),
   created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
 });

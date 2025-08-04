@@ -1,4 +1,4 @@
-import Repository from "../shared/repository";
+import Repository from "../shared/repository.js";
 import { user_x_course_table } from "../../persistence/schema.js";
 import UserXCourse from "./models/user_x_course.js";
 

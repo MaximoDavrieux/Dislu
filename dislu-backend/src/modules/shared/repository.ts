@@ -1,21 +1,23 @@
 import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
 import { PgTableWithColumns } from "drizzle-orm/pg-core";
-import { Attributes, Id } from "./utils/types";
+import { Attributes, Id } from "./utils/types.js";
 import { eq } from "drizzle-orm";
+import CreateDTO from "./models/create_dto.js";
 
 abstract class Repository<T> {
-  private db: NodePgDatabase;
+  db: NodePgDatabase;
   protected abstract table: PgTableWithColumns<any>;
 
   constructor() {
-    this.db = drizzle(process.env.DATABASE_URL!);
+    this.db = drizzle(process.env.DB_URL!);
   }
 
-  public async create(entity: T): Promise<Id | undefined> {
+  public async create(entity: CreateDTO<T>): Promise<Id | undefined> {
     //Agregar manejo de errores
 
     let attributes = { ...entity } as Attributes;
     attributes.created_at = new Date();
+    attributes.modified_at = new Date();
 
     const [result] = await this.db
       .insert(this.table)
@@ -26,11 +28,11 @@ abstract class Repository<T> {
   }
 
   async read_by_id(id: Id): Promise<T | undefined> {
-    const t = (await this.db
+    const [t] = (await this.db
       .select()
       .from(this.table)
       .where(eq(this.table.id, id))
-      .limit(1)) as T;
+      .limit(1)) as [T];
 
     return t;
   }

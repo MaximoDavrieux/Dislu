@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { users_table } from "../../persistence/schema";
+import { users_table } from "../../persistence/schema.js";
 import { and, eq } from "drizzle-orm";
 
 class User {
