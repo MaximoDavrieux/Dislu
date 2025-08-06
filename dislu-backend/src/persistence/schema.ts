@@ -1,3 +1,4 @@
+import { sql, SQL } from "drizzle-orm";
 import {
   integer,
   boolean,
@@ -12,8 +13,10 @@ export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
 
 export const users_table = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  institution_id: integer().references(() => institution_table.id),
-  is_admin: boolean().notNull().default(false),
+  institution_id: integer()
+    .references(() => institution_table.id)
+    .notNull(),
+  is_admin: boolean().default(false),
   name: varchar({ length: 100 }).notNull(),
   surname: varchar({ length: 100 }).notNull(),
   email: varchar({ length: 100 }).notNull(),

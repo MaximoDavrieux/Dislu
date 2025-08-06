@@ -1,5 +1,5 @@
 enum Role {
-  STUDENT,
-  PROFESSOR,
+  STUDENT = "STUDENT",
+  PROFESSOR = "PROFESSOR",
 }
 export default Role;

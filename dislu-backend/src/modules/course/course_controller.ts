@@ -1,6 +1,9 @@
 import { HTTPError } from "../shared/error/http_error.js";
 import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
-import UserXCourse from "../user_x_course/models/user_x_course.js";
+import {
+  CreateUserXCourseDTO,
+  UserXCourse,
+} from "../user_x_course/models/user_x_course.js";
 import UserXCourseRepository from "../user_x_course/user_x_course_repository.js";
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
@@ -60,15 +63,15 @@ class CourseController {
       throw new HTTPError(403, "User not allowed to enroll");
     }
 
-    const user_x_course = new UserXCourse({
+    const create_user_x_course: CreateUserXCourseDTO = {
       user_id: enroll_student_dto.user_id,
       course_id: enroll_student_dto.course_id,
       role: Role.STUDENT,
-    });
+    };
 
     const user_x_course_repository = new UserXCourseRepository();
     const new_user_x_course_id = await user_x_course_repository.create(
-      user_x_course
+      create_user_x_course
     );
 
     if (!new_user_x_course_id) {

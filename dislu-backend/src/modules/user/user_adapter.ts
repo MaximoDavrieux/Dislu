@@ -4,9 +4,26 @@ import UserController from "./user_controller.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { return_http_error } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
+import { CreateUserDTO } from "./models/user.js";
 
 const router = Router();
 const controller = new UserController();
+
+router.post(
+  "/create",
+  async (req: TypedRequestBody<CreateUserDTO>, res: Response) => {
+    try {
+      const user_controller = new UserController();
+      const create_user_dto = req.body;
+
+      const course_id: Id = await user_controller.create(create_user_dto);
+
+      res.status(200).json({ id: course_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
 
 router.post("/login", async (req: Request, res: Response) => {
   // In a future it should be a JWT from a GET request

@@ -8,9 +8,13 @@ import {
   Institution,
   CreateInstitutionDTO,
 } from "./modules/institution/models/institution.js";
+import { CreateUserDTO } from "./modules/user/models/user.js";
+import UserController from "./modules/user/user_controller.js";
+import EnrollStudentDTO from "./modules/user/models/enroll_student_dto.js";
 
 const institution_controller = new InstitutionController();
 const course_controller = new CourseController();
+const user_controller = new UserController();
 
 const db = drizzle(process.env.DB_URL!);
 async function main() {
@@ -29,11 +33,31 @@ async function main() {
   const create_course_dto: CreateCourseDTO = {
     institution_id: institution.id!,
     name: "courso",
+    is_self_enrollment_allowed: true,
+    matriculation_key: "a",
   };
   const course_id = await course_controller.create(create_course_dto);
   console.log("Course created %d", course_id);
 
   const course = await course_controller.read_by_id(course_id);
   console.log(course);
+
+  const create_user_dto: CreateUserDTO = {
+    name: "maxi",
+    surname: "puto",
+    institution_id: institution_id,
+    email: "email",
+    password: "aa",
+  };
+  const user_id = await user_controller.create(create_user_dto);
+  console.log("User created %d", user_id);
+
+  const enroll_student_dto: EnrollStudentDTO = {
+    user_id: user_id,
+    course_id: course_id,
+    matriculation_key: "a",
+  };
+  const student_enrollment = await user_controller.enroll(enroll_student_dto);
+  console.log(student_enrollment);
 }
 main();
