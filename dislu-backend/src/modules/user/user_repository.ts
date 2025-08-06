@@ -1,10 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { users_table } from "../../persistence/schema.js";
 import Repository from "../shared/repository.js";
-import { Id } from "../shared/utils/types.js";
-import User from "./models/user.js";
+import { User } from "./models/user.js";
 
-class UserRepository extends Repository<User> {
+class UserRepository extends Repository<typeof users_table> {
   table = users_table; //Acá lo obligo a poner el table asignandolo como un atributo abstracto en Repository
   //Esto ya toma el CRUD del repository
   //Repositry recibe como parametro Course (parametro de tipo)

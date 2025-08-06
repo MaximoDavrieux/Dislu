@@ -1,5 +1,5 @@
 import UsersRepository from "./user_repository.js";
-import User from "./models/user.js";
+import { User } from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import CourseController from "../course/course_controller.js";

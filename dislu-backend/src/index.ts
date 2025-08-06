@@ -2,14 +2,21 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import InstitutionController from "./modules/institution/institution_controller.js";
 import CourseController from "./modules/course/course_controller.js";
-import CreateInstitutionDTO from "./modules/institution/models/create_institution_dto.js";
-import CreateCourseDTO from "./modules/course/models/create_course_dto.js";
+import { courses_table } from "./persistence/schema.js";
+import { Course, CreateCourseDTO } from "./modules/course/models/course.js";
+import {
+  Institution,
+  CreateInstitutionDTO,
+} from "./modules/institution/models/institution.js";
 
 const institution_controller = new InstitutionController();
 const course_controller = new CourseController();
 
 const db = drizzle(process.env.DB_URL!);
 async function main() {
+  console.log(courses_table.$inferInsert);
+  //type SelectUser = typeof courses_table.$inferInsert;
+
   const create_institution_dto: CreateInstitutionDTO = { name: "maxi_gay" };
   const institution_id = await institution_controller.create(
     create_institution_dto

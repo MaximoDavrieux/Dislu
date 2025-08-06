@@ -1,9 +1,9 @@
 import { Router, Response } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { return_http_error } from "../shared/error/http_error.js";
-import CreateInstitutionDTO from "./models/create_institution_dto.js";
 import InstitutionController from "./institution_controller.js";
 import { Id } from "../shared/utils/types.js";
+import { CreateInstitutionDTO } from "./models/institution.js";
 
 const router = Router();
 const institution_controller = new InstitutionController();

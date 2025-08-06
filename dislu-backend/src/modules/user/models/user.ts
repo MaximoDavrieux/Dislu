@@ -1,27 +1,5 @@
-import Params from "../../shared/models/params.js";
+import { users_table } from "../../../persistence/schema.js";
+import { InferInsertModel, InferSelectModel } from "drizzle-orm";
 
-class User {
-  id?: number;
-  name: string;
-  surname: string;
-  email: string;
-  password: string;
-  created_at?: Date;
-  constructor({
-    id,
-    name,
-    surname,
-    email,
-    password,
-    created_at,
-  }: Params<User>) {
-    this.id = id;
-    this.name = name;
-    this.surname = surname;
-    this.email = email;
-    this.password = password;
-    this.created_at = created_at;
-  }
-}
-
-export default User;
+export type User = InferSelectModel<typeof users_table>;
+export type CreateUserDTO = InferInsertModel<typeof users_table>;

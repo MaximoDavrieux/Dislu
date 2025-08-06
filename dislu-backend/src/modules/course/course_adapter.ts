@@ -2,7 +2,7 @@ import { Router, Response } from "express";
 import CourseController from "./course_controller.js";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { Id } from "../shared/utils/types.js";
-import CreateCourseDTO from "./models/create_course_dto.js";
+import { CreateCourseDTO } from "./models/course.js";
 import { return_http_error } from "../shared/error/http_error.js";
 
 const router = Router();

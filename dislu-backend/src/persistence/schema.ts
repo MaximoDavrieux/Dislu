@@ -34,7 +34,9 @@ export const user_x_course_table = pgTable("user_x_course", {
 export const courses_table = pgTable("courses", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: varchar({ length: 100 }).notNull(),
-  institution_id: integer().references(() => institution_table.id),
+  institution_id: integer()
+    .references(() => institution_table.id)
+    .notNull(),
   is_self_enrollment_allowed: boolean().notNull().default(false),
   matriculation_key: varchar({ length: 10 }),
   created_at: timestamp().notNull().defaultNow(),

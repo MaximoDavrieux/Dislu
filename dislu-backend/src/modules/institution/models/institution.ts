@@ -1,17 +1,5 @@
-import Params from "../../shared/models/params.js";
+import { institution_table } from "../../../persistence/schema.js";
+import { InferInsertModel, InferSelectModel } from "drizzle-orm";
 
-class Institution {
-  id?: number;
-  name: string;
-  created_at?: Date;
-  modified_at?: Date;
-
-  constructor({ id, name, created_at, modified_at }: Params<Institution>) {
-    this.id = id;
-    this.name = name;
-    this.created_at = created_at;
-    this.modified_at = modified_at;
-  }
-}
-
-export default Institution;
+export type Institution = InferSelectModel<typeof institution_table>;
+export type CreateInstitutionDTO = InferInsertModel<typeof institution_table>;

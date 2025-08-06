@@ -5,9 +5,9 @@ import UserXCourseRepository from "../user_x_course/user_x_course_repository.js"
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
 import { Id } from "../shared/utils/types.js";
-import CreateCourseDTO from "./models/create_course_dto.js";
-import Course from "./models/course.js";
+import { Course, CreateCourseDTO } from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
+import { validate_matriculation_key } from "./utils.js";
 
 class CourseController {
   repository: CourseRepository;
@@ -19,8 +19,7 @@ class CourseController {
   public async create(create_course_dto: CreateCourseDTO): Promise<Id> {
     new InstitutionController().read_by_id(create_course_dto.institution_id);
 
-    const course = new Course(create_course_dto);
-    const created_course_id = await this.repository.create(course);
+    const created_course_id = await this.repository.create(create_course_dto);
 
     if (!created_course_id) {
       throw new HTTPError(500, "Internal Server Error");
@@ -53,7 +52,10 @@ class CourseController {
     }
 
     if (
-      !course.validate_matriculation_key(enroll_student_dto.matriculation_key)
+      !validate_matriculation_key(
+        course.matriculation_key,
+        enroll_student_dto.matriculation_key
+      )
     ) {
       throw new HTTPError(403, "User not allowed to enroll");
     }

@@ -1,8 +1,7 @@
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionRepository from "./institution_repository.js";
-import CreateInstitutionDTO from "./models/create_institution_dto.js";
-import Institution from "./models/institution.js";
+import { CreateInstitutionDTO, Institution } from "./models/institution.js";
 
 class InstitutionController {
   repository: InstitutionRepository;
