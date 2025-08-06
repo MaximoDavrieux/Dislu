@@ -2,7 +2,7 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import InstitutionController from "./modules/institution/institution_controller.js";
 import CourseController from "./modules/course/course_controller.js";
-import { courses_table } from "./persistence/schema.js";
+import { courses_table } from "./persistence/drizzle_om/schema.js";
 import { Course, CreateCourseDTO } from "./modules/course/models/course.js";
 import {
   Institution,

@@ -1,4 +1,4 @@
-import { courses_table } from "../../../persistence/schema.js";
+import { courses_table } from "../../../persistence/drizzle_om/schema.js";
 import { InferInsertModel, InferSelectModel } from "drizzle-orm";
 
 export type Course = InferSelectModel<typeof courses_table>;
