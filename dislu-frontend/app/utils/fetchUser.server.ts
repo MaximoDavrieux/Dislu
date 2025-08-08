@@ -15,7 +15,7 @@ export async function getSession(request: Request) {
 		method: 'GET',
 		headers: {
 			cookie: cookie || '',  // forward cookies
-		}, // <-- this sends the cookie!
+		},
 	});
 	if (!res.ok) {
 		if (res.status == 401) {
@@ -40,9 +40,26 @@ export async function dummy_authenticate(email: string, password: string) {
 	return res;
 }
 
+export async function logout(request: Request) {
+	console.log('Loggin out');
+	return await protectedFetch(request, 'api/auth/logout', 'POST');
+}
+
 function get_api_url() {
 	if (!process.env.API_URL) throw new Error("Missing API_URL in env vars");
 	else return process.env.API_URL
+}
+
+export async function protectedFetch(request: Request, end_point: string, method: string, body?: string) {
+	const cookie = request.headers.get('cookie');
+	const res = await fetch(get_api_url() + end_point, {
+		method: method,
+		headers: {
+			cookie: cookie || '',  // forward cookies
+		},
+		body: body ?? ''
+	});
+	return res
 }
 
 export async function ifLoggedIn(request: Request, fn: () => Promise<Response> | void): Promise<{ response: Response | void, user_id: () => Promise<any> } | null> {

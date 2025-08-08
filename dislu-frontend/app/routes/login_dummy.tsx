@@ -8,23 +8,21 @@ export default function Login() {
     <div>
       <h2> Login </h2>
       <Form method="post">
-        <input name="email" type="email" />
-        <input name="password" type="password" />
-        <button type="submit">Login</button>
+        <label> Email:
+          <input name="email" type="email" required />
+        </label>
+        <label> Password:
+          <input name="password" type="password" required />
+        </label>
+        <button type="submit" className="bg-blue-500 text-white px-3 py-1 rounded">Login</button>
       </Form>
-    </div>
+    </div >
   )
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  //const user_id = await getUserFromSession(request);
-  //if (user_id) { return redirect("/home") }
-  //else { return null }
   const result = await ifLoggedIn(request, async () => redirect("/home"));
   return result?.response ?? null;
-
-
-
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -43,19 +41,12 @@ export async function action({ request }: ActionFunctionArgs) {
   return new Response(
     JSON.stringify({ message: "Logged in successful" }),
     {
-      status: 200,
+      status: 302,
       headers: {
+        location: '/home',
         "Content-Type": "application/json",
         ...(setCookie ? { "Set-Cookie": setCookie } : {})
       },
     }
   );
-  /*
-  const json = await response.json();
-  console.log(json);
-  console.log(!json.userid || typeof json.userid !== "string");
-  if (!json.userid) {
-    return new Response("Login failed: missing user ID", { status: 500 });
-  }
-  else return login(request, json.userid)*/
 }

@@ -40,6 +40,8 @@ router.post('/login', async (req: Request, res: Response) => {
     }
 });
 
+
+
 router.get('/session', (req, res) => {
     console.log('Verificando sesion');
     //console.log(req);
