@@ -1,4 +1,5 @@
-import { fetchUserData, getSession } from "~/utils/fetchUser.server";
+import { fetchUserData } from "~/utils/fetchUser.server";
+import { getSession } from "~/utils/commons.server";
 import Header from "~/components/Header";
 import { LoaderFunctionArgs, redirect } from "@remix-run/node";
 import { Outlet, useLoaderData } from "@remix-run/react";

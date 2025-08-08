@@ -1,5 +1,6 @@
 import { ActionFunctionArgs } from "@remix-run/node";
-import { Form } from "@remix-run/react";
+import { Form, useActionData } from "@remix-run/react";
+import { useEffect } from "react";
 import { createCourse } from "~/utils/course.server";
 
 export async function loader() {
@@ -9,7 +10,13 @@ export async function loader() {
 }
 
 export default function Create() {
+  const data = useActionData<typeof action>();
 
+  useEffect(() => {
+    if (data?.message) {
+      alert(data.message);
+    }
+  }, [data]);
   return (
     <div>
       <h2> Crear curso</h2>
@@ -62,4 +69,10 @@ export async function action({ request }: ActionFunctionArgs) {
   const courseData = Object.fromEntries(await request.formData());
   const response = await createCourse(request, JSON.stringify(courseData));
   if (!response.ok) return new Response("You are not autorized to create a course", { status: 401 });
+
+  return JSON.stringify({ message: "Curso creado con éxito" });
+
+
+
+
 }

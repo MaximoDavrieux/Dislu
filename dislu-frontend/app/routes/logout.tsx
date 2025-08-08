@@ -1,7 +1,6 @@
 import { ActionFunctionArgs } from "@remix-run/node";
-import { logout } from "~/utils/auth.server";
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action() {
   return new Response(null, {
     status: 302,
     headers: {

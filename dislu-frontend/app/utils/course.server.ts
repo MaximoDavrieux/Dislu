@@ -1,5 +1,4 @@
-import { protectedFetch } from "./fetchUser.server";
-
+import { protectedFetch } from "./commons.server";
 
 export async function createCourse(request: Request, body: string) {
 	console.log("Creating course");

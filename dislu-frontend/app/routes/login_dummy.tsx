@@ -1,6 +1,6 @@
 import { Form, redirect } from "@remix-run/react"
-import { dummy_authenticate, ifLoggedIn } from "~/utils/fetchUser.server";
-import { getUserFromSession, login } from "~/utils/auth.server";
+import { dummy_authenticate } from "~/utils/auth.server";
+import { ifLoggedIn } from "~/utils/commons.server";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 
 export default function Login() {

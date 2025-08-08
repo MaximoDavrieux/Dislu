@@ -1,7 +1,7 @@
 import type { MetaFunction } from "@remix-run/node";
 import { Link, Outlet, redirect, useLoaderData } from "@remix-run/react"
 import Header from "../components/Header";
-import { getSession } from "~/utils/fetchUser.server";
+import { getSession } from "~/utils/commons.server";
 import { LoaderFunctionArgs } from "@remix-run/node";
 export const meta: MetaFunction = () => {
   return [
