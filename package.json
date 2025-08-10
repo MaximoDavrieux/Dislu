@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@google-cloud/storage-control": "^0.5.0",
+    "@types/multer": "^2.0.0",
+    "http-status-codes": "^2.3.0"
+  }
+}

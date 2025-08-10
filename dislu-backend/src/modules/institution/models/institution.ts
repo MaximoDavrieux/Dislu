@@ -1,4 +1,4 @@
-import { institution_table } from "../../../persistence/drizzle_om/schema.js";
+import { institution_table } from "../../../persistence/drizzle_orm/schema.js";
 import { InferInsertModel, InferSelectModel } from "drizzle-orm";
 
 export type Institution = InferSelectModel<typeof institution_table>;

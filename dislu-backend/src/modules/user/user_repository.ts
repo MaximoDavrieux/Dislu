@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { users_table } from "../../persistence/drizzle_om/schema.js";
+import { users_table } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
 import { User } from "./models/user.js";
 

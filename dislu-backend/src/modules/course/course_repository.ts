@@ -1,4 +1,4 @@
-import { courses_table } from "../../persistence/drizzle_om/schema.js";
+import { courses_table } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
 
 class CourseRepository extends Repository<typeof courses_table> {

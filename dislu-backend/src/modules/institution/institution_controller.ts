@@ -1,3 +1,4 @@
+import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionRepository from "./institution_repository.js";
@@ -18,7 +19,7 @@ class InstitutionController {
     );
 
     if (!new_institution_id) {
-      throw new HTTPError(500, "Internal Server Error");
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
     return new_institution_id;
@@ -27,7 +28,7 @@ class InstitutionController {
   public async read_by_id(id: Id): Promise<Institution> {
     const institution = await this.repository.read_by_id(id);
     if (!institution) {
-      throw new HTTPError(404, "Institution not found");
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
     return institution;

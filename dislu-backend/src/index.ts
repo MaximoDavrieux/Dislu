@@ -2,7 +2,7 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import InstitutionController from "./modules/institution/institution_controller.js";
 import CourseController from "./modules/course/course_controller.js";
-import { courses_table } from "./persistence/drizzle_om/schema.js";
+import { courses_table } from "./persistence/drizzle_orm/schema.js";
 import { Course, CreateCourseDTO } from "./modules/course/models/course.js";
 import {
   Institution,
@@ -11,6 +11,7 @@ import {
 import { CreateUserDTO } from "./modules/user/models/user.js";
 import UserController from "./modules/user/user_controller.js";
 import EnrollStudentDTO from "./modules/user/models/enroll_student_dto.js";
+import ObjectStorage from "./persistence/object_storage/object_storage.js";
 
 const institution_controller = new InstitutionController();
 const course_controller = new CourseController();
@@ -18,14 +19,12 @@ const user_controller = new UserController();
 
 const db = drizzle(process.env.DB_URL!);
 async function main() {
-  console.log(courses_table.$inferInsert);
-  //type SelectUser = typeof courses_table.$inferInsert;
-
+  const object_storage = await new ObjectStorage();
   const create_institution_dto: CreateInstitutionDTO = { name: "maxi_gay" };
   const institution_id = await institution_controller.create(
     create_institution_dto
   );
-  console.log("Institution created %d", institution_id);
+  console.log("Institution created %s", institution_id);
 
   const institution = await institution_controller.read_by_id(institution_id);
   console.log(institution);
@@ -37,7 +36,7 @@ async function main() {
     matriculation_key: "a",
   };
   const course_id = await course_controller.create(create_course_dto);
-  console.log("Course created %d", course_id);
+  console.log("Course created %s", course_id);
 
   const course = await course_controller.read_by_id(course_id);
   console.log(course);
@@ -50,7 +49,7 @@ async function main() {
     password: "aa",
   };
   const user_id = await user_controller.create(create_user_dto);
-  console.log("User created %d", user_id);
+  console.log("User created %s", user_id);
 
   const enroll_student_dto: EnrollStudentDTO = {
     user_id: user_id,
@@ -59,5 +58,7 @@ async function main() {
   };
   const student_enrollment = await user_controller.enroll(enroll_student_dto);
   console.log(student_enrollment);
+  /*
+   */
 }
 main();

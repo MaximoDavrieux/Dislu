@@ -12,6 +12,8 @@ import { Course, CreateCourseDTO } from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { validate_matriculation_key } from "./utils.js";
 
+import { StatusCodes, ReasonPhrases } from "http-status-codes";
+
 class CourseController {
   repository: CourseRepository;
 
@@ -25,7 +27,7 @@ class CourseController {
     const created_course_id = await this.repository.create(create_course_dto);
 
     if (!created_course_id) {
-      throw new HTTPError(500, "Internal Server Error");
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
     return created_course_id;
@@ -34,7 +36,7 @@ class CourseController {
   public async read_by_id(id: Id): Promise<Course> {
     const course = await this.repository.read_by_id(id);
     if (!course) {
-      throw new HTTPError(404, "Course not found");
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
     return course;
@@ -47,11 +49,14 @@ class CourseController {
       enroll_student_dto.course_id
     );
     if (!course) {
-      throw new HTTPError(404, "Course not found");
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
     if (!course.is_self_enrollment_allowed) {
-      throw new HTTPError(403, "Course not accept self enrollment");
+      throw new HTTPError(
+        StatusCodes.FORBIDDEN,
+        "Course not accept self enrollment"
+      );
     }
 
     if (
@@ -60,7 +65,7 @@ class CourseController {
         enroll_student_dto.matriculation_key
       )
     ) {
-      throw new HTTPError(403, "User not allowed to enroll");
+      throw new HTTPError(StatusCodes.FORBIDDEN, "User not allowed to enroll");
     }
 
     const create_user_x_course: CreateUserXCourseDTO = {
@@ -75,7 +80,7 @@ class CourseController {
     );
 
     if (!new_user_x_course_id) {
-      throw new HTTPError(500, "Internal Server Error");
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
     return new_user_x_course_id;

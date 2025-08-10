@@ -14,8 +14,11 @@
   "description": "",
   "dependencies": {
     "@google-cloud/storage": "^7.16.0",
+    "@google-cloud/storage-control": "^0.5.0",
+    "@types/multer": "^2.0.0",
     "drizzle-orm": "^0.44.4",
     "express": "^5.1.0",
+    "http-status-codes": "^2.3.0",
     "pg": "^8.16.3"
   },
   "devDependencies": {

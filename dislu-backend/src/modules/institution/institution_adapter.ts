@@ -4,6 +4,7 @@ import { return_http_error } from "../shared/error/http_error.js";
 import InstitutionController from "./institution_controller.js";
 import { Id } from "../shared/utils/types.js";
 import { CreateInstitutionDTO } from "./models/institution.js";
+import { StatusCodes } from "http-status-codes";
 
 const router = Router();
 const institution_controller = new InstitutionController();
@@ -17,7 +18,7 @@ router.post(
         create_institution_dto
       );
 
-      res.status(200).json({ id: institution_id });
+      res.status(StatusCodes.CREATED).json({ id: institution_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }

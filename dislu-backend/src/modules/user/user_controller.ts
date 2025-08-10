@@ -5,6 +5,7 @@ import { HTTPError } from "../shared/error/http_error.js";
 import CourseController from "../course/course_controller.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
+import { ReasonPhrases, StatusCodes } from "http-status-codes";
 
 class UserController {
   repository: UsersRepository;
@@ -19,7 +20,7 @@ class UserController {
     const created_user_id = await this.repository.create(create_user_dto);
 
     if (!created_user_id) {
-      throw new HTTPError(500, "Internal Server Error");
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
     return created_user_id;
@@ -29,7 +30,7 @@ class UserController {
     const user = await this.repository.login(email, password);
 
     if (!user.id) {
-      throw new HTTPError(403, "Invalid credentials");
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, ReasonPhrases.UNAUTHORIZED);
     }
 
     return user.id;
@@ -43,7 +44,7 @@ class UserController {
     );
 
     if (!student) {
-      throw new HTTPError(404, "User not found");
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
     const enrollment_id: Id = await course_controller.enroll_student(

@@ -3,4 +3,4 @@ export type Attributes = Record<
   string | number | boolean | null | undefined | Date
 >;
 
-export type Id = number;
+export type Id = string;

@@ -5,6 +5,7 @@ import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { return_http_error } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import { CreateUserDTO } from "./models/user.js";
+import { StatusCodes } from "http-status-codes";
 
 const router = Router();
 const controller = new UserController();
@@ -18,7 +19,7 @@ router.post(
 
       const course_id: Id = await user_controller.create(create_user_dto);
 
-      res.status(200).json({ id: course_id });
+      res.status(StatusCodes.CREATED).json({ id: course_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }
@@ -30,7 +31,7 @@ router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
     const user_id = controller.login(email, password);
-    res.status(200).json({ id: user_id });
+    res.status(StatusCodes.ACCEPTED).json({ id: user_id });
   } catch (error: unknown) {
     return_http_error(res, error);
   }
@@ -44,7 +45,7 @@ router.post(
 
       const enrollment_id: Id = await controller.enroll(enroll_student_dto);
 
-      res.status(200).json({ id: enrollment_id });
+      res.status(StatusCodes.ACCEPTED).json({ id: enrollment_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }

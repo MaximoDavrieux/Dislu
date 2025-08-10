@@ -4,6 +4,7 @@ import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { Id } from "../shared/utils/types.js";
 import { CreateCourseDTO } from "./models/course.js";
 import { return_http_error } from "../shared/error/http_error.js";
+import { StatusCodes, ReasonPhrases } from "http-status-codes";
 
 const router = Router();
 
@@ -16,7 +17,7 @@ router.post(
 
       const course_id: Id = await course_controller.create(create_course_dto);
 
-      res.status(200).json({ id: course_id });
+      res.status(StatusCodes.CREATED).json({ id: course_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }
