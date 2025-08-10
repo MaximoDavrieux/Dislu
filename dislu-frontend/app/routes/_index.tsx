@@ -1,4 +1,5 @@
 import type { MetaFunction } from "@remix-run/node";
+import { ifLoggedIn } from "~/utils/commons.server";
 import { Link, Outlet, redirect, useLoaderData } from "@remix-run/react"
 import Header from "../components/Header";
 import { getSession } from "~/utils/commons.server";
@@ -12,12 +13,8 @@ export const meta: MetaFunction = () => {
 
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const userId = await getSession(request);
-  console.log(userId);
-  if (userId) {
-    return redirect('/home');
-  }
-  return { userId };
+  const result = await ifLoggedIn(request, async () => redirect("/home"));
+  return result?.response ?? null;
 }
 export default function Index() {
 

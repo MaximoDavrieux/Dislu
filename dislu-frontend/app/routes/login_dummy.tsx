@@ -1,20 +1,31 @@
-import { Form, redirect } from "@remix-run/react"
+import { Form, redirect, useActionData, useNavigation } from "@remix-run/react"
 import { dummy_authenticate } from "~/utils/auth.server";
+import { useEffect } from "react";
 import { ifLoggedIn } from "~/utils/commons.server";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 
 export default function Login() {
+  const data = useActionData<typeof action>();
+  const navigation = useNavigation();
+  console.log(data);
+
+
   return (
     <div>
       <h2> Login </h2>
-      <Form method="post">
+      <Form method="post" >
         <label> Email:
           <input name="email" type="email" required />
         </label>
         <label> Password:
           <input name="password" type="password" required />
         </label>
-        <button type="submit" className="bg-blue-500 text-white px-3 py-1 rounded">Login</button>
+        <button type="submit" disabled={navigation.state === "submitting"} className="bg-blue-500 text-white px-3 py-1 rounded">Login</button>
+        {data?.error && (
+          <div style={{ color: "red", marginBottom: "1rem" }}>
+            {data.error}
+          </div>
+        )}
       </Form>
     </div >
   )
@@ -35,8 +46,7 @@ export async function action({ request }: ActionFunctionArgs) {
   }
   const response = await dummy_authenticate(email, password);
 
-  if (!response.ok) return new Response("Invalid login", { status: 401 });
-
+  if (!response.ok) return response
   const setCookie = response.headers.get("set-cookie");
   return new Response(
     JSON.stringify({ message: "Logged in successful" }),

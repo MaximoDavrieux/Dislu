@@ -1,21 +1,20 @@
-import { Form, Link, useLoaderData } from "@remix-run/react";
+import { Form, Link } from "@remix-run/react";
 import { useLocation } from "@remix-run/react";
-import { LoaderFunctionArgs } from "@remix-run/node";
 
 
 
 
-export default function Header({ userData }: { userData: string | null }) {
+export default function Header({ userId }: { userId: string | null }) {
   //TODO: Esto en realidad usa la data del usuario
-  //De momento podemos hacer que aparazcan o desaparezcan las opciones segun el rol
+  //De momento podemos hacer que aparezcan o desaparezcan las opciones segun el rol
   const isOnHome = useLocation().pathname.startsWith("/home");
   return (
 
     <header className="border-b border-white  bg-secondary drop-shadow-xl  dark:drop-shadow-white">
       <h1 className="text-5xl font-bold ml-5 text-white "> Dislu </h1>
-      {userData ?
+      {userId ?
         <div>
-          <p> #{userData} </p>
+          <p> #{userId} </p>
           <Form method="post" action="/logout">
             <button type="submit"> Logout </button>
           </Form>

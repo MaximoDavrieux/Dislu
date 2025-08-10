@@ -18,7 +18,7 @@ router.post('/login', async (req: Request, res: Response) => {
                 eq(users_table.pass, password)
             )
         );
-        console.log(result[0].user_id);
+        //console.log(result[0].user_id);
         if (result.length > 0) {
             const token = jwt.sign({ userId: result[0].user_id }, process.env.JWT!, {
                 expiresIn: '1h',

@@ -15,25 +15,47 @@ export async function protectedFetch(request: Request, end_point: string, method
 	return res
 }
 
-export async function ifLoggedIn(request: Request, fn: () => Promise<Response> | void): Promise<{ response: Response | void, user_id: () => Promise<any> } | null> {
-	const user_id = await getSession(request);
-	const response = await fn();
-	if (user_id) { return { response, user_id } }
+export async function ifLoggedIn(request: Request, fn: () => Promise<Response> | void): Promise<{ response: Response | void, userId: () => Promise<any> } | null> {
+	const res = await getSession(request);
+	if (res.ok) {
+		const response = await fn();
+		const userId = await res.json();
+		return { response, userId }
+	}
 	else { return null }
+
+
 }
 
 export async function getSession(request: Request) {
 
 	const res = await protectedFetch(request, 'api/auth/session', 'GET');
-	if (!res.ok) {
-		if (res.status == 401) {
+	console.log('Esta logeado');
+	const checkedRes = await checkErrorOnFetch(res, { 401: 'No logeado' });
+	return checkedRes;
+}
 
-			console.log('No logeado');
-			return null
+export async function checkErrorOnFetch(response: Response, customMessages: ErrorMessagesMap = {}) {
+	if (!response.ok) {
+
+		let errorDetail = "";
+		try {
+			const data = await response.json();
+			if (data?.error) {
+				errorDetail = `: ${data.error}`;
+			}
+		} catch {
+			console.log(response + " Doesn't have a body");
 		}
-		throw new Error('Unespected response: ${res.status}');
+
+		const message =
+			customMessages[response.status] ||
+			defaultMessages[response.status] ||
+			`Unexpected error (status ${response.status})`;
+
+		return new Response(JSON.stringify({ error: message + errorDetail }),
+			{ status: response.status, });
 	}
 
-	console.log('Esta logeado');
-	return (await res.json());
+	return response
 }
