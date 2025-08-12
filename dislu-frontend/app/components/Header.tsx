@@ -25,6 +25,7 @@ export default function Header({ userId }: { userId: string | null }) {
                 <a href="/home/courses/search">Buscar Cursos</a>
                 <a href="/home/courses/create">Crear curso</a>
                 <a href="/home/profile">Profile</a>
+                <a href="/home/courses/1">Curso de test</a>
               </nav>
 
             </div>
