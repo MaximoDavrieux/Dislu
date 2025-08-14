@@ -6,7 +6,7 @@ export default function Course() {
   return (
     <div>
 
-
+      holis
     </div>
   )
 }
