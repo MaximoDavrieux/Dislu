@@ -1,3 +1,5 @@
 node_modules/
 dislu-backend/.env
 dislu-frontend/public/pdf
+dislu-backend/google-cloud-key.json
+.env

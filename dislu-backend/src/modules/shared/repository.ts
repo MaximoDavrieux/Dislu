@@ -1,32 +1,41 @@
 import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
-import { PgTableWithColumns } from "drizzle-orm/pg-core";
-import { Attributes, Id } from "./utils/types";
+import { PgTable, PgTableWithColumns } from "drizzle-orm/pg-core";
+import { Attributes, Id } from "./utils/types.js";
+import { eq, InferInsertModel, InferSelectModel } from "drizzle-orm";
 
-abstract class Repository<T> {
-  private db: NodePgDatabase;
+abstract class Repository<T extends PgTable> {
+  db: NodePgDatabase;
   protected abstract table: PgTableWithColumns<any>;
 
   constructor() {
-    this.db = drizzle(process.env.DATABASE_URL!);
+    this.db = drizzle(process.env.DB_URL!);
   }
 
-  public async create(entity: T): Promise<Id | undefined> {
+  public async create(entity: InferInsertModel<T>): Promise<Id | undefined> {
     //Agregar manejo de errores
 
     let attributes = { ...entity } as Attributes;
     attributes.created_at = new Date();
+    attributes.modified_at = new Date();
 
-    const [id] = await this.db
+    const [result] = await this.db
       .insert(this.table)
       .values(attributes)
       .returning({ id: this.table.id });
 
-    return id;
+    return result.id;
   }
 
-  async read(id: Id): Promise<T | undefined> {
-    return undefined;
+  async read_by_id(id: Id): Promise<InferSelectModel<T> | undefined> {
+    const [t] = (await this.db
+      .select()
+      .from(this.table)
+      .where(eq(this.table.id, id))
+      .limit(1)) as [InferSelectModel<T>];
+
+    return t;
   }
+
   async update() {}
   async delete() {}
 }

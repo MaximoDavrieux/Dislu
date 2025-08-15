@@ -3,6 +3,4 @@ export type Attributes = Record<
   string | number | boolean | null | undefined | Date
 >;
 
-export interface Id {
-  id: number;
-}
+export type Id = string;
