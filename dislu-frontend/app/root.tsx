@@ -7,10 +7,8 @@ import {
   useLoaderData,
 } from "@remix-run/react";
 import type { LinksFunction, LoaderFunctionArgs } from "@remix-run/node";
-import { getUserFromSession } from "./utils/auth.server"
 import styles from "./tailwind.css"
-
-
+import { installGlobals } from "@remix-run/node";
 export const links: LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
@@ -24,10 +22,10 @@ export const links: LinksFunction = () => [
   },
   { rel: "stylesheet", href: styles },
 ];
-export async function loader({ request }: LoaderFunctionArgs) {
-  const user = await getUserFromSession(request);
-  return { user };
-}
+//export async function loader({ request }: LoaderFunctionArgs) {
+// const user = await getSession(request);
+// return { user };
+//}
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -38,9 +36,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
         <ScrollRestoration />
         <Scripts />
+        {children}
       </body>
     </html>
   );
