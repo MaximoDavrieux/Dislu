@@ -8,6 +8,6 @@
     "noEmit": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"]
+  "include": ["src", "routes/index.ts", "persistence"]
 }
 

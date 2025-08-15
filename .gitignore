@@ -1,1 +1,3 @@
 node_modules/
+dislu-backend/google-cloud-key.json
+.env
