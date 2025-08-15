@@ -1,2 +1,3 @@
 node_modules/
 dislu-backend/.env
+dislu-frontend/public/pdf

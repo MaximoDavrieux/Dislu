@@ -1,5 +1,5 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Form } from "@remix-run/react";
+import { Form, Link } from "@remix-run/react";
 import { fileStorage, getStorageKey } from "~/utils/pdfStore.server";
 import { useLoaderData } from "@remix-run/react";
 import { unstable_parseMultipartFormData, type UploadHandler } from "@remix-run/node";
@@ -9,13 +9,18 @@ export default function Course() {
   const course = useLoaderData<typeof loader>();
   return (
     <div>
+      <h1>{course.name}</h1>
+      <h2>{course.description}</h2>
       <Form method="post" encType="multipart/form-data">
         <input type="file" name='material' />
         <button>Submit</button>
       </Form>
+      <Link to='./exam'> Realizar examen </Link>
     </div>
   )
 }
+
+
 
 export async function action({ request, params }: ActionFunctionArgs) {
   console.log(request.headers.get("content-type"));
@@ -49,11 +54,8 @@ export async function loader(args: LoaderFunctionArgs) {
   {
     id: "8d7d30a4-2341-4b9f-bc93-97208f47e9f2",
     name: "Introduction to Artificial Intelligence",
-    institution_id: "f42e7b92-b97c-4a25-9279-71ce8ab52b34",
-    is_self_enrollment_allowed: true,
-    matriculation_key: "A1B2C3D4E5",
-    created_at: "2025-08-11T14:23:05.000Z",
-    modified_at: "2025-08-11T14:23:05.000Z"
+    description: "Este es un cursito de inteligencia artificial",
+    institution_name: "UTN"
   };
   return (exampleCourse);
 
