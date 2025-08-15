@@ -7,11 +7,8 @@ import {
   useLoaderData,
 } from "@remix-run/react";
 import type { LinksFunction, LoaderFunctionArgs } from "@remix-run/node";
-import { getUserFromSession } from "./utils/auth.server"
 import styles from "./tailwind.css"
-import { getSession } from "./utils/fetchUser.server";
-
-
+import { installGlobals } from "@remix-run/node";
 export const links: LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
