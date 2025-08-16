@@ -1,3 +1,5 @@
+import { defaultMessages } from "./custom_types";
+import type { ErrorMessagesMap } from "./custom_types";
 export function getApiUrl() {
 	if (!process.env.API_URL) throw new Error("Missing API_URL in env vars");
 	else return process.env.API_URL

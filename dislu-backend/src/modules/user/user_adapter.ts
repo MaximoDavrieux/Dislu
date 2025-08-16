@@ -25,7 +25,7 @@ router.post(
     }
   }
 );
-
+//WARNING: Esto hay que sacarlo se reemplazo por lo que esta en el endpoint de AUTH
 router.post("/login", async (req: Request, res: Response) => {
   // In a future it should be a JWT from a GET request
   try {

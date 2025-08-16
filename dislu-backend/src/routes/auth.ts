@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import { users_table } from "../persistence/drizzle_orm/schema.js";
-import { eq, and, sql } from "drizzle-orm";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import { eq, and } from "drizzle-orm";
+import jwt from "jsonwebtoken";
 import { db } from "../dummy_db.js";
 import { verifyJWT } from "../utils/jwt-utils.js";
 import { parse } from "cookie";
@@ -15,10 +15,10 @@ router.post("/login", async (req: Request, res: Response) => {
     const result = await db
       .select()
       .from(users_table)
-      .where(and(eq(users_table.email, email), eq(users_table.pass, password)));
+      .where(and(eq(users_table.email, email), eq(users_table.password, password)));
     //console.log(result[0].user_id);
     if (result.length > 0) {
-      const token = jwt.sign({ userId: result[0].user_id }, process.env.JWT!, {
+      const token = jwt.sign({ userId: result[0].id }, process.env.JWT!, {
         expiresIn: "1h",
       });
       res.cookie("token", token, {
