@@ -48,6 +48,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   if (!response.ok) return response
   const setCookie = response.headers.get("set-cookie");
+  console.log(setCookie);
   return new Response(
     JSON.stringify({ message: "Logged in successful" }),
     {

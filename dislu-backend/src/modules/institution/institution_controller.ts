@@ -28,7 +28,7 @@ class InstitutionController {
   public async read_by_id(id: Id): Promise<Institution> {
     const institution = await this.repository.read_by_id(id);
     if (!institution) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+      throw new HTTPError(StatusCodes.NOT_FOUND, "The institution wasnt found");
     }
 
     return institution;

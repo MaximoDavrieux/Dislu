@@ -29,8 +29,8 @@ class UserController {
   public async login(email: string, password: string): Promise<Id> {
     const user = await this.repository.login(email, password);
 
-    if (!user.id) {
-      throw new HTTPError(StatusCodes.UNAUTHORIZED, ReasonPhrases.UNAUTHORIZED);
+    if (!user || !user.id) {
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
     }
 
     return user.id;

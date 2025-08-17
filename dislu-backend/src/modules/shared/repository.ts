@@ -18,26 +18,42 @@ abstract class Repository<T extends PgTable> {
     attributes.created_at = new Date();
     attributes.modified_at = new Date();
 
-    const [result] = await this.db
-      .insert(this.table)
-      .values(attributes)
-      .returning({ id: this.table.id });
+    console.log("Inserting register");
+    try {
+      const [result] = await this.db
+        .insert(this.table)
+        .values(attributes)
+        .returning({ id: this.table.id });
 
-    return result.id;
+
+      return result.id;
+    }
+    catch (error: unknown) {
+
+      console.error("Failed to create register:", attributes, "on table:", this.table);
+      return undefined;
+    }
   }
 
   async read_by_id(id: Id): Promise<InferSelectModel<T> | undefined> {
-    const [t] = (await this.db
-      .select()
-      .from(this.table)
-      .where(eq(this.table.id, id))
-      .limit(1)) as [InferSelectModel<T>];
+    try {
+      const [t] = (await this.db
+        .select()
+        .from(this.table)
+        .where(eq(this.table.id, id))
+        .limit(1)) as [InferSelectModel<T>];
 
-    return t;
+      return t;
+    }
+    catch (error: unknown) {
+
+      console.error("Failed to find the register with id:", id, "on table:", this.table);
+      return undefined;
+    }
   }
 
-  async update() {}
-  async delete() {}
+  async update() { }
+  async delete() { }
 }
 
 export default Repository;

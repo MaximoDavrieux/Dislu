@@ -31,7 +31,7 @@ export async function ifLoggedIn(request: Request, fn: () => Promise<Response> |
 
 export async function getSession(request: Request) {
 
-	const res = await protectedFetch(request, 'api/auth/session', 'GET');
+	const res = await protectedFetch(request, 'api/users/session', 'GET');
 	const checkedRes = await checkErrorOnFetch(res, { 401: 'No logeado' });
 	if (checkedRes.status == 401) console.log("No logeado");
 	return checkedRes;
@@ -58,6 +58,5 @@ export async function checkErrorOnFetch(response: Response, customMessages: Erro
 		return new Response(JSON.stringify({ error: message + errorDetail }),
 			{ status: response.status, });
 	}
-
 	return response
 }

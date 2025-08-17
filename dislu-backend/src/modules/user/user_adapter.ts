@@ -7,6 +7,7 @@ import { Id } from "../shared/utils/types.js";
 import { CreateUserDTO } from "./models/user.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
+import { verifyJWT } from "../../utils/jwt-utils.js";
 
 const router = Router();
 const controller = new UserController();
@@ -26,11 +27,11 @@ router.post(
     }
   }
 );
-//WARNING: Esto hay que sacarlo se reemplazo por lo que esta en el endpoint de AUTH
+
 router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
-    const user_id = controller.login(email, password);
+    const user_id = await controller.login(email, password);
 
     const six_hours: number = 60 * 60 * 1000 * 6;
 
@@ -71,5 +72,13 @@ router.post(
     }
   }
 );
+
+router.get('/session', (req, res) => {
+  console.log('Verificando sesion');
+  //console.log(req);
+  const userId = verifyJWT(req, res);
+  if (!userId) return res.sendStatus(401);
+  res.json({ userId });
+});
 
 export default router;
