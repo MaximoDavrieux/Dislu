@@ -9,5 +9,5 @@ COPY . .
 
 EXPOSE 4000
 
-CMD ["sh", "-c", "npx drizzle-kit push && npm run dev"]
+CMD ["sh", "-c", "npx drizzle-kit push; npm run dev"]
 
