@@ -26,7 +26,7 @@ router.post(
     }
   }
 );
-
+//WARNING: Esto hay que sacarlo se reemplazo por lo que esta en el endpoint de AUTH
 router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
