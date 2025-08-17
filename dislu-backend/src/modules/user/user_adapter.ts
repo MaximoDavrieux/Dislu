@@ -1,11 +1,12 @@
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, CookieOptions } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import UserController from "./user_controller.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { return_http_error } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import { CreateUserDTO } from "./models/user.js";
-import { StatusCodes } from "http-status-codes";
+import { ReasonPhrases, StatusCodes } from "http-status-codes";
+import jwt, { JwtPayload } from "jsonwebtoken";
 
 const router = Router();
 const controller = new UserController();
@@ -27,11 +28,30 @@ router.post(
 );
 
 router.post("/login", async (req: Request, res: Response) => {
-  // In a future it should be a JWT from a GET request
   try {
     const { email, password } = req.body;
     const user_id = controller.login(email, password);
-    res.status(StatusCodes.ACCEPTED).json({ id: user_id });
+
+    const six_hours: number = 60 * 60 * 1000 * 6;
+
+    const payload = { userId: user_id };
+    const private_key = process.env.JWT!;
+    const jwt_options = {
+      expiresIn: six_hours,
+    };
+    const token = jwt.sign(payload, private_key, jwt_options);
+
+    const cookie_options: CookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: six_hours,
+    };
+
+    res.cookie("token", token, cookie_options);
+
+    console.log(token);
+    res.status(StatusCodes.ACCEPTED).send("User logged in succesfully");
   } catch (error: unknown) {
     return_http_error(res, error);
   }

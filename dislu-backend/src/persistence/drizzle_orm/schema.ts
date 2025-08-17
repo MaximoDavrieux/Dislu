@@ -20,7 +20,7 @@ export const users_table = pgTable("users", {
   is_admin: boolean().default(false),
   name: varchar({ length: 100 }).notNull(),
   surname: varchar({ length: 100 }).notNull(),
-  email: varchar({ length: 100 }).notNull(),
+  email: varchar({ length: 100 }).unique().notNull(),
   password: varchar({ length: 100 }).notNull(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),

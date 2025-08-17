@@ -13,6 +13,7 @@ export function return_http_error(res: Response, error: unknown) {
   if (error instanceof HTTPError) {
     res.status(error.status_code).send(error.message);
   } else {
+    console.log(error);
     res
       .status(StatusCodes.INTERNAL_SERVER_ERROR)
       .send(ReasonPhrases.INTERNAL_SERVER_ERROR);

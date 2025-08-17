@@ -4,7 +4,7 @@ import {
   ApiError,
   StorageOptions,
 } from "@google-cloud/storage";
-import { HTTPError } from "../../modules/shared/error/http_error";
+import { HTTPError } from "../../modules/shared/error/http_error.js";
 import { StorageControlClient } from "@google-cloud/storage-control";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { ClientOptions } from "google-gax";

@@ -4,6 +4,6 @@ import userRouter from "../modules/user/user_adapter.js";
 const router = Router();
 //NOTE: Esto seguro no respeta el patron que queres seguir nico. (atte: Ciro)
 router.use("/courses", courseRouter);
-router.use("/user", userRouter);
+router.use("/users", userRouter);
 
 export default router;
