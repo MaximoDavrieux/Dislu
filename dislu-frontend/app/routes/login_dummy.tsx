@@ -1,20 +1,79 @@
-import {Form, redirect, useActionData} from "@remix-run/react"
+import {redirect, useActionData, useNavigation} from "@remix-run/react"
 import {dummy_authenticate} from "~/utils/auth.server";
-import {useEffect} from "react";
+
 import {ifLoggedIn} from "~/utils/commons.server";
 import {ActionFunctionArgs, LoaderFunctionArgs} from "@remix-run/node";
-import {LoginForm} from "app/components/login-form"
+
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "~/components/ui/card";
+import {Label} from "~/components/ui/label";
+import {Input} from "~/components/ui/input";
+import {Button} from "~/components/ui/button";
 
 export default function Login() {
     const data = useActionData<typeof action>();
-
+    const navigation = useNavigation();
     console.log(data);
 
 
     return (
         <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
             <div className="w-full max-w-sm">
-                <LoginForm/>
+                <Card>
+                    <CardHeader>
+                        <div><CardTitle className="text-2xl">Dislu Login
+                        </CardTitle>
+                        </div>
+                        <CardDescription>
+                            Ingresa tu mail para ingresar a tu cuenta
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form>
+                            <div className="flex flex-col gap-6">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="email">Email</Label>
+                                    <Input
+                                        type="email"
+                                        id="email"
+                                        placeholder="m@example.com"
+                                        required
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <div className="flex items-center">
+                                        <Label htmlFor="password">Password</Label>
+                                        <a
+                                            href="/forgot-password"
+                                            className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                                        >
+                                            Olvidaste tu contraseña?
+                                        </a>
+                                    </div>
+                                    <Input id="password" type="password" required/>
+                                </div>
+                                <Button type="submit" disabled={navigation.state === "submitting"} className="w-full">
+                                    Login
+                                </Button>
+                                {data?.error && (
+                                    <div style={{color: "red", marginBottom: "1rem"}}>
+                                        {data.error}
+                                    </div>
+                                )}
+                                <Button variant="outline" className="w-full">
+                                    Ingresar con Google
+                                </Button>
+                            </div>
+                            <div className="mt-4 text-center text-sm">
+                                No tenes una cuenta?{" "}
+                                <a
+                                    href="/signup"
+                                    className="underline underline-offset-4">
+                                    Registrarse
+                                </a>
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     )
