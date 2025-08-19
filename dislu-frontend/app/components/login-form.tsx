@@ -22,13 +22,15 @@ export function LoginForm({
         <div className={cn("flex flex-col gap-6", className)} {...props}>
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-2xl">Dislu Login
-                        <img
-                            src="/logo-dark.png"
-                            alt="Dislu Logo Dark"
-                            className="h-8 w-8 object-contain hidden dark:block"
-                        />
+                    <div><CardTitle className="text-2xl">Dislu Login
+
                     </CardTitle>
+                    <img
+                        src="/logo-dark.png"
+                        alt="Dislu Logo Dark"
+                        className="h-8 w-8 object-contain hidden dark:block"
+                    />
+                        </div>
                     <CardDescription>
                         Ingresa tu mail para ingresar a tu cuenta
                     </CardDescription>
@@ -49,7 +51,7 @@ export function LoginForm({
                                 <div className="flex items-center">
                                     <Label htmlFor="password">Password</Label>
                                     <a
-                                        //href="#"
+                                        href="#"
                                         className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
                                     >
                                         Olvidaste tu contraseña?
@@ -67,7 +69,7 @@ export function LoginForm({
                         <div className="mt-4 text-center text-sm">
                             No tenes una cuenta?{" "}
                             <a
-                                //href="#"
+                               href="/signup"
                                className="underline underline-offset-4">
                                 Registrarse
                             </a>
