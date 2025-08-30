@@ -85,6 +85,13 @@ Ingresa tu mail para recibir un link de reset.
                                 <Button type="submit" className="w-full">
                                     Enviar link de reset
                                 </Button>
+                                <div className="mt-4 text-center text-sm">
+                                    <a
+                                        href="/login_dummy"
+                                        className="underline underline-offset-4">
+                                        volver
+                                    </a>
+                                </div>
                             </div>
                         </form>
                     </Form>
