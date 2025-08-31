@@ -1,4 +1,4 @@
-import {redirect, useActionData, useNavigation} from "@remix-run/react"
+import {Form, redirect, useActionData, useNavigation} from "@remix-run/react"
 import {dummy_authenticate} from "~/utils/auth.server";
 
 import {ifLoggedIn} from "~/utils/commons.server";
@@ -28,11 +28,12 @@ export default function Login() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form>
+                        <Form method="post">
                             <div className="flex flex-col gap-6">
                                 <div className="grid gap-2">
                                     <Label htmlFor="email">Email</Label>
                                     <Input
+                                        name="email"
                                         type="email"
                                         id="email"
                                         placeholder="m@example.com"
@@ -41,7 +42,7 @@ export default function Login() {
                                 </div>
                                 <div className="grid gap-2">
                                     <div className="flex items-center">
-                                        <Label htmlFor="password">Password</Label>
+                                        <Label htmlFor="password">Contraseña</Label>
                                         <a
                                             href="/forgot-password"
                                             className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
@@ -49,9 +50,14 @@ export default function Login() {
                                             Olvidaste tu contraseña?
                                         </a>
                                     </div>
-                                    <Input id="password" type="password" required/>
+                                    <Input
+                                        name="password"
+                                        id="password"
+                                        type="password"
+                                        required/>
                                 </div>
-                                <Button type="submit" disabled={navigation.state === "submitting"} className="w-full">
+                                <Button type="submit" disabled={navigation.state === "submitting"} variant="outline"
+                                        className="w-full">
                                     Login
                                 </Button>
                                 {data?.error && (
@@ -71,7 +77,7 @@ export default function Login() {
                                     Registrarse
                                 </a>
                             </div>
-                        </form>
+                        </Form>
                     </CardContent>
                 </Card>
             </div>
