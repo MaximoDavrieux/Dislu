@@ -25,7 +25,7 @@ export default function Create() {
           <label>
             Nombre:
             <input
-              name="Nombre"
+              name="name"
               type="text"
               className="border p-1"
               required
@@ -37,7 +37,18 @@ export default function Create() {
           <label>
             Clave:
             <input
-              name="Clave"
+              name="matriculation_key"
+              type="text"
+              className="border p-1"
+              required
+            />
+          </label>
+        </div>
+        <div>
+          <label>
+            Institucion:
+            <input
+              name="institution_id"
               type="text"
               className="border p-1"
               required
@@ -45,13 +56,14 @@ export default function Create() {
           </label>
         </div>
 
+
         <div>
           <label>
             Self enrollment?:
             <input
-              name="SelfEnrollment"
+              name="is_self_enrollment_allowed"
               type="checkbox"
-              value="yes"
+              value="true"
             />
           </label>
         </div>
@@ -67,6 +79,8 @@ export default function Create() {
 
 export async function action({ request }: ActionFunctionArgs) {
   const courseData = Object.fromEntries(await request.formData());
+
+  console.log(JSON.stringify(courseData));
   const response = await createCourse(request, JSON.stringify(courseData));
   if (!response.ok) return new Response("You are not autorized to create a course", { status: 401 });
 
