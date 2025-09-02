@@ -9,6 +9,7 @@ abstract class Repository<T extends PgTable> {
 
   constructor() {
     this.db = drizzle(process.env.DB_URL!);
+    type InferUpdateModel<T> = InferSelectModel<typeof this.table>;
   }
 
   public async create(entity: InferInsertModel<T>): Promise<Id | undefined> {
@@ -36,7 +37,24 @@ abstract class Repository<T extends PgTable> {
     return t;
   }
 
-  async update() {}
+  async update(
+    t: InferSelectModel<T>
+  ): Promise<InferSelectModel<T> | undefined> {
+    const { id, created_at, ...rest } = t;
+
+    const to_update = {
+      ...rest,
+      modified_at: new Date(),
+    };
+
+    const [updated_t] = (await this.db
+      .update(this.table)
+      .set(to_update)
+      .where(eq(this.table.id, id))
+      .returning()) as [InferSelectModel<T>];
+
+    return updated_t;
+  }
   async delete() {}
 }
 

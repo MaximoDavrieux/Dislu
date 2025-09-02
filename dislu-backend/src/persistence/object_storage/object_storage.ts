@@ -1,13 +1,9 @@
-import {
-  Storage,
-  Bucket,
-  ApiError,
-  StorageOptions,
-} from "@google-cloud/storage";
+import { Storage, Bucket, StorageOptions } from "@google-cloud/storage";
 import { HTTPError } from "../../modules/shared/error/http_error.js";
 import { StorageControlClient } from "@google-cloud/storage-control";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { ClientOptions } from "google-gax";
+import { UploadedFileResponse } from "./models/upload_file.js";
 
 class ObjectStorage {
   storage: Storage;
@@ -58,15 +54,44 @@ class ObjectStorage {
   }
 
   public async upload_file(
-    path: Array<string>,
+    path: string,
     file_name: string,
-    data: any
-  ): Promise<void> {
-    let base_path: string;
-    const filePath = "course/1/test.txt";
-    const file = this.bucket.file(filePath);
+    data: Buffer
+  ): Promise<UploadedFileResponse> {
+    try {
+      const base_path = path;
+      const file_path = `${base_path}/${file_name}`;
 
-    await file.save("HI");
+      const file = this.bucket.file(file_path);
+
+      await file.save(data, {
+        resumable: false,
+        contentType: "application/pdf",
+      });
+
+      const response: UploadedFileResponse = {
+        path: base_path,
+        file_name: file_name,
+      };
+      return response;
+    } catch (error) {
+      console.error("Error while uploading file:", error);
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while uploading file to the bucket"
+      );
+    }
+  }
+
+  public async delete_file(
+    base_path: string,
+    file_name: string
+  ): Promise<void> {
+    const file_path = `${base_path}/${file_name}`;
+    const file = this.bucket.file(file_path);
+
+    await file.delete({ ignoreNotFound: true });
+    console.log(`File deleted succesfully :${file_path}`);
   }
 }
 

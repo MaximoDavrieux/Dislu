@@ -7,6 +7,7 @@ import {
   primaryKey,
   timestamp,
   varchar,
+  text,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -50,6 +51,88 @@ export const courses_table = pgTable("courses", {
 export const institution_table = pgTable("institution", {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 100 }).notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+//-------------------------------ROADMAP-------------------------------//
+
+export const roadmap_table = pgTable("roadmap", {
+  id: uuid().primaryKey().defaultRandom(),
+  course_id: uuid()
+    .references(() => courses_table.id)
+    .notNull(),
+  study_material_name: varchar({ length: 100 }).notNull(),
+  name: varchar({ length: 100 }).notNull(),
+  description: text().notNull(),
+  professor_prompt: text().notNull(),
+  enabled: boolean().default(true),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const subject_table = pgTable("subject", {
+  id: uuid().primaryKey().defaultRandom(),
+  roadmap_id: uuid()
+    .references(() => roadmap_table.id)
+    .notNull(),
+  name: varchar({ length: 100 }).notNull(),
+  description: text().notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const student_x_subject_table = pgTable("student_x_subject", {
+  id: uuid().primaryKey().defaultRandom(),
+  student_id: uuid()
+    .references(() => user_x_course_table.id)
+    .notNull(),
+  subject_id: uuid()
+    .references(() => subject_table.id)
+    .notNull(),
+  actual_learning_progress: uuid().references(() => subject_table.id),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const learning_progress_table = pgTable("learning_progress", {
+  id: uuid().primaryKey().defaultRandom(),
+  student_x_subject_id: uuid()
+    .references(() => student_x_subject_table.id)
+    .notNull(),
+  completition_level: integer().notNull(),
+  justification: text().notNull(),
+  need_to_reforce: text().notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const exam_table = pgTable("exam", {
+  id: uuid().primaryKey().defaultRandom(),
+  student_x_subject_id: uuid()
+    .references(() => student_x_subject_table.id)
+    .notNull(),
+  target_learning_progress: uuid()
+    .references(() => learning_progress_table.id)
+    .notNull(),
+  description: text().notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const question_type_enum = pgEnum("question_type", [
+  "MULTIPLE_CHOICE",
+  "WRITTEN",
+]);
+
+export const exam_question_table = pgTable("exam_question", {
+  id: uuid().primaryKey().defaultRandom(),
+  exam_id: uuid()
+    .references(() => exam_table.id)
+    .notNull(),
+  question: text().notNull(),
+  question_type: question_type_enum().notNull(),
+  answer: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });

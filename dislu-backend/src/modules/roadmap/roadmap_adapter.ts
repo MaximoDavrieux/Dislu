@@ -1,0 +1,52 @@
+import { Router, Response } from "express";
+import { TypedRequestBody } from "../shared/models/typed_request.js";
+import { HTTPError, return_http_error } from "../shared/error/http_error.js";
+import RoadmapController from "./roadmap_controller.js";
+import { Id } from "../shared/utils/types.js";
+import { CreateRoadmapDTO } from "./models/roadmap.js";
+import { StatusCodes } from "http-status-codes";
+import multer from "multer";
+import ObjectStorage from "../../persistence/object_storage/object_storage.js";
+import { UploadStudyMaterial } from "./models/upload_study_material.js";
+
+const router = Router();
+const roadmap_controller = new RoadmapController();
+const upload = multer({ storage: multer.memoryStorage() });
+const storage = new ObjectStorage();
+
+router.post(
+  "/create",
+  async (req: TypedRequestBody<CreateRoadmapDTO>, res: Response) => {
+    try {
+      const create_roadmap_dto = req.body;
+
+      const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
+
+      res.status(StatusCodes.CREATED).json({ id: roadmap_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/upload_study_material",
+  upload.single("file"),
+  async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
+    try {
+      if (!req.file) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
+      }
+
+      const response = await roadmap_controller.upload_study_material(
+        req.body.course_id,
+        req.file
+      );
+
+      res.status(StatusCodes.OK).json(response);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+export default router;
