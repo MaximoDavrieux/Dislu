@@ -55,7 +55,9 @@ abstract class Repository<T extends PgTable> {
 
     return updated_t;
   }
-  async delete() {}
+  async delete(id: Id): Promise<void> {
+    await this.db.delete(this.table).where(eq(this.table.id, id));
+  }
 }
 
 export default Repository;

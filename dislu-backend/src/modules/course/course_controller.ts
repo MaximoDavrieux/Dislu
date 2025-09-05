@@ -36,7 +36,7 @@ class CourseController {
   public async read_by_id(id: Id): Promise<Course> {
     const course = await this.repository.read_by_id(id);
     if (!course) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Invalid course id");
     }
 
     return course;

@@ -83,6 +83,22 @@ class ObjectStorage {
     }
   }
 
+  public async exists_file(path, file_name): Promise<Boolean> {
+    try {
+      const base_path = path;
+      const file_path = `${base_path}/${file_name}`;
+
+      const file = this.bucket.file(file_path);
+      const [exists] = await file.exists();
+      return exists;
+    } catch (error) {
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while validating file existance"
+      );
+    }
+  }
+
   public async delete_file(
     base_path: string,
     file_name: string
