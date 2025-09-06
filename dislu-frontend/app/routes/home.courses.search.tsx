@@ -2,21 +2,59 @@ import { LoaderFunctionArgs } from "@remix-run/node";
 import { loader as parentLoader } from "~/routes/home"
 import { useEffect, useState } from "react";
 import { useFetcher } from "@remix-run/react";
+
+
+import {
+  BellIcon,
+  CreditCardIcon,
+  LogOutIcon,
+  MoreVerticalIcon,
+  UserCircleIcon,
+} from "lucide-react"
+
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "~/components/ui/avatar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu"
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "~/components/ui/sidebar"
+
 //TODO: Hay que implementar las funciones para que busque los cursos
 //Investigar como se hace un buscador
 export default function searchCourse() {
   const fetcher = useFetcher<{ courses: any[] }>();
   const [searchTerm, setSearchTerm] = useState("");
-
+  const [count, setCount] = useState(0);
   //NOTE: Con esto busca a medida que escribis
+  //useEffect(() => {
+  //const timeout = setTimeout(() => {
+  //fetcher.load(`/courses?q=${encodeURIComponent(searchTerm)}`);
+  //NOTE:Aca iria la funcion que le pega al back.
+  //A lo mejor se puede cachear en el front y se va actualizando periodicamente 
+  //}, 300); // 300ms delay
+  //return () => clearTimeout(timeout);
+  //}, [searchTerm]);
+
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      fetcher.load(`/courses?q=${encodeURIComponent(searchTerm)}`);
-      //NOTE:Aca iria la funcion que le pega al back.
-      //A lo mejor se puede cachear en el front y se va actualizando periodicamente 
-    }, 300); // 300ms delay
-    return () => clearTimeout(timeout);
-  }, [searchTerm]);
+    const el = document.createElement("div");
+    el.textContent = "✅ Hydrated!";
+    el.style.color = "green";
+    document.body.appendChild(el);
+  }, []);
 
   return (
     <div>
@@ -34,6 +72,22 @@ export default function searchCourse() {
           ))}
         </ul>
       )}
+
+
+      <DropdownMenu>
+        <DropdownMenuTrigger>Open Menu</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Item 1</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <button
+        className="p-2 bg-blue-500 text-white"
+        onClick={() => setCount((c) => c + 1)}
+      >
+        Count is {count}
+      </button>
+
     </div>
   )
 }
