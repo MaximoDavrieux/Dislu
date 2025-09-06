@@ -1,4 +1,5 @@
 import { SidebarInset } from "~/components/ui/sidebar"
+import { Link } from "@remix-run/react"
 import { SectionCards } from "~/components/section-cards"
 import { ChartAreaInteractive } from "~/components/chart-area-interactive"
 import { DataTable } from "~/components/data-table"
@@ -63,6 +64,7 @@ function convertCourseToCard(courses: Course[]) {
     value: "123412",
     footerTitle: item.institution_name,
     footerSubtitle: "",
+    action: <a href={`/home/courses/${item.id}`}>Detalles</ a>
   }))
 
   return cards;

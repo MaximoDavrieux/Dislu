@@ -14,6 +14,7 @@ export type CardData = {
   value: string
   footerTitle: string
   footerSubtitle: string,
+  action: React.ReactNode
 }
 
 export type SectionCardsProps = {
@@ -34,8 +35,7 @@ export function SectionCards({ cards }: SectionCardsProps) {
             <div className="absolute right-4 top-4">
 
               <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-                Detalles
-
+                {card.action}
               </Badge>
             </div>
           </CardHeader>

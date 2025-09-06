@@ -3,6 +3,7 @@ import { Form, Link } from "@remix-run/react";
 import { fileStorage, getStorageKey } from "~/utils/pdfStore.server";
 import { useLoaderData } from "@remix-run/react";
 import { unstable_parseMultipartFormData, type UploadHandler } from "@remix-run/node";
+import { CardData } from "~/components/section-cards";
 
 
 export default function Course() {
@@ -48,6 +49,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export async function loader(args: LoaderFunctionArgs) {
   //TODO: Traer la info del curso 
+
   //const { userId } = await parentLoader(args);
   console.log(args);
   const exampleCourse =
@@ -59,4 +61,23 @@ export async function loader(args: LoaderFunctionArgs) {
   };
   return (exampleCourse);
 
+}
+
+export type Section = {
+  id: string
+  title: string,
+  description: string,
+  file_name: string
+}
+
+function convertSectionToCard(sections: Section[]) {
+  const cards: CardData[] = sections.map((item) => ({
+    title: item.title,
+    description: item.description,
+    value: "",
+    footerTitle: item.file_name,
+    footerSubtitle: "",
+    action: <a href={`/home/courses/${item.id}`}>Detalles</a>
+    ,
+  }))
 }
