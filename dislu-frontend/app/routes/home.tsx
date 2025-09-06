@@ -35,7 +35,6 @@ export default function Home() {
                 <SiteHeader />
                 <Outlet />
 
-                {/* Contenido principal desplazable */}
             </SidebarProvider>
         </div>
     );
