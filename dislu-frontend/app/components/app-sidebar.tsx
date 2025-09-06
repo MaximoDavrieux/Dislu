@@ -49,7 +49,7 @@ const data = {
             icon: ListIcon,
         },
     ],
-    navClouds: [
+    /*navClouds: [
         {
             title: "Capture",
             icon: CameraIcon,
@@ -130,7 +130,7 @@ const data = {
             url: "#",
             icon: FileIcon,
         },
-    ],
+    ],*/
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -143,7 +143,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                             asChild
                             className="data-[slot=sidebar-menu-button]:!p-1.5"
                         >
-                            <a href="#">
+                            <a href="/home">
                                 <img
                                     src="/logo-dark.png"
                                     alt="Dislu Logo Dark"

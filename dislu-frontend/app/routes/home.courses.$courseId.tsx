@@ -47,7 +47,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export async function loader(args: LoaderFunctionArgs) {
-  //TODO: Traer la info de los cursos de la institucion del alumno 
+  //TODO: Traer la info del curso 
   //const { userId } = await parentLoader(args);
   console.log(args);
   const exampleCourse =
