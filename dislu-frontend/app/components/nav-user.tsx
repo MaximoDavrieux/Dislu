@@ -5,7 +5,7 @@ import {
   MoreVerticalIcon,
   UserCircleIcon,
 } from "lucide-react"
-
+import { Link, Form } from "@remix-run/react"
 import {
   Avatar,
   AvatarFallback,
@@ -82,10 +82,14 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <UserCircleIcon />
-                Account
-              </DropdownMenuItem>
+
+              <Link to="/home/profile">
+                <DropdownMenuItem>
+                  <UserCircleIcon />
+                  Account
+                </DropdownMenuItem>
+
+              </Link>
               <DropdownMenuItem>
                 <CreditCardIcon />
                 Billing
@@ -96,10 +100,14 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOutIcon />
-              Log out
-            </DropdownMenuItem>
+
+            <Form method="post" action="/logout">
+
+              <DropdownMenuItem>
+                <LogOutIcon />
+                <button type="submit">Log out</button>
+              </DropdownMenuItem>
+            </Form>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
