@@ -12,11 +12,9 @@ import { useLoaderData } from "@remix-run/react";
 export default function Index() {
   const { cardsData } = useLoaderData<{ cardsData: CardData[] }>();
   return (
-    <div className="flex flex-1 flex-col pt-[var(--header-height)] pl-[var(--sidebar-width)] overflow-auto">
-      <div className="@container/main flex flex-1 flex-col gap-2">
-        <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-          <SectionCards cards={cardsData} />
-        </div>
+    <div className="@container/main flex flex-1 flex-col gap-2">
+      <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+        <SectionCards cards={cardsData} />
       </div>
     </div>
   )
