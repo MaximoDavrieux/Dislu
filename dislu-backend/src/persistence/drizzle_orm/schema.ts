@@ -65,7 +65,7 @@ export const roadmap_table = pgTable("roadmap", {
   study_material_name: varchar({ length: 100 }).notNull(),
   name: varchar({ length: 100 }).notNull(),
   description: text().notNull(),
-  professor_prompt: text().notNull(),
+  professor_prompt: text(),
   enabled: boolean().default(true),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
