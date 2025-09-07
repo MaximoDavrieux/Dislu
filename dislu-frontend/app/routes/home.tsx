@@ -2,7 +2,8 @@ import { fetchUserData } from "~/utils/fetchUser.server";
 import { getSession } from "~/utils/commons.server";
 import { LoaderFunctionArgs, redirect } from "@remix-run/node";
 import { Outlet, useLoaderData } from "@remix-run/react";
-import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger, } from "~/components/ui/sidebar";
+import { Separator } from "~/components/ui/separator";
 import { AppSidebar } from "~/components/app-sidebar";
 import { SiteHeader } from "~/components/site-header";
 import { SectionCards } from "~/components/section-cards";
@@ -23,17 +24,22 @@ export default function Home() {
     return (
         <div className="flex h-screen w-screen">
             <SidebarProvider
-                style={{
-                    "--sidebar-width": "calc(var(--spacing) * 72)",
-                    "--header-height": "calc(var(--spacing) * 12)",
-                } as React.CSSProperties}
             >
                 {/* Sidebar fija */}
-                <AppSidebar variant="inset" className="fixed left-0 top-0 h-full z-30" />
+                <AppSidebar />
 
                 {/* Header fija arriba */}
-                <SiteHeader />
-                <Outlet />
+                <SidebarInset>
+                    <header className="flex h-10 shrink-0 items-center gap-2 border-b px-4">
+                        <SidebarTrigger className="-ml-1" />
+                        <Separator
+                            orientation="vertical"
+                            className="mr-2 data-[orientation=vertical]:h-4"
+                        />
+                    </header>
+
+                    <Outlet />
+                </SidebarInset>
 
             </SidebarProvider>
         </div>

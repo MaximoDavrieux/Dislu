@@ -40,21 +40,17 @@ export default function searchCourse() {
   const [searchTerm, setSearchTerm] = useState("");
   const [count, setCount] = useState(0);
   //NOTE: Con esto busca a medida que escribis
+
   //useEffect(() => {
   //const timeout = setTimeout(() => {
   //fetcher.load(`/courses?q=${encodeURIComponent(searchTerm)}`);
   //NOTE:Aca iria la funcion que le pega al back.
   //A lo mejor se puede cachear en el front y se va actualizando periodicamente 
+
   //}, 300); // 300ms delay
   //return () => clearTimeout(timeout);
   //}, [searchTerm]);
 
-  useEffect(() => {
-    const el = document.createElement("div");
-    el.textContent = "✅ Hydrated!";
-    el.style.color = "green";
-    document.body.appendChild(el);
-  }, []);
 
   return (
     <div>
