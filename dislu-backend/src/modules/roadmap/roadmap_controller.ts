@@ -6,13 +6,16 @@ import RoadmapRepository from "./roadmap_repository.js";
 import { CreateRoadmapDTO, Roadmap } from "./models/roadmap.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { UploadStudyMaterialResponse } from "./models/upload_study_material.js";
+import SubjectController from "../subject/subject_controller.js";
 
 class RoadmapController {
   repository: RoadmapRepository;
   object_storage: ObjectStorage;
+  subject_controller: SubjectController;
   constructor() {
     this.repository = new RoadmapRepository();
     this.object_storage = new ObjectStorage();
+    this.subject_controller = new SubjectController();
   }
 
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
@@ -29,8 +32,6 @@ class RoadmapController {
       await this.repository.update(existing_roadmap);
     }
 
-    // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
-
     const new_roadmap_id = await this.repository.create(create_roadmap_dto);
     if (!new_roadmap_id) {
       throw new HTTPError(
@@ -39,11 +40,12 @@ class RoadmapController {
       );
     }
 
-    //Create subjects
-    /*
-    Generate subjects using a prompt and study material
-    For each Json in list returned, create a new subject
-    */
+    this.subject_controller.generate_subjects(
+      create_roadmap_dto.course_id,
+      create_roadmap_dto.study_material_name,
+      new_roadmap_id,
+      create_roadmap_dto.professor_prompt
+    );
 
     return new_roadmap_id;
   }
@@ -61,6 +63,7 @@ class RoadmapController {
     course_id: Id,
     file: Express.Multer.File
   ): Promise<UploadStudyMaterialResponse> {
+    // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
     const upload_file_response = await this.object_storage.upload_file(
       course_id,
       file.originalname,

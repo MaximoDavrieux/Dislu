@@ -9,6 +9,7 @@ import {
   varchar,
   text,
   uuid,
+  numeric,
 } from "drizzle-orm/pg-core";
 
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
@@ -54,8 +55,6 @@ export const institution_table = pgTable("institution", {
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
-
-//-------------------------------ROADMAP-------------------------------//
 
 export const roadmap_table = pgTable("roadmap", {
   id: uuid().primaryKey().defaultRandom(),
@@ -133,6 +132,51 @@ export const exam_question_table = pgTable("exam_question", {
   question: text().notNull(),
   question_type: question_type_enum().notNull(),
   answer: text(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const conversation_table = pgTable("conversation", {
+  id: uuid().primaryKey().defaultRandom(),
+  user_id: uuid()
+    .references(() => user_x_course_table.id)
+    .notNull(),
+  subject_id: uuid()
+    .references(() => subject_table.id)
+    .notNull(),
+  summary: text(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const conversation_actor_enum = pgEnum("conversation_actor", [
+  "model",
+  "user",
+]);
+
+export const message_table = pgTable("message", {
+  id: uuid().primaryKey().defaultRandom(),
+  conversation_id: uuid()
+    .references(() => conversation_table.id)
+    .notNull(),
+  conversation_actor: conversation_actor_enum().notNull(),
+  message: text().notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const model_table = pgTable("model", {
+  id: uuid().primaryKey().defaultRandom(),
+  name: varchar({ length: 100 }).notNull(),
+  description: text().notNull(),
+  model: varchar({ length: 100 }).notNull(),
+  system_prompt: text().notNull(),
+  system_prompt_agg: text(),
+  maxOutputTokens: integer(),
+  temperature: numeric<"number">({ precision: 3, scale: 1 }),
+  topP: numeric<"number">({ precision: 3, scale: 2 }),
+  stopSequences: text(),
+  enabled: boolean().default(true),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });

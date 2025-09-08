@@ -9,7 +9,6 @@ abstract class Repository<T extends PgTable> {
 
   constructor() {
     this.db = drizzle(process.env.DB_URL!);
-    type InferUpdateModel<T> = InferSelectModel<typeof this.table>;
   }
 
   public async create(entity: InferInsertModel<T>): Promise<Id | undefined> {
