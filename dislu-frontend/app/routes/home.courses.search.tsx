@@ -39,7 +39,7 @@ export default function searchCourse() {
                         <div className="grid gap-2"> <Input
                             type="text"
                             className="border p-1 rounded"
-                            placeholder="buscar curso..."
+                            placeholder="Descripción o ID de curso..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
