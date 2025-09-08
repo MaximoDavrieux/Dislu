@@ -25,4 +25,15 @@ router.post(
   }
 );
 
+router.get("/data",
+  async (req, res: Response) => {
+    try {
+      const institution_data = await institution_controller.data();
+
+      res.status(StatusCodes.CREATED).json(institution_data);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  })
+
 export default router;

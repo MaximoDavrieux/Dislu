@@ -7,11 +7,20 @@ export function getApiUrl() {
 
 export async function protectedFetch(request: Request, end_point: string, method: string, body?: string) {
 	const cookie = request.headers.get('cookie');
+	let headers;
+	if (method != "GET") {
+		headers = {
+			"cookie": cookie || '',  // forward cookies
+			"Content-Type": "application/json"
+		}
+	} else {
+		headers = {
+			"cookie": cookie || '',  // forward cookies
+		}
+	}
 	const res = await fetch(getApiUrl() + end_point, {
 		method: method,
-		headers: {
-			cookie: cookie || '',  // forward cookies
-		},
+		headers: headers,
 		body: body ?? null
 	});
 	return res

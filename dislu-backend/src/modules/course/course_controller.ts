@@ -22,6 +22,7 @@ class CourseController {
   }
 
   public async create(create_course_dto: CreateCourseDTO): Promise<Id> {
+    console.log(create_course_dto);
     await new InstitutionController().read_by_id(create_course_dto.institution_id)
 
 

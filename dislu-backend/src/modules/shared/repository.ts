@@ -2,6 +2,7 @@ import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
 import { PgTable, PgTableWithColumns } from "drizzle-orm/pg-core";
 import { Attributes, Id } from "./utils/types.js";
 import { eq, InferInsertModel, InferSelectModel } from "drizzle-orm";
+import { users_table } from "../../persistence/drizzle_orm/schema.js";
 
 abstract class Repository<T extends PgTable> {
   db: NodePgDatabase;
@@ -34,11 +35,15 @@ abstract class Repository<T extends PgTable> {
       return undefined;
     }
   }
-
-  async read_by_id(id: Id): Promise<InferSelectModel<T> | undefined> {
+  //WARNING: Chatgpt me tiro veinte cosas destintas para hacer esto y al final le clave dos any al seletor y listo
+  async read_by_id(
+    id: Id,
+    selector?: any
+  ): Promise<InferSelectModel<T> | undefined> {
     try {
+      console.log("Selector " + selector);
       const [t] = (await this.db
-        .select()
+        .select(selector as any)
         .from(this.table)
         .where(eq(this.table.id, id))
         .limit(1)) as [InferSelectModel<T>];
@@ -46,11 +51,29 @@ abstract class Repository<T extends PgTable> {
       return t;
     }
     catch (error: unknown) {
-
       console.error("Failed to find the register with id:", id, "on table:", this.table);
       return undefined;
     }
   }
+
+  async read_all(
+    selector?: any
+  ): Promise<InferSelectModel<T>[] | undefined> {
+    try {
+      console.log("Selector " + selector);
+      const t = (await this.db
+        .select(selector as any)
+        .from(this.table)
+      ) as [InferSelectModel<T>];
+      return t;
+    }
+    catch (error: unknown) {
+      console.error("Failed to find the registers on table:", this.table);
+      return undefined;
+    }
+  }
+
+
 
   async update() { }
   async delete() { }

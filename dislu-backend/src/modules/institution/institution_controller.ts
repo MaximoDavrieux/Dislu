@@ -33,6 +33,16 @@ class InstitutionController {
 
     return institution;
   }
+
+  public async data() {
+    const institutions = await this.repository.read_all()
+    console.log(institutions);
+    if (!institutions) {
+
+      throw new HTTPError(StatusCodes.NOT_FOUND, "There isnt any institution");
+    }
+    return institutions;
+  }
 }
 
 export default InstitutionController;

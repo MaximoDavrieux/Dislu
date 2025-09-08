@@ -1,15 +1,37 @@
-import { ActionFunctionArgs } from "@remix-run/node";
-import { Form, useActionData } from "@remix-run/react";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { Form, useActionData, useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
 import { createCourse } from "~/utils/course.server";
+import { fetchInstitutions } from "~/utils/institution.server";
 
-export async function loader() {
+export async function loader({ request }: LoaderFunctionArgs) {
   //TODO: fetch de los datos que se necesitan (Como la instituciones)
+  //
 
-  return {}
+  const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
+  console.log(institutionsData);
+  return { institutionsData }
 }
 
+export async function action({ request }: ActionFunctionArgs) {
+  const courseData = Object.fromEntries(await request.formData());
+
+  console.log(JSON.stringify(courseData));
+  const response = await createCourse(request, JSON.stringify(courseData));
+  if (!response.ok) return new Response("You are not autorized to create a course", { status: 401 });
+
+  return JSON.stringify({ message: "Curso creado con éxito" });
+
+
+
+
+}
+type InstitutionData = {
+  id: string,
+  name: string,
+}
 export default function Create() {
+  const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
   const data = useActionData<typeof action>();
 
   useEffect(() => {
@@ -47,12 +69,15 @@ export default function Create() {
         <div>
           <label>
             Institucion:
-            <input
-              name="institution_id"
-              type="text"
+            <select id="institution" name="institution"
               className="border p-1"
-              required
-            />
+              required>
+              {institutionsData.map((institution) => (
+                <option key={institution.id} value={institution.id}>
+                  {institution.name}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
 
@@ -77,16 +102,3 @@ export default function Create() {
 }
 
 
-export async function action({ request }: ActionFunctionArgs) {
-  const courseData = Object.fromEntries(await request.formData());
-
-  console.log(JSON.stringify(courseData));
-  const response = await createCourse(request, JSON.stringify(courseData));
-  if (!response.ok) return new Response("You are not autorized to create a course", { status: 401 });
-
-  return JSON.stringify({ message: "Curso creado con éxito" });
-
-
-
-
-}
