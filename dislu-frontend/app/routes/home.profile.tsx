@@ -1,6 +1,6 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
 import { fetchUserData } from "~/utils/fetchUser.server";
-import { UserData } from "./home";
+import { UserData } from "~/utils/types.server";
 import { useLoaderData } from "@remix-run/react";
 //TODO: Aca hay que cargar la info del perfil
 export default function Profile() {

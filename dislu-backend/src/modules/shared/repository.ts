@@ -1,7 +1,7 @@
 import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
 import { PgTable, PgTableWithColumns } from "drizzle-orm/pg-core";
 import { Attributes, Id } from "./utils/types.js";
-import { eq, InferInsertModel, InferSelectModel } from "drizzle-orm";
+import { eq, InferInsertModel, InferSelectModel, SQL, SQLWrapper } from "drizzle-orm";
 import { users_table } from "../../persistence/drizzle_orm/schema.js";
 
 abstract class Repository<T extends PgTable> {
@@ -35,9 +35,9 @@ abstract class Repository<T extends PgTable> {
       return undefined;
     }
   }
-  //WARNING: Chatgpt me tiro veinte cosas destintas para hacer esto y al final le clave dos any al seletor y listo
-  async read_by_id(
-    id: Id,
+  //WARNING: Chatgpt me tiro veinte cosas destintas para hacer esto y al final le clave dos any al selector y listo
+  async read_by_one(
+    conditon: SQL<unknown>,
     selector?: any
   ): Promise<InferSelectModel<T> | undefined> {
     try {
@@ -45,25 +45,27 @@ abstract class Repository<T extends PgTable> {
       const [t] = (await this.db
         .select(selector as any)
         .from(this.table)
-        .where(eq(this.table.id, id))
+        .where(conditon)
         .limit(1)) as [InferSelectModel<T>];
 
       return t;
     }
     catch (error: unknown) {
-      console.error("Failed to find the register with id:", id, "on table:", this.table);
+      console.error("Failed to find the register with condition:", conditon, "on table:", this.table);
       return undefined;
     }
   }
 
   async read_all(
-    selector?: any
+    selector?: any,
+    condtition?: SQL<unknown>
   ): Promise<InferSelectModel<T>[] | undefined> {
     try {
       console.log("Selector " + selector);
       const t = (await this.db
         .select(selector as any)
         .from(this.table)
+        .where(condtition)
       ) as [InferSelectModel<T>];
       return t;
     }
@@ -73,8 +75,11 @@ abstract class Repository<T extends PgTable> {
     }
   }
 
-
-
+  //NOTE: Esto es de pajero y porque son las 4 am
+  async read_by_id(id: Id, selector?: any) {
+    console.log(id);
+    return this.read_by_one(eq(this.table.id, id), selector)
+  }
   async update() { }
   async delete() { }
 }

@@ -5,6 +5,7 @@ import { Outlet, useLoaderData } from "@remix-run/react";
 import { SidebarInset, SidebarProvider, SidebarTrigger, } from "~/components/ui/sidebar";
 import { Separator } from "~/components/ui/separator";
 import { AppSidebar } from "~/components/app-sidebar";
+import { UserData } from "~/utils/types.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const res = await getSession(request);
@@ -13,15 +14,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     userData = await userData.json();
     return { userData };
 }
-export type UserData = {
-    id: string,
-    institution_id: string,
-    name: string,
-    surname: string,
-    email: string,
-    avatar: string,
-}
-
 export default function Home() {
     const { userData } = useLoaderData<{ userData: UserData }>();
 

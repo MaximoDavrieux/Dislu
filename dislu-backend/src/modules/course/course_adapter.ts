@@ -9,13 +9,13 @@ import { verify } from "crypto";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 
 const router = Router();
+const course_controller = new CourseController();
 //NOTE: Aca tendria que agarrar la institucion de quien hace la request mas adelante
 router.post(
   "/create",
   async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
     try {
       console.log(req.body);
-      const course_controller = new CourseController();
       const create_course_dto = req.body;
 
       const course_id: Id = await course_controller.create(create_course_dto);

@@ -87,6 +87,16 @@ class CourseController {
 
     return new_user_x_course_id;
   }
+
+  public async getCourses() {
+    const courses = await this.repository.read_all();
+    console.log(courses);
+    if (!courses) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "There isnt any courses");
+    }
+    return courses;
+  }
+
 }
 
 export default CourseController;

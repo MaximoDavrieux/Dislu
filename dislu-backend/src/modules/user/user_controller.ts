@@ -65,6 +65,16 @@ class UserController {
     }
     return user;
   }
+
+  //NOTE: Esto lo hago aca pero capaz es mejor hacerlo directo en el controller de course
+  public async getUserCourses(id: Id) {
+
+    const course_controller = new CourseController();
+
+    const courses = await course_controller.getCourses();
+    return courses;
+
+  }
 }
 
 export default UserController;

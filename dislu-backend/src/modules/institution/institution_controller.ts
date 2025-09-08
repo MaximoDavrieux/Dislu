@@ -35,7 +35,7 @@ class InstitutionController {
   }
 
   public async data() {
-    const institutions = await this.repository.read_all()
+    const institutions = await this.repository.read_all();
     console.log(institutions);
     if (!institutions) {
 

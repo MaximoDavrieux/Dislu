@@ -3,11 +3,9 @@ import { Form, useActionData, useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
 import { createCourse } from "~/utils/course.server";
 import { fetchInstitutions } from "~/utils/institution.server";
+import { InstitutionData } from "~/utils/types.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  //TODO: fetch de los datos que se necesitan (Como la instituciones)
-  //
-
   const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
   console.log(institutionsData);
   return { institutionsData }
@@ -22,14 +20,8 @@ export async function action({ request }: ActionFunctionArgs) {
 
   return JSON.stringify({ message: "Curso creado con éxito" });
 
-
-
-
 }
-type InstitutionData = {
-  id: string,
-  name: string,
-}
+
 export default function Create() {
   const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
   const data = useActionData<typeof action>();

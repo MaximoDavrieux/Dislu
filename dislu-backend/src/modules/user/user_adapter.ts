@@ -95,8 +95,24 @@ router.get('/data', async (req, res: Response) => {
   } catch (error: unknown) {
     return_http_error(res, error);
   }
-
 });
+
+
+
+router.get("/courses",
+  //NOTE: Si le especifico el tipo a req tira error???
+  async (req, res: Response) => {
+    try {
+      //NOTE: Esto se reemplaza con el middleware
+      const userId: Id = verifyJWT(req, res);
+      const courses_data = await controller.getUserCourses(userId);
+      res.status(StatusCodes.OK).json(courses_data);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 
 
 
