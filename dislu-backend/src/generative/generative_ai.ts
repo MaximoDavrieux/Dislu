@@ -13,6 +13,8 @@ import { StatusCodes } from "http-status-codes";
 
 class GenerativeAI {
   service: GoogleGenAI;
+  project: string;
+  location: string;
   constructor() {
     this.service = new GoogleGenAI({
       vertexai: true,
@@ -20,6 +22,8 @@ class GenerativeAI {
       location: process.env.GOOGLE_CLOUD_LOCATION,
       apiKey: process.env.GOOGLE_CLOUD_API_KEY,
     });
+    this.project = process.env.GOOGLE_CLOUD_PROJECT;
+    this.location = process.env.GOOGLE_CLOUD_LOCATION;
   }
 
   private get_config(config: GenerateContentParams): GenerateContentConfig {
@@ -29,7 +33,7 @@ class GenerativeAI {
           vertexRagStore: {
             ragResources: [
               {
-                ragCorpus: `projects/${process.env.GOOGLE_CLOUD_PROJECT}/locations/${process.env.GOOGLE_CLOUD_LOCATION}/ragCorpora/${config.corpus_id}`,
+                ragCorpus: `projects/${this.project}/locations/${this.location}/ragCorpora/${config.corpus}`,
               },
             ],
             similarityTopK: 20,

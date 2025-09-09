@@ -45,13 +45,13 @@ class SubjectController {
   }
 
   public async detect_subjects(
-    corpus_id: string,
+    corpus: string,
     professor_prompt?: string | null | undefined
   ): Promise<Array<SubjectDetected>> {
     const model = await this.model_controller.read_by_name("generate_subjects");
 
     const req: GenerateContentParams = {
-      corpus_id: corpus_id,
+      corpus: corpus,
       model: model.model,
       user_prompt: "Generate subjects",
       system_prompt: model.system_prompt,
@@ -116,11 +116,8 @@ class SubjectController {
       );
     }
 
-    const corpus_id: string; //Get corpora id
-    const subject_jsons = await this.detect_subjects(
-      corpus_id,
-      professor_prompt
-    );
+    const corpus = `${course_id}-${study_material_name}`;
+    const subject_jsons = await this.detect_subjects(corpus, professor_prompt);
     if (!subject_jsons) {
       throw new HTTPError(
         StatusCodes.FORBIDDEN,

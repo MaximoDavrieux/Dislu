@@ -7,7 +7,7 @@ export interface GenerateChatParams extends GenerateContentParams {
 
 export interface GenerateContentParams {
   model: string;
-  corpus_id: string;
+  corpus: string;
   user_prompt: string;
   system_prompt?: string;
   safety_settings?: Array<SafetySetting>;

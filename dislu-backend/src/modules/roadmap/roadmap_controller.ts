@@ -7,15 +7,18 @@ import { CreateRoadmapDTO, Roadmap } from "./models/roadmap.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { UploadStudyMaterialResponse } from "./models/upload_study_material.js";
 import SubjectController from "../subject/subject_controller.js";
+import RagClient from "../../generative/rag.js";
 
 class RoadmapController {
   repository: RoadmapRepository;
   object_storage: ObjectStorage;
   subject_controller: SubjectController;
+  rag_client: RagClient;
   constructor() {
     this.repository = new RoadmapRepository();
     this.object_storage = new ObjectStorage();
     this.subject_controller = new SubjectController();
+    this.rag_client = new RagClient();
   }
 
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
@@ -40,7 +43,12 @@ class RoadmapController {
       );
     }
 
-    this.subject_controller.generate_subjects(
+    await this.rag_client.create_corpus({
+      bucket_name: create_roadmap_dto.course_id,
+      file_name: create_roadmap_dto.study_material_name,
+    });
+
+    await this.subject_controller.generate_subjects(
       create_roadmap_dto.course_id,
       create_roadmap_dto.study_material_name,
       new_roadmap_id,
