@@ -1,7 +1,7 @@
-import { return_http_error } from "../modules/shared/error/http_error";
+import { return_http_error } from "../modules/shared/error/http_error.js";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { parse } from "cookie";
-import { refresh_cookie_session } from "./jwt-utils";
+import { refresh_cookie_session } from "./jwt-utils.js";
 
 export const refresh_session = function (req, res, next) {
   try {

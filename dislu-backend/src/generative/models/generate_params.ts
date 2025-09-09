@@ -1,5 +1,5 @@
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
-import { Id } from "../../modules/shared/utils/types";
+import { Id } from "../../modules/shared/utils/types.js";
 
 export interface GenerateChatParams extends GenerateContentParams {
   conversation_id?: Id;

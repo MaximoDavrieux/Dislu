@@ -1,6 +1,6 @@
 import { VertexRagDataServiceClient, protos } from "@google-cloud/aiplatform";
-import { CreateCorpusRequest } from "./models/rag_request";
-import { HTTPError } from "../modules/shared/error/http_error";
+import { CreateCorpusRequest } from "./models/rag_request.js";
+import { HTTPError } from "../modules/shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 
 class RagClient {
@@ -13,8 +13,8 @@ class RagClient {
       apiEndpoint: `${process.env.GOOGLE_CLOUD_LOCATION}-aiplatform.googleapis.com`,
       apiKey: process.env.GOOGLE_CLOUD_API_KEY,
     });
-    this.project = process.env.GOOGLE_CLOUD_PROJECT;
-    this.location = process.env.GOOGLE_CLOUD_LOCATION;
+    this.project = process.env.GOOGLE_CLOUD_PROJECT!;
+    this.location = process.env.GOOGLE_CLOUD_LOCATION!;
   }
 
   public async create_corpus(

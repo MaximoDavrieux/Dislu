@@ -61,7 +61,7 @@ class ModelController {
     model.enabled = update_model_dto.enabled ?? model.enabled;
 
     if (update_model_dto.enabled) {
-      this.repository.disable_models_by_name_and_not_id(id, model.name);
+      await this.repository.disable_models_by_name_and_not_id(id, model.name);
     }
 
     const new_model = await this.repository.update(model);

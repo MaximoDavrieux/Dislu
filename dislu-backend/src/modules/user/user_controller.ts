@@ -15,7 +15,9 @@ class UserController {
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
-    new InstitutionController().read_by_id(create_user_dto.institution_id);
+    await new InstitutionController().read_by_id(
+      create_user_dto.institution_id
+    );
 
     const created_user_id = await this.repository.create(create_user_dto);
 

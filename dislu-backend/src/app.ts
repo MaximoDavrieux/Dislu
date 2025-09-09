@@ -1,7 +1,6 @@
 import router from "./routes/index.js";
 import express from "express";
 //import cors from 'cors';
-import "./index.js";
 import cors from "cors";
 import { refresh_session, validate_request } from "./utils/middleware.js";
 

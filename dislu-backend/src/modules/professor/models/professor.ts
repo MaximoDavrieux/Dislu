@@ -1,3 +1,4 @@
+/*
 import User from "../../user/user.js";
 
 class Professor extends User {
@@ -7,3 +8,5 @@ class Professor extends User {
     //Se le asigna una matriculation key al curso
   }
 }
+
+*/

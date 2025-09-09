@@ -1,4 +1,4 @@
-import { Id } from "../../shared/utils/types";
+import { Id } from "../../shared/utils/types.js";
 
 export type UploadStudyMaterial = {
   course_id: Id;

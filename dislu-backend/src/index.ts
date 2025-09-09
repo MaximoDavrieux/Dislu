@@ -19,7 +19,7 @@ const user_controller = new UserController();
 
 const db = drizzle(process.env.DB_URL!);
 async function main() {
-  const object_storage = await new ObjectStorage();
+  const object_storage = new ObjectStorage();
   const create_institution_dto: CreateInstitutionDTO = { name: "maxi_gay" };
   const institution_id = await institution_controller.create(
     create_institution_dto

@@ -69,7 +69,7 @@ class RoadmapController {
 
   public async upload_study_material(
     course_id: Id,
-    file: Express.Multer.File
+    file: any
   ): Promise<UploadStudyMaterialResponse> {
     // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
     const upload_file_response = await this.object_storage.upload_file(

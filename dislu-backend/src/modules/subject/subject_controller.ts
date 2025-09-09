@@ -125,7 +125,7 @@ class SubjectController {
       );
     }
 
-    this.bulk_create(roadmap_id, subject_jsons);
+    await this.bulk_create(roadmap_id, subject_jsons);
 
     return;
   }
@@ -148,7 +148,7 @@ class SubjectController {
       }
     } catch (error: unknown) {
       if (subjects_created.length > 0) {
-        this.repository.bulk_delete(subjects_created);
+        await this.repository.bulk_delete(subjects_created);
       }
 
       throw new HTTPError(

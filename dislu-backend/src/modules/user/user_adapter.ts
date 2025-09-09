@@ -30,7 +30,7 @@ router.post(
 router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
-    const user_id = controller.login(email, password);
+    const user_id = await controller.login(email, password);
 
     const six_hours: number = 60 * 60 * 1000 * 6;
 
