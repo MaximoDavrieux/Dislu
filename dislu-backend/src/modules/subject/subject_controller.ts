@@ -1,7 +1,6 @@
 import { Id } from "../shared/utils/types.js";
 import SubjectRepository from "./subject_repository.js";
 import { CreateSubjectDTO } from "./models/subject.js";
-import RoadmapController from "../roadmap/roadmap_controller.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
@@ -15,18 +14,19 @@ import {
 import { concat_promts } from "../model/utils.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
 import { parse_subjects } from "./utils.js";
+import RoadmapRepository from "../roadmap/roadmap_repository.js";
 
 class SubjectController {
   repository: SubjectRepository;
   object_storage: ObjectStorage;
-  roadmap_controller: RoadmapController;
+  roadmap_repository: RoadmapRepository;
   model_controller: ModelController;
   generative_ai: GenerativeAI;
 
   constructor() {
     this.repository = new SubjectRepository();
     this.object_storage = new ObjectStorage();
-    this.roadmap_controller = new RoadmapController();
+    this.roadmap_repository = new RoadmapRepository();
     this.model_controller = new ModelController();
     this.generative_ai = new GenerativeAI();
   }
@@ -108,7 +108,10 @@ class SubjectController {
       throw new HTTPError(StatusCodes.NOT_FOUND, "Study material not found");
     }
 
-    const roadmap = await this.roadmap_controller.read_by_id(roadmap_id);
+    const roadmap = await this.roadmap_repository.read_by_id(roadmap_id);
+    if (!roadmap) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Roadmap not found");
+    }
     if (roadmap.course_id != course_id) {
       throw new HTTPError(
         StatusCodes.FORBIDDEN,

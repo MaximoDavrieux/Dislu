@@ -53,7 +53,6 @@ async function main() {
 
   await user_controller.login(create_user_dto.email, create_user_dto.password);
 
-  /*
   const enroll_student_dto: EnrollStudentDTO = {
     user_id: user_id,
     course_id: course_id,
@@ -61,7 +60,6 @@ async function main() {
   };
   const student_enrollment = await user_controller.enroll(enroll_student_dto);
   console.log(student_enrollment);
-   */
 }
 
-//main();
+main();

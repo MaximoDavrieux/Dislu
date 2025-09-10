@@ -9,9 +9,10 @@ class RagClient {
   location: string;
   constructor() {
     this.client = new VertexRagDataServiceClient({
-      projectId: process.env.GOOGLE_CLOUD_PROJECT,
-      apiEndpoint: `${process.env.GOOGLE_CLOUD_LOCATION}-aiplatform.googleapis.com`,
-      apiKey: process.env.GOOGLE_CLOUD_API_KEY,
+      projectId: process.env.GOOGLE_CLOUD_PROJECT!,
+      apiEndpoint: `${process.env
+        .GOOGLE_CLOUD_LOCATION!}-aiplatform.googleapis.com`,
+      apiKey: process.env.GOOGLE_CLOUD_API_KEY!,
     });
     this.project = process.env.GOOGLE_CLOUD_PROJECT!;
     this.location = process.env.GOOGLE_CLOUD_LOCATION!;

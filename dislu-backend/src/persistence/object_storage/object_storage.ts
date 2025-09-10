@@ -12,7 +12,7 @@ class ObjectStorage {
 
   constructor() {
     const options = {
-      projectId: process.env.OBJECT_STORAGE_PROJECT_ID,
+      projectId: process.env.OBJECT_STORAGE_PROJECT_ID!,
       keyFilename: "google-cloud-key.json",
     };
 
@@ -22,12 +22,10 @@ class ObjectStorage {
       process.env.OBJECT_STORAGE_BUCKET_NAME!
     );
   }
-
   private handleInitializationError<T>(initializationFn: () => T): T {
     try {
       return initializationFn();
     } catch (error: unknown) {
-      console.log(error);
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
         ReasonPhrases.INTERNAL_SERVER_ERROR
@@ -83,7 +81,7 @@ class ObjectStorage {
     }
   }
 
-  public async exists_file(path, file_name): Promise<Boolean> {
+  public async exists_file(path: string, file_name: string): Promise<Boolean> {
     try {
       const base_path = path;
       const file_path = `${base_path}/${file_name}`;

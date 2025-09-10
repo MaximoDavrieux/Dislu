@@ -14,13 +14,13 @@ class RoadmapController {
   object_storage: ObjectStorage;
   subject_controller: SubjectController;
   rag_client: RagClient;
+
   constructor() {
     this.repository = new RoadmapRepository();
     this.object_storage = new ObjectStorage();
     this.subject_controller = new SubjectController();
     this.rag_client = new RagClient();
   }
-
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
     const course_controller = new CourseController();
     await course_controller.read_by_id(create_roadmap_dto.course_id);
@@ -55,7 +55,7 @@ class RoadmapController {
       create_roadmap_dto.professor_prompt
     );
 
-    return new_roadmap_id;
+    return "new_roadmap_id";
   }
 
   public async read_by_id(id: Id): Promise<Roadmap> {

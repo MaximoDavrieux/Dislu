@@ -7,7 +7,7 @@ import {
 import {
   GenerateChatParams,
   GenerateContentParams,
-} from "./models/generate_params";
+} from "./models/generate_params.js";
 import { HTTPError } from "../modules/shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 
@@ -18,9 +18,9 @@ class GenerativeAI {
   constructor() {
     this.service = new GoogleGenAI({
       vertexai: true,
-      project: process.env.GOOGLE_CLOUD_PROJECT,
-      location: process.env.GOOGLE_CLOUD_LOCATION,
-      apiKey: process.env.GOOGLE_CLOUD_API_KEY,
+      project: process.env.GOOGLE_CLOUD_PROJECT!,
+      location: process.env.GOOGLE_CLOUD_LOCATION!,
+      apiKey: process.env.GOOGLE_CLOUD_API_KEY!,
     });
     this.project = process.env.GOOGLE_CLOUD_PROJECT!;
     this.location = process.env.GOOGLE_CLOUD_LOCATION!;
