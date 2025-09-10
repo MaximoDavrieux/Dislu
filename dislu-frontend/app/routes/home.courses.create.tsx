@@ -61,7 +61,7 @@ export default function Create() {
         <div>
           <label>
             Institucion:
-            <select id="institution" name="institution"
+            <select id="institution" name="institution_id"
               className="border p-1"
               required>
               {institutionsData.map((institution) => (
@@ -73,7 +73,7 @@ export default function Create() {
           </label>
         </div>
 
-
+        <input type="hidden" name="is_self_enrollment_allowed" value="false" />
         <div>
           <label>
             Self enrollment?:

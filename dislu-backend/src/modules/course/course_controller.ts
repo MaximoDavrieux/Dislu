@@ -22,9 +22,10 @@ class CourseController {
   }
 
   public async create(create_course_dto: CreateCourseDTO): Promise<Id> {
-    console.log(create_course_dto);
-    await new InstitutionController().read_by_id(create_course_dto.institution_id)
+    console.log("DTO" + create_course_dto);
 
+    console.log("Se crea el curso para institucion" + create_course_dto.institution_id);
+    const institution_id = await new InstitutionController().read_by_id(create_course_dto.institution_id)
 
     const created_course_id = await this.repository.create(create_course_dto);
 

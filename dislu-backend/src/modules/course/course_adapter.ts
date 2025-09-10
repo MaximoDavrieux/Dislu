@@ -15,11 +15,12 @@ router.post(
   "/create",
   async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
     try {
-      console.log(req.body);
+      console.log("Creando curso en back" + req.body.institution_id);
       const create_course_dto = req.body;
 
       const course_id: Id = await course_controller.create(create_course_dto);
 
+      console.log("Id creado" + course_id);
       res.status(StatusCodes.CREATED).json({ id: course_id });
     } catch (error: unknown) {
       return_http_error(res, error);

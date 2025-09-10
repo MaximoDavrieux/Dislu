@@ -1,7 +1,7 @@
 import { getApiUrl, protectedFetch } from "./commons.server";
 
 export async function createCourse(request: Request, body: string): Promise<Response> {
-	console.log("Creating course");
+	console.log("Creating course " + body);
 	const res = await protectedFetch(request, 'api/courses/create', "POST", body);
 	return res;
 }
