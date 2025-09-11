@@ -33,6 +33,7 @@ export const user_x_course_table = pgTable("user_x_course", {
   user_id: uuid("user_id").references(() => users_table.id),
   course_id: uuid("course_id").references(() => courses_table.id),
   role: role_enum(),
+  banned: boolean().default(false),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
