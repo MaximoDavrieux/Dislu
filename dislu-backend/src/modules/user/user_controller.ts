@@ -6,7 +6,8 @@ import CourseController from "../course/course_controller.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
-
+import { UserDataResponseDTO, UserDataRequestDTO } from "./models/user_data_dto.js";
+import { user_data_selector } from "../../persistence/drizzle_orm/selectors.js"
 class UserController {
   repository: UsersRepository;
 
@@ -51,6 +52,28 @@ class UserController {
       enroll_student_dto
     );
     return enrollment_id;
+  }
+
+  public async data(user_data_dto: UserDataRequestDTO): Promise<UserDataResponseDTO> {
+    console.log(user_data_dto);
+
+    const user = await this.repository.read_by_id(
+      user_data_dto.user_id, user_data_selector)
+    console.log(user);
+    if (!user) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+    return user;
+  }
+
+  //NOTE: Esto lo hago aca pero capaz es mejor hacerlo directo en el controller de course
+  public async getUserCourses(id: Id) {
+
+    const course_controller = new CourseController();
+
+    const courses = await course_controller.getCourses();
+    return courses;
+
   }
 }
 

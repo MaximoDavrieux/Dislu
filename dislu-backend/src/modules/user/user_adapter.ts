@@ -5,6 +5,7 @@ import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { return_http_error } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import { CreateUserDTO } from "./models/user.js";
+import { UserDataRequestDTO } from "./models/user_data_dto.js"
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { verifyJWT } from "../../utils/jwt-utils.js";
@@ -73,12 +74,46 @@ router.post(
   }
 );
 
-router.get('/session', (req, res) => {
+router.get('/session', async (req, res) => {
   console.log('Verificando sesion');
   //console.log(req);
   const userId = verifyJWT(req, res);
   if (!userId) return res.sendStatus(401);
   res.json({ userId });
 });
+
+//NOTE: Esto se reemplaza por el id que lo tiene que sacar del middleware
+router.get('/data', async (req, res: Response) => {
+  try {
+
+    //NOTE: Reeemplazar cuando este el middleware
+
+    const userId = verifyJWT(req, res);
+    const user_data_dto: UserDataRequestDTO = { user_id: userId };
+    const user_data = await controller.data(user_data_dto);
+    res.status(StatusCodes.ACCEPTED).json(user_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+
+
+router.get("/courses",
+  //NOTE: Si le especifico el tipo a req tira error???
+  async (req, res: Response) => {
+    try {
+      //NOTE: Esto se reemplaza con el middleware
+      const userId: Id = verifyJWT(req, res);
+      const courses_data = await controller.getUserCourses(userId);
+      res.status(StatusCodes.OK).json(courses_data);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+
+
 
 export default router;

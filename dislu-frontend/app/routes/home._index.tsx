@@ -7,6 +7,8 @@ import data from "app/dashboard/data.json";
 import { LoaderFunctionArgs } from "@remix-run/node";
 import type { CardData, SectionCardsProps } from "app/components/section-cards"
 import { useLoaderData } from "@remix-run/react";
+import { Course } from "~/utils/types.server"
+import { fetchUserCourses } from "~/utils/course.server"
 //TODO: Aca ponemos los ultimos cursos a los que se accedio
 //En futuras versiones ponemos algunas metricas 
 export default function Index() {
@@ -20,38 +22,18 @@ export default function Index() {
   )
 }
 
-export async function loader(args: LoaderFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   //NOTE: Aca hay que llamar a una funcion que traiga los cursos a los que esta inscripto
-  const exampleCourse: Course[] =
-    [
-      {
-        id: "8d7d30a4-2341-4b9f-bc93-97208f47e9f2",
-        title: "Introduction to Artificial Intelligence",
-        description: "Este es un cursito de inteligencia artificial",
-        institution_name: "UTN"
-      },
-      {
-        id: "8d7d30a4-2341-4b9f-bc93-97208f47e9f2",
-        title: "Introduction to tu maimi",
-        description: "Este es un cursito de tu mama",
-        institution_name: "UTN"
-      },
-    ];
-  const cardsData = convertCourseToCard(exampleCourse);
+  const courses: Course[] = await (await fetchUserCourses(request)).json();
 
+  const cardsData = convertCourseToCard(courses);
   return { cardsData };
 }
 
-export type Course = {
-  id: string,
-  title: string,
-  description: string,
-  institution_name: string
-}
 
 function convertCourseToCard(courses: Course[]) {
   const cards: CardData[] = courses.map((item) => ({
-    title: item.title,
+    title: item.name,
     description: item.description,
     value: "",
     footerTitle: item.institution_name,

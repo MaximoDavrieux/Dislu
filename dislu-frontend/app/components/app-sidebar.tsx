@@ -1,4 +1,5 @@
 import * as React from "react"
+import { UserData } from "~/routes/home"
 import {
     ArrowUpCircleIcon,
     BarChartIcon,
@@ -132,8 +133,10 @@ const data = {
         },
     ],*/
 }
-
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+    userData: UserData;
+}
+export function AppSidebar({ userData, ...props }: AppSidebarProps) {
     return (
         <Sidebar collapsible="offcanvas" {...props}>
             <SidebarHeader>
@@ -160,7 +163,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <NavSecondary items={data.navSecondary} className="mt-auto"/>*/}
             </SidebarContent>
             <SidebarFooter>
-                <NavUser user={data.user} />
+                <NavUser user={userData} />
             </SidebarFooter>
         </Sidebar>
     )

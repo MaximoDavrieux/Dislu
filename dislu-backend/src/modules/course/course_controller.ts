@@ -22,8 +22,10 @@ class CourseController {
   }
 
   public async create(create_course_dto: CreateCourseDTO): Promise<Id> {
-    await new InstitutionController().read_by_id(create_course_dto.institution_id)
+    console.log("DTO" + create_course_dto);
 
+    console.log("Se crea el curso para institucion" + create_course_dto.institution_id);
+    const institution_id = await new InstitutionController().read_by_id(create_course_dto.institution_id)
 
     const created_course_id = await this.repository.create(create_course_dto);
 
@@ -86,6 +88,16 @@ class CourseController {
 
     return new_user_x_course_id;
   }
+
+  public async getCourses() {
+    const courses = await this.repository.read_all();
+    console.log(courses);
+    if (!courses) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "There isnt any courses");
+    }
+    return courses;
+  }
+
 }
 
 export default CourseController;

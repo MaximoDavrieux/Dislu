@@ -6,16 +6,31 @@ import {CardContent, CardDescription, CardHeader, CardTitle} from "~/components/
 import {Label} from "~/components/ui/label";
 import {Input} from "~/components/ui/input";
 import {Button} from "~/components/ui/button";
+import { InstitutionData } from "~/utils/types.server";
+import { fetchInstitutions } from "~/utils/institution.server";
 import {Checkbox} from "~/components/ui/checkbox"
+export async function loader({ request }: LoaderFunctionArgs) {
+  const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
+  console.log(institutionsData);
+  return { institutionsData }
+}
 
-export async function loader() {
-    //TODO: fetch de los datos que se necesitan (Como la instituciones)
 
-    return {}
+
+export async function action({ request }: ActionFunctionArgs) {
+  const courseData = Object.fromEntries(await request.formData());
+
+  console.log(JSON.stringify(courseData));
+  const response = await createCourse(request, JSON.stringify(courseData));
+  if (!response.ok) return new Response("You are not autorized to create a course", { status: 401 });
+
+  return JSON.stringify({ message: "Curso creado con éxito" });
+
 }
 
 export default function Create() {
-    const data = useActionData<typeof action>();
+  const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
+  const data = useActionData<typeof action>();
 
     useEffect(() => {
         if (data?.message) {
@@ -59,14 +74,18 @@ export default function Create() {
                                 />
 
                             </div>
-                            <div className="grid gap-2"><Label htmlFor="institution_id">Institución:</Label>
-                                <Input
-                                    name="institution_id"
-                                    type="text"
-                                    className="border p-1 rounded"
-                                    placeholder="UTN"
-                                    required
-                                />
+                            <div className="grid gap-2">
+			    <Label htmlFor="institution_id">
+			    Institución:</Label>
+                                 <select id="institution" name="institution_id"
+              className="border p-1"
+              required>
+              {institutionsData.map((institution) => (
+                <option key={institution.id} value={institution.id}>
+                  {institution.name}
+                </option>
+              ))}
+            </select>
 
                             </div>
                             <div className="flex items-start gap-3">
@@ -100,15 +119,3 @@ export default function Create() {
     )
 }
 
-
-export async function action({request}: ActionFunctionArgs) {
-    const courseData = Object.fromEntries(await request.formData());
-
-    console.log(JSON.stringify(courseData));
-    const response = await createCourse(request, JSON.stringify(courseData));
-    if (!response.ok) return new Response("You are not autorized to create a course", {status: 401});
-
-    return JSON.stringify({message: "Curso creado con éxito"});
-
-
-}
