@@ -1,42 +1,70 @@
-import {ActionFunctionArgs} from "@remix-run/node";
-import {Form, useActionData} from "@remix-run/react";
-import {useEffect} from "react";
+import {ActionFunctionArgs, LoaderFunctionArgs} from "@remix-run/node";
+import {Form, useActionData, useLoaderData} from "@remix-run/react";
+import { useRouteError, isRouteErrorResponse } from "@remix-run/react";
+import {useState, useEffect} from "react";
 import {createCourse} from "~/utils/course.server";
 import {CardContent, CardDescription, CardHeader, CardTitle} from "~/components/ui/card";
 import {Label} from "~/components/ui/label";
 import {Input} from "~/components/ui/input";
 import {Button} from "~/components/ui/button";
-import { InstitutionData } from "~/utils/types.server";
-import { fetchInstitutions } from "~/utils/institution.server";
+import {InstitutionData} from "~/utils/types.server";
+import {fetchInstitutions} from "~/utils/institution.server";
 import {Checkbox} from "~/components/ui/checkbox"
-export async function loader({ request }: LoaderFunctionArgs) {
-  const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
-  console.log(institutionsData);
-  return { institutionsData }
-}
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    SelectGroup,
+    SelectLabel
+} from "~/components/ui/select";
 
+
+export async function loader({request}: LoaderFunctionArgs) {
+    const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
+    console.log(institutionsData);
+    return {institutionsData}
+}
 
 
 export async function action({ request }: ActionFunctionArgs) {
-  const courseData = Object.fromEntries(await request.formData());
+    const courseData = Object.fromEntries(await request.formData());
+    const response = await createCourse(request, JSON.stringify(courseData));
 
-  console.log(JSON.stringify(courseData));
-  const response = await createCourse(request, JSON.stringify(courseData));
-  if (!response.ok) return new Response("You are not autorized to create a course", { status: 401 });
+    if (!response.ok) {
+        throw new Response("No estás autorizado para crear un curso", { status: 401 });
+    }
+    return Response.json({ message: "Curso creado con éxito" });
+}
 
-  return JSON.stringify({ message: "Curso creado con éxito" });
+export function ErrorBoundary() {
+    const error = useRouteError();
 
+    if (isRouteErrorResponse(error)) {
+        return (
+            <div style={{ color: "red" }}>
+                Error {error.status}: {error.data || error.statusText}
+            </div>
+        );
+    }
+
+    return <div style={{ color: "red" }}>Ocurrió un error inesperado</div>;
 }
 
 export default function Create() {
-  const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
-  const data = useActionData<typeof action>();
+    const {institutionsData} = useLoaderData<{ institutionsData: InstitutionData[] }>();
+    const data = useActionData<typeof action>();
+
+    // Estado para el select de institución
+    const [institution, setInstitution] = useState("");
 
     useEffect(() => {
         if (data?.message) {
-            alert(data.message);
+            alert(data.message); // opcional: feedback inmediato
         }
     }, [data]);
+
     return (
         <div className="flex min-h-svh w-full  p-6 md:p-10">
             <div className="w-full max-w-sm">
@@ -64,7 +92,8 @@ export default function Create() {
                                 />
 
                             </div>
-                            <div className="grid gap-2"><Label htmlFor="name">Clave: </Label>
+                            <div className="grid gap-2">
+                                <Label htmlFor="name">Clave: </Label>
                                 <Input
                                     name="matriculation_key"
                                     type="text"
@@ -75,18 +104,26 @@ export default function Create() {
 
                             </div>
                             <div className="grid gap-2">
-			    <Label htmlFor="institution_id">
-			    Institución:</Label>
-                                 <select id="institution" name="institution_id"
-              className="border p-1"
-              required>
-              {institutionsData.map((institution) => (
-                <option key={institution.id} value={institution.id}>
-                  {institution.name}
-                </option>
-              ))}
-            </select>
-
+                                <Label htmlFor="institution_id">
+                                    Institución:</Label>
+                                <Select value={institution} onValueChange={setInstitution} required>
+                                    <SelectTrigger id="institution" name="institution_id"
+                                                   className="border p-1 rounded">
+                                        <SelectValue placeholder="Seleccionar institución"/>
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white dark:bg-gray-900 border rounded shadow-md">
+                                        <SelectGroup>
+                                            <SelectLabel>Institutos</SelectLabel>
+                                            {institutionsData.map((inst) => (
+                                                <SelectItem key={inst.id} value={inst.id}>
+                                                    {inst.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                                {/* este input es lo que viaja al backend */}
+                                <input type="hidden" name="institution_id" value={institution}/>
                             </div>
                             <div className="flex items-start gap-3">
                                 <Checkbox
@@ -103,10 +140,9 @@ export default function Create() {
                                 <Button type="submit" variant="outline"
                                         className="bg-blue-500 text-white px-3 py-1 rounded">
                                     Crear
-                                    {data?.error && (
-                                        <div style={{color: "red", marginBottom: "1rem"}}>
-                                            {data.error}
-                                        </div>
+                                    {/* Mensaje de éxito */}
+                                    {data?.message && (
+                                        <div className="text-green-600">{data.message}</div>
                                     )}
                                 </Button>
                             </div>
