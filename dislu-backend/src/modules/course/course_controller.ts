@@ -98,6 +98,20 @@ class CourseController {
     return courses;
   }
 
+    public async search(query: string): Promise<Course[]> {
+        // Pedimos al repositorio que haga la búsqueda
+        const courses = await this.repository.search(query);
+        console.log(courses);
+        if (!courses || courses.length === 0) {
+            // Si no hay coincidencias devolvemos array vacío
+            return [];
+        }
+
+        return courses;
+    }
+
 }
+
+
 
 export default CourseController;

@@ -1,7 +1,8 @@
 import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
 import { PgTable, PgTableWithColumns } from "drizzle-orm/pg-core";
 import { Attributes, Id } from "./utils/types.js";
-import { eq, InferInsertModel, InferSelectModel, SQL, SQLWrapper } from "drizzle-orm";
+import { eq, InferInsertModel, InferSelectModel, SQL, ilike, or, SQLWrapper } from "drizzle-orm";
+
 import { users_table } from "../../persistence/drizzle_orm/schema.js";
 
 abstract class Repository<T extends PgTable> {
@@ -80,6 +81,41 @@ abstract class Repository<T extends PgTable> {
     console.log(id);
     return this.read_by_one(eq(this.table.id, id), selector)
   }
+
+    async search(
+        query: string,
+        fields: (keyof T["_"]["columns"])[]
+    ): Promise<InferSelectModel<T>[] | undefined> {
+        if (!query || fields.length === 0) {
+            // si no hay query, devolvemos todo
+            return this.read_all();
+        }
+
+        try {
+            // lista de condiciones con ILIKE
+            const conditions: SQL[] = fields.map(
+                (field) => ilike(this.table[field as string], `%${query}%`)
+            );
+
+            const results = (await this.db
+                .select()
+                .from(this.table)
+                .where(or(...conditions))) as InferSelectModel<T>[];
+
+            return results;
+        } catch (error: unknown) {
+            console.error(
+                "Failed to search in table:",
+                this.table,
+                "with query:",
+                query,
+                "on fields:",
+                fields
+            );
+            return undefined;
+        }
+    }
+
   async update() { }
   async delete() { }
 }
