@@ -9,7 +9,7 @@ import {
   varchar,
   text,
   uuid,
-  numeric,
+  numeric, PgTableWithColumns,
 } from "drizzle-orm/pg-core";
 
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
@@ -53,6 +53,7 @@ export const courses_table = pgTable("courses", {
 export const institution_table = pgTable("institution", {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 100 }).notNull(),
+  domain: varchar({ length: 100 }),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -178,6 +179,14 @@ export const model_table = pgTable("model", {
   topP: numeric<"number">({ precision: 3, scale: 2 }),
   stopSequences: text(),
   enabled: boolean().default(true),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const institution_allowed_email_table : PgTableWithColumns<any> = pgTable("institution_allowed_email", {
+  id: uuid().primaryKey().defaultRandom(),
+  institution_id: uuid().references(() => institution_table.id).notNull(),
+  allowed_email: varchar({ length: 100 }).notNull(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
