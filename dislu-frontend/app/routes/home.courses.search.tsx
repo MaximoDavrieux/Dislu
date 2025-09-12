@@ -73,6 +73,7 @@ export default function SearchCourse() {
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const url = new URL(request.url);
+    console.log("Esto es un search" + url);
     const query = url.searchParams.get("q")?.toLowerCase() ?? "";
 
     const exampleCourses = [
@@ -94,5 +95,5 @@ export async function loader({ request }: LoaderFunctionArgs) {
         c.name.toLowerCase().includes(query)
     );
 
-    return json({ courses: filtered });
+    return JSON.stringify({ courses: filtered });
 }
