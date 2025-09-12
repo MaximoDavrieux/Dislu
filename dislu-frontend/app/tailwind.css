@@ -23,7 +23,7 @@
     }
 }
 
-/* 👇 Base light/dark usando la clase .dark en <html> */
+/* Base light/dark */
 @layer base {
     html,
     body {
@@ -33,6 +33,11 @@
     html.dark,
     body.dark {
         @apply bg-background-dark text-text-dark;
+    }
+
+    /* 🔹 Evita que los toasts desplacen el layout */
+    body {
+        padding-right: 0 !important;
     }
 }
 

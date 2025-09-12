@@ -1,6 +1,6 @@
 import {ActionFunctionArgs, LoaderFunctionArgs} from "@remix-run/node";
 import {Form, useActionData, useLoaderData} from "@remix-run/react";
-import { useRouteError, isRouteErrorResponse } from "@remix-run/react";
+import {useRouteError, isRouteErrorResponse} from "@remix-run/react";
 import {useState, useEffect} from "react";
 import {createCourse} from "~/utils/course.server";
 import {CardContent, CardDescription, CardHeader, CardTitle} from "~/components/ui/card";
@@ -19,7 +19,8 @@ import {
     SelectGroup,
     SelectLabel
 } from "~/components/ui/select";
-
+import { Toaster, toast } from "sonner";
+import { json } from "@remix-run/node";
 
 export async function loader({request}: LoaderFunctionArgs) {
     const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
@@ -27,15 +28,20 @@ export async function loader({request}: LoaderFunctionArgs) {
     return {institutionsData}
 }
 
-
 export async function action({ request }: ActionFunctionArgs) {
     const courseData = Object.fromEntries(await request.formData());
     const response = await createCourse(request, JSON.stringify(courseData));
+    console.log("response status:", response.status);
 
-    if (!response.ok) {
-        throw new Response("No estás autorizado para crear un curso", { status: 401 });
+    if (response.status === 401) {
+        throw json({ error: "No estás autorizado para crear un curso" }, { status: 401 });
     }
-    return Response.json({ message: "Curso creado con éxito" });
+
+    if (response.status === 200 || response.status === 201) {
+        return json({ message: "Curso creado con éxito" }, { status: 201 });
+    }
+
+    throw json({ error: "Error al crear el curso" }, { status: response.status });
 }
 
 export function ErrorBoundary() {
@@ -43,13 +49,13 @@ export function ErrorBoundary() {
 
     if (isRouteErrorResponse(error)) {
         return (
-            <div style={{ color: "red" }}>
+            <div style={{color: "red"}}>
                 Error {error.status}: {error.data || error.statusText}
             </div>
         );
     }
 
-    return <div style={{ color: "red" }}>Ocurrió un error inesperado</div>;
+    return <div style={{color: "red"}}>Ocurrió un error inesperado</div>;
 }
 
 export default function Create() {
@@ -59,14 +65,15 @@ export default function Create() {
     // Estado para el select de institución
     const [institution, setInstitution] = useState("");
 
+
     useEffect(() => {
-        if (data?.message) {
-            alert(data.message); // opcional: feedback inmediato
-        }
+        if (data?.message) toast.success(data.message);
+        if (data?.error) toast.error(data.error);
     }, [data]);
 
     return (
         <div className="flex min-h-svh w-full  p-6 md:p-10">
+
             <div className="w-full max-w-sm">
 
                 <CardHeader>
@@ -140,13 +147,8 @@ export default function Create() {
                                 <Button type="submit" variant="outline"
                                         className="bg-blue-500 text-white px-3 py-1 rounded">
                                     Crear
-                                    {/* Mensaje de éxito */}
-                                    {data?.message && (
-                                        <div className="text-green-600">{data.message}</div>
-                                    )}
                                 </Button>
                             </div>
-
                         </div>
                     </Form>
                 </CardContent>
