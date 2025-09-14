@@ -25,13 +25,15 @@ export default function Index() {
 export async function loader({ request }: LoaderFunctionArgs) {
   //NOTE: Aca hay que llamar a una funcion que traiga los cursos a los que esta inscripto
   const courses: Course[] = await (await fetchUserCourses(request)).json();
-
+  console.log(courses);
   const cardsData = convertCourseToCard(courses);
   return { cardsData };
 }
 
 
 function convertCourseToCard(courses: Course[]) {
+  //TODO: Agregar la descripcion del curso. 
+  //Hace falta la institucion?
   const cards: CardData[] = courses.map((item) => ({
     title: item.name,
     description: item.description,

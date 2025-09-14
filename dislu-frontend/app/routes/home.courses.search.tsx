@@ -6,6 +6,7 @@ import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { fetchUserCourses } from "~/utils/course.server";
 import { Course } from "~/utils/types.server";
+import { Label } from "~/components/ui/label";
 
 //NOTE: Esto se puede hacer con redis mejor
 let coursesCache: Course[] | null = null;
@@ -25,11 +26,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
     return { courses: filtered };
 }
+
+//NOTE: Me quedo horrible pero bueno si quieren cambienlo un toque
 export default function SearchCourse() {
     const fetcher = useFetcher<{ courses: any[] }>();
     const [searchTerm, setSearchTerm] = useState("");
+    const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
 
-    // 🔎 Busca automáticamente mientras escribís
     useEffect(() => {
         if (searchTerm.trim() === "") return;
 
@@ -41,50 +44,66 @@ export default function SearchCourse() {
     }, [searchTerm]);
 
     return (
-        <div className="flex min-h-svh w-full p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <CardHeader>
-                    <CardTitle className="text-2xl">Buscador de cursos</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    {/* Podés dejar el Form si querés búsqueda manual con botón */}
-                    <div className="flex flex-col gap-6">
-                        <div className="grid gap-2">
-                            <Input
-                                type="text"
-                                className="border p-1 rounded"
-                                placeholder="Descripción o ID de curso..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
+        <div className="@container/main flex flex-1 flex-col gap-2">
 
-                            {fetcher.data?.courses && (
-                                <ul className="mt-2 space-y-1">
-                                    {fetcher.data.courses.length > 0 ? (
-                                        fetcher.data.courses.map((c) => (
-                                            <li key={c.id} className="p-1 border rounded">
-                                                {c.name}
-                                            </li>
-                                        ))
-                                    ) : (
-                                        <li className="text-gray-500">No se encontraron cursos</li>
-                                    )}
-                                </ul>
-                            )}
+            <CardHeader>
+                <CardTitle className="text-2xl">Buscador de cursos</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="flex flex-col gap-6">
+                    <div className="grid gap-2">
+                        <Input
+                            type="text"
+                            className="border p-1 rounded"
+                            placeholder="Descripción o ID de curso..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
 
-                            <div className="grid gap-6">
-                                <Button
-                                    type="submit"
-                                    variant="outline"
-                                    className="p-2 bg-blue-500 text-white rounded"
-                                >
-                                    Buscar
-                                </Button>
-                            </div>
-                        </div>
+                        {fetcher.data?.courses && (
+                            <ul className="mt-2 space-y-1">
+                                {fetcher.data.courses.length > 0 ? (
+                                    fetcher.data.courses.map((c) => (
+                                        <li key={c.id}
+                                            className=" border rounded bg-gray-800 
+                                            hover:bg-white hover:text-black hover:shadow-md 
+                                            transition duration-200 cursor-pointer "
+                                            onClick={() => setSelectedCourseId(c.id)}
+                                        >
+                                            {c.name}
+                                            {selectedCourseId === c.id && (
+                                                <Form method="post">
+
+                                                    <hr></hr>
+                                                    <div className="grid grid-cols-2 p-1 ">
+                                                        <div className="flex flex-col gap-2 mx-4">
+                                                            <Label htmlFor="clave">Clave</Label>
+                                                            <Input
+                                                                name="clave"
+                                                                type="password"
+                                                                className="border p-1 rounded w-auto "
+                                                                required
+                                                            />
+
+                                                        </div>
+                                                        <div className="flex flex-col mt-auto mx-4 ">
+                                                            <Button type="submit" className="ml-auto"> Matricularse </Button>
+                                                        </div>
+
+                                                    </div>
+                                                </Form>
+                                            )}
+                                        </li>
+                                    ))
+                                ) : (
+                                    <li className="text-gray-500">No se encontraron cursos</li>
+                                )}
+                            </ul>
+                        )}
+
                     </div>
-                </CardContent>
-            </div>
+                </div>
+            </CardContent>
         </div>
     );
 }
