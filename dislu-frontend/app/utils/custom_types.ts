@@ -3,6 +3,7 @@ export type MessagesMap = Partial<Record<number, string>>;
 export const defaultMessages: MessagesMap = {
 	200: "Ok",
 	201: "Created",
+	202: "Authorized",
 	400: "Bad Request",
 	401: "Unauthorized",
 	403: "Forbidden",

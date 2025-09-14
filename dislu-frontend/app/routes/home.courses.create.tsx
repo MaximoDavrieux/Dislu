@@ -19,33 +19,23 @@ import {
     SelectGroup,
     SelectLabel
 } from "~/components/ui/select";
-import { Toaster, toast } from "sonner";
-import { json } from "@remix-run/node";
+import { refreshCourses } from "./home.courses.search";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
     console.log(institutionsData);
     return { institutionsData }
 }
-//TODO: La idea seria tirar los check del reponse en el back. Ahi ya estan los mensajes, lo que 
+
 export async function action({ request }: ActionFunctionArgs) {
     const courseData = Object.fromEntries(await request.formData());
     const response = await createCourse(request, JSON.stringify(courseData));
     console.log("response status:", response.status);
-
+    refreshCourses();
     return await response.json()
-
-    if (response.status === 401) {
-        throw new Response(JSON.stringify({ error: "No estás autorizado para crear un curso" }), { status: 401 });
-    }
-
-    if (response.status === 200 || response.status === 201) {
-        return new Response(JSON.stringify({ message: "Curso creado con éxito" }), { status: 201 });
-    }
-    console.log(response);
 }
 
-export function ErrorBoundary() {
+/*export function ErrorBoundary() {
     const error = useRouteError();
 
     if (isRouteErrorResponse(error)) {
@@ -57,7 +47,7 @@ export function ErrorBoundary() {
     }
 
     return <div style={{ color: "red" }}>Ocurrió un error inesperado</div>;
-}
+}*/
 
 export default function Create() {
     const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
@@ -153,6 +143,7 @@ export default function Create() {
                                 {data?.error ? (
                                     <div style={{ color: "red", marginBottom: "1rem" }}>
                                         {data.error}
+
                                     </div>
                                 ) : data?.message ? (
                                     <div style={{ color: "green", marginBottom: "1rem" }}>

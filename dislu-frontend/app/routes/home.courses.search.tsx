@@ -1,4 +1,4 @@
-import { LoaderFunctionArgs, json } from "@remix-run/node";
+import { LoaderFunctionArgs } from "@remix-run/node";
 import { useEffect, useState } from "react";
 import { Form, useFetcher, useLocation } from "@remix-run/react";
 import { CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -7,9 +7,16 @@ import { Button } from "~/components/ui/button";
 import { fetchUserCourses } from "~/utils/course.server";
 import { Course } from "~/utils/types.server";
 import { Label } from "~/components/ui/label";
+import { ActionFunctionArgs } from "@remix-run/node";
+import { useActionData } from "@remix-run/react";
+import { enrollOnCourse } from "~/utils/user.server";
 
 //NOTE: Esto se puede hacer con redis mejor
-let coursesCache: Course[] | null = null;
+export let coursesCache: Course[] | null = null;
+
+export async function refreshCourses() {
+    coursesCache = null;
+}
 
 export async function loader({ request }: LoaderFunctionArgs) {
     if (!coursesCache) {
@@ -27,6 +34,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return { courses: filtered };
 }
 
+
+export async function action({ request }: ActionFunctionArgs) {
+    const enrollData = Object.fromEntries(await request.formData());
+    const response = await enrollOnCourse(request, JSON.stringify(enrollData));
+    console.log("Response status " + response.status)
+    return response.json();
+}
+
+
 //NOTE: Me quedo horrible pero bueno si quieren cambienlo un toque
 export default function SearchCourse() {
     const fetcher = useFetcher<{ courses: any[] }>();
@@ -43,9 +59,20 @@ export default function SearchCourse() {
         return () => clearTimeout(timeout);
     }, [searchTerm]);
 
+    const data = useActionData<typeof action>();
+
+    useEffect(() => {
+        console.log("Enroll response " + data);
+        if (!data) return;
+
+        const msg = data?.message ?? data?.error;
+        console.log(msg);
+        if (msg) alert(msg);
+    }
+        , [data]);
+
     return (
         <div className="@container/main flex flex-1 flex-col gap-2">
-
             <CardHeader>
                 <CardTitle className="text-2xl">Buscador de cursos</CardTitle>
             </CardHeader>
@@ -73,13 +100,14 @@ export default function SearchCourse() {
                                             {c.name}
                                             {selectedCourseId === c.id && (
                                                 <Form method="post">
-
+                                                    <input type="hidden" name="course_id" value={c.id} />
+                                                    <input type="hidden" name="user_id" value={c.id} />
                                                     <hr></hr>
                                                     <div className="grid grid-cols-2 p-1 ">
                                                         <div className="flex flex-col gap-2 mx-4">
-                                                            <Label htmlFor="clave">Clave</Label>
+                                                            <Label htmlFor="matriculation_key">Clave</Label>
                                                             <Input
-                                                                name="clave"
+                                                                name="matriculation_key"
                                                                 type="password"
                                                                 className="border p-1 rounded w-auto "
                                                                 required
