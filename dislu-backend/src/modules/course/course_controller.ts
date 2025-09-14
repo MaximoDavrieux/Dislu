@@ -1,4 +1,4 @@
-import {HTTPError} from "../shared/error/http_error.js";
+import { HTTPError } from "../shared/error/http_error.js";
 import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
 import {
     CreateUserXCourseDTO,
@@ -7,12 +7,12 @@ import {
 import UserXCourseRepository from "../user_x_course/user_x_course_repository.js";
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
-import {Id} from "../shared/utils/types.js";
-import {Course, CreateCourseDTO} from "./models/course.js";
+import { Id } from "../shared/utils/types.js";
+import { Course, CreateCourseDTO } from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
-import {validate_matriculation_key} from "./utils.js";
+import { validate_matriculation_key } from "./utils.js";
 
-import {StatusCodes, ReasonPhrases} from "http-status-codes";
+import { StatusCodes, ReasonPhrases } from "http-status-codes";
 
 class CourseController {
     repository: CourseRepository;
@@ -91,12 +91,21 @@ class CourseController {
 
     public async getCourses() {
         const courses = await this.repository.read_all();
-        console.log(courses);
         if (!courses) {
             throw new HTTPError(StatusCodes.NOT_FOUND, "There isnt any courses");
         }
         return courses;
     }
+    //NOTE: Aca habria que fetchear los  
+    public async getCourseData(id: Id) {
+        const course = await this.repository.read_by_id(id);
+        if (!course) {
+            throw new HTTPError(StatusCodes.NOT_FOUND, "Course don't found");
+        }
+        return course;
+    }
+
+
 
     public async search(query: string): Promise<Course[]> {
         // Pedimos al repositorio que haga la búsqueda

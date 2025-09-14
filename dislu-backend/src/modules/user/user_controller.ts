@@ -41,8 +41,9 @@ class UserController {
     const course_controller = new CourseController();
 
     const student = await this.repository.read_by_id(
-      enroll_student_dto.user_id
+      enroll_student_dto.user_id, user_data_selector
     );
+    console.log("Id en enroll  " + student?.id);
 
     if (!student) {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
@@ -58,7 +59,7 @@ class UserController {
     console.log(user_data_dto);
 
     const user = await this.repository.read_by_id(
-      user_data_dto.user_id, user_data_selector)
+      user_data_dto.user_id)
     console.log(user);
     if (!user) {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
@@ -70,7 +71,6 @@ class UserController {
   public async getUserCourses(id: Id) {
 
     const course_controller = new CourseController();
-
     const courses = await course_controller.getCourses();
     return courses;
 

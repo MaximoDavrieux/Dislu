@@ -7,6 +7,7 @@ import { useLoaderData } from "@remix-run/react";
 import { unstable_parseMultipartFormData, type UploadHandler } from "@remix-run/node";
 import { CardData } from "~/components/section-cards";
 import { SectionCards } from "~/components/section-cards";
+import { fetchCourseData } from "~/utils/course.server";
 
 
 export default function Course() {
@@ -23,7 +24,6 @@ export default function Course() {
       </Form>
       <hr></hr>
 
-      <SectionCards cards={cardsData} />
       <Link to='./exam'> Realizar examen </Link>
     </div>
   )
@@ -57,28 +57,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
   return null
 }
 
-export async function loader(args: LoaderFunctionArgs) {
-  //TODO: Traer la info del curso 
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  //TODO: Traer la info del curso
 
   //const { userId } = await parentLoader(args);
-  console.log(args);
-  const courseData: CourseData =
-  {
-    id: "8d7d30a4-2341-4b9f-bc93-97208f47e9f2",
-    name: "Introduction to Artificial Intelligence",
-    description: "Este es un cursito de inteligencia artificial",
-    institution_name: "UTN",
-    sections: [{
-      id: "13",
-      title: "Tu mami",
-      description: "Esta seccion es de tu mama",
-      file_name: "Pdf de tu mami"
-    }]
-
-  };
-
-  const cardsData = convertSectionToCard(courseData.sections);
-  return { courseData, cardsData };
+  const courseData: CourseData = await (await fetchCourseData(request, params.courseId)).json();
+  //const cardsData = convertSectionToCard(courseData.sections);
+  return { courseData };
 
 }
 

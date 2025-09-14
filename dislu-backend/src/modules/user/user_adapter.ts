@@ -59,11 +59,23 @@ router.post("/login", async (req: Request, res: Response) => {
   }
 });
 
+//NOTE: Esto lo cambio ciro.
+//El user id lo tiene que pasar el middleware
+//No lo pongo en las cookies porque no deberia ir ahi
+//Si el profesor te puede matricular en un curso deberian deberian ser dos request distintas
+//O tener algo para diferenciarlo
 router.post(
   "/enroll",
-  async (req: TypedRequestBody<EnrollStudentDTO>, res: Response) => {
+  async (req: Request, res: Response) => {
     try {
-      const enroll_student_dto = req.body;
+
+
+      const userId = verifyJWT(req, res);
+
+      if (!userId) return res.sendStatus(401);
+      req.body.user_id = userId;
+      const enroll_student_dto: EnrollStudentDTO = req.body;
+      console.log("Body request enroll" + req.body)
 
       const enrollment_id: Id = await controller.enroll(enroll_student_dto);
 
@@ -89,6 +101,7 @@ router.get('/data', async (req, res: Response) => {
     //NOTE: Reeemplazar cuando este el middleware
 
     const userId = verifyJWT(req, res);
+    if (!userId) return res.sendStatus(401);
     const user_data_dto: UserDataRequestDTO = { user_id: userId };
     const user_data = await controller.data(user_data_dto);
     res.status(StatusCodes.ACCEPTED).json(user_data);
@@ -101,7 +114,7 @@ router.get('/data', async (req, res: Response) => {
 
 router.get("/courses",
   //NOTE: Si le especifico el tipo a req tira error???
-  async (req, res: Response) => {
+  async (req: Request, res: Response) => {
     try {
       //NOTE: Esto se reemplaza con el middleware
       const userId: Id = verifyJWT(req, res);

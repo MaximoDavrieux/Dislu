@@ -1,5 +1,5 @@
 import { defaultMessages } from "./custom_types";
-import type { ErrorMessagesMap } from "./custom_types";
+import type { MessagesMap } from "./custom_types";
 export function getApiUrl() {
 	if (!process.env.API_URL) throw new Error("Missing API_URL in env vars");
 	else return process.env.API_URL
@@ -46,7 +46,12 @@ export async function getSession(request: Request) {
 	return checkedRes;
 }
 
-export async function checkErrorOnFetch(response: Response, customMessages: ErrorMessagesMap = {}) {
+export async function checkErrorOnFetch(response: Response, customMessages: MessagesMap = {}) {
+	const message =
+		customMessages[response.status] ||
+		defaultMessages[response.status] ||
+		`Unexpected error (status ${response.status})`;
+
 	if (!response.ok) {
 
 		let errorDetail = "";
@@ -59,13 +64,16 @@ export async function checkErrorOnFetch(response: Response, customMessages: Erro
 			console.log(response + " Doesn't have a body");
 		}
 
-		const message =
-			customMessages[response.status] ||
-			defaultMessages[response.status] ||
-			`Unexpected error (status ${response.status})`;
-
 		return new Response(JSON.stringify({ error: message + errorDetail }),
 			{ status: response.status, });
+	} else {
+		const data = await response.json();
+		const withMessage = {
+			...data,
+			message: message,
+		};
+		return new Response(JSON.stringify(withMessage), { status: response.status });
+
 	}
-	return response
+
 }
