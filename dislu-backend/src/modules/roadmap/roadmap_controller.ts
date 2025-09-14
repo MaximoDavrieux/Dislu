@@ -31,8 +31,8 @@ class RoadmapController {
     );
 
     if (existing_roadmap) {
-      existing_roadmap.enabled = false;
-      await this.repository.update(existing_roadmap);
+      console.log("deleting roadmap");
+      await this.delete_existing_roadmap(existing_roadmap);
     }
 
     const new_roadmap_id = await this.repository.create(create_roadmap_dto);
@@ -65,6 +65,12 @@ class RoadmapController {
     }
 
     return roadmap;
+  }
+
+  public async delete_existing_roadmap(
+    existing_roadmap: Roadmap
+  ): Promise<boolean> {
+    return true;
   }
 
   public async upload_study_material(

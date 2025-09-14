@@ -28,6 +28,15 @@ class UserController {
     return created_user_id;
   }
 
+  public async read_by_id(id: Id): Promise<User> {
+    const user = await this.repository.read_by_id(id);
+    if (!user) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid User id");
+    }
+
+    return user;
+  }
+
   public async login(email: string, password: string): Promise<Id> {
     const user = await this.repository.login(email, password);
 

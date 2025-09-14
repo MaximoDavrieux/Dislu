@@ -20,7 +20,6 @@ class GenerativeAI {
       vertexai: true,
       project: process.env.GOOGLE_CLOUD_PROJECT!,
       location: process.env.GOOGLE_CLOUD_LOCATION!,
-      apiKey: process.env.GOOGLE_CLOUD_API_KEY!,
     });
     this.project = process.env.GOOGLE_CLOUD_PROJECT!;
     this.location = process.env.GOOGLE_CLOUD_LOCATION!;

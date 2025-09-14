@@ -8,9 +8,12 @@ import { StatusCodes } from "http-status-codes";
 import multer from "multer";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { UploadStudyMaterial } from "./models/upload_study_material.js";
+import UserXCourseController from "../user_x_course/user_x_course_controller.js";
+import Role from "../user_x_course/models/role.js";
 
 const router = Router();
 const roadmap_controller = new RoadmapController();
+const user_x_course_controller = new UserXCourseController();
 const upload = multer({ storage: multer.memoryStorage() });
 const storage = new ObjectStorage();
 
@@ -20,6 +23,12 @@ router.post(
     try {
       const create_roadmap_dto = req.body;
 
+      const user_id: Id = req.jwt_payload!.userId;
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        create_roadmap_dto.course_id,
+        Role.PROFESSOR
+      );
       const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
 
       res.status(StatusCodes.CREATED).json({ id: roadmap_id });
