@@ -33,6 +33,16 @@ class InstitutionController {
 
     return institution;
   }
+
+  public async read_by_name(name : string): Promise<Institution> {
+    const institution : Institution = await this.repository.read_by_name(name);
+
+    if (!institution) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+
+    return institution;
+  }
 }
 
 export default InstitutionController;

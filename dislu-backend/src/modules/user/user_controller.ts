@@ -6,6 +6,7 @@ import CourseController from "../course/course_controller.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
+import { Institution } from "../institution/models/institution";
 
 class UserController {
   repository: UsersRepository;
@@ -31,7 +32,7 @@ class UserController {
   public async read_by_id(id: Id): Promise<User> {
     const user = await this.repository.read_by_id(id);
     if (!user) {
-      throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid User id");
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
     return user;

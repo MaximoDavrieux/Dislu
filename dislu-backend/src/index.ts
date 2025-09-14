@@ -31,7 +31,7 @@ async function main() {
 
   const create_course_dto: CreateCourseDTO = {
     institution_id: institution.id!,
-    name: "courso",
+    name: "curso",
     is_self_enrollment_allowed: true,
     matriculation_key: "a",
   };
