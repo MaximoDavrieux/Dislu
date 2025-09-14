@@ -9,58 +9,9 @@ import InstitutionAllowedEmailsController from "../../modules/institution_allowe
 
 const user_controller = new UserController();
 const institution_controller = new InstitutionController();
-const institution_allowed_email_controller =
-  new InstitutionAllowedEmailsController();
+const institution_allowed_email_controller = new InstitutionAllowedEmailsController();
 
-async function main() {
-  const create_user_dto1: CreateUserDTO = {
-    name: "Maximo",
-    surname: "Davrieux",
-    email: "mdavrieux@frba.utn.edu.ar",
-    institution_id: (
-      await institution_controller.read_by_name(
-        "Universidad Tecnologica Nacional"
-      )
-    ).id,
-    password: "qwerty",
-  };
-  await create_user(create_user_dto1);
-
-  const create_user_dto2: CreateUserDTO = {
-    name: "Nicolas",
-    surname: "Garcia",
-    email: "nicogar@gmail.com",
-    institution_id: (
-      await institution_controller.read_by_name("Universidad de Buenos Aires")
-    ).id,
-    password: "qwerty",
-  };
-  await create_user(create_user_dto2);
-
-  const create_user_dto3: CreateUserDTO = {
-    name: "Ciro",
-    surname: "Fernandez",
-    email: "ciroferna@gmail.com",
-    institution_id: (
-      await institution_controller.read_by_name("Universidad de Buenos Aires")
-    ).id,
-    password: "qwerty",
-  };
-  await create_user(create_user_dto3);
-
-  const create_user_dto4: CreateUserDTO = {
-    name: "Gustavo",
-    surname: "Di Peppe",
-    email: "gdipeppe@uba.edu.ar",
-    institution_id: (
-      await institution_controller.read_by_name("Universidad de Buenos Aires")
-    ).id,
-    password: "qwerty",
-  };
-  await create_user(create_user_dto4);
-}
-
-async function create_user(create_user_dto: CreateUserDTO) {
+export async function create_user(create_user_dto: CreateUserDTO) : Promise<Id> {
   const user_institution: Institution = await institution_controller.read_by_id(
     create_user_dto.institution_id
   );
@@ -90,5 +41,6 @@ async function create_user(create_user_dto: CreateUserDTO) {
   const user: User = await user_controller.read_by_id(user_id);
 
   console.log(user);
+
+  return user_id;
 }
-main();

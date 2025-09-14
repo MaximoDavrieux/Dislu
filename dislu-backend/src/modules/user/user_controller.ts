@@ -1,18 +1,17 @@
-import UsersRepository from "./user_repository.js";
-import { CreateUserDTO, User } from "./models/user.js";
+import UserRepository from "./user_repository.js";
+import {CreateUserDTO, User} from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
-import { HTTPError } from "../shared/error/http_error.js";
+import {HTTPError} from "../shared/error/http_error.js";
 import CourseController from "../course/course_controller.js";
-import { Id } from "../shared/utils/types.js";
+import {Id} from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
-import { ReasonPhrases, StatusCodes } from "http-status-codes";
-import { Institution } from "../institution/models/institution";
+import {ReasonPhrases, StatusCodes} from "http-status-codes";
 
 class UserController {
-  repository: UsersRepository;
+  repository: UserRepository;
 
   constructor() {
-    this.repository = new UsersRepository();
+    this.repository = new UserRepository();
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
@@ -59,11 +58,13 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    const enrollment_id: Id = await course_controller.enroll_student(
-      enroll_student_dto
-    );
-    return enrollment_id;
+    return await course_controller.enroll_student(enroll_student_dto);
   }
+/*
+  public async is_admin(id : Id):Promise<Boolean>{
+    const user = await this.repository.read_by_id(id);
+    return user.is_admin!;
+  }*/
 }
 
 export default UserController;

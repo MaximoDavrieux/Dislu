@@ -3,22 +3,10 @@ import InstitutionAllowedEmailController from "../../modules/institution_allowed
 import { InstitutionAllowedEmailDTO } from "../../modules/institution_allowed_emails/models/institution_allowed_email.js";
 import InstitutionController from "../../modules/institution/institution_controller.js";
 
-const institution_allowed_email_controller =
-  new InstitutionAllowedEmailController();
+const institution_allowed_email_controller = new InstitutionAllowedEmailController();
 const institution_controller = new InstitutionController();
 
-async function main() {
-  const institution_allowed_email_dto: InstitutionAllowedEmailDTO = {
-    institution_id: (
-      await institution_controller.read_by_name("Universidad de Buenos Aires")
-    ).id,
-    allowed_email: "nicogar@gmail.com",
-  };
-
-  add_allowed_user(institution_allowed_email_dto);
-}
-
-async function add_allowed_user(
+export async function add_allowed_user(
   institution_allowed_email_dto: InstitutionAllowedEmailDTO
 ) {
   const institution_allowed_email_id =
@@ -36,5 +24,3 @@ async function add_allowed_user(
     );
   console.log(institution_allowed_email);
 }
-
-main();
