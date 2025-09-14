@@ -9,7 +9,8 @@ import {
   varchar,
   text,
   uuid,
-  numeric, PgTableWithColumns,
+  numeric,
+  PgTableWithColumns,
 } from "drizzle-orm/pg-core";
 
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
@@ -64,11 +65,21 @@ export const roadmap_table = pgTable("roadmap", {
   course_id: uuid()
     .references(() => courses_table.id)
     .notNull(),
-  study_material_name: varchar({ length: 100 }).notNull(),
   name: varchar({ length: 100 }).notNull(),
   description: text().notNull(),
   professor_prompt: text(),
   enabled: boolean().default(true),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const study_material_table = pgTable("study_material", {
+  id: uuid().primaryKey().defaultRandom(),
+  roadmap_id: uuid()
+    .references(() => roadmap_table.id)
+    .notNull(),
+  name: varchar({ length: 100 }).notNull(),
+  description: text().notNull(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -184,10 +195,15 @@ export const model_table = pgTable("model", {
   modified_at: timestamp().notNull().defaultNow(),
 });
 
-export const institution_allowed_email_table : PgTableWithColumns<any> = pgTable("institution_allowed_email", {
-  id: uuid().primaryKey().defaultRandom(),
-  institution_id: uuid().references(() => institution_table.id).notNull(),
-  allowed_email: varchar({ length: 100 }).notNull(),
-  created_at: timestamp().notNull().defaultNow(),
-  modified_at: timestamp().notNull().defaultNow(),
-});
+export const institution_allowed_email_table: PgTableWithColumns<any> = pgTable(
+  "institution_allowed_email",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    institution_id: uuid()
+      .references(() => institution_table.id)
+      .notNull(),
+    allowed_email: varchar({ length: 100 }).notNull(),
+    created_at: timestamp().notNull().defaultNow(),
+    modified_at: timestamp().notNull().defaultNow(),
+  }
+);

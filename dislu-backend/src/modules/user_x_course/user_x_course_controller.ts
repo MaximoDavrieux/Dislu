@@ -40,13 +40,17 @@ class UserXCourseController {
   public async does_the_user_have_permissions(
     user_id: Id,
     course_id: Id,
-    role: Role,
+    role?: Role,
     only_admin: boolean = false
   ): Promise<boolean> {
     const user_controller = new UserController();
     const user = await user_controller.read_by_id(user_id);
     if (user.is_admin) {
       return true;
+    }
+
+    if (!role) {
+      throw new HTTPError(StatusCodes.BAD_REQUEST, "Role not found");
     }
 
     const user_x_course = await this.read_by_user_and_course(

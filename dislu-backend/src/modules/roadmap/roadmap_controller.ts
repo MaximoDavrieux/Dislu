@@ -14,25 +14,28 @@ class RoadmapController {
   object_storage: ObjectStorage;
   subject_controller: SubjectController;
   rag_client: RagClient;
+  course_controller: CourseController;
 
   constructor() {
     this.repository = new RoadmapRepository();
     this.object_storage = new ObjectStorage();
     this.subject_controller = new SubjectController();
     this.rag_client = new RagClient();
+    this.course_controller = new CourseController();
   }
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
-    const course_controller = new CourseController();
-    await course_controller.read_by_id(create_roadmap_dto.course_id);
+    await this.course_controller.read_by_id(create_roadmap_dto.course_id);
 
-    const existing_roadmap = await this.repository.read_by_study_material(
-      create_roadmap_dto.course_id,
-      create_roadmap_dto.study_material_name
+    const existing_roadmap_list = await this.repository.list_by_course(
+      create_roadmap_dto.course_id
     );
 
-    if (existing_roadmap) {
-      console.log("deleting roadmap");
-      await this.delete_existing_roadmap(existing_roadmap);
+    const max_roadmap_per_course = 5;
+    if (existing_roadmap_list.length >= max_roadmap_per_course) {
+      throw new HTTPError(
+        StatusCodes.FORBIDDEN,
+        "Max roadmaps amount reached."
+      );
     }
 
     const new_roadmap_id = await this.repository.create(create_roadmap_dto);
@@ -43,19 +46,7 @@ class RoadmapController {
       );
     }
 
-    await this.rag_client.create_corpus({
-      bucket_name: create_roadmap_dto.course_id,
-      file_name: create_roadmap_dto.study_material_name,
-    });
-
-    await this.subject_controller.generate_subjects(
-      create_roadmap_dto.course_id,
-      create_roadmap_dto.study_material_name,
-      new_roadmap_id,
-      create_roadmap_dto.professor_prompt
-    );
-
-    return "new_roadmap_id";
+    return new_roadmap_id;
   }
 
   public async read_by_id(id: Id): Promise<Roadmap> {
@@ -74,21 +65,45 @@ class RoadmapController {
   }
 
   public async upload_study_material(
-    course_id: Id,
+    roadmap_id: Id,
     file: any
   ): Promise<UploadStudyMaterialResponse> {
     // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
+
+    const roadmap = await this.read_by_id(roadmap_id);
+    await this.course_controller.read_by_id(roadmap.course_id);
+
+    const path = roadmap.course_id + "/" + roadmap;
     const upload_file_response = await this.object_storage.upload_file(
-      course_id,
+      path,
       file.originalname,
       file.buffer
     );
 
     const response: UploadStudyMaterialResponse = {
+      course_id: roadmap.course_id,
+      roadmap_id: roadmap_id,
       study_material_name: upload_file_response.file_name,
-      course_id: upload_file_response.path,
     };
     return response;
+  }
+
+  public async generate_roadmap(roadmap_id: Id): Promise<Id> {
+    const roadmap = await this.read_by_id(roadmap_id);
+    await this.course_controller.read_by_id(roadmap.course_id);
+
+    await this.rag_client.create_corpus({
+      bucket_name: roadmap.course_id,
+      corpus_name: roadmap.id,
+    });
+
+    await this.subject_controller.generate_subjects(
+      roadmap.course_id,
+      roadmap.name,
+      roadmap.id,
+      roadmap.professor_prompt
+    );
+    return roadmap_id;
   }
 }
 

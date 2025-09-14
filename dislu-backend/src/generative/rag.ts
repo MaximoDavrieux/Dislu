@@ -22,8 +22,8 @@ class RagClient {
     req: CreateCorpusRequest
   ): Promise<protos.google.cloud.aiplatform.v1.IRagCorpus> {
     try {
-      const gcsUri = `gs://${req.bucket_name}/${req.file_name}`;
-      const corpus_name = `${req.bucket_name}-${req.file_name}`;
+      const gcsUri = `gs://${req.bucket_name}/${req.corpus_name}`;
+      const corpus_name = `${req.bucket_name}-${req.corpus_name}`;
 
       const request = {
         parent: `projects/${this.project}/locations/${this.location}`,

@@ -9,9 +9,9 @@ class RoadmapRepository extends Repository<typeof roadmap_table> {
   //Esto ya toma el CRUD del repository
   //Repositry recibe como parametro Course (parametro de tipo)
 
-  async read_by_study_material(
+  async read_by_name(
     course_id: Id,
-    study_material_name: string
+    name: string
   ): Promise<Roadmap | undefined> {
     const [roadmap] = (await this.db
       .select()
@@ -19,13 +19,24 @@ class RoadmapRepository extends Repository<typeof roadmap_table> {
       .where(
         and(
           eq(this.table.course_id, course_id),
-          eq(this.table.study_material_name, study_material_name),
+          eq(this.table.name, name),
           eq(this.table.enabled, true)
         )
       )
       .limit(1)) as [Roadmap];
 
     return roadmap;
+  }
+
+  async list_by_course(course_id: Id): Promise<Array<Roadmap>> {
+    const roadmap_list = await this.db
+      .select()
+      .from(this.table)
+      .where(
+        and(eq(this.table.course_id, course_id), eq(this.table.enabled, true))
+      );
+
+    return roadmap_list;
   }
 }
 
