@@ -114,7 +114,7 @@ router.get('/data', async (req, res: Response) => {
 
 router.get("/courses",
   //NOTE: Si le especifico el tipo a req tira error???
-  async (req, res: Response) => {
+  async (req: Request, res: Response) => {
     try {
       //NOTE: Esto se reemplaza con el middleware
       const userId: Id = verifyJWT(req, res);

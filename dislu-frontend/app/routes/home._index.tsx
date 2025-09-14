@@ -8,7 +8,7 @@ import { LoaderFunctionArgs } from "@remix-run/node";
 import type { CardData, SectionCardsProps } from "app/components/section-cards"
 import { useLoaderData } from "@remix-run/react";
 import { Course } from "~/utils/types.server"
-import { fetchUserCourses } from "~/utils/course.server"
+import { fetchCourseData } from "~/utils/course.server"
 //TODO: Aca ponemos los ultimos cursos a los que se accedio
 //En futuras versiones ponemos algunas metricas 
 export default function Index() {
@@ -24,7 +24,7 @@ export default function Index() {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   //NOTE: Aca hay que llamar a una funcion que traiga los cursos a los que esta inscripto
-  const courses: Course[] = await (await fetchUserCourses(request)).json();
+  const courses: Course[] = await (await fetchCourseData(request)).json();
   console.log(courses);
   const cardsData = convertCourseToCard(courses);
   return { cardsData };
@@ -40,7 +40,7 @@ function convertCourseToCard(courses: Course[]) {
     value: "",
     footerTitle: item.institution_name,
     footerSubtitle: "",
-    action: <a href={`/home/courses/${item.id}`}>Detalles</a>
+    action: <a href={`/home/courses/${item.id}`}>Ingresar</a>
   }))
 
   return cards;

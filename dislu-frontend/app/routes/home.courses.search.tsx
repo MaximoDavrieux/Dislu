@@ -21,10 +21,11 @@ export async function refreshCourses() {
 export async function loader({ request }: LoaderFunctionArgs) {
     if (!coursesCache) {
         coursesCache = await (await fetchUserCourses(request)).json();
+        //console.log(coursesCache);
     }
 
     const url = new URL(request.url);
-    console.log("Esto es un search" + url);
+    //console.log("Esto es un search " + url);
     const query = url.searchParams.get("q")?.toLowerCase() ?? "";
 
     const filtered = coursesCache?.filter((c) =>
@@ -38,7 +39,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export async function action({ request }: ActionFunctionArgs) {
     const enrollData = Object.fromEntries(await request.formData());
     const response = await enrollOnCourse(request, JSON.stringify(enrollData));
-    console.log("Response status " + response.status)
+    //console.log("Response status " + response.status)
     return response.json();
 }
 

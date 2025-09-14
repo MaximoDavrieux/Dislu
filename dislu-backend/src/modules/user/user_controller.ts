@@ -71,7 +71,6 @@ class UserController {
   public async getUserCourses(id: Id) {
 
     const course_controller = new CourseController();
-
     const courses = await course_controller.getCourses();
     return courses;
 

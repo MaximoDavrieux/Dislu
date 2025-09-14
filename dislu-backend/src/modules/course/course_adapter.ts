@@ -29,18 +29,31 @@ router.post(
 
 // Buscar cursos por query param ?q=texto
 router.get(
-    "/search",
+    "/fetch",
     async (req: Request, res: Response) => {
         try {
-            const query = (req.query.q as string)?.toLowerCase() ?? "";
-            console.log("buscando con query: ", query)
-            const courses = await course_controller.search(query);
-            console.log("cursos encontrados: ", courses)
-            res.status(StatusCodes.OK).json({ courses });
+            //const query = (req.query.q as string)?.toLowerCase() ?? "";
+            const courses_data = await course_controller.getCourses();
+            res.status(StatusCodes.OK).json(courses_data);
         } catch (error: unknown) {
             return_http_error(res, error);
         }
     }
 );
+
+router.get("/fetch/:id",
+    async (req: Request, res: Response) => {
+        try {
+            //const query = (req.query.q as string)?.toLowerCase() ?? "";
+            const course_id: Id = req.params.id;
+            const course_data = await course_controller.getCourseData(course_id);
+            res.status(StatusCodes.OK).json(course_data);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
+
 
 export default router;
