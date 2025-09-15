@@ -92,7 +92,7 @@ class RoadmapController {
     if (storage_used > max_roadmap_size_mb) {
       throw new HTTPError(
         StatusCodes.INSUFFICIENT_SPACE_ON_RESOURCE,
-        "Pass storage limit."
+        "Exceded storage limit."
       );
     }
 
@@ -117,6 +117,7 @@ class RoadmapController {
   }
 
   public async generate_roadmap(roadmap_id: Id): Promise<Id> {
+    //AGREGAR EL UPDATE DE generated
     const roadmap = await this.read_by_id(roadmap_id);
     await this.course_controller.read_by_id(roadmap.course_id);
 
