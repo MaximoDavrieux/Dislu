@@ -1,5 +1,5 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Form, Link } from "@remix-run/react";
+import { Form, Link, Outlet } from "@remix-run/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { fileStorage, getStorageKey } from "~/utils/pdfStore.server";
@@ -11,51 +11,27 @@ import { fetchCourseData } from "~/utils/course.server";
 
 
 export default function Course() {
-  const { courseData, cardsData } = useLoaderData<{ courseData: CourseData, cardsData: CardData[] }>();
-
+  const { courseData } = useLoaderData<{ courseData: CourseData }>();
+  //NOTE: Esto es mas limpio poniendo un outlet y renderizando lo que esta aca en un index
   return (
 
     <div className="@container/main flex flex-1 flex-col gap-2">
       <h1>{courseData.name}</h1>
       <h2>{courseData.description}</h2>
-      <Form method="post" encType="multipart/form-data">
-        <Input type="file" name='material' />
-        <Button type="submit">Submit</Button>
-      </Form>
-      <hr></hr>
+
+      <hr />
 
       <Link to='./exam'> Realizar examen </Link>
+      <Outlet />
+
+
     </div>
   )
 }
 
 
 
-export async function action({ request, params }: ActionFunctionArgs) {
-  console.log(request.headers.get("content-type"));
-  const uploadHandler: UploadHandler = async ({ name, filename, data, contentType }) => {
 
-    console.log("Entra", name, filename);
-    if (name === 'material') {
-
-      let chunks: Uint8Array[] = [];
-      for await (const chunk of data) {
-        chunks.push(chunk);
-      }
-      const fileBuffer = Buffer.concat(chunks);
-      const file = new File([fileBuffer], filename ?? 'default', { type: contentType });
-      //NOTE: Esto se cambia con el file upload al backend o al cloud
-      //
-
-      let storageKey = getStorageKey('1');
-      await fileStorage.set(storageKey, file);
-      return fileStorage.get(storageKey);
-    }
-  }
-  const formData = await unstable_parseMultipartFormData(request, uploadHandler);
-  console.log('Entries' + [...formData.entries()]); // Check what came through
-  return null
-}
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   //TODO: Traer la info del curso
@@ -67,7 +43,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
 }
 
-type CourseData = {
+export type CourseData = {
   id: string,
   name: string,
   description: string,
@@ -82,15 +58,3 @@ export type Section = {
   file_name: string
 }
 
-function convertSectionToCard(sections: Section[]) {
-  const cards: CardData[] = sections.map((item) => ({
-    title: item.title,
-    description: item.description,
-    value: "",
-    footerTitle: item.file_name,
-    footerSubtitle: "",
-    action: <a href={`/home/courses/sections/${item.id}`}>Detalles</a>
-    ,
-  }))
-  return cards;
-}
