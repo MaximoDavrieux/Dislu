@@ -1,4 +1,10 @@
 export interface CreateCorpusRequest {
-  bucket_name: string;
-  corpus_name: string;
+  bucket_path: string;
 }
+
+export interface ImportCorpusRequest {
+  bucket_path: string;
+  corpus_name: CorpusName;
+}
+
+export type CorpusName = string;
