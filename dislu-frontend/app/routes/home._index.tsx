@@ -12,7 +12,11 @@ import { fetchCourseData } from "~/utils/course.server"
 //TODO: Aca ponemos los ultimos cursos a los que se accedio
 //En futuras versiones ponemos algunas metricas 
 export default function Index() {
-  const { cardsData } = useLoaderData<{ cardsData: CardData[] }>();
+  const { courses } = useLoaderData<{ courses: Course[] }>();
+
+
+  const cardsData = convertCourseToCard(courses);
+
   return (
     <div className="@container/main flex flex-1 flex-col gap-2">
       <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -26,8 +30,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   //NOTE: Aca hay que llamar a una funcion que traiga los cursos a los que esta inscripto
   const courses: Course[] = await (await fetchCourseData(request)).json();
   console.log(courses);
-  const cardsData = convertCourseToCard(courses);
-  return { cardsData };
+  return { courses };
 }
 
 
@@ -40,7 +43,8 @@ function convertCourseToCard(courses: Course[]) {
     value: "",
     footerTitle: item.institution_name,
     footerSubtitle: "",
-    action: <a href={`/home/courses/${item.id}`}>Ingresar</a>
+    action: <Link to={`/home/courses/${item.id}`}> Realizar examen </Link>
+
   }))
 
   return cards;

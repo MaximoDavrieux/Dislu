@@ -1,12 +1,6 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Form, Link, Outlet } from "@remix-run/react";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import { fileStorage, getStorageKey } from "~/utils/pdfStore.server";
 import { useLoaderData } from "@remix-run/react";
-import { unstable_parseMultipartFormData, type UploadHandler } from "@remix-run/node";
-import { CardData } from "~/components/section-cards";
-import { SectionCards } from "~/components/section-cards";
 import { fetchCourseData } from "~/utils/course.server";
 
 
@@ -21,7 +15,6 @@ export default function Course() {
 
       <hr />
 
-      <Link to='./exam'> Realizar examen </Link>
       <Outlet />
 
 
@@ -48,13 +41,18 @@ export type CourseData = {
   name: string,
   description: string,
   institution_name: string,
-  sections: Section[]
+  sections: RoadmapData[]
 }
 
-export type Section = {
+export type RoadmapData = {
   id: string
-  title: string,
+  name: string,
   description: string,
-  file_name: string
 }
 
+export type SubjectData = {
+  id: string,
+  name: string,
+  description: string,
+  progress: number
+}

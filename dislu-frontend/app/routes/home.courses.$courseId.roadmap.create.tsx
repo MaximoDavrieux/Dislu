@@ -5,6 +5,7 @@ import { CourseData } from "./home.courses.$courseId";
 import { ActionFunctionArgs, UploadHandler } from "@remix-run/node";
 import { getStorageKey, fileStorage } from "~/utils/pdfStore.server";
 import { unstable_parseMultipartFormData } from "@remix-run/node";
+import { Label } from "~/components/ui/label";
 export default function createRoadmap() {
 
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
@@ -13,14 +14,28 @@ export default function createRoadmap() {
 
     return (
 
-        <div className="@container/main flex flex-1 flex-col gap-2">
+        <div className="@container/main w-96 mx-auto">
             <h1>Crear nuevo roadmap</h1>
             <Form method="post" encType="multipart/form-data">
+                <Label htmlFor="name">Nombre del roadmap</Label>
+                <Input name="name" type="text" />
+
+                <Label htmlFor="description">Descripcion</Label>
+                <Input name="description" type="text" />
+
+                <Label htmlFor="material">Archivo pdf del material</Label>
                 <Input type="file" name='material' />
-                <Button type="submit">Submit</Button>
+
+                <div className="flex justify-center m-8">
+                    <Button type="submit">Crear</Button>
+                </div>
             </Form>
 
-            <Link to='..'> Volver </Link>
+            <div className="flex justify-center m-8 ">
+                <Link to=".." className="text-blue-600 hover:underline">
+                    Volver
+                </Link>
+            </div>
         </div>
     )
 }

@@ -6,6 +6,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger, } from "~/components/ui/
 import { Separator } from "~/components/ui/separator";
 import { AppSidebar } from "~/components/app-sidebar";
 import { UserData } from "~/utils/types.server";
+import { Link } from "@remix-run/react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const res = await getSession(request);
@@ -35,6 +36,8 @@ export default function Home() {
                     </header>
 
                     <Outlet />
+
+
                 </SidebarInset>
 
             </SidebarProvider>
