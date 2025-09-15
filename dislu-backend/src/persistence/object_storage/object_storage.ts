@@ -1,4 +1,4 @@
-import { Storage, Bucket, StorageOptions } from "@google-cloud/storage";
+import { Storage, Bucket, StorageOptions, File } from "@google-cloud/storage";
 import { HTTPError } from "../../modules/shared/error/http_error.js";
 import { StorageControlClient } from "@google-cloud/storage-control";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
@@ -77,6 +77,25 @@ class ObjectStorage {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
         "Error while uploading file to the bucket"
+      );
+    }
+  }
+
+  public async dir_size(path: string): Promise<number> {
+    try {
+      let size = 0;
+      const get_files = await this.bucket.getFiles({ prefix: path });
+      const files: Array<File> = get_files[0];
+      for (const aux_file of files) {
+        const [metadata] = await aux_file.getMetadata();
+        size += Number(metadata.size);
+      }
+      return size;
+    } catch (error) {
+      console.error("Error while uploading file:", error);
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while getting size"
       );
     }
   }

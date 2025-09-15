@@ -43,6 +43,14 @@ router.post(
   upload.single("file"),
   async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
     try {
+      const create_roadmap_dto = req.body;
+
+      const user_id: Id = req.jwt_payload!.userId;
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        create_roadmap_dto.course_id,
+        Role.PROFESSOR
+      );
       if (!req.file) {
         throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
       }

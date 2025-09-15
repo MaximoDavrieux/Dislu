@@ -5,12 +5,13 @@ import { CreateCourseDTO } from "../../modules/course/models/course.js";
 import { CreateInstitutionDTO } from "../../modules/institution/models/institution.js";
 import CourseController from "../../modules/course/course_controller.js";
 import InstitutionController from "../../modules/institution/institution_controller.js";
+import { Roadmap } from "../../modules/roadmap/models/roadmap.js";
 
 const roadmap_controller = new RoadmapController();
 const course_controller = new CourseController();
 const institution_controller = new InstitutionController();
 
-async function main() {
+export async function main(): Promise<Roadmap> {
   const create_institution_dto: CreateInstitutionDTO = {
     name: "Institution",
   };
@@ -18,7 +19,7 @@ async function main() {
   const institution_id = await institution_controller.create(
     create_institution_dto
   );
-  console.log("institution created");
+  console.log("institution created: " + institution_id);
 
   const create_course_dto: CreateCourseDTO = {
     name: "Curso",
@@ -27,7 +28,7 @@ async function main() {
 
   const course_id = await course_controller.create(create_course_dto);
 
-  console.log("course created");
+  console.log("course created: " + course_id);
 
   const create_roadmap_dto: CreateRoadmapDTO = {
     name: "Roadmap1",
@@ -37,9 +38,9 @@ async function main() {
 
   const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
   const roadmap = await roadmap_controller.read_by_id(roadmap_id);
-  console.log("roadmap created");
+  console.log("roadmap created: " + roadmap_id);
 
-  console.log(roadmap);
+  return roadmap;
 }
 
 main();

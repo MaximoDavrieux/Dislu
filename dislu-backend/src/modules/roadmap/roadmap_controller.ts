@@ -8,6 +8,9 @@ import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { UploadStudyMaterialResponse } from "./models/upload_study_material.js";
 import SubjectController from "../subject/subject_controller.js";
 import RagClient from "../../generative/rag.js";
+import { bytesToMb } from "./utils.js";
+import StudyMaterialController from "../study_material/study_material_controller.js";
+import { CreateStudyMaterialDTO } from "../study_material/models/study_material.js";
 
 class RoadmapController {
   repository: RoadmapRepository;
@@ -71,14 +74,39 @@ class RoadmapController {
     // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
 
     const roadmap = await this.read_by_id(roadmap_id);
+
+    if (roadmap.generated) {
+      throw new HTTPError(
+        StatusCodes.FORBIDDEN,
+        "Roadmap was already generated."
+      );
+    }
+
     await this.course_controller.read_by_id(roadmap.course_id);
 
     const path = roadmap.course_id + "/" + roadmap;
+
+    const max_roadmap_size_mb = 100;
+    const bucket_size = await this.object_storage.dir_size(path);
+    const storage_used = bytesToMb(bucket_size + file.size);
+    if (storage_used > max_roadmap_size_mb) {
+      throw new HTTPError(
+        StatusCodes.INSUFFICIENT_SPACE_ON_RESOURCE,
+        "Pass storage limit."
+      );
+    }
+
     const upload_file_response = await this.object_storage.upload_file(
       path,
       file.originalname,
       file.buffer
     );
+
+    const create_study_material_dto: CreateStudyMaterialDTO = {
+      name: file.originalname,
+      roadmap_id: roadmap_id,
+    };
+    await new StudyMaterialController().create(create_study_material_dto);
 
     const response: UploadStudyMaterialResponse = {
       course_id: roadmap.course_id,
