@@ -44,11 +44,14 @@ router.post(
   async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
     try {
       const create_roadmap_dto = req.body;
+      const roadmap = await roadmap_controller.read_by_id(
+        create_roadmap_dto.roadmap_id
+      );
 
       const user_id: Id = req.jwt_payload!.userId;
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
-        create_roadmap_dto.course_id,
+        roadmap.course_id,
         Role.PROFESSOR
       );
       if (!req.file) {
@@ -56,7 +59,7 @@ router.post(
       }
 
       const response = await roadmap_controller.upload_study_material(
-        req.body.course_id,
+        req.body.roadmap_id,
         req.file
       );
 

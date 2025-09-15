@@ -1,7 +1,7 @@
 import { Id } from "../../shared/utils/types.js";
 
 export type UploadStudyMaterial = {
-  course_id: Id;
+  roadmap_id: Id;
 };
 
 export type UploadStudyMaterialResponse = {
