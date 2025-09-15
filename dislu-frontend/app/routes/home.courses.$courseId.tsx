@@ -7,7 +7,7 @@ import { CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { fetchCourseData } from "~/utils/course.server";
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from '~/components/ui/dropzone/file-upload';
 import { useRef, useState } from "react";
-import { X, FileText } from "lucide-react"; // 👈 iconos
+import { X, FileText } from "lucide-react";
 
 export default function Course() {
     const { courseData } = useLoaderData<{ courseData: CourseData }>();
@@ -24,15 +24,15 @@ export default function Course() {
     };
 
     const handleDrop = (newFiles: File[]) => {
-        const updatedFiles = [...files, ...newFiles];
+        // siempre reemplaza por un solo archivo
+        const updatedFiles = [newFiles[0]];
         setFiles(updatedFiles);
         syncInputFiles(updatedFiles);
     };
 
-    const handleRemove = (index: number) => {
-        const updatedFiles = files.filter((_, i) => i !== index);
-        setFiles(updatedFiles);
-        syncInputFiles(updatedFiles);
+    const handleRemove = () => {
+        setFiles([]);
+        syncInputFiles([]);
     };
 
     return (
@@ -43,7 +43,8 @@ export default function Course() {
                 </div>
                 <CardDescription>
                     {courseData.description}
-                Subi los archivos correspondientes al curso:
+                    <br />
+                    Subí el archivo correspondiente al curso:
                 </CardDescription>
             </CardHeader>
 
@@ -51,7 +52,7 @@ export default function Course() {
                 <div className="max-w-xl mx-auto w-full">
                     <Dropzone
                         accept={{ "application/pdf": [] }}
-                        maxFiles={10}
+                        maxFiles={1}          // solo un archivo
                         maxSize={1024 * 1024 * 10}
                         minSize={1024}
                         onDrop={handleDrop}
@@ -68,16 +69,14 @@ export default function Course() {
                     type="file"
                     name="material"
                     accept="application/pdf"
-                    multiple
                     hidden
                     ref={fileInputRef}
                 />
 
-                {/* Listado de archivos */}
                 {files.length > 0 && (
                     <div className="mt-4 max-w-xl mx-auto w-full">
-                        <h3 className="text-lg font-semibold mb-2">Archivos seleccionados:</h3>
-                        <ul className="space-y-2">
+                        <h3 className="text-lg font-semibold mb-2">Archivo seleccionado:</h3>
+                        <ul>
                             {files.map((file, idx) => {
                                 const previewUrl = URL.createObjectURL(file);
                                 return (
@@ -86,10 +85,8 @@ export default function Course() {
                                         className="flex justify-between items-center rounded-md border p-2 text-sm"
                                     >
                                         <div className="flex items-center gap-3">
-                                            {/* ícono preview */}
                                             <FileText className="text-red-500" size={20} />
                                             <div>
-                                                {/* nombre clickeable */}
                                                 <a
                                                     href={previewUrl}
                                                     target="_blank"
@@ -105,7 +102,7 @@ export default function Course() {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => handleRemove(idx)}
+                                            onClick={handleRemove}
                                             className="ml-4 text-red-500 hover:text-red-700"
                                         >
                                             <X size={16} />
