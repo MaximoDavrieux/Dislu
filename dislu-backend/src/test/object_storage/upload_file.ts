@@ -1,4 +1,4 @@
-import ObjectStorage from "../../persistence/object_storage/object_storage";
+import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import * as fs from "fs";
 import * as path from "path";
 

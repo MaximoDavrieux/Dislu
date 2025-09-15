@@ -4,6 +4,7 @@ import { StorageControlClient } from "@google-cloud/storage-control";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { ClientOptions } from "google-gax";
 import { UploadedFileResponse } from "./models/upload_file.js";
+import { boolean } from "drizzle-orm/gel-core";
 
 class ObjectStorage {
   storage: Storage;
@@ -100,14 +101,11 @@ class ObjectStorage {
     }
   }
 
-  public async exists_file(path: string, file_name: string): Promise<Boolean> {
+  public async exists_file(path: string): Promise<Boolean> {
     try {
-      const base_path = path;
-      const file_path = `${base_path}/${file_name}`;
-
-      const file = this.bucket.file(file_path);
-      const [exists] = await file.exists();
-      return exists;
+      const get_files = await this.bucket.getFiles({ prefix: path });
+      const files: Array<File> = get_files[0];
+      return Boolean(files.length);
     } catch (error) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,

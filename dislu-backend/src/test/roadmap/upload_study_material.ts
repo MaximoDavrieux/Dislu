@@ -12,31 +12,7 @@ interface MulterFile {
   size: number;
   buffer: Buffer;
 }
-/**
-public async upload_study_material(
-    roadmap_id: Id,
-    file: any
-  ): Promise<UploadStudyMaterialResponse> {
-    // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
 
-    const roadmap = await this.read_by_id(roadmap_id);
-    await this.course_controller.read_by_id(roadmap.course_id);
-
-    const path = roadmap.course_id + "/" + roadmap;
-    const upload_file_response = await this.object_storage.upload_file(
-      path,
-      file.originalname,
-      file.buffer
-    );
-
-    const response: UploadStudyMaterialResponse = {
-      course_id: roadmap.course_id,
-      roadmap_id: roadmap_id,
-      study_material_name: upload_file_response.file_name,
-    };
-    return response;
-  }
- */
 const roadmap_controller = new RoadmapController();
 
 async function main(): Promise<void> {

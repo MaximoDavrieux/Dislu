@@ -15,6 +15,7 @@ import { concat_promts } from "../model/utils.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
 import { parse_subjects } from "./utils.js";
 import RoadmapRepository from "../roadmap/roadmap_repository.js";
+import { CorpusName } from "../../generative/models/rag_request.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -45,13 +46,13 @@ class SubjectController {
   }
 
   public async detect_subjects(
-    corpus: string,
+    corpus_id: string,
     professor_prompt?: string | null | undefined
   ): Promise<Array<SubjectDetected>> {
     const model = await this.model_controller.read_by_name("generate_subjects");
 
     const req: GenerateContentParams = {
-      corpus: corpus,
+      corpus: corpus_id,
       model: model.model,
       user_prompt: "Generate subjects",
       system_prompt: model.system_prompt,
@@ -91,40 +92,23 @@ class SubjectController {
       );
     }
 
+    console.log(generated_subjects);
     return parse_subjects(generated_subjects);
   }
 
   public async generate_subjects(
-    course_id: string,
-    study_material_name: string,
+    corpus_id: string,
     roadmap_id: string,
     professor_prompt?: string | null | undefined
   ): Promise<Array<Id> | undefined> {
-    const exists_file = await this.object_storage.exists_file(
-      course_id,
-      study_material_name
+    const subject_jsons = await this.detect_subjects(
+      corpus_id,
+      professor_prompt
     );
-    if (!exists_file) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, "Study material not found");
-    }
-
-    const roadmap = await this.roadmap_repository.read_by_id(roadmap_id);
-    if (!roadmap) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, "Roadmap not found");
-    }
-    if (roadmap.course_id != course_id) {
-      throw new HTTPError(
-        StatusCodes.FORBIDDEN,
-        "Course ID does not correspond to Roadmap"
-      );
-    }
-
-    const corpus = `${course_id}-${study_material_name}`;
-    const subject_jsons = await this.detect_subjects(corpus, professor_prompt);
     if (!subject_jsons) {
       throw new HTTPError(
         StatusCodes.FORBIDDEN,
-        `Error while generating the subjects for ${study_material_name}`
+        `Error while generating the subjects for roadmap ${roadmap_id}`
       );
     }
 

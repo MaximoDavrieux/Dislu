@@ -98,6 +98,7 @@ class GenerativeAI {
       const response = await this.service.models.generateContent(req);
       return response.text;
     } catch (error: unknown) {
+      console.log(error);
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
         "Error while generating message"

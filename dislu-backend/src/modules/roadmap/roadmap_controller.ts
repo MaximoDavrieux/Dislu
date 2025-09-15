@@ -84,7 +84,7 @@ class RoadmapController {
 
     await this.course_controller.read_by_id(roadmap.course_id);
 
-    const path = roadmap.course_id + "/" + roadmap;
+    const path = roadmap.course_id + "/" + roadmap.id;
 
     const max_roadmap_size_mb = 100;
     const bucket_size = await this.object_storage.dir_size(path);
@@ -117,21 +117,35 @@ class RoadmapController {
   }
 
   public async generate_roadmap(roadmap_id: Id): Promise<Id> {
-    //AGREGAR EL UPDATE DE generated
     const roadmap = await this.read_by_id(roadmap_id);
     await this.course_controller.read_by_id(roadmap.course_id);
 
-    await this.rag_client.create_corpus({
-      bucket_name: roadmap.course_id,
-      corpus_name: roadmap.id,
+    const path = roadmap.course_id + "/" + roadmap.id;
+    const exists_file = await this.object_storage.exists_file(path);
+    if (!exists_file) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Study material not found");
+    }
+    //AGREGAR EL UPDATE DE generated
+
+    const corpus_name = await this.rag_client.create_corpus({
+      bucket_path: roadmap.course_id,
     });
 
+    await this.rag_client.import_documents({
+      bucket_path: roadmap.course_id,
+      corpus_name: corpus_name,
+    });
+
+    const corpus_id = corpus_name.split("/").pop()!;
     await this.subject_controller.generate_subjects(
-      roadmap.course_id,
-      roadmap.name,
+      corpus_id,
       roadmap.id,
       roadmap.professor_prompt
     );
+
+    roadmap.generated = true;
+    roadmap.corpus_name = corpus_name;
+    this.repository.update(roadmap);
     return roadmap_id;
   }
 }

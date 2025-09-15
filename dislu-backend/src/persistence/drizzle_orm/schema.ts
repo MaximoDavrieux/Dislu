@@ -70,6 +70,7 @@ export const roadmap_table = pgTable("roadmap", {
   professor_prompt: text(),
   generated: boolean().default(false),
   enabled: boolean().default(true),
+  corpus_name: varchar({ length: 100 }),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
