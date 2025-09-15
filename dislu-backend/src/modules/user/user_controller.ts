@@ -6,6 +6,8 @@ import CourseController from "../course/course_controller.js";
 import {Id} from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import {ReasonPhrases, StatusCodes} from "http-status-codes";
+import ModifyUserDTO from "./models/modify_user_dto.js";
+import user_repository from "./user_repository.js";
 
 class UserController {
   repository: UserRepository;
@@ -60,11 +62,29 @@ class UserController {
 
     return await course_controller.enroll_student(enroll_student_dto);
   }
-/*
-  public async is_admin(id : Id):Promise<Boolean>{
-    const user = await this.repository.read_by_id(id);
+
+  public async is_admin(id : Id) : Promise<boolean>{
+    const user = await this.read_by_id(id);
+
     return user.is_admin!;
-  }*/
+  }
+
+  public async modify_user(modify_user_dto: ModifyUserDTO, user_req_id : Id){
+    const user = await this.read_by_id(modify_user_dto.user_id);
+    const user_req = await this.read_by_id(user_req_id);
+
+    if (user_req_id !== user.id && !user_req.is_admin) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
+    }
+
+    const updated_data: Partial<User> = { name : modify_user_dto.name, surname: modify_user_dto.surname };
+
+    if (user_req.is_admin) {
+      updated_data.email = modify_user_dto.email;
+    }
+
+    await this.repository.modify_user(updated_data, user.id);
+  }
 }
 
 export default UserController;

@@ -2,11 +2,12 @@ import { Router, Request, Response, CookieOptions } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import UserController from "./user_controller.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
-import { return_http_error } from "../shared/error/http_error.js";
+import {HTTPError, return_http_error} from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
-import { CreateUserDTO } from "./models/user.js";
+import {CreateUserDTO, User} from "./models/user.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
+import ModifyUserDTO from "./models/modify_user_dto.js";
 
 const router = Router();
 const controller = new UserController();
@@ -70,6 +71,23 @@ router.post(
       return_http_error(res, error);
     }
   }
+);
+
+router.post(
+    "/modify_user",
+    async (req: TypedRequestBody<ModifyUserDTO>, res: Response) => {
+      try {
+        const modify_user_dto = req.body;
+
+        const user_req_id: Id = req.jwt_payload!.userId;
+
+        await controller.modify_user(modify_user_dto, user_req_id);
+
+        res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
+      } catch (error: unknown) {
+        return_http_error(res, error);
+      }
+    }
 );
 
 export default router;
