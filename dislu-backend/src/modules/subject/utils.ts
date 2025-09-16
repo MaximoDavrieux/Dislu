@@ -14,6 +14,7 @@ export function parse_subjects(
 
       return lista;
     } catch (error) {
+      console.log(generative_response);
       console.error("Error al parsear JSON:", error);
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
