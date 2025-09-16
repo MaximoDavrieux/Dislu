@@ -14,11 +14,7 @@ import {
     ChevronDown,
     Sparkles,
     Zap,
-    Upload,
-    Video,
-    File,
     Send,
-    Square,
 } from "lucide-react"
 
 export default function ChatPage() {
@@ -32,7 +28,7 @@ export default function ChatPage() {
                             <Bot className="w-4 h-4" />
                         </div>
                         <div className="overflow-hidden text-sm grow text-ellipsis whitespace-nowrap">
-                            Easy Chatbot
+                            Chatbot
                         </div>
                         <Pen className="w-4 h-4" />
                     </button>
@@ -40,28 +36,28 @@ export default function ChatPage() {
                 <div className="flex-1 overflow-auto">
                     <div className="grid gap-1 p-2">
                         <div className="px-2 text-xs font-medium text-text-light dark:text-text-dark/70">
-                            Recent Conversations
+                            Conversaciones recientes
                         </div>
                         <Link
                             href="#"
                             className="block p-2 overflow-hidden text-sm truncate rounded-md whitespace-nowrap transition-colors hover:bg-secondary-light/50 dark:hover:bg-secondary-dark/50"
                             prefetch={false}
                         >
-                            Image Upload Test
+                            conv 1
                         </Link>
                         <Link
                             href="#"
                             className="block p-2 overflow-hidden text-sm truncate rounded-md whitespace-nowrap transition-colors hover:bg-secondary-light/50 dark:hover:bg-secondary-dark/50"
                             prefetch={false}
                         >
-                            Video Playback
+                            conv 2
                         </Link>
                         <Link
                             href="#"
                             className="block p-2 overflow-hidden text-sm truncate rounded-md whitespace-nowrap transition-colors hover:bg-secondary-light/50 dark:hover:bg-secondary-dark/50"
                             prefetch={false}
                         >
-                            PDF Viewer
+                            conv 3
                         </Link>
                     </div>
                 </div>
@@ -74,7 +70,7 @@ export default function ChatPage() {
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <button className="flex items-center gap-1 rounded-xl px-3 h-10 text-lg hover:bg-secondary-light/50 dark:hover:bg-secondary-dark/50">
-                                Easy Chatbot Playground{" "}
+                                Chatbot{" "}
                                 <span className="text-sm text-text-light/70 dark:text-text-dark/70">v1.0</span>
                                 <ChevronDown className="w-4 h-4 text-text-light/70 dark:text-text-dark/70" />
                             </button>
@@ -83,9 +79,9 @@ export default function ChatPage() {
                             <DropdownMenuItem className="items-start gap-2">
                                 <Sparkles className="w-4 h-4 mr-2 translate-y-1 shrink-0" />
                                 <div>
-                                    <div className="font-medium">Easy Chatbot Pro</div>
+                                    <div className="font-medium">Chatbot</div>
                                     <div className="text-sm text-text-light/70 dark:text-text-dark/70">
-                                        Advanced features, image/video support, and more.
+
                                     </div>
                                 </div>
                             </DropdownMenuItem>
@@ -93,9 +89,9 @@ export default function ChatPage() {
                             <DropdownMenuItem className="items-start gap-2">
                                 <Zap className="w-4 h-4 mr-2 translate-y-1 shrink-0" />
                                 <div>
-                                    <div className="font-medium">Easy Chatbot Basic</div>
+                                    <div className="font-medium">Chatbot</div>
                                     <div className="text-sm text-text-light/70 dark:text-text-dark/70">
-                                        Simple text-based chatbot for quick tasks.
+                                         Chatbot basado en texto para consultas y evaluaciones rápidas
                                     </div>
                                 </div>
                             </DropdownMenuItem>
@@ -115,8 +111,7 @@ export default function ChatPage() {
                             <div className="font-bold">You</div>
                             <div className="prose text-text-light/80 dark:text-text-dark/80">
                                 <p>
-                                    Hi there! I would like to try out the new Easy Chatbot Playground. Can I upload some
-                                    images, videos, and PDFs to test the features?
+                                    mensaje de usuario
                                 </p>
                             </div>
                         </div>
@@ -132,18 +127,11 @@ export default function ChatPage() {
                             <div className="font-bold">Chatbot</div>
                             <div className="prose text-text-light/80 dark:text-text-dark/80">
                                 <p>
-                                    Absolutely! The Easy Chatbot Playground is designed to handle a variety of media types.
-                                    Feel free to upload any images, videos, or PDFs you&apos;d like to test. I&apos;ll be
-                                    happy to assist you with those tasks.
-                                </p>
-                                <p>
-                                    To get started, you can use the buttons below to upload your files. Once they&apos;re
-                                    uploaded, I&apos;ll be able to process and respond to them.
+                                    Respuesta de AI
                                 </p>
                             </div>
-
                             {/* Botones de acción */}
-                            <div className="flex items-center gap-3 py-2">
+                          {/*  <div className="flex items-center gap-3 py-2">
                                 <button className="p-1 text-text-light dark:text-text-dark hover:text-primary-dark dark:hover:text-primary-light">
                                     <Upload className="w-4 h-4" />
                                 </button>
@@ -159,7 +147,7 @@ export default function ChatPage() {
                                 <button className="p-1 text-text-light dark:text-text-dark hover:text-primary-dark dark:hover:text-primary-light">
                                     <Square className="w-4 h-4" />
                                 </button>
-                            </div>
+                            </div>*/}
                         </div>
                     </div>
                 </div>

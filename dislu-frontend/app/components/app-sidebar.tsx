@@ -38,9 +38,9 @@ const data = {
         },
         {
             title: "Chatbot",
-            url: "/home/chatbot",
+            url: "/chatbot",
             icon: UsersIcon,
-        },
+        }
     ],
     /*navClouds: [
         {
