@@ -92,7 +92,6 @@ class SubjectController {
       );
     }
 
-    console.log(generated_subjects);
     return parse_subjects(generated_subjects);
   }
 

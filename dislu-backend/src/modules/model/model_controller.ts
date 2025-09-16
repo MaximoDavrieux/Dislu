@@ -42,13 +42,13 @@ class ModelController {
     return model;
   }
 
-  public async update(
-    id: Id,
+  public async update_by_name(
+    name: string,
     update_model_dto: UpdateModelDTO
   ): Promise<Model | undefined> {
     this.validate_attributes(update_model_dto);
 
-    const model = await this.read_by_id(id);
+    const model = await this.read_by_name(name);
 
     model.name = update_model_dto.name ?? model.name;
     model.system_prompt = update_model_dto.system_prompt ?? model.system_prompt;
@@ -61,7 +61,10 @@ class ModelController {
     model.enabled = update_model_dto.enabled ?? model.enabled;
 
     if (update_model_dto.enabled) {
-      await this.repository.disable_models_by_name_and_not_id(id, model.name);
+      await this.repository.disable_models_by_name_and_not_id(
+        model.id,
+        model.name
+      );
     }
 
     const new_model = await this.repository.update(model);
