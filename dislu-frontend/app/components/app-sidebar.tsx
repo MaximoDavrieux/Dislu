@@ -1,26 +1,12 @@
 import * as React from "react"
-import { UserData } from "~/routes/home"
 import {
-    ArrowUpCircleIcon,
-    BarChartIcon,
-    CameraIcon,
-    ClipboardListIcon,
-    DatabaseIcon,
-    FileCodeIcon,
-    FileIcon,
-    FileTextIcon,
-    FolderIcon,
-    HelpCircleIcon,
     LayoutDashboardIcon,
     ListIcon,
-    SearchIcon,
-    SettingsIcon,
+
     UsersIcon,
 } from "lucide-react"
 
-import { NavDocuments } from "~/components/nav-documents"
 import { NavMain } from "~/components/nav-main"
-import { NavSecondary } from "~/components/nav-secondary"
 import { NavUser } from "~/components/nav-user"
 import {
     Sidebar,
@@ -31,6 +17,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "~/components/ui/sidebar"
+import {UserData} from "~/utils/types.server";
 
 const data = {
     user: {
@@ -48,6 +35,11 @@ const data = {
             title: "Buscar Cursos",
             url: "/home/courses/search",
             icon: ListIcon,
+        },
+        {
+            title: "Chatbot",
+            url: "/home/chatbot",
+            icon: UsersIcon,
         },
     ],
     /*navClouds: [
