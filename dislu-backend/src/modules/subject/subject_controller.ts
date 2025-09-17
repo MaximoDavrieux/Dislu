@@ -1,6 +1,6 @@
 import { Id } from "../shared/utils/types.js";
 import SubjectRepository from "./subject_repository.js";
-import { CreateSubjectDTO } from "./models/subject.js";
+import { CreateSubjectDTO, Subject } from "./models/subject.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
@@ -13,9 +13,21 @@ import {
 } from "../../generative/models/generate_params.js";
 import { concat_promts } from "../model/utils.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
-import { parse_subjects } from "./utils.js";
+import { parse_questions, parse_subjects } from "./utils.js";
 import RoadmapRepository from "../roadmap/roadmap_repository.js";
-import { CorpusName } from "../../generative/models/rag_request.js";
+import UserXCourseController from "../user_x_course/user_x_course_controller.js";
+import GeneratedQuestion from "./models/generate_exam.js";
+import {
+  GenerateExamParams,
+  PromptParams,
+} from "../shared/utils/prompt_params.js";
+import StudentXSubjectController from "../student_x_subject/student_x_subject__controller.js";
+import { CreateStudentXSubjectDTO } from "../student_x_subject/models/student_x_subject.js";
+import LearningProgressController from "../learning_progress/learning_progress_controller.js";
+import { CreateLearningProgressDTO } from "../learning_progress/models/learning_progress.js";
+import { Model } from "../model/models/model.js";
+import ExamQuestionController from "../exam_question/exam_question_controller.js";
+import ExamController from "../exam/exam_controller.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -23,6 +35,8 @@ class SubjectController {
   roadmap_repository: RoadmapRepository;
   model_controller: ModelController;
   generative_ai: GenerativeAI;
+  exam_question_controller: ExamQuestionController;
+  exam_controller: ExamController;
 
   constructor() {
     this.repository = new SubjectRepository();
@@ -30,6 +44,8 @@ class SubjectController {
     this.roadmap_repository = new RoadmapRepository();
     this.model_controller = new ModelController();
     this.generative_ai = new GenerativeAI();
+    this.exam_question_controller = new ExamQuestionController();
+    this.exam_controller = new ExamController();
   }
 
   public async create(create_subject_dto: CreateSubjectDTO): Promise<Id> {
@@ -49,50 +65,14 @@ class SubjectController {
     corpus_id: string,
     professor_prompt?: string | null | undefined
   ): Promise<Array<SubjectDetected>> {
-    const model = await this.model_controller.read_by_name("generate_subjects");
+    const resp = await this.generate(
+      corpus_id,
+      "generate_subjects",
+      "Generate subjects",
+      { professor_guidelines: professor_prompt }
+    );
 
-    const req: GenerateContentParams = {
-      corpus: corpus_id,
-      model: model.model,
-      user_prompt: "Generate subjects",
-      system_prompt: model.system_prompt,
-      safety_settings: [
-        {
-          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-      ],
-    };
-
-    if (professor_prompt && model.system_prompt_agg) {
-      req.system_prompt = concat_promts([
-        model.system_prompt,
-        model.system_prompt_agg,
-        professor_prompt,
-      ]);
-    }
-
-    const generated_subjects = await this.generative_ai.send_message(req);
-    if (!generated_subjects) {
-      throw new HTTPError(
-        StatusCodes.INTERNAL_SERVER_ERROR,
-        "Error while generating subjects"
-      );
-    }
-
-    return parse_subjects(generated_subjects);
+    return parse_subjects(resp);
   }
 
   public async generate_subjects(
@@ -111,9 +91,9 @@ class SubjectController {
       );
     }
 
-    await this.bulk_create(roadmap_id, subject_jsons);
+    const subjects_created = await this.bulk_create(roadmap_id, subject_jsons);
 
-    return;
+    return subjects_created;
   }
 
   public async bulk_create(
@@ -144,6 +124,190 @@ class SubjectController {
     }
 
     return subjects_created;
+  }
+
+  public async read_by_id(id: Id): Promise<Subject> {
+    const subject = await this.repository.read_by_id(id);
+    if (!subject) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Invalid subject id");
+    }
+
+    return subject;
+  }
+
+  public async generate_exam(user_id: Id, subject_id: Id): Promise<Id> {
+    const subject = await this.read_by_id(subject_id);
+
+    const roadmap = await this.roadmap_repository.read_by_id(
+      subject.roadmap_id
+    );
+    if (!roadmap) {
+      throw new HTTPError(StatusCodes.CONFLICT, "Invalid roadmap for subject");
+    }
+
+    const user_x_course_controller = new UserXCourseController();
+    const user_x_course = await user_x_course_controller.read_by_id(user_id);
+
+    if (user_x_course.course_id !== roadmap.course_id) {
+      throw new HTTPError(StatusCodes.CONFLICT, "conflict with course id");
+    }
+
+    const corpus_id = roadmap.corpus_name!.split("/").pop();
+    if (!corpus_id) {
+      throw new HTTPError(StatusCodes.CONFLICT, "Corpus id does not exists");
+    }
+
+    const student_x_subject_controller = new StudentXSubjectController();
+    const learning_progress_controller = new LearningProgressController();
+
+    let student_x_subject =
+      await student_x_subject_controller.repository.read_by_student_and_subject(
+        user_x_course.id,
+        subject.id
+      );
+
+    const generate_exam_request: GenerateExamParams = {
+      professor_guidelines: subject.exam_professor_prompt,
+      subject_name: subject.name,
+      subject_description: subject.description,
+    };
+
+    if (!student_x_subject) {
+      const student_x_subject_id = await student_x_subject_controller.create({
+        student_id: user_x_course.id,
+        subject_id: subject.id,
+      } as CreateStudentXSubjectDTO);
+
+      student_x_subject = await student_x_subject_controller.read_by_id(
+        student_x_subject_id
+      );
+      generate_exam_request.is_first_exam = true;
+    }
+
+    let learning_progress;
+    if (student_x_subject.actual_learning_progress) {
+      learning_progress =
+        await learning_progress_controller.repository.read_by_id(
+          student_x_subject.actual_learning_progress
+        );
+      generate_exam_request.completition_level =
+        learning_progress?.completition_level;
+      generate_exam_request.need_to_reforce =
+        learning_progress?.need_to_reforce;
+    }
+
+    const questions = await this.generate_questions(
+      corpus_id,
+      generate_exam_request
+    );
+    if (!questions) {
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while generating questions"
+      );
+    }
+
+    const exam_id = await this.exam_controller.create({
+      student_x_subject_id: student_x_subject.id,
+      target_learning_progress: learning_progress?.id,
+    });
+
+    for (const question of questions) {
+      await this.exam_question_controller.create({
+        ...question,
+        exam_id: exam_id,
+      });
+    }
+
+    return exam_id;
+  }
+
+  public async generate_questions(
+    corpus_id: string,
+    params?: GenerateExamParams
+  ): Promise<Array<GeneratedQuestion>> {
+    const resp = await this.generate(
+      corpus_id,
+      "generate_questions",
+      "Generate questions",
+      params
+    );
+
+    return parse_questions(resp);
+  }
+
+  public async generate(
+    corpus_id: string,
+    model_name: string,
+    user_prompt: string,
+    params?: PromptParams
+  ): Promise<string> {
+    const model = await this.model_controller.read_by_name(model_name);
+
+    const sys_prompt = this.replace_params(model.system_prompt, model, params);
+
+    const req: GenerateContentParams = {
+      corpus: corpus_id,
+      model: model.model,
+      user_prompt: user_prompt,
+      system_prompt: sys_prompt,
+      safety_settings: [
+        {
+          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+        },
+      ],
+    };
+
+    const generated_subjects = await this.generative_ai.send_message(req);
+    if (!generated_subjects) {
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while generating content"
+      );
+    }
+
+    return generated_subjects;
+  }
+
+  public replace_params(
+    prompt: string,
+    model: Model,
+    params?: PromptParams
+  ): string {
+    let res_prompt = prompt;
+    const prompt_variables = model.prompt_variables as Record<string, string>;
+
+    const var_keys = Object.keys(model.prompt_variables || {});
+    let string_replacement;
+
+    for (const key of Object.keys(params || {})) {
+      if (!params || !params[key]) {
+        continue;
+      }
+
+      if (var_keys.includes(key)) {
+        string_replacement = prompt_variables[key].replace("{$}", params[key]);
+        res_prompt = res_prompt.replace(
+          prompt_variables[key],
+          string_replacement
+        );
+      }
+    }
+
+    return res_prompt;
   }
 }
 

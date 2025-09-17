@@ -11,6 +11,7 @@ import {
   uuid,
   numeric,
   PgTableWithColumns,
+  json,
 } from "drizzle-orm/pg-core";
 
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
@@ -91,6 +92,8 @@ export const subject_table = pgTable("subject", {
     .references(() => roadmap_table.id)
     .notNull(),
   name: varchar({ length: 100 }).notNull(),
+  exam_professor_prompt: text(),
+  evaluator_professor_prompt: text(),
   description: text().notNull(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
@@ -126,10 +129,8 @@ export const exam_table = pgTable("exam", {
   student_x_subject_id: uuid()
     .references(() => student_x_subject_table.id)
     .notNull(),
-  target_learning_progress: uuid()
-    .references(() => learning_progress_table.id)
-    .notNull(),
-  description: text().notNull(),
+  target_learning_progress: uuid().references(() => learning_progress_table.id),
+  description: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -137,6 +138,7 @@ export const exam_table = pgTable("exam", {
 export const question_type_enum = pgEnum("question_type", [
   "MULTIPLE_CHOICE",
   "WRITTEN",
+  "TRUE_OR_FALSE",
 ]);
 
 export const exam_question_table = pgTable("exam_question", {
@@ -144,9 +146,14 @@ export const exam_question_table = pgTable("exam_question", {
   exam_id: uuid()
     .references(() => exam_table.id)
     .notNull(),
+  number: integer(),
   question: text().notNull(),
   question_type: question_type_enum().notNull(),
-  answer: text(),
+  options: json().$type<string[]>(),
+  correct_answer: integer(),
+  student_answer: text(),
+  devolution: text(),
+  score: integer(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -187,6 +194,7 @@ export const model_table = pgTable("model", {
   model: varchar({ length: 100 }).notNull(),
   system_prompt: text().notNull(),
   system_prompt_agg: text(),
+  prompt_variables: json(),
   maxOutputTokens: integer(),
   temperature: numeric<"number">({ precision: 3, scale: 1 }),
   topP: numeric<"number">({ precision: 3, scale: 2 }),

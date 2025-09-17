@@ -19,7 +19,7 @@ import { CreateModelDTO } from "../../modules/model/models/model.js";
 const model_controller = new ModelController();
 async function main() {
   const create_model_dto: CreateModelDTO = {
-    name: "generate_subjects",
+    name: "generate_subjects", //Las otras opciones son: "generate_questions", "generate_evaluation", "tutor"
     model: "gemini-2.5-flash-lite",
     description: "description",
     system_prompt:
