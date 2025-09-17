@@ -54,6 +54,9 @@ export default function Header({ userId }: { userId: string | null }) {
                                                 <Link to="/home/courses/create">Crear curso</Link>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem>
+                                                <Link to="/home/chatbot">Chatbot</Link>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem>
                                                 <Link to="/home/profile">Perfil</Link>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem>
