@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Link } from "@remix-run/react"
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -39,23 +39,20 @@ export default function ChatPage() {
                             Conversaciones recientes
                         </div>
                         <Link
-                            href="#"
+                            to="#"
                             className="block p-2 overflow-hidden text-sm truncate rounded-md whitespace-nowrap transition-colors hover:bg-secondary-light/50 dark:hover:bg-secondary-dark/50"
-                            prefetch={false}
                         >
                             conv 1
                         </Link>
                         <Link
-                            href="#"
+                            to="#"
                             className="block p-2 overflow-hidden text-sm truncate rounded-md whitespace-nowrap transition-colors hover:bg-secondary-light/50 dark:hover:bg-secondary-dark/50"
-                            prefetch={false}
                         >
                             conv 2
                         </Link>
                         <Link
-                            href="#"
+                            to="#"
                             className="block p-2 overflow-hidden text-sm truncate rounded-md whitespace-nowrap transition-colors hover:bg-secondary-light/50 dark:hover:bg-secondary-dark/50"
-                            prefetch={false}
                         >
                             conv 3
                         </Link>
@@ -91,7 +88,7 @@ export default function ChatPage() {
                                 <div>
                                     <div className="font-medium">Chatbot</div>
                                     <div className="text-sm text-text-light/70 dark:text-text-dark/70">
-                                         Chatbot basado en texto para consultas y evaluaciones rápidas
+                                        Chatbot basado en texto para consultas y evaluaciones rápidas
                                     </div>
                                 </div>
                             </DropdownMenuItem>
@@ -131,7 +128,7 @@ export default function ChatPage() {
                                 </p>
                             </div>
                             {/* Botones de acción */}
-                          {/*  <div className="flex items-center gap-3 py-2">
+                            {/*  <div className="flex items-center gap-3 py-2">
                                 <button className="p-1 text-text-light dark:text-text-dark hover:text-primary-dark dark:hover:text-primary-light">
                                     <Upload className="w-4 h-4" />
                                 </button>

@@ -77,3 +77,23 @@ export async function checkErrorOnFetch(response: Response, customMessages: Mess
 	}
 
 }
+
+
+export function convertDataToCard(title?: string,
+	description?: string,
+	value?: string,
+	footerTitle?: string,
+	footerSubtitle?: string,
+	action?: string) {
+	return {
+
+		title,
+		description,
+		value,
+		footerTitle,
+		footerSubtitle,
+		action
+	}
+
+
+}
