@@ -146,7 +146,7 @@ class SubjectController {
     }
 
     const user_x_course_controller = new UserXCourseController();
-    const user_x_course = await user_x_course_controller.read_by_id(user_id);
+    const user_x_course = await user_x_course_controller.read_by_user_and_course(user_id, roadmap.course_id);
 
     if (user_x_course.course_id !== roadmap.course_id) {
       throw new HTTPError(StatusCodes.CONFLICT, "conflict with course id");
@@ -308,6 +308,10 @@ class SubjectController {
     }
 
     return res_prompt;
+  }
+
+  public async get_subjects_in_roadmap(roadmap_id : Id){
+    return this.repository.get_subjects_in_roadmap(roadmap_id);
   }
 }
 

@@ -13,6 +13,9 @@ import InstitutionController from "../institution/institution_controller.js";
 import { validate_matriculation_key } from "./utils.js";
 
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
+import UserController from "../user/user_controller.js";
+import {User} from "../user/models/user.js";
+import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 
 class CourseController {
   repository: CourseRepository;
@@ -79,6 +82,35 @@ class CourseController {
     const user_x_course_repository = new UserXCourseRepository();
     const new_user_x_course_id = await user_x_course_repository.create(
       create_user_x_course
+    );
+
+    if (!new_user_x_course_id) {
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
+    }
+
+    return new_user_x_course_id;
+  }
+
+  public async assign_professor(
+      assign_professor_dto: AssignProfessorDTO
+  ): Promise<Id> {
+    const course = await this.repository.read_by_id(
+        assign_professor_dto.course_id
+    );
+    const user : User = await new UserController().read_by_id(assign_professor_dto.user_id);
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+
+    const create_user_x_course: CreateUserXCourseDTO = {
+      user_id: assign_professor_dto.user_id,
+      course_id: assign_professor_dto.course_id,
+      role: Role.PROFESSOR,
+    };
+
+    const user_x_course_repository = new UserXCourseRepository();
+    const new_user_x_course_id = await user_x_course_repository.create(
+        create_user_x_course
     );
 
     if (!new_user_x_course_id) {

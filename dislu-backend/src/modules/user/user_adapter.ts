@@ -8,6 +8,7 @@ import {CreateUserDTO, User} from "./models/user.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import ModifyUserDTO from "./models/modify_user_dto.js";
+import AssignProfessorDTO from "./models/assign_professor_dto.js";
 
 const router = Router();
 const controller = new UserController();
@@ -71,6 +72,25 @@ router.post(
       return_http_error(res, error);
     }
   }
+);
+
+router.post(
+    "/assign_professor",
+    async (req: TypedRequestBody<AssignProfessorDTO>, res: Response) => {
+        try {
+            const assign_professor_dto = req.body;
+            const user_id: Id = req.jwt_payload!.userId;
+
+            if(!(await controller.is_admin(user_id))){
+                throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
+            }
+            const assignment_id: Id = await controller.assign_professor(assign_professor_dto);
+
+            res.status(StatusCodes.ACCEPTED).json({ id: assignment_id });
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
 );
 
 router.post(

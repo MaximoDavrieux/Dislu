@@ -7,7 +7,7 @@ import {Id} from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import {ReasonPhrases, StatusCodes} from "http-status-codes";
 import ModifyUserDTO from "./models/modify_user_dto.js";
-import user_repository from "./user_repository.js";
+import AssignProfessorDTO from "./models/assign_professor_dto.js";
 
 class UserController {
   repository: UserRepository;
@@ -61,6 +61,20 @@ class UserController {
     }
 
     return await course_controller.enroll_student(enroll_student_dto);
+  }
+
+  public async assign_professor(assign_professor_dto: AssignProfessorDTO): Promise<Id> {
+    const course_controller = new CourseController();
+
+    const professor = await this.repository.read_by_id(
+        assign_professor_dto.user_id
+    );
+
+    if (!professor) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+
+    return await course_controller.assign_professor(assign_professor_dto);
   }
 
   public async is_admin(id : Id) : Promise<boolean>{

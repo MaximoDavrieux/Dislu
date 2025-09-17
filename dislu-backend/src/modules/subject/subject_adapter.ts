@@ -1,6 +1,6 @@
 import { Router, Response } from "express";
-import SubjectController from "./subject_controller";
-import { Id } from "../shared/utils/types";
+import SubjectController from "./subject_controller.js";
+import { Id } from "../shared/utils/types.js";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { StatusCodes } from "http-status-codes";
 import { return_http_error } from "../shared/error/http_error.js";
