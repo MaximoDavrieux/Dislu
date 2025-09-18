@@ -23,7 +23,7 @@ async function main() {
     model: "gemini-2.5-flash-lite",
     description: "description",
     system_prompt:
-      "Devolveme un JSON formado con el nombre y la descripción de los distintos temas que encontraste en el promtp",
+      "Devolveme un JSON formado con el nombre y la descripción de los distintos temas que encontraste en el prompt. Va a tener el formate [{name, description}}",
     system_prompt_agg:
       "Vas a seguir las siguientes instrucciones del profesor: ",
   };

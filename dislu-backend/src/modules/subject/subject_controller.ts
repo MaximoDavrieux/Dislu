@@ -28,6 +28,8 @@ import { CreateLearningProgressDTO } from "../learning_progress/models/learning_
 import { Model } from "../model/models/model.js";
 import ExamQuestionController from "../exam_question/exam_question_controller.js";
 import ExamController from "../exam/exam_controller.js";
+import { CreateExamQuestionDTO } from "../exam_question/models/exam_question.js";
+import { GenerateEvaluationRequest } from "./models/generate_evaluation.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -146,7 +148,11 @@ class SubjectController {
     }
 
     const user_x_course_controller = new UserXCourseController();
-    const user_x_course = await user_x_course_controller.read_by_user_and_course(user_id, roadmap.course_id);
+    const user_x_course =
+      await user_x_course_controller.read_by_user_and_course(
+        user_id,
+        roadmap.course_id
+      );
 
     if (user_x_course.course_id !== roadmap.course_id) {
       throw new HTTPError(StatusCodes.CONFLICT, "conflict with course id");
@@ -214,13 +220,19 @@ class SubjectController {
 
     for (const question of questions) {
       await this.exam_question_controller.create({
-        ...question,
         exam_id: exam_id,
+        ...question,
       });
     }
 
     return exam_id;
   }
+
+  /*
+  public async generate_evaluations(
+    exam_id: Id,
+    answers: Array<GenerateEvaluationRequest>
+  ) {}*/
 
   public async generate_questions(
     corpus_id: string,
@@ -310,8 +322,8 @@ class SubjectController {
     return res_prompt;
   }
 
-  public async get_subjects_in_roadmap(roadmap_id : Id){
-    return this.repository.get_subjects_in_roadmap(roadmap_id);
+  public async get_subjects_in_roadmap(roadmap_id: Id) {
+    return await this.repository.get_subjects_in_roadmap(roadmap_id);
   }
 }
 
