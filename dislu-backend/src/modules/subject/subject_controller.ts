@@ -39,6 +39,7 @@ class SubjectController {
   generative_ai: GenerativeAI;
   exam_question_controller: ExamQuestionController;
   exam_controller: ExamController;
+  student_x_subject_controller: StudentXSubjectController;
 
   constructor() {
     this.repository = new SubjectRepository();
@@ -48,6 +49,7 @@ class SubjectController {
     this.generative_ai = new GenerativeAI();
     this.exam_question_controller = new ExamQuestionController();
     this.exam_controller = new ExamController();
+    this.student_x_subject_controller = new StudentXSubjectController();
   }
 
   public async create(create_subject_dto: CreateSubjectDTO): Promise<Id> {
@@ -227,12 +229,40 @@ class SubjectController {
 
     return exam_id;
   }
-
   /*
   public async generate_evaluations(
+    request_user_id: Id,
     exam_id: Id,
     answers: Array<GenerateEvaluationRequest>
-  ) {}*/
+  ) {
+    const exam = await this.exam_controller.read_by_id(exam_id);
+    if (exam.result_learning_progress) {
+      throw new HTTPError(StatusCodes.CONFLICT, "Exam already evaluated");
+    }
+
+    const student_x_subject =
+      await this.student_x_subject_controller.read_by_id(
+        exam.student_x_subject_id
+      );
+    if (student_x_subject.student_id !== request_user_id) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user");
+    }
+
+    const aux_exam_questions =
+      await this.exam_question_controller.list_by_exam_id(exam_id);
+
+    const answersMap = new Map<number, string>();
+    answers.forEach((item) => {
+      answersMap.set(item.number, item.student_answer);
+    });
+
+    const exam_questions = answers.map((item) => ({
+      ...item,
+      answer: answersMap.get(item.number) ?? item.student_answer,
+    }));
+
+    this.generate_evaluations;
+  }*/
 
   public async generate_questions(
     corpus_id: string,

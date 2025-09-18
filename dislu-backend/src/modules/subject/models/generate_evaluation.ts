@@ -1,4 +1,4 @@
 export interface GenerateEvaluationRequest {
-  number: string;
+  number: number;
   student_answer: string;
 }

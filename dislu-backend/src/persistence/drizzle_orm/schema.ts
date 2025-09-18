@@ -130,6 +130,7 @@ export const exam_table = pgTable("exam", {
     .references(() => student_x_subject_table.id)
     .notNull(),
   target_learning_progress: uuid().references(() => learning_progress_table.id),
+  result_learning_progress: uuid().references(() => learning_progress_table.id),
   description: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),

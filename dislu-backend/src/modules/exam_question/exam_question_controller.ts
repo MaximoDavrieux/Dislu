@@ -36,6 +36,14 @@ class ExamQuestionController {
 
     return exam_question;
   }
+
+  public async list_by_exam_id(exam_id: Id): Promise<Array<ExamQuestion>> {
+    const exam_questions = await this.repository.list_by_exam_id(exam_id);
+    if (!exam_questions) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Not found exam questions");
+    }
+    return exam_questions;
+  }
 }
 
 export default ExamQuestionController;
