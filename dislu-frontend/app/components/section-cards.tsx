@@ -1,4 +1,5 @@
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react"
+import { ReactNode } from "react"
 
 import { Badge } from "~/components/ui/badge"
 import {
@@ -9,10 +10,10 @@ import {
   CardTitle,
 } from "~/components/ui/card"
 export type CardData = {
-  title: string
-  description: string
-  value: string
-  footerTitle: string
+  title: string,
+  description: string,
+  value: string,
+  footerTitle: string | React.ReactNode,
   footerSubtitle: string,
   action: React.ReactNode
 }

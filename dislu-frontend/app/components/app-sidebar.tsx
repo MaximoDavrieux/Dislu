@@ -2,7 +2,7 @@ import * as React from "react"
 import {
     LayoutDashboardIcon,
     ListIcon,
-
+    HouseIcon,
     UsersIcon,
 } from "lucide-react"
 
@@ -17,7 +17,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "~/components/ui/sidebar"
-import {UserData} from "~/utils/types.server";
+import { UserData } from "~/utils/types.server";
 
 const data = {
     user: {
@@ -26,6 +26,11 @@ const data = {
         avatar: "/logo-dark.png",
     },
     navMain: [
+        {
+            title: "Inicio",
+            url: "/home",
+            icon: HouseIcon,
+        },
         {
             title: "Crear curso",
             url: "/home/courses/create",
@@ -36,11 +41,6 @@ const data = {
             url: "/home/courses/search",
             icon: ListIcon,
         },
-        {
-            title: "Chatbot",
-            url: "/chatbot",
-            icon: UsersIcon,
-        }
     ],
     /*navClouds: [
         {
