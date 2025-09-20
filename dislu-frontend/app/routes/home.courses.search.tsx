@@ -1,69 +1,139 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
-import { loader as parentLoader } from "~/routes/home"
 import { useEffect, useState } from "react";
-import { useFetcher } from "@remix-run/react";
-//TODO: Hay que implementar las funciones para que busque los cursos
-//Investigar como se hace un buscador
-export default function searchCourse() {
-  const fetcher = useFetcher<{ courses: any[] }>();
-  const [searchTerm, setSearchTerm] = useState("");
+import { Form, useFetcher, useLocation } from "@remix-run/react";
+import { CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
+import { fetchUserCourses } from "~/utils/course.server";
+import { Course } from "~/utils/types.server";
+import { Label } from "~/components/ui/label";
+import { ActionFunctionArgs } from "@remix-run/node";
+import { useActionData } from "@remix-run/react";
+import { enrollOnCourse } from "~/utils/user.server";
 
-  //NOTE: Con esto busca a medida que escribis
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      fetcher.load(`/courses?q=${encodeURIComponent(searchTerm)}`);
-      //NOTE:Aca iria la funcion que le pega al back.
-      //A lo mejor se puede cachear en el front y se va actualizando periodicamente 
-    }, 300); // 300ms delay
-    return () => clearTimeout(timeout);
-  }, [searchTerm]);
+//NOTE: Esto se puede hacer con redis mejor
+export let coursesCache: Course[] | null = null;
 
-  return (
-    <div>
-      Buscador de cursos
-      <input
-        type="text"
-        placeholder="Search courses..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-      {fetcher.data?.courses && (
-        <ul>
-          {fetcher.data.courses.map((c) => (
-            <li key={c.id}>{c.name}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
+export async function refreshCourses() {
+    coursesCache = null;
 }
 
-export async function loader(args: LoaderFunctionArgs) {
-  //TODO: Traer la info de los cursos de la institucion del alumno 
-  //const { userId } = await parentLoader(args);
-
-  const exampleCourses = [
-    {
-      id: "8d7d30a4-2341-4b9f-bc93-97208f47e9f2",
-      name: "Introduction to Artificial Intelligence",
-      institution_id: "f42e7b92-b97c-4a25-9279-71ce8ab52b34",
-      is_self_enrollment_allowed: true,
-      matriculation_key: "A1B2C3D4E5",
-      created_at: "2025-08-11T14:23:05.000Z",
-      modified_at: "2025-08-11T14:23:05.000Z"
-    },
-    {
-      id: "b371ed5d-4c29-4b9b-9314-c2d4c63e07b1",
-      name: "Database Design Fundamentals",
-      institution_id: "f42e7b92-b97c-4a25-9279-71ce8ab52b34",
-      is_self_enrollment_allowed: false,
-      matriculation_key: null,
-      created_at: "2025-07-15T09:14:20.000Z",
-      modified_at: "2025-07-15T09:14:20.000Z"
+export async function loader({ request }: LoaderFunctionArgs) {
+    if (!coursesCache) {
+        coursesCache = await (await fetchUserCourses(request)).json();
+        //console.log(coursesCache);
     }
-  ]
-  return (exampleCourses);
 
+    const url = new URL(request.url);
+    //console.log("Esto es un search " + url);
+    const query = url.searchParams.get("q")?.toLowerCase() ?? "";
 
+    const filtered = coursesCache?.filter((c) =>
+        c.name.toLowerCase().includes(query)
+    );
 
+    return { courses: filtered };
 }
+
+
+export async function action({ request }: ActionFunctionArgs) {
+    const enrollData = Object.fromEntries(await request.formData());
+    const response = await enrollOnCourse(request, JSON.stringify(enrollData));
+    //console.log("Response status " + response.status)
+    return response.json();
+}
+
+
+//NOTE: Me quedo horrible pero bueno si quieren cambienlo un toque
+export default function SearchCourse() {
+    const fetcher = useFetcher<{ courses: any[] }>();
+    const [searchTerm, setSearchTerm] = useState("");
+    const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (searchTerm.trim() === "") return;
+
+        const timeout = setTimeout(() => {
+            fetcher.load(`?q=${encodeURIComponent(searchTerm)}`);
+        }, 300); // debounce 300ms
+
+        return () => clearTimeout(timeout);
+    }, [searchTerm]);
+
+    const data = useActionData<typeof action>();
+
+    useEffect(() => {
+        console.log("Enroll response " + data);
+        if (!data) return;
+
+        const msg = data?.message ?? data?.error;
+        console.log(msg);
+        if (msg) alert(msg);
+    }
+        , [data]);
+
+    return (
+        <div className="@container/main flex flex-1 flex-col gap-2">
+            <CardHeader>
+                <CardTitle className="text-2xl">Buscador de cursos</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="flex flex-col gap-6">
+                    <div className="grid gap-2">
+                        <Input
+                            type="text"
+                            className="border p-1 rounded"
+                            placeholder="Descripción o ID de curso..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+
+                        {fetcher.data?.courses && (
+                            <ul className="mt-2 space-y-1">
+                                {fetcher.data.courses.length > 0 ? (
+                                    fetcher.data.courses.map((c) => (
+                                        <li key={c.id}
+                                            className=" border rounded bg-gray-800 
+                                            hover:bg-white hover:text-black hover:shadow-md 
+                                            transition duration-200 cursor-pointer "
+                                            onClick={() => setSelectedCourseId(c.id)}
+                                        >
+                                            {c.name}
+                                            {selectedCourseId === c.id && (
+                                                <Form method="post">
+                                                    <input type="hidden" name="course_id" value={c.id} />
+                                                    <input type="hidden" name="user_id" value={c.id} />
+                                                    <hr></hr>
+                                                    <div className="grid grid-cols-2 p-1 ">
+                                                        <div className="flex flex-col gap-2 mx-4">
+                                                            <Label htmlFor="matriculation_key">Clave</Label>
+                                                            <Input
+                                                                name="matriculation_key"
+                                                                type="password"
+                                                                className="border p-1 rounded w-auto "
+                                                                required
+                                                            />
+
+                                                        </div>
+                                                        <div className="flex flex-col mt-auto mx-4 ">
+                                                            <Button type="submit" className="ml-auto"> Matricularse </Button>
+                                                        </div>
+
+                                                    </div>
+                                                </Form>
+                                            )}
+                                        </li>
+                                    ))
+                                ) : (
+                                    <li className="text-gray-500">No se encontraron cursos</li>
+                                )}
+                            </ul>
+                        )}
+
+                    </div>
+                </div>
+            </CardContent>
+        </div>
+    );
+}
+

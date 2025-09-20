@@ -1,27 +1,46 @@
-import { fetchUserData } from "~/utils/fetchUser.server";
+import { fetchUserData } from "~/utils/user.server";
 import { getSession } from "~/utils/commons.server";
-import Header from "~/components/Header";
 import { LoaderFunctionArgs, redirect } from "@remix-run/node";
 import { Outlet, useLoaderData } from "@remix-run/react";
+import { SidebarInset, SidebarProvider, SidebarTrigger, } from "~/components/ui/sidebar";
+import { Separator } from "~/components/ui/separator";
+import { AppSidebar } from "~/components/app-sidebar";
+import { UserData } from "~/utils/types.server";
+import { Link } from "@remix-run/react";
+
 export async function loader({ request }: LoaderFunctionArgs) {
-  //TODO: Aca habria que traerse la data del usuario, de momento solo el id para verificar si esta o no logeado
-  const res = await getSession(request);
-
-  if (!res.ok) throw redirect('/login_dummy');
-  const userId = await res.json();
-  //const userData = await fetchUserData();
-  console.log('fetching..');
-  return { userId };
+    const res = await getSession(request);
+    if (!res.ok) throw redirect('/login_dummy');
+    let userData = await fetchUserData(request);
+    userData = await userData.json();
+    return { userData };
 }
-
 export default function Home() {
-  console.log('Rendering');
+    const { userData } = useLoaderData<{ userData: UserData }>();
 
-  const { userId } = useLoaderData<{ userId: { userId: string } | null }>();
-  return (
-    <div>
-      <Header userId={userId ? userId.userId : null} />
-      <Outlet />
-    </div>
-  )
+    return (
+        <div className="flex h-screen w-screen">
+            <SidebarProvider
+            >
+                {/* Sidebar fija */}
+                <AppSidebar userData={userData} />
+
+                {/* Header fija arriba */}
+                <SidebarInset>
+                    <header className="flex h-10 shrink-0 items-center gap-2 border-b px-4">
+                        <SidebarTrigger className="-ml-1" />
+                        <Separator
+                            orientation="vertical"
+                            className="mr-2 data-[orientation=vertical]:h-4"
+                        />
+                    </header>
+
+                    <Outlet />
+
+
+                </SidebarInset>
+
+            </SidebarProvider>
+        </div>
+    );
 }

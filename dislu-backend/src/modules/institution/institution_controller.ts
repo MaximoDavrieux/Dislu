@@ -28,10 +28,20 @@ class InstitutionController {
   public async read_by_id(id: Id): Promise<Institution> {
     const institution = await this.repository.read_by_id(id);
     if (!institution) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+      throw new HTTPError(StatusCodes.NOT_FOUND, "The institution wasnt found");
     }
 
     return institution;
+  }
+
+  public async data() {
+    const institutions = await this.repository.read_all();
+    console.log(institutions);
+    if (!institutions) {
+
+      throw new HTTPError(StatusCodes.NOT_FOUND, "There isnt any institution");
+    }
+    return institutions;
   }
 }
 
