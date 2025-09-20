@@ -1,26 +1,33 @@
 import { ActionFunctionArgs } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { Question_Type, Question, QuestionMultiple, QuestionTF } from "~/components/question-trueOrFalse";
-
+import { useState } from "react";
+import { Button } from "~/components/ui/button";
 export default function Exam() {
 
     const { exam } = useLoaderData<{ exam: Exam }>()
+    const [selectedIndex, setSelectedIndex] = useState(0);
+    const selectedQuestion = exam.questions[selectedIndex];
     console.log(exam);
     return (
         <div className="@container/main ">
             <h1>{exam.subject_name}</h1>
-            {exam.questions.map((question, id) => (
-                <div>
-                    {question.type === Question_Type.MULTIPLE_CHOICE && (
-                        <QuestionMultiple question={question} />
-                    )}
-                    {question.type === Question_Type.TRUE_OR_FALSE && (
-                        <QuestionTF question={question} />
-                    )}
-                </div>
-            )
-            )
-            }
+
+            <div>
+                {exam.questions.map((question, id) => (
+                    <Button key={question.id} onClick={() => setSelectedIndex(id)} >
+                        {id + 1}
+                    </Button>
+                ))}
+            </div>
+            <div>
+                {selectedQuestion.type === Question_Type.MULTIPLE_CHOICE && (
+                    <QuestionMultiple question={selectedQuestion} />
+                )}
+                {selectedQuestion.type === Question_Type.TRUE_OR_FALSE && (
+                    <QuestionTF question={selectedQuestion} />
+                )}
+            </div>
         </div>
     )
 
@@ -45,8 +52,13 @@ export async function loader({ request }: ActionFunctionArgs) {
             question: "Cuanto es 2 + 2",
             type: Question_Type.MULTIPLE_CHOICE,
             options: ["2", " 5", "7", "90"],
-            correct_answer: 0
+        },
+        {
+            number: "2",
+            question: "Homero?",
+            type: Question_Type.TRUE_OR_FALSE,
         }
+
 
         ]
     }
