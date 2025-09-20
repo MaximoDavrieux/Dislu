@@ -1,4 +1,4 @@
-import UsersRepository from "./user_repository.js";
+import UserRepository from "./user_repository.js";
 import { CreateUserDTO, User } from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError } from "../shared/error/http_error.js";
@@ -6,17 +6,22 @@ import CourseController from "../course/course_controller.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
+import ModifyUserDTO from "./models/modify_user_dto.js";
+import AssignProfessorDTO from "./models/assign_professor_dto.js";
 import { UserDataResponseDTO, UserDataRequestDTO } from "./models/user_data_dto.js";
 import { user_data_selector } from "../../persistence/drizzle_orm/selectors.js"
+
 class UserController {
-  repository: UsersRepository;
+  repository: UserRepository;
 
   constructor() {
-    this.repository = new UsersRepository();
+    this.repository = new UserRepository();
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
-    new InstitutionController().read_by_id(create_user_dto.institution_id);
+    await new InstitutionController().read_by_id(
+      create_user_dto.institution_id
+    );
 
     const created_user_id = await this.repository.create(create_user_dto);
 
@@ -25,6 +30,15 @@ class UserController {
     }
 
     return created_user_id;
+  }
+
+  public async read_by_id(id: Id): Promise<User> {
+    const user = await this.repository.read_by_id(id);
+    if (!user) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+
+    return user;
   }
 
   public async login(email: string, password: string): Promise<Id> {
@@ -49,10 +63,44 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    const enrollment_id: Id = await course_controller.enroll_student(
-      enroll_student_dto
+    return await course_controller.enroll_student(enroll_student_dto);
+  }
+
+  public async assign_professor(assign_professor_dto: AssignProfessorDTO): Promise<Id> {
+    const course_controller = new CourseController();
+
+    const professor = await this.repository.read_by_id(
+      assign_professor_dto.user_id
     );
-    return enrollment_id;
+
+    if (!professor) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+
+    return await course_controller.assign_professor(assign_professor_dto);
+  }
+
+  public async is_admin(id: Id): Promise<boolean> {
+    const user = await this.read_by_id(id);
+
+    return user.is_admin!;
+  }
+
+  public async modify_user(modify_user_dto: ModifyUserDTO, user_req_id: Id) {
+    const user = await this.read_by_id(modify_user_dto.user_id);
+    const user_req = await this.read_by_id(user_req_id);
+
+    if (user_req_id !== user.id && !user_req.is_admin) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
+    }
+
+    const updated_data: Partial<User> = { name: modify_user_dto.name, surname: modify_user_dto.surname };
+
+    if (user_req.is_admin) {
+      updated_data.email = modify_user_dto.email;
+    }
+
+    await this.repository.modify_user(updated_data, user.id);
   }
 
   public async data(user_data_dto: UserDataRequestDTO): Promise<UserDataResponseDTO> {

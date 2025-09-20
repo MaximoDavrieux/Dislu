@@ -1,7 +1,11 @@
-import { return_http_error } from "../modules/shared/error/http_error";
+import {
+  HTTPError,
+  return_http_error,
+} from "../modules/shared/error/http_error.js";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { parse } from "cookie";
-import { refresh_cookie_session } from "./jwt-utils";
+import { refresh_cookie_session } from "./jwt-utils.js";
+import { ReasonPhrases, StatusCodes } from "http-status-codes";
 
 export const refresh_session = function(req, res, next) {
   try {
@@ -34,11 +38,12 @@ export const validate_request = function(req, res, next) {
     const token = cookies.token;
 
     if (!token) {
-      //Ver como hacer para que detecte que es login
-      //req.path
-      //PATOVA ACÁ
-      //patova(req, next)
-      next();
+      if (req.url.includes("/users/login")) {
+        next();
+      }
+      console.log("Unauthorized user");
+
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, ReasonPhrases.UNAUTHORIZED);
     }
 
     const payload = jwt.verify(token!, process.env.JWT!) as JwtPayload;

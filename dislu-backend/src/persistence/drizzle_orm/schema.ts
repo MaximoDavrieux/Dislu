@@ -7,7 +7,11 @@ import {
   primaryKey,
   timestamp,
   varchar,
+  text,
   uuid,
+  numeric,
+  PgTableWithColumns,
+  json,
 } from "drizzle-orm/pg-core";
 
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
@@ -22,6 +26,7 @@ export const users_table = pgTable("users", {
   surname: varchar({ length: 100 }).notNull(),
   email: varchar({ length: 100 }).unique().notNull(),
   password: varchar({ length: 100 }).notNull(),
+  banned: boolean().default(false),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -33,6 +38,7 @@ export const user_x_course_table = pgTable("user_x_course", {
   user_id: uuid("user_id").references(() => users_table.id),
   course_id: uuid("course_id").references(() => courses_table.id),
   role: role_enum(),
+  banned: boolean().default(false),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -52,6 +58,164 @@ export const courses_table = pgTable("courses", {
 export const institution_table = pgTable("institution", {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 100 }).notNull(),
+  domain: varchar({ length: 100 }),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
+
+export const roadmap_table = pgTable("roadmap", {
+  id: uuid().primaryKey().defaultRandom(),
+  course_id: uuid()
+    .references(() => courses_table.id)
+    .notNull(),
+  name: varchar({ length: 100 }).notNull(),
+  description: text().notNull(),
+  professor_prompt: text(),
+  generated: boolean().default(false),
+  enabled: boolean().default(true),
+  corpus_name: varchar({ length: 100 }),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const study_material_table = pgTable("study_material", {
+  id: uuid().primaryKey().defaultRandom(),
+  roadmap_id: uuid()
+    .references(() => roadmap_table.id)
+    .notNull(),
+  name: varchar({ length: 100 }).notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const subject_table = pgTable("subject", {
+  id: uuid().primaryKey().defaultRandom(),
+  roadmap_id: uuid()
+    .references(() => roadmap_table.id)
+    .notNull(),
+  name: varchar({ length: 100 }).notNull(),
+  exam_professor_prompt: text(),
+  evaluator_professor_prompt: text(),
+  description: text().notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const student_x_subject_table = pgTable("student_x_subject", {
+  id: uuid().primaryKey().defaultRandom(),
+  student_id: uuid()
+    .references(() => user_x_course_table.id)
+    .notNull(),
+  subject_id: uuid()
+    .references(() => subject_table.id)
+    .notNull(),
+  actual_learning_progress: uuid().references(() => subject_table.id),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const learning_progress_table = pgTable("learning_progress", {
+  id: uuid().primaryKey().defaultRandom(),
+  student_x_subject_id: uuid()
+    .references(() => student_x_subject_table.id)
+    .notNull(),
+  completition_level: integer().notNull(),
+  justification: text().notNull(),
+  need_to_reforce: text().notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const exam_table = pgTable("exam", {
+  id: uuid().primaryKey().defaultRandom(),
+  student_x_subject_id: uuid()
+    .references(() => student_x_subject_table.id)
+    .notNull(),
+  target_learning_progress: uuid().references(() => learning_progress_table.id),
+  result_learning_progress: uuid().references(() => learning_progress_table.id),
+  description: text(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const question_type_enum = pgEnum("question_type", [
+  "MULTIPLE_CHOICE",
+  "WRITTEN",
+  "TRUE_OR_FALSE",
+]);
+
+export const exam_question_table = pgTable("exam_question", {
+  id: uuid().primaryKey().defaultRandom(),
+  exam_id: uuid()
+    .references(() => exam_table.id)
+    .notNull(),
+  number: integer(),
+  question: text().notNull(),
+  question_type: question_type_enum().notNull(),
+  options: json().$type<string[]>(),
+  correct_answer: integer(),
+  student_answer: text(),
+  devolution: text(),
+  score: integer(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const conversation_table = pgTable("conversation", {
+  id: uuid().primaryKey().defaultRandom(),
+  user_id: uuid()
+    .references(() => user_x_course_table.id)
+    .notNull(),
+  subject_id: uuid()
+    .references(() => subject_table.id)
+    .notNull(),
+  summary: text(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const conversation_actor_enum = pgEnum("conversation_actor", [
+  "model",
+  "user",
+]);
+
+export const message_table = pgTable("message", {
+  id: uuid().primaryKey().defaultRandom(),
+  conversation_id: uuid()
+    .references(() => conversation_table.id)
+    .notNull(),
+  conversation_actor: conversation_actor_enum().notNull(),
+  message: text().notNull(),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const model_table = pgTable("model", {
+  id: uuid().primaryKey().defaultRandom(),
+  name: varchar({ length: 100 }).notNull(),
+  description: text().notNull(),
+  model: varchar({ length: 100 }).notNull(),
+  system_prompt: text().notNull(),
+  system_prompt_agg: text(),
+  prompt_variables: json(),
+  maxOutputTokens: integer(),
+  temperature: numeric<"number">({ precision: 3, scale: 1 }),
+  topP: numeric<"number">({ precision: 3, scale: 2 }),
+  stopSequences: text(),
+  enabled: boolean().default(true),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+});
+
+export const institution_allowed_email_table: PgTableWithColumns<any> = pgTable(
+  "institution_allowed_email",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    institution_id: uuid()
+      .references(() => institution_table.id)
+      .notNull(),
+    allowed_email: varchar({ length: 100 }).notNull(),
+    created_at: timestamp().notNull().defaultNow(),
+    modified_at: timestamp().notNull().defaultNow(),
+  }
+);

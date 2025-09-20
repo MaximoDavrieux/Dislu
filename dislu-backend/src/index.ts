@@ -19,8 +19,8 @@ const user_controller = new UserController();
 
 const db = drizzle(process.env.DB_URL!);
 async function main() {
-  const object_storage = await new ObjectStorage();
-  const create_institution_dto: CreateInstitutionDTO = { name: "nico_gay" };
+  const object_storage = new ObjectStorage();
+  const create_institution_dto: CreateInstitutionDTO = { name: "UTN" };
   const institution_id = await institution_controller.create(
     create_institution_dto
   );
@@ -31,7 +31,7 @@ async function main() {
 
   const create_course_dto: CreateCourseDTO = {
     institution_id: institution.id!,
-    name: "courso2",
+    name: "curso",
     is_self_enrollment_allowed: true,
     matriculation_key: "a",
   };
@@ -54,7 +54,6 @@ async function main() {
 
   await user_controller.login(create_user_dto.email, create_user_dto.password);
 
-  /*
   const enroll_student_dto: EnrollStudentDTO = {
     user_id: user_id,
     course_id: course_id,
@@ -62,7 +61,6 @@ async function main() {
   };
   const student_enrollment = await user_controller.enroll(enroll_student_dto);
   console.log(student_enrollment);
-   */
 }
 
-//main();
+main();
