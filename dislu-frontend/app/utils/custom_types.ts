@@ -1,6 +1,9 @@
-type ErrorMessagesMap = Partial<Record<number, string>>;
+export type MessagesMap = Partial<Record<number, string>>;
 
-const defaultMessages: ErrorMessagesMap = {
+export const defaultMessages: MessagesMap = {
+	200: "Ok",
+	201: "Created",
+	202: "Authorized",
 	400: "Bad Request",
 	401: "Unauthorized",
 	403: "Forbidden",
@@ -8,7 +11,7 @@ const defaultMessages: ErrorMessagesMap = {
 	500: "Internal Server Error",
 };
 
-class ResponseCustom extends Response {
+export class ResponseCustom extends Response {
 	ifOk<T>(fn: () => T): T | null {
 		{
 			if (this.ok) {

@@ -32,6 +32,8 @@ export const users_table = pgTable("users", {
 });
 
 export const user_x_course_table = pgTable("user_x_course", {
+  //FIX: Id esta de mas. Con user_id y course_id ya estaria la PK
+  //Asi te deja meterte mas de una vez a un curso
   id: uuid().primaryKey().defaultRandom(),
   user_id: uuid("user_id").references(() => users_table.id),
   course_id: uuid("course_id").references(() => courses_table.id),

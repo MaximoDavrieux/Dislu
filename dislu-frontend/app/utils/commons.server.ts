@@ -1,3 +1,5 @@
+import { defaultMessages } from "./custom_types";
+import type { MessagesMap } from "./custom_types";
 export function getApiUrl() {
 	if (!process.env.API_URL) throw new Error("Missing API_URL in env vars");
 	else return process.env.API_URL
@@ -5,11 +7,20 @@ export function getApiUrl() {
 
 export async function protectedFetch(request: Request, end_point: string, method: string, body?: string) {
 	const cookie = request.headers.get('cookie');
+	let headers;
+	if (method != "GET") {
+		headers = {
+			"cookie": cookie || '',  // forward cookies
+			"Content-Type": "application/json"
+		}
+	} else {
+		headers = {
+			"cookie": cookie || '',  // forward cookies
+		}
+	}
 	const res = await fetch(getApiUrl() + end_point, {
 		method: method,
-		headers: {
-			cookie: cookie || '',  // forward cookies
-		},
+		headers: headers,
 		body: body ?? null
 	});
 	return res
@@ -29,13 +40,18 @@ export async function ifLoggedIn(request: Request, fn: () => Promise<Response> |
 
 export async function getSession(request: Request) {
 
-	const res = await protectedFetch(request, 'api/auth/session', 'GET');
+	const res = await protectedFetch(request, 'api/users/session', 'GET');
 	const checkedRes = await checkErrorOnFetch(res, { 401: 'No logeado' });
 	if (checkedRes.status == 401) console.log("No logeado");
 	return checkedRes;
 }
 
-export async function checkErrorOnFetch(response: Response, customMessages: ErrorMessagesMap = {}) {
+export async function checkErrorOnFetch(response: Response, customMessages: MessagesMap = {}) {
+	const message =
+		customMessages[response.status] ||
+		defaultMessages[response.status] ||
+		`Unexpected error (status ${response.status})`;
+
 	if (!response.ok) {
 
 		let errorDetail = "";
@@ -48,14 +64,36 @@ export async function checkErrorOnFetch(response: Response, customMessages: Erro
 			console.log(response + " Doesn't have a body");
 		}
 
-		const message =
-			customMessages[response.status] ||
-			defaultMessages[response.status] ||
-			`Unexpected error (status ${response.status})`;
-
 		return new Response(JSON.stringify({ error: message + errorDetail }),
 			{ status: response.status, });
+	} else {
+		const data = await response.json();
+		const withMessage = {
+			...data,
+			message: message,
+		};
+		return new Response(JSON.stringify(withMessage), { status: response.status });
+
 	}
 
-	return response
+}
+
+
+export function convertDataToCard(title?: string,
+	description?: string,
+	value?: string,
+	footerTitle?: string,
+	footerSubtitle?: string,
+	action?: string) {
+	return {
+
+		title,
+		description,
+		value,
+		footerTitle,
+		footerSubtitle,
+		action
+	}
+
+
 }

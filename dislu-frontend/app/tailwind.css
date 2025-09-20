@@ -3,33 +3,65 @@
 @tailwind utilities;
 
 @layer utilities {
-  .bg-primary {
-    @apply bg-primary-light dark:bg-primary-dark;
-  }
-  .bg-secondary {
-    @apply bg-secondary-light dark:bg-secondary-dark;
-  }
+    .bg-primary {
+        @apply bg-primary-light dark:bg-primary-dark;
+    }
+    .bg-secondary {
+        @apply bg-secondary-light dark:bg-secondary-dark;
+    }
 
-  .drop-shadow-accent {
-    filter: drop-shadow(0 2px 4px theme('colors.accent.light'));
-  }
+    .drop-shadow-accent {
+        filter: drop-shadow(0 2px 4px theme("colors.accent.light"));
+    }
 
-  .dark .drop-shadow-accent {
-    filter: drop-shadow(0 2px 4px theme('colors.accent.dark'));
-  }
+    .dark .drop-shadow-accent {
+        filter: drop-shadow(0 2px 4px theme("colors.accent.dark"));
+    }
 
-  .drop-shadow-white {
-    box-shadow: 0 4px 6px rgba(255, 255, 255, 0.25);
-  }
+    .drop-shadow-white {
+        box-shadow: 0 4px 6px rgba(255, 255, 255, 0.25);
+    }
 }
- 
-html,
-body {
-  @apply bg-background-light text-text-light dark:bg-background-dark dark:text-text-dark;
 
-  
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-  }
-  
+/* Base light/dark */
+@layer base {
+    html,
+    body {
+        @apply bg-background-light text-text-light;
+    }
+
+    html.dark,
+    body.dark {
+        @apply bg-background-dark text-text-dark;
+    }
+
+    /* 🔹 Evita que los toasts desplacen el layout */
+    body {
+        padding-right: 0 !important;
+    }
+}
+
+/* Sidebar tokens */
+@layer base {
+    :root {
+        --sidebar-background: 0 0% 98%;
+        --sidebar-foreground: 240 5.3% 26.1%;
+        --sidebar-primary: 240 5.9% 10%;
+        --sidebar-primary-foreground: 0 0% 98%;
+        --sidebar-accent: 240 4.8% 95.9%;
+        --sidebar-accent-foreground: 240 5.9% 10%;
+        --sidebar-border: 220 13% 91%;
+        --sidebar-ring: 217.2 91.2% 59.8%;
+    }
+
+    .dark {
+        --sidebar-background: 240 5.9% 10%;
+        --sidebar-foreground: 240 4.8% 95.9%;
+        --sidebar-primary: 224.3 76.3% 48%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 240 3.7% 15.9%;
+        --sidebar-accent-foreground: 240 4.8% 95.9%;
+        --sidebar-border: 240 3.7% 15.9%;
+        --sidebar-ring: 217.2 91.2% 59.8%;
+    }
 }

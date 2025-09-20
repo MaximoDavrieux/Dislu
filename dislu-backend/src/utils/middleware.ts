@@ -7,7 +7,7 @@ import { parse } from "cookie";
 import { refresh_cookie_session } from "./jwt-utils.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 
-export const refresh_session = function (req, res, next) {
+export const refresh_session = function(req, res, next) {
   try {
     if (!req.headers.cookie) {
       next();
@@ -28,7 +28,7 @@ export const refresh_session = function (req, res, next) {
   }
 };
 
-export const validate_request = function (req, res, next) {
+export const validate_request = function(req, res, next) {
   try {
     if (!req.headers.cookie) {
       next();
@@ -47,7 +47,7 @@ export const validate_request = function (req, res, next) {
     }
 
     const payload = jwt.verify(token!, process.env.JWT!) as JwtPayload;
-
+    console.log("Pasa por el middleware");
     req.jwt_payload = payload;
 
     next();

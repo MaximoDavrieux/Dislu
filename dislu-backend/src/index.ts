@@ -2,7 +2,7 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import InstitutionController from "./modules/institution/institution_controller.js";
 import CourseController from "./modules/course/course_controller.js";
-import { courses_table } from "./persistence/drizzle_orm/schema.js";
+import { courses_table, users_table } from "./persistence/drizzle_orm/schema.js";
 import { Course, CreateCourseDTO } from "./modules/course/models/course.js";
 import {
   Institution,
@@ -20,7 +20,7 @@ const user_controller = new UserController();
 const db = drizzle(process.env.DB_URL!);
 async function main() {
   const object_storage = new ObjectStorage();
-  const create_institution_dto: CreateInstitutionDTO = { name: "maxi_gay" };
+  const create_institution_dto: CreateInstitutionDTO = { name: "UTN" };
   const institution_id = await institution_controller.create(
     create_institution_dto
   );
@@ -42,12 +42,13 @@ async function main() {
   console.log(course);
 
   const create_user_dto: CreateUserDTO = {
-    name: "maxi",
+    name: "nico",
     surname: "puto",
     institution_id: institution_id,
-    email: "email",
-    password: "aa",
+    email: "pepito2@gmail.com",
+    password: "1234",
   };
+
   const user_id = await user_controller.create(create_user_dto);
   console.log("User created %s", user_id);
 
