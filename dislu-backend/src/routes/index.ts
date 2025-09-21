@@ -13,7 +13,7 @@ router.use("/courses", courseRouter);
 router.use("/users", userRouter);
 router.use("/institution", institutionRouter);
 router.use("/roadmaps", roadmapRouter);
-router.use("/subjects", subjectRouter);
+//router.use("/subjects", subjectRouter);
 router.use("/exams", examRouter);
 
 export default router;

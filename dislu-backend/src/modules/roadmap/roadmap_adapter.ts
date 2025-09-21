@@ -16,7 +16,7 @@ const roadmap_controller = new RoadmapController();
 const user_x_course_controller = new UserXCourseController();
 const upload = multer({ storage: multer.memoryStorage() });
 const storage = new ObjectStorage();
-
+/*
 router.post(
   "/create",
   async (req: TypedRequestBody<CreateRoadmapDTO>, res: Response) => {
@@ -69,4 +69,5 @@ router.post(
     }
   }
 );
+*/
 export default router;
