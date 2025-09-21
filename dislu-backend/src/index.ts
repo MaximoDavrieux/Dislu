@@ -43,7 +43,7 @@ async function main() {
 
   const create_user_dto: CreateUserDTO = {
     name: "nico",
-    surname: "puto",
+    surname: "garcia",
     institution_id: institution_id,
     email: "pepito2@gmail.com",
     password: "1234",
@@ -63,4 +63,4 @@ async function main() {
   console.log(student_enrollment);
 }
 
-main();
+//main();

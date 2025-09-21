@@ -26,7 +26,6 @@ class RoadmapController {
     this.rag_client = new RagClient();
     this.course_controller = new CourseController();
   }
-  /*
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
     await this.course_controller.read_by_id(create_roadmap_dto.course_id);
 
@@ -149,7 +148,6 @@ class RoadmapController {
     this.repository.update(roadmap);
     return roadmap_id;
   }
-  */
 }
 
 export default RoadmapController;

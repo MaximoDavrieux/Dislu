@@ -152,7 +152,6 @@ class SubjectController {
     return parse_subjects(resp);
   }
 
-  /*
   public async generate_subjects(
     corpus_id: string,
     roadmap_id: string,
@@ -203,7 +202,6 @@ class SubjectController {
 
     return subjects_created;
   }
-
   public async read_by_id(id: Id): Promise<Subject> {
     const subject = await this.repository.read_by_id(id);
     if (!subject) {
@@ -337,25 +335,23 @@ class SubjectController {
  
     this.generate_evaluations;
   }*/
-  /*
-    public async generate_questions(
-      corpus_id: string,
-      params?: GenerateExamParams
-    ): Promise<Array<GeneratedQuestion>> {
-      const resp = await this.generate(
-        corpus_id,
-        "generate_questions",
-        "Generate questions",
-        params
-      );
-  
-      return parse_questions(resp);
-    }
-  
-            public async get_subjects_in_roadmap(roadmap_id: Id) {
-      return await this.repository.get_subjects_in_roadmap(roadmap_id);
-    }
-    */
+  public async generate_questions(
+    corpus_id: string,
+    params?: GenerateExamParams
+  ): Promise<Array<GeneratedQuestion>> {
+    const resp = await this.generate(
+      corpus_id,
+      "generate_questions",
+      "Generate questions",
+      params
+    );
+
+    return parse_questions(resp);
+  }
+
+  public async get_subjects_in_roadmap(roadmap_id: Id) {
+    return await this.repository.get_subjects_in_roadmap(roadmap_id);
+  }
 }
 
 export default SubjectController;
