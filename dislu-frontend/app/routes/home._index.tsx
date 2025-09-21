@@ -1,11 +1,7 @@
-import { SidebarInset } from "~/components/ui/sidebar"
 import { Link } from "@remix-run/react"
 import { SectionCards } from "~/components/section-cards"
-import { ChartAreaInteractive } from "~/components/chart-area-interactive"
-import { DataTable } from "~/components/data-table"
-import data from "app/dashboard/data.json";
 import { LoaderFunctionArgs } from "@remix-run/node";
-import type { CardData, SectionCardsProps } from "app/components/section-cards"
+import type { CardData } from "app/components/section-cards"
 import { useLoaderData } from "@remix-run/react";
 import { Course } from "~/utils/types.server"
 import { fetchCourseData } from "~/utils/course.server"

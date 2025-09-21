@@ -3,7 +3,6 @@ import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionAllowedEmailRepository from "./institution_allowed_email_repository.js";
 import {InstitutionAllowedEmail, InstitutionAllowedEmailDTO} from "./models/institution_allowed_email.js";
-import {CreateInstitutionDTO} from "../institution/models/institution";
 
 class InstitutionAllowedEmailController {
     repository: InstitutionAllowedEmailRepository;

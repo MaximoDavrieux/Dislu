@@ -1,6 +1,6 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
 import { useEffect, useState } from "react";
-import { Form, useFetcher, useLocation } from "@remix-run/react";
+import { Form, useFetcher } from "@remix-run/react";
 import { CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";

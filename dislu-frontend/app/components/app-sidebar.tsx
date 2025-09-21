@@ -3,7 +3,7 @@ import {
     LayoutDashboardIcon,
     ListIcon,
     HouseIcon,
-    UsersIcon,
+
 } from "lucide-react"
 
 import { NavMain } from "~/components/nav-main"

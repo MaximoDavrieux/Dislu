@@ -1,4 +1,4 @@
-import { getApiUrl, protectedFetch } from "./commons.server";
+import { getApiUrl } from "./commons.server";
 export async function dummy_authenticate(email: string, password: string) {
 	const res = await fetch(getApiUrl() + 'api/users/login', {
 		method: "POST",

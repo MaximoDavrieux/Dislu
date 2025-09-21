@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { CreateUserDTO, User } from "../modules/user/models/user.js";
 import { CreateInstitutionDTO } from "../modules/institution/models/institution.js";
-import { create_institution } from "./institution/crear_instituciones.js";
 import { create_user } from "./user/crear_usuario.js";
 import { CreateCourseDTO } from "../modules/course/models/course.js";
 import CourseController from "../modules/course/course_controller.js";
@@ -11,7 +10,6 @@ import UserXCourseController from "../modules/user_x_course/user_x_course_contro
 import RoadmapController from "../modules/roadmap/roadmap_controller.js";
 import { CreateRoadmapDTO } from "../modules/roadmap/models/roadmap.js";
 import * as fs from "fs";
-import * as path from "path";
 import SubjectController from "../modules/subject/subject_controller.js";
 import ExamController from "../modules/exam/exam_controller.js";
 import InstitutionController from "../modules/institution/institution_controller.js";

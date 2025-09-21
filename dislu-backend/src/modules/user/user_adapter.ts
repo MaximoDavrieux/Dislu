@@ -4,12 +4,12 @@ import UserController from "./user_controller.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
-import { CreateUserDTO, User } from "./models/user.js";
+import { CreateUserDTO } from "./models/user.js";
 import ModifyUserDTO from "./models/modify_user_dto.js";
 import AssignProfessorDTO from "./models/assign_professor_dto.js";
 import { UserDataRequestDTO } from "./models/user_data_dto.js"
-import { ReasonPhrases, StatusCodes } from "http-status-codes";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import { StatusCodes } from "http-status-codes";
+import jwt from "jsonwebtoken";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 
 const router = Router();

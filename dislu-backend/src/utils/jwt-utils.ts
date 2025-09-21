@@ -1,7 +1,6 @@
-import { Router, Request, Response, CookieOptions } from "express";
+import { Request, Response, CookieOptions } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { parse } from "cookie";
-import { PgBinaryVectorBuilder } from "drizzle-orm/pg-core";
 
 export function verifyJWT(req: Request, res: Response) {
   const cookies = req.headers.cookie ? parse(req.headers.cookie) : {};

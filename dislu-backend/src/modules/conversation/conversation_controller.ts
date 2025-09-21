@@ -5,8 +5,6 @@ import ConversationRepository from "./conversation_repository.js";
 import { CreateConversationDTO } from "./models/conversation.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 
-import { role_enum } from "../../persistence/drizzle_orm/schema.js";
-
 class ConversationController {
   repository: ConversationRepository;
   user_x_course_controller: UserXCourseController;

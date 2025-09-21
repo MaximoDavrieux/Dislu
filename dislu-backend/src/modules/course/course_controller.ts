@@ -2,7 +2,7 @@ import { HTTPError } from "../shared/error/http_error.js";
 import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
 import {
     CreateUserXCourseDTO,
-    UserXCourse,
+
 } from "../user_x_course/models/user_x_course.js";
 import UserXCourseRepository from "../user_x_course/user_x_course_repository.js";
 import CourseRepository from "./course_repository.js";
@@ -11,7 +11,6 @@ import { Id } from "../shared/utils/types.js";
 import { Course, CreateCourseDTO } from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { validate_matriculation_key } from "./utils.js";
-
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import UserController from "../user/user_controller.js";
 import { User } from "../user/models/user.js";

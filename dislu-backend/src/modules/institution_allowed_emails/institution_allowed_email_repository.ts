@@ -1,8 +1,7 @@
-import {and, eq, InferSelectModel} from "drizzle-orm";
+import {eq} from "drizzle-orm";
 import { institution_allowed_email_table } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
 import { InstitutionAllowedEmail } from "./models/institution_allowed_email.js";
-import {Id} from "../shared/utils/types";
 
 class InstitutionAllowedEmailRepository extends Repository<typeof institution_allowed_email_table> {
     table = institution_allowed_email_table;

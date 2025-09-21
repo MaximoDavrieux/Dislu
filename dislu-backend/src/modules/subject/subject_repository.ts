@@ -1,4 +1,4 @@
-import {eq, inArray, InferSelectModel} from "drizzle-orm";
+import {eq, inArray} from "drizzle-orm";
 import { subject_table } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
 import { Id } from "../shared/utils/types.js";

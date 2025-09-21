@@ -2,9 +2,8 @@ import router from "./routes/index.js";
 import express from "express";
 //import cors from 'cors';
 import cors from "cors";
-import { refresh_session, validate_request } from "./utils/middleware.js";
 
-var app = express();
+const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(express.json());

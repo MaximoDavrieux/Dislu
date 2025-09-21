@@ -1,4 +1,4 @@
-import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
+import { checkErrorOnFetch, protectedFetch } from "./commons.server";
 
 export async function createCourse(request: Request, body: string): Promise<Response> {
 	console.log("Creating course " + body);

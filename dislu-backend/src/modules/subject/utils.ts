@@ -1,4 +1,4 @@
-import { ReasonPhrases, StatusCodes } from "http-status-codes";
+import { StatusCodes } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import SubjectDetected from "./models/subject_detected.js";
 import QuestionsGenerated from "./models/generate_exam.js";

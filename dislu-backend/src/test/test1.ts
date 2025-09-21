@@ -12,7 +12,6 @@ import {ReasonPhrases, StatusCodes} from "http-status-codes";
 import {users_table} from "../persistence/drizzle_orm/schema";
 import {eq} from "drizzle-orm";
 import UserController from "../modules/user/user_controller";
-import UserRepository from "../modules/user/user_repository";
 
 const db = drizzle(process.env.DB_URL!);
 
@@ -80,21 +79,21 @@ async function main() {
 
     console.log("\n\n\n\nSe modifica un usuario\n\n\n\n");
 
-    var name = "Jose";
-    var surname = "Luis";
-    var email = "mfabbiani@frba.utn.edu.ar";
+    const name = "Jose";
+    const surname = "Luis";
+    const email = "mfabbiani@frba.utn.edu.ar";
 
-    var user_id = user1.id;
-    var id_req = user1.id;
+    const user_id = user1.id;
+    const id_req = user1.id;
 
-    var user = await user_controller.read_by_id(user_id);
-    var user_req = await user_controller.read_by_id(id_req);
+    const user = await user_controller.read_by_id(user_id);
+    const user_req = await user_controller.read_by_id(id_req);
 
     if (id_req !== user_id && !user_req.is_admin) {
         throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
     }
 
-    var updated_data: Partial<User> = { name : name, surname: surname };
+    const updated_data: Partial<User> = {name: name, surname: surname};
 
     if (user_req.is_admin) {
         updated_data.email = email;
@@ -102,7 +101,7 @@ async function main() {
 
     await db.update(users_table).set(updated_data).where(eq(users_table.id, user_id));
 
-    var updated_user : User = await user_controller.read_by_id(user_id);
+    const updated_user: User = await user_controller.read_by_id(user_id);
 
     console.log(updated_user);
 }

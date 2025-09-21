@@ -1,4 +1,4 @@
-import { StatusCodes, ReasonPhrases } from "http-status-codes";
+import { StatusCodes } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import CourseController from "../course/course_controller.js";
@@ -145,7 +145,7 @@ class RoadmapController {
 
     roadmap.generated = true;
     roadmap.corpus_name = corpus_name;
-    this.repository.update(roadmap);
+    await this.repository.update(roadmap);
     return roadmap_id;
   }
 }

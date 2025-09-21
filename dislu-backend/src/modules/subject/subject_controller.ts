@@ -9,9 +9,8 @@ import ModelController from "../model/model_controller.js";
 import GenerativeAI from "../../generative/generative_ai.js";
 import {
   GenerateContentParams,
-  SafetySetting,
+
 } from "../../generative/models/generate_params.js";
-import { concat_promts } from "../model/utils.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
 import { parse_questions, parse_subjects } from "./utils.js";
 import RoadmapRepository from "../roadmap/roadmap_repository.js";
@@ -24,12 +23,9 @@ import {
 import StudentXSubjectController from "../student_x_subject/student_x_subject__controller.js";
 import { CreateStudentXSubjectDTO } from "../student_x_subject/models/student_x_subject.js";
 import LearningProgressController from "../learning_progress/learning_progress_controller.js";
-import { CreateLearningProgressDTO } from "../learning_progress/models/learning_progress.js";
 import { Model } from "../model/models/model.js";
 import ExamQuestionController from "../exam_question/exam_question_controller.js";
 import ExamController from "../exam/exam_controller.js";
-import { CreateExamQuestionDTO } from "../exam_question/models/exam_question.js";
-import { GenerateEvaluationRequest } from "./models/generate_evaluation.js";
 
 class SubjectController {
   repository: SubjectRepository;

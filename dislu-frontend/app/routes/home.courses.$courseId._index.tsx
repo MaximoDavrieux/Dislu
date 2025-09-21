@@ -1,11 +1,9 @@
-import { useLoaderData, useMatches, useRouteLoaderData } from "@remix-run/react";
-import { Form, Link, Outlet } from "@remix-run/react";
-import { loader as parenparentLoaderr } from "./home.courses.$courseId";
+import { useLoaderData, useRouteLoaderData } from "@remix-run/react";
+import { Link } from "@remix-run/react";
 import { CourseData } from "./home.courses.$courseId";
 import { RoadmapData } from "./home.courses.$courseId";
 import { CardData } from "~/components/section-cards";
 import { SectionCards } from "~/components/section-cards";
-import { convertDataToCard } from "~/utils/commons.server";
 import { LoaderFunctionArgs } from "@remix-run/node";
 
 export default function courseIndex() {

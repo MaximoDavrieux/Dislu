@@ -1,9 +1,7 @@
 import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
-import { PgTable, PgTableWithColumns, PgView, PgViewWithSelection } from "drizzle-orm/pg-core";
+import { PgTable, PgTableWithColumns } from "drizzle-orm/pg-core";
 import { Attributes, Id } from "./utils/types.js";
-import { eq, InferInsertModel, InferSelectModel, SQL, ilike, or, SQLWrapper } from "drizzle-orm";
-
-import { users_table } from "../../persistence/drizzle_orm/schema.js";
+import { eq, InferInsertModel, InferSelectModel, SQL, ilike, or } from "drizzle-orm";
 
 abstract class Repository<T extends PgTable> {
   db: NodePgDatabase;

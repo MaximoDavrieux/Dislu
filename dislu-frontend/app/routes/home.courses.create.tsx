@@ -30,7 +30,7 @@ export async function action({ request }: ActionFunctionArgs) {
     const courseData = Object.fromEntries(await request.formData());
     const response = await createCourse(request, JSON.stringify(courseData));
     console.log("response status:", response.status);
-    refreshCourses();
+    await refreshCourses();
     return await response.json()
 }
 

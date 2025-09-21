@@ -1,5 +1,4 @@
 import SubjectController from "../../modules/subject/subject_controller.js";
-import { main as CreateCorpus } from "../rag_client/create_corpus.js";
 
 const subject_controller = new SubjectController();
 //Podes cambiar el prompt en el test de Model

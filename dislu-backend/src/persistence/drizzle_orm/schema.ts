@@ -1,10 +1,8 @@
-import { sql, SQL } from "drizzle-orm";
 import {
   integer,
   boolean,
   pgEnum,
   pgTable,
-  primaryKey,
   timestamp,
   varchar,
   text,

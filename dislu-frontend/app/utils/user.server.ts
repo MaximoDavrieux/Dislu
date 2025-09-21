@@ -1,4 +1,4 @@
-import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
+import { checkErrorOnFetch, protectedFetch } from "./commons.server";
 export async function fetchUserData(request: Request) {
 	const res = await protectedFetch(request, 'api/users/data', 'GET');
 

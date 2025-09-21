@@ -1,6 +1,5 @@
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import * as fs from "fs";
-import * as path from "path";
 
 async function main(): Promise<void> {
   const object_storage = new ObjectStorage();
