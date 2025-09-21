@@ -7,11 +7,12 @@ import { CourseData } from "./home.courses.$courseId";
 import { ActionFunctionArgs, UploadHandler } from "@remix-run/node";
 import { getStorageKey, fileStorage } from "~/utils/pdfStore.server";
 import { unstable_parseMultipartFormData } from "@remix-run/node";
+import { createRoadmap } from "~/utils/roadmap.server";
 import { Label } from "~/components/ui/label";
 
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from '~/components/ui/dropzone/file-upload';
 import { X, FileText } from "lucide-react";
-export default function createRoadmap() {
+export default function createRoadmapView() {
 
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
     if (!data) return null; // in case route didn't load yet
@@ -42,13 +43,23 @@ export default function createRoadmap() {
 
         <div className="@container/main w-96 mx-auto">
             <h1>Crear nuevo roadmap</h1>
+
             <Form method="post" encType="multipart/form-data">
+
                 <Label htmlFor="name">Nombre del roadmap</Label>
                 <Input name="name" type="text" />
 
                 <Label htmlFor="description">Descripcion</Label>
                 <Input name="description" type="text" />
 
+                <Label htmlFor="promt">Promt para crear el roadmap</Label>
+                <Input name="professor_prompt" type="text" />
+
+                <div className="flex justify-center m-8">
+                    <Button type="submit" name="intent" value="create" >Crear</Button>
+                </div>
+            </Form>
+            <Form method="post" encType="multipart/form-data">
                 <Label htmlFor="material">Archivo pdf del material</Label>
                 <div className="max-w-xl mx-auto w-full">
                     <Dropzone
@@ -116,7 +127,7 @@ export default function createRoadmap() {
                 )}
 
                 <div className="flex justify-center m-8">
-                    <Button type="submit">Crear</Button>
+                    <Button type="submit" name="intent" value="upload">Subir</Button>
                 </div>
             </Form>
 
@@ -130,6 +141,39 @@ export default function createRoadmap() {
     )
 }
 
+export async function action({ request, params }: ActionFunctionArgs) {
+
+
+    console.log("Empezo");
+    const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
+
+    let res: Response | null = null;
+    if (!data) return null; // in case route didn't load yet
+    const { courseData } = data;
+    console.log(request.headers.get("content-type"));
+    const formData = await request.formData();
+    const intent = formData.get("intent");
+
+    console.log("Empezo");
+    if (intent === "create") {
+
+        console.log("Entrooo");
+
+        formData.append('course_id', "2");
+        const roadmapData = Object.fromEntries(await request.formData());
+        res = await createRoadmap(request, JSON.stringify(roadmapData));
+    }
+
+    else if (intent === "upload") {
+        const file = formData.get("file") as File;
+
+        const forwardData = new FormData(); // <-- type is FormData
+        forwardData.append("file", file, file.name);
+    }
+    console.log(res);
+    return res;
+}
+/*
 export async function action({ request, params }: ActionFunctionArgs) {
     console.log(request.headers.get("content-type"));
     const uploadHandler: UploadHandler = async ({ name, filename, data, contentType }) => {
@@ -145,6 +189,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
             const file = new File([fileBuffer], filename ?? 'default', { type: contentType });
             //TODO: Enviar el archivo al back como multipart
             //
+            //
+            const res = uploadMaterial(
 
             let storageKey = getStorageKey('1');
             await fileStorage.set(storageKey, file);
@@ -155,3 +201,4 @@ export async function action({ request, params }: ActionFunctionArgs) {
     console.log('Entries' + [...formData.entries()]); // Check what came through
     return null
 }
+*/
