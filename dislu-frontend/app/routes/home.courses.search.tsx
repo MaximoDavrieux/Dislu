@@ -4,7 +4,7 @@ import { Form, useFetcher, useLocation } from "@remix-run/react";
 import { CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { fetchUserCourses } from "~/utils/course.server";
+import { fetchCourseData } from "~/utils/course.server";
 import { Course } from "~/utils/types.server";
 import { Label } from "~/components/ui/label";
 import { ActionFunctionArgs } from "@remix-run/node";
@@ -20,7 +20,7 @@ export async function refreshCourses() {
 
 export async function loader({ request }: LoaderFunctionArgs) {
     if (!coursesCache) {
-        coursesCache = await (await fetchUserCourses(request)).json();
+        coursesCache = await (await fetchCourseData(request)).json();
         //console.log(coursesCache);
     }
 

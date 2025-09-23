@@ -10,6 +10,9 @@ import ModifyUserDTO from "./models/modify_user_dto.js";
 import AssignProfessorDTO from "./models/assign_professor_dto.js";
 import { UserDataResponseDTO, UserDataRequestDTO } from "./models/user_data_dto.js";
 import { user_data_selector } from "../../persistence/drizzle_orm/selectors.js"
+import UserXCourseController from "../user_x_course/user_x_course_controller.js";
+import { Course, CreateCourseDTO } from "../course/models/course.js";
+import { CourseDataXUser } from "../user_x_course/models/user_x_course.js";
 
 class UserController {
   repository: UserRepository;
@@ -115,11 +118,13 @@ class UserController {
     return user;
   }
 
-  //NOTE: Esto lo hago aca pero capaz es mejor hacerlo directo en el controller de course
-  public async getUserCourses(id: Id) {
+  public async getUserCourses(id: Id): Promise<CourseDataXUser[]> {
 
-    const course_controller = new CourseController();
-    const courses = await course_controller.getCourses();
+    const user_x_course_controller = new UserXCourseController();
+    const courses: CourseDataXUser[] = await user_x_course_controller.getUserCourses(id);
+    if (!courses) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
     return courses;
 
   }

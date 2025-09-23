@@ -18,3 +18,14 @@ export type Course = {
 	description: string,
 	institution_name: string
 }
+
+
+export type UserCourses = {
+	user_id: string,
+	course_id: string,
+	course_name: string,
+	course_description: string,
+	banned: boolean,
+	role: string,
+	registration_date: string
+}

@@ -8,7 +8,7 @@ import { users_table } from "../../persistence/drizzle_orm/schema.js";
 abstract class Repository<T extends PgTable> {
   db: NodePgDatabase;
   protected abstract table: PgTableWithColumns<any>;
-  //protected abstract views: { [key: string]: PgView }
+  protected views: { [key: string]: PgView } = {};
   //NOTE: Ver de agregar las views que tenga la tabla 
   constructor() {
     this.db = drizzle(process.env.DB_URL!);

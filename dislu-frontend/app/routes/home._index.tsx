@@ -7,12 +7,12 @@ import data from "app/dashboard/data.json";
 import { LoaderFunctionArgs } from "@remix-run/node";
 import type { CardData, SectionCardsProps } from "app/components/section-cards"
 import { useLoaderData } from "@remix-run/react";
-import { Course } from "~/utils/types.server"
-import { fetchCourseData } from "~/utils/course.server"
+import { UserCourses } from "~/utils/types.server"
+import { fetchUserCourses } from "~/utils/course.server"
 //TODO: Aca ponemos los ultimos cursos a los que se accedio
 //En futuras versiones ponemos algunas metricas 
 export default function Index() {
-  const { courses } = useLoaderData<{ courses: Course[] }>();
+  const { courses } = useLoaderData<{ courses: UserCourses[] }>();
 
 
   const cardsData = convertCourseToCard(courses);
@@ -28,22 +28,22 @@ export default function Index() {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   //NOTE: Aca hay que llamar a una funcion que traiga los cursos a los que esta inscripto
-  const courses: Course[] = await (await fetchCourseData(request)).json();
+  const courses: UserCourses[] = await (await fetchUserCourses(request)).json();
   console.log(courses);
   return { courses };
 }
 
 
-function convertCourseToCard(courses: Course[]) {
+function convertCourseToCard(courses: UserCourses[]) {
   //TODO: Agregar la descripcion del curso. 
   //Hace falta la institucion?
   const cards: CardData[] = courses.map((item) => ({
-    title: item.name,
-    description: item.description,
+    title: item.course_name,
+    description: item.course_description,
     value: "",
-    footerTitle: item.institution_name,
+    footerTitle: item.role,
     footerSubtitle: "",
-    action: <Link to={`/home/courses/${item.id}`}> Ingresar </Link>
+    action: <Link to={`/home/courses/${item.course_id}`}> Ingresar </Link>
 
   }))
 

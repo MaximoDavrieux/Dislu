@@ -2,10 +2,10 @@ import { StatusCodes } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import UserXCourseRepository from "./user_x_course_repository.js";
-import { UserXCourse } from "./models/user_x_course.js";
+import { CourseDataXUser, UserXCourse } from "./models/user_x_course.js";
 import Role from "./models/role.js";
 import UserController from "../user/user_controller.js";
-
+import { Course } from "../course/models/course.js";
 class UserXCourseController {
   repository: UserXCourseRepository;
 
@@ -68,6 +68,14 @@ class UserXCourseController {
     }
 
     return true;
+  }
+  public async getUserCourses(id: Id): Promise<CourseDataXUser[]> {
+    const userCourses = await this.repository.read_user_courses(id);
+    console.log("Curso del usuario con Id " + id + "\n " + userCourses);
+    if (!userCourses) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "No se encontraron cursos");
+    }
+    return userCourses
   }
 }
 
