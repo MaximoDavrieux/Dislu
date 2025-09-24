@@ -22,9 +22,9 @@ router.post(
       const user_controller = new UserController();
       const create_user_dto = req.body;
 
-      const course_id: Id = await user_controller.create(create_user_dto);
+      const user_id: Id = await user_controller.create(create_user_dto);
 
-      res.status(StatusCodes.CREATED).json({ id: course_id });
+      res.status(StatusCodes.CREATED).json({ id: user_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }

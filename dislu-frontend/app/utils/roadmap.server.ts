@@ -3,7 +3,7 @@ import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 
 export async function createRoadmap(request: Request, body: string) {
 	console.log("Creating roadmap " + body);
-	const res = await protectedFetch(request, 'api/roadmap/upload_study_material', "POST", body);
+	const res = await protectedFetch(request, 'api/roadmaps/create', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
 			401: "No estas autorizado a crear este roadmap",
@@ -15,7 +15,7 @@ export async function createRoadmap(request: Request, body: string) {
 
 export async function uploadMaterial(forwardData: FormData) {
 	console.log("Uploading material");
-	const response = await fetch(getApiUrl() + "api/roadmap/upload_study_material", {
+	const response = await fetch(getApiUrl() + "api/roadmaps/upload_study_material", {
 		method: "POST",
 		body: forwardData,
 	});

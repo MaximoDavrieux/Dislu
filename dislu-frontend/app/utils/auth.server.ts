@@ -1,4 +1,4 @@
-import { getApiUrl, protectedFetch } from "./commons.server";
+import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 export async function dummy_authenticate(email: string, password: string) {
 	const res = await fetch(getApiUrl() + 'api/users/login', {
 		method: "POST",
@@ -7,6 +7,17 @@ export async function dummy_authenticate(email: string, password: string) {
 		credentials: "include"
 	});
 	return res;
+}
+
+export async function dummy_register(request: Request, body: string) {
+
+	const res = await protectedFetch(request, 'api/users/create', 'POST', body);
+	const checkedRes = await checkErrorOnFetch(res,
+		{
+			500: "Ocurrio un error al registrase",
+			202: "Te has registrado con exito"
+		})
+	return checkedRes;
 }
 
 //export async function logout(request: Request) {

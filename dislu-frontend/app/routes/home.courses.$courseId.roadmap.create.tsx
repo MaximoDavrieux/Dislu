@@ -9,6 +9,7 @@ import { getStorageKey, fileStorage } from "~/utils/pdfStore.server";
 import { unstable_parseMultipartFormData } from "@remix-run/node";
 import { createRoadmap } from "~/utils/roadmap.server";
 import { Label } from "~/components/ui/label";
+import { useActionData } from "@remix-run/react";
 
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from '~/components/ui/dropzone/file-upload';
 import { X, FileText } from "lucide-react";
@@ -19,7 +20,7 @@ export default function createRoadmapView() {
     const { courseData } = data;
     const [files, setFiles] = useState<File[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-
+    const formData = useActionData<typeof action>();
     const syncInputFiles = (updatedFiles: File[]) => {
         if (fileInputRef.current) {
             const dt = new DataTransfer();
@@ -58,6 +59,8 @@ export default function createRoadmapView() {
                 <div className="flex justify-center m-8">
                     <Button type="submit" name="intent" value="create" >Crear</Button>
                 </div>
+
+                <input type="hidden" name="course_id" value={data.courseData.id} />
             </Form>
             <Form method="post" encType="multipart/form-data">
                 <Label htmlFor="material">Archivo pdf del material</Label>
@@ -127,9 +130,19 @@ export default function createRoadmapView() {
                 )}
 
                 <div className="flex justify-center m-8">
-                    <Button type="submit" name="intent" value="upload">Subir</Button>
+                    <Button name="intent" value="upload">Subir Inhabilitado consultar donde mover </Button>
                 </div>
             </Form>
+            {formData?.error ? (
+                <div style={{ color: "red", marginBottom: "1rem" }}>
+                    {formData.error}
+
+                </div>
+            ) : formData?.message ? (
+                <div style={{ color: "green", marginBottom: "1rem" }}>
+                    {formData.message}
+                </div>
+            ) : null}
 
 
             <div className="flex justify-center m-8 ">
@@ -144,34 +157,32 @@ export default function createRoadmapView() {
 export async function action({ request, params }: ActionFunctionArgs) {
 
 
-    console.log("Empezo");
-    const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
+    //const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
 
-    let res: Response | null = null;
-    if (!data) return null; // in case route didn't load yet
-    const { courseData } = data;
-    console.log(request.headers.get("content-type"));
-    const formData = await request.formData();
-    const intent = formData.get("intent");
+    //if (!data) return null; // in case route didn't load yet
+    const roadmapData = Object.fromEntries(await request.formData());
+    const response = await createRoadmap(request, JSON.stringify(roadmapData));
 
-    console.log("Empezo");
-    if (intent === "create") {
+    console.log("response status:", response.status);
+    return await response.json();
 
-        console.log("Entrooo");
 
-        formData.append('course_id', "2");
-        const roadmapData = Object.fromEntries(await request.formData());
-        res = await createRoadmap(request, JSON.stringify(roadmapData));
-    }
+    /*
+        console.log("Empezo");
+        if (intent === "create") {
+    
+            console.log("Entrooo");
+    
+            formData.append('course_id', "2");
+            const roadmapData = Object.fromEntries(await request.formData());
+            res = await createRoadmap(request, JSON.stringify(roadmapData));
+        }
+    */
+    /*const file = formData.get("file") as File;
 
-    else if (intent === "upload") {
-        const file = formData.get("file") as File;
-
-        const forwardData = new FormData(); // <-- type is FormData
-        forwardData.append("file", file, file.name);
-    }
-    console.log(res);
-    return res;
+    const forwardData = new FormData(); // <-- type is FormData
+    forwardData.append("file", file, file.name);
+    console.log(res); */
 }
 /*
 export async function action({ request, params }: ActionFunctionArgs) {
