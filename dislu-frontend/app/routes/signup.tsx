@@ -56,7 +56,7 @@ export async function action({ request }: ActionFunctionArgs) {
         {
             status: 201,
             headers: {
-                location: '/home',
+                location: '/dummy_login',
                 "Content-Type": "application/json",
                 //NOTE: Aca hay que cambiar para enviar los parametros como lo esperan en el back
             },

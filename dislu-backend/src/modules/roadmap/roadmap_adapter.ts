@@ -27,6 +27,7 @@ router.post(
 
       console.log("Roadmap body" + req.body);
       //FIX: Consultar como le paso el jwt con el user id 
+      //
       //const user_id: Id = req.jwt_payload!.userId;
 
       const user_id: Id = verifyJWT(req as Request, res);
