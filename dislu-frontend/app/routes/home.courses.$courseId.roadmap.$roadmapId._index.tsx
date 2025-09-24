@@ -1,9 +1,21 @@
 import { SubjectData } from "./home.courses.$courseId";
 import { SectionCards } from "~/components/section-cards";
-import { Link } from "@remix-run/react";
+import { Link, Params } from "@remix-run/react";
 import { CardData } from "~/components/section-cards";
 import * as Progress from "@radix-ui/react-progress";
+import { LoaderFunctionArgs } from "@remix-run/node";
+import { CourseData } from "./home.courses.$courseId";
+import { useRouteLoaderData } from "@remix-run/react";
+import { useLoaderData } from "@remix-run/react";
 export default function Roadmap() {
+
+    const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
+    if (!data) return null;
+
+    const roadmapId = useLoaderData<string>();
+    const { courseData } = data;
+
+    const roadmapData = courseData.roadmaps.find(roadmap => roadmap.id == roadmapId);
     const dummy_subject: SubjectData[] = [{
         id: "1",
         name: "dummy",
@@ -13,10 +25,11 @@ export default function Roadmap() {
     }];
 
 
-    const cardsData = convertRoadmapToCard(dummy_subject);
+    const cardsData = convertSubjetToCard(dummy_subject);
 
     return (
         <div className="@container/main ">
+            <h1>{roadmapData?.name}</h1>
             <div className="flex justify-end">
                 <Link to=".." className="text-blue-600 hover:underline">
                     Volver
@@ -33,8 +46,11 @@ export default function Roadmap() {
         </div>
     )
 }
+export async function loader({ request, params }: LoaderFunctionArgs) {
+    return params.roadmapId;
+}
 
-function convertRoadmapToCard(sections: SubjectData[]) {
+function convertSubjetToCard(sections: SubjectData[]) {
     const cards: CardData[] = sections.map((item) => ({
         title: item.name,
         description: item.description,

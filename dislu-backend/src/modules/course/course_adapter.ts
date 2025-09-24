@@ -58,7 +58,8 @@ router.get("/fetch/:id",
             //const query = (req.query.q as string)?.toLowerCase() ?? "";
             const course_id: Id = req.params.id;
             //TODO: Agregar validacion que sea un usuario dentro del curso
-            const course_data = await course_controller.getCourseData(course_id);
+            const course_data = await course_controller.getAllCourseData(course_id);
+            console.log(course_data)
             res.status(StatusCodes.OK).json(course_data);
         } catch (error: unknown) {
             return_http_error(res, error);

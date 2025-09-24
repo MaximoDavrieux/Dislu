@@ -35,7 +35,7 @@ export type CourseData = {
     name: string,
     description: string,
     institution_name: string,
-    sections: RoadmapData[]
+    roadmaps: RoadmapData[]
 }
 
 export type RoadmapData = {

@@ -26,6 +26,15 @@ class RoadmapController {
     this.rag_client = new RagClient();
     this.course_controller = new CourseController();
   }
+
+  public async getCourseRoadmaps(course_id: Id): Promise<Roadmap[]> {
+
+    await this.course_controller.read_by_id(course_id);
+    const course_roadmaps = await this.repository.list_by_course(course_id);
+
+    return course_roadmaps
+
+  }
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
     await this.course_controller.read_by_id(create_roadmap_dto.course_id);
 

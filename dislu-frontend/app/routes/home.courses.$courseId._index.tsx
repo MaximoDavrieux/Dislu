@@ -20,7 +20,7 @@ export default function courseIndex() {
         description: "Dummy",
 
     }];
-    const cardsData = convertRoadmapToCard(dummy_roadmap, courseUrl.pathname);
+    const cardsData = convertRoadmapToCard(courseData.roadmaps, courseUrl.pathname);
     //NOTE: Aca van los roadmaps
     return (
         <div className="@container/main ">
