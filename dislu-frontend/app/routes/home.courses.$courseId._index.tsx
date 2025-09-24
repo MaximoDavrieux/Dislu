@@ -14,12 +14,7 @@ export default function courseIndex() {
     const courseUrl: URL = useLoaderData();
     if (!data) return null; // in case route didn't load yet
     const { courseData } = data;
-    const dummy_roadmap: RoadmapData[] = [{
-        id: "1",
-        name: "dummy",
-        description: "Dummy",
 
-    }];
     const cardsData = convertRoadmapToCard(courseData.roadmaps, courseUrl.pathname);
     //NOTE: Aca van los roadmaps
     return (
@@ -50,10 +45,17 @@ function convertRoadmapToCard(sections: RoadmapData[], url: string) {
     const cards: CardData[] = sections.map((item) => ({
         title: item.name,
         description: item.description,
-        value: "",
-        footerTitle: item.id,
-        footerSubtitle: "",
-        action: <Link to={`${url}/roadmap/${item.id}`}>Ver</Link>
+        value: "13",
+        footerTitle: <div>
+            {item.generated == false ? <p>No generado</p> : <p> Generado</p>}
+        </div>,
+        footerSubtitle: item.id,
+        action: <Link to={`${url}/roadmap/${item.id}`}>Ver</Link>,
+        subAction: <div>
+            {item.generated == false ? <Link to={`${url}/roadmap/${item.id}/generate`}>Generar roadmap</Link> : null}
+        </div>,
+
+
 
     }))
     return cards;

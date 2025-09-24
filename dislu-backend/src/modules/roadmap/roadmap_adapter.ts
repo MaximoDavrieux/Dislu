@@ -55,7 +55,12 @@ router.post(
         create_roadmap_dto.roadmap_id
       );
 
-      const user_id: Id = req.jwt_payload!.userId;
+      console.log(create_roadmap_dto);
+      //FIX: Consultar como le paso el jwt con el user id 
+      //const user_id: Id = req.jwt_payload!.userId;
+      const user_id: Id = verifyJWT(req as Request, res);
+
+      console.log("User id " + user_id);
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
         roadmap.course_id,
@@ -64,7 +69,7 @@ router.post(
       if (!req.file) {
         throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
       }
-
+      console.log("File is okey")
       const response = await roadmap_controller.upload_study_material(
         req.body.roadmap_id,
         req.file

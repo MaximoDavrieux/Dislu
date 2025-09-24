@@ -12,10 +12,11 @@ import {
 export type CardData = {
   title: string,
   description: string,
-  value: string,
+  value: string | React.ReactNode,
   footerTitle: string | React.ReactNode,
-  footerSubtitle: string,
+  footerSubtitle: string | React.ReactNode,
   action: React.ReactNode
+  subAction?: React.ReactNode
 }
 
 export type SectionCardsProps = {
@@ -38,6 +39,10 @@ export function SectionCards({ cards }: SectionCardsProps) {
               <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
                 {card.action}
               </Badge>
+              {card.subAction ?
+                <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
+                  {card.subAction}
+                </Badge> : null}
             </div>
           </CardHeader>
           <CardFooter className="flex-col items-start gap-1 text-sm">
@@ -45,6 +50,7 @@ export function SectionCards({ cards }: SectionCardsProps) {
               {card.footerTitle}
             </div>
             <div className="text-muted-foreground">
+              {card.footerSubtitle}
             </div>
           </CardFooter>
         </Card>

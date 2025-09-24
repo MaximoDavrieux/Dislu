@@ -13,13 +13,24 @@ export async function createRoadmap(request: Request, body: string) {
 	return checkedRes;
 }
 
-export async function uploadMaterial(forwardData: FormData) {
-	console.log("Uploading material");
-	const response = await fetch(getApiUrl() + "api/roadmaps/upload_study_material", {
+export async function uploadMaterial(request: Request, forwardData: FormData) {
+	console.log("Uploading material\n" + forwardData);
+	const cookie = request.headers.get('cookie');
+	//TODO: Actualizar para que use el protected fetch
+	const res = await fetch(getApiUrl() + "api/roadmaps/upload_study_material", {
 		method: "POST",
 		body: forwardData,
+		headers: {
+			"cookie": cookie || '',
+		}
 	});
-
+	const checkedRes = await checkErrorOnFetch(res,
+		{
+			403: "No estas autorizado a generar este roadmap",
+			500: "Ocurrio un error al  generar un roadmap",
+			200: "Roadmap generado con exito"
+		})
+	return checkedRes
 
 }
 
