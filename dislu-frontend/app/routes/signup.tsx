@@ -3,8 +3,10 @@ import { SignupForm } from "app/components/signup"
 import { LoaderFunctionArgs } from "@remix-run/node"
 import { InstitutionData } from "~/utils/types.server"
 import { fetchInstitutions } from "~/utils/institution.server"
-import { useLoaderData, useActionData } from "@remix-run/react"
-import { useState } from "react"
+import { useLoaderData, useActionData, useNavigate } from "@remix-run/react"
+import { ifLoggedIn } from "~/utils/commons.server"
+import { redirect } from "@remix-run/react"
+import { useEffect, useState } from "react"
 import { Action } from "sonner"
 import { dummy_register } from "~/utils/auth.server"
 
@@ -12,6 +14,14 @@ export default function _Signup() {
 
     const data = useActionData<typeof action>();
     const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            navigate(data?.navigateTo); // redirect after 2 seconds
+        }, 2000);
+        return () => clearTimeout(timer);
+    }, [data]);
     return (
         <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
             <div className="w-full max-w-sm">
@@ -22,11 +32,15 @@ export default function _Signup() {
                     title: undefined,
                 }} institutionsData={institutionsData}
                 />
-                {data?.error && (
+                {data?.error ? (
                     <div style={{ color: "red", marginBottom: "1rem" }}>
                         {data.error}
                     </div>
-                )}
+                ) : data?.message ? (
+                    <div style={{ color: "green", marginBottom: "1rem" }}>
+                        {data.message}
+                    </div>
+                ) : null}
 
             </div>
         </div>
@@ -52,19 +66,20 @@ export async function action({ request }: ActionFunctionArgs) {
     console.log("Se creo un nuevo usuario con id " + user_id.id);
 
     return new Response(
-        JSON.stringify({ message: "Logged in successful" }),
+        JSON.stringify({ message: "Te has registrado exitosamente", redirectTo: "/dummy_login" }),
         {
             status: 201,
             headers: {
-                location: '/dummy_login',
                 "Content-Type": "application/json",
-                //NOTE: Aca hay que cambiar para enviar los parametros como lo esperan en el back
             },
         }
     );
     ;
 }
 export async function loader({ request }: LoaderFunctionArgs) {
+
+    const result = await ifLoggedIn(request, async () => redirect("/home"));
+    if (result?.response) { return result.response }
     const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
     console.log(institutionsData);
     return { institutionsData }
