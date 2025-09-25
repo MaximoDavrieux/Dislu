@@ -7,6 +7,7 @@ import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import Role from "../user_x_course/models/role.js";
 import UserController from "../user/user_controller.js";
+import { verifyJWT } from "../../utils/jwt-utils.js";
 
 const router = Router();
 const course_controller = new CourseController();
@@ -19,8 +20,10 @@ router.post(
             const course_controller = new CourseController();
             const user_controller = new UserController();
             const create_course_dto = req.body;
-
-            const user_id: Id = req.jwt_payload!.userId;
+            //FIX: Patch temporal de ciro, preguntar como se setean las cookies para que pueda recibir esto
+            //const user_id: Id = req.jwt_payload!.userId;
+            const user_id: Id = verifyJWT(req as Request, res)
+            console.log("\n\n\n\nUser id" + user_id);
 
             if (!(await user_controller.is_admin(user_id))) {
                 throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
@@ -54,7 +57,9 @@ router.get("/fetch/:id",
         try {
             //const query = (req.query.q as string)?.toLowerCase() ?? "";
             const course_id: Id = req.params.id;
-            const course_data = await course_controller.getCourseData(course_id);
+            //TODO: Agregar validacion que sea un usuario dentro del curso
+            const course_data = await course_controller.getAllCourseData(course_id);
+            console.log(course_data)
             res.status(StatusCodes.OK).json(course_data);
         } catch (error: unknown) {
             return_http_error(res, error);

@@ -32,7 +32,7 @@ export async function fetchCourseData(request: Request, course_id?: string): Pro
 
 }
 export async function fetchUserCourses(request: Request): Promise<Response> {
-	const res = await protectedFetch(request, 'api/courses/fetch', 'GET');
+	const res = await protectedFetch(request, 'api/users/courses', 'GET');
 	//console.log(res);
 	return res;
 }

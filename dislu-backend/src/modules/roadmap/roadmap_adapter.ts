@@ -1,4 +1,4 @@
-import { Router, Response } from "express";
+import { Router, Response, Request } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import RoadmapController from "./roadmap_controller.js";
@@ -10,20 +10,27 @@ import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { UploadStudyMaterial } from "./models/upload_study_material.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import Role from "../user_x_course/models/role.js";
+import { verify } from "crypto";
+import { verifyJWT } from "../../utils/jwt-utils.js";
 
 const router = Router();
 const roadmap_controller = new RoadmapController();
 const user_x_course_controller = new UserXCourseController();
 const upload = multer({ storage: multer.memoryStorage() });
 const storage = new ObjectStorage();
-/*
 router.post(
   "/create",
   async (req: TypedRequestBody<CreateRoadmapDTO>, res: Response) => {
     try {
       const create_roadmap_dto = req.body;
 
-      const user_id: Id = req.jwt_payload!.userId;
+
+      console.log("Roadmap body" + req.body);
+      //FIX: Consultar como le paso el jwt con el user id 
+      //
+      //const user_id: Id = req.jwt_payload!.userId;
+
+      const user_id: Id = verifyJWT(req as Request, res);
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
         create_roadmap_dto.course_id,
@@ -48,7 +55,12 @@ router.post(
         create_roadmap_dto.roadmap_id
       );
 
-      const user_id: Id = req.jwt_payload!.userId;
+      console.log(create_roadmap_dto);
+      //FIX: Consultar como le paso el jwt con el user id 
+      //const user_id: Id = req.jwt_payload!.userId;
+      const user_id: Id = verifyJWT(req as Request, res);
+
+      console.log("User id " + user_id);
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
         roadmap.course_id,
@@ -57,7 +69,7 @@ router.post(
       if (!req.file) {
         throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
       }
-
+      console.log("File is okey")
       const response = await roadmap_controller.upload_study_material(
         req.body.roadmap_id,
         req.file
@@ -69,5 +81,4 @@ router.post(
     }
   }
 );
-*/
 export default router;

@@ -1,4 +1,4 @@
-import { sql, SQL } from "drizzle-orm";
+import { sql, SQL, eq } from "drizzle-orm";
 import {
   integer,
   boolean,
@@ -12,8 +12,10 @@ import {
   numeric,
   PgTableWithColumns,
   json,
-} from "drizzle-orm/pg-core";
+  pgView,
 
+} from "drizzle-orm/pg-core";
+//TODO: Separar este archivo en un directorio the schema para no tener las views y las tablas juntas 
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
 
 export const users_table = pgTable("users", {
@@ -42,7 +44,7 @@ export const user_x_course_table = pgTable("user_x_course", {
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
-
+//TODO: Agregar campo descripcion
 export const courses_table = pgTable("courses", {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 100 }).notNull(),
@@ -219,3 +221,29 @@ export const institution_allowed_email_table: PgTableWithColumns<any> = pgTable(
     modified_at: timestamp().notNull().defaultNow(),
   }
 );
+
+
+export const institution_courses = pgView("institution_courses")
+  .as((qb) => qb.select({
+    course_id: courses_table.id,
+    course_name: courses_table.name,
+    institution_name: sql`${institution_table.name}`.as("institution_name")
+  }).
+    from(courses_table).fullJoin(institution_table, eq(courses_table.institution_id, institution_table.id)))
+
+
+export const courses_user_x_course_view = pgView("courses_user_x_course_view")
+  .as((qb) => qb.select(
+
+    {
+      user_id: user_x_course_table.user_id,
+      course_id: courses_table.id,
+      course_name: courses_table.name,
+      //instituion: courses_table.institution_id, 
+      banned: sql`${user_x_course_table.banned}`.as("banned"),
+      role: sql`${user_x_course_table.role}`.as("role"),
+      registration_data: user_x_course_table.created_at
+
+
+    }).
+    from(courses_table).fullJoin(user_x_course_table, eq(courses_table.id, user_x_course_table.course_id)));

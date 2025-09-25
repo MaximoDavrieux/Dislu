@@ -14,6 +14,7 @@ import { validate_matriculation_key } from "./utils.js";
 
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import UserController from "../user/user_controller.js";
+import RoadmapController from "../roadmap/roadmap_controller.js"
 import { User } from "../user/models/user.js";
 import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 
@@ -107,6 +108,20 @@ class CourseController {
         return course;
     }
 
+    //TODO: Agregar el tipo del return
+    public async getAllCourseData(id: Id) {
+        const course = await this.repository.read_by_id(id);
+        if (!course) {
+            throw new HTTPError(StatusCodes.NOT_FOUND, "Course don't found");
+        }
+        const roadmaps = await new RoadmapController().getCourseRoadmaps(id);
+        const courseWithRoadmaps = {
+            ...course,
+            roadmaps
+        }
+
+        return courseWithRoadmaps;
+    }
 
 
     public async search(query: string): Promise<Course[]> {
