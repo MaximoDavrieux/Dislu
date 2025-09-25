@@ -45,14 +45,14 @@ function convertRoadmapToCard(sections: RoadmapData[], url: string) {
     const cards: CardData[] = sections.map((item) => ({
         title: item.name,
         description: item.description,
-        value: "13",
+        value: "",
         footerTitle: <div>
             {item.generated == false ? <p>No generado</p> : <p> Generado</p>}
         </div>,
         footerSubtitle: item.id,
         action: <Link to={`${url}/roadmap/${item.id}`}>Ver</Link>,
         subAction: <div>
-            {item.generated == false ? <Link to={`${url}/roadmap/${item.id}/generate`}>Generar roadmap</Link> : null}
+            {item.generated == false ? <Link to={`${url}/roadmap/${item.id}/upload_material`}>Subir material</Link> : null}
         </div>,
 
 

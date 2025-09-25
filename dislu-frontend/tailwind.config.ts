@@ -7,11 +7,11 @@ export default {
         extend: {
             colors: {
                 text: {
-                    light: "#e9f1f7",
+                    light: "#000000",
                     dark: "#e9f1f7",
                 },
                 background: {
-                    light: "#020608",
+                    light: "#f7f7f7",
                     dark: "#020608",
                 },
                 primary: {

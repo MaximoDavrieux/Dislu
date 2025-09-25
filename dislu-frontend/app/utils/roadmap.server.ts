@@ -26,9 +26,11 @@ export async function uploadMaterial(request: Request, forwardData: FormData) {
 	});
 	const checkedRes = await checkErrorOnFetch(res,
 		{
-			403: "No estas autorizado a generar este roadmap",
-			500: "Ocurrio un error al  generar un roadmap",
-			200: "Roadmap generado con exito"
+
+			400: "No se recibio el archivo",
+			403: "No estas autorizado a subir el material para este roadmap",
+			500: "Ocurrio  al subir el archivo ",
+			200: "Se subio el material con exito"
 		})
 	return checkedRes
 

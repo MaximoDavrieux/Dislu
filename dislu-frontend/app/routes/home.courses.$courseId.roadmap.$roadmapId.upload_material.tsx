@@ -13,6 +13,7 @@ import {
 import { X, FileText } from "lucide-react";
 import { useState, useRef } from "react";
 import { uploadMaterial } from "~/utils/roadmap.server";
+import { useActionData } from "@remix-run/react";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
     return params.roadmapId;
@@ -23,11 +24,11 @@ export async function action({ request }: ActionFunctionArgs) {
     const response = await uploadMaterial(request, formData);
 
     console.log(response);
-    return response;
+    return await response.json();
 }
 
 
-export default function generateRoadmap() {
+export default function upload() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
     if (!data) return null;
     const roadmapId = useLoaderData<string>();
@@ -55,6 +56,10 @@ export default function generateRoadmap() {
         setFiles([]);
         syncInputFiles([]);
     };
+
+
+    const result = useActionData<typeof action>();
+
     return (
 
         <div className="@container/main w-96 mx-auto">
@@ -127,9 +132,24 @@ export default function generateRoadmap() {
                 )}
 
                 <div className="flex justify-center m-8">
-                    <Button name="intent" type="submit" value="upload">Subir</Button>
+                    {files.length > 0 ? (
+                        <Button name="intent" type="submit" value="upload">Subir</Button>
+                    ) : (
+                        <Button name="intent" disabled type="submit" value="upload">Subir</Button>
+                    )}
                 </div>
             </Form>
+            {result?.error ? (
+                <div style={{ color: "red", marginBottom: "1rem" }}>
+                    {result.error}
+
+                </div>
+            ) : result?.message ? (
+                <div style={{ color: "green", marginBottom: "1rem" }}>
+                    {result.message}
+                </div>
+            ) : null}
+
             <div className="flex justify-center m-8 ">
                 <Link to=".." className="text-blue-600 hover:underline">
                     Volver

@@ -18,6 +18,7 @@ import {
     SidebarMenuItem,
 } from "~/components/ui/sidebar"
 import { UserData } from "~/utils/types.server";
+import ThemeToggleButton from "./themeToggleButton"
 
 const data = {
     user: {
@@ -155,6 +156,7 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                 <NavSecondary items={data.navSecondary} className="mt-auto"/>*/}
             </SidebarContent>
             <SidebarFooter>
+                <ThemeToggleButton />
                 <NavUser user={userData} />
             </SidebarFooter>
         </Sidebar>

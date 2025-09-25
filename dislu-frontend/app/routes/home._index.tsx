@@ -9,6 +9,7 @@ import type { CardData, SectionCardsProps } from "app/components/section-cards"
 import { useLoaderData } from "@remix-run/react";
 import { UserCourses } from "~/utils/types.server"
 import { fetchUserCourses } from "~/utils/course.server"
+import ThemeToggleButton from "~/components/themeToggleButton"
 //TODO: Aca ponemos los ultimos cursos a los que se accedio
 //En futuras versiones ponemos algunas metricas 
 export default function Index() {
@@ -18,11 +19,10 @@ export default function Index() {
   const cardsData = convertCourseToCard(courses);
 
   return (
-    <div className="@container/main flex flex-1 flex-col gap-2">
-      <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-        <SectionCards cards={cardsData} />
-      </div>
+    <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6 ">
+      <SectionCards cards={cardsData} />
     </div>
+
   )
 }
 

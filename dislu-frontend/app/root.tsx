@@ -46,20 +46,20 @@ function ClientOnlyToaster() {
 export function Layout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en" className="dark">
-        <head>
-            <meta charSet="utf-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <Meta />
-            <Links />
-        </head>
-        <body className="relative">
-        {children}
+            <head>
+                <meta charSet="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <Meta />
+                <Links />
+            </head>
+            <body className="relative dark:text-text-dark dark:bg-black">
+                {children}
 
-        <ClientOnlyToaster />
+                <ClientOnlyToaster />
 
-        <ScrollRestoration />
-        <Scripts />
-        </body>
+                <ScrollRestoration />
+                <Scripts />
+            </body>
         </html>
     );
 }
