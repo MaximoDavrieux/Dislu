@@ -165,5 +165,26 @@ router.get("/courses",
 
 
 
+router.get("/roadmap_data/:id",
+  async (req: Request, res: Response) => {
+    try {
+
+      const user_id: Id = verifyJWT(req, res);
+      const course_id: Id = req.params.id;
+
+      const roadmap_data = await controller.getUserRoadmapData(user_id, course_id);
+
+
+      res.status(StatusCodes.OK).json(roadmap_data);
+
+    }
+    catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+  }
+)
+
+
 
 export default router;

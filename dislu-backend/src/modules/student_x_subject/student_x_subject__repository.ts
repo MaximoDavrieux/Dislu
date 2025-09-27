@@ -1,13 +1,16 @@
 import { eq, and } from "drizzle-orm";
-import { student_x_subject_table } from "../../persistence/drizzle_orm/schema.js";
+import { student_x_subject_table, user_x_subject_view } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
-import { StudentXSubject } from "./models/student_x_subject.js";
+import { StudentXSubject, SubjectDataXUser } from "./models/student_x_subject.js";
 import { Id } from "../shared/utils/types.js";
 
 class StudentXSubjectRepository extends Repository<
   typeof student_x_subject_table
 > {
   table = student_x_subject_table; //Acá lo obligo a poner el table asignandolo como un atributo abstracto en Repository
+
+  views = { "subjectData_x_user": user_x_subject_view }
+
   //Esto ya toma el CRUD del repository
   //Repositry recibe como parametro Course (parametro de tipo)
   //
@@ -27,6 +30,20 @@ class StudentXSubjectRepository extends Repository<
       .limit(1)) as [StudentXSubject];
 
     return t;
+  }
+
+  async read_student_roadmap_subjects(user_id: Id, roadmap_id: Id): Promise<SubjectDataXUser[]> {
+    const subjects = (await this.db
+      .select()
+      .from(this.views.subjectData_x_user)
+      .where(
+        and(
+          eq(this.views.subjectData_x_user.user_id, user_id),
+          eq(this.views.subjectData_x_user.roadmap_id, roadmap_id)
+        )
+      )
+    )
+    return subjects;
   }
 }
 
