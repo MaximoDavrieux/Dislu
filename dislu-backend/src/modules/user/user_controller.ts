@@ -13,7 +13,9 @@ import { user_data_selector } from "../../persistence/drizzle_orm/selectors.js"
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import { Course, CreateCourseDTO } from "../course/models/course.js";
 import { CourseDataXUser } from "../user_x_course/models/user_x_course.js";
-import {Institution} from "../institution/models/institution.js";
+import StudentXSubjectController from "../student_x_subject/student_x_subject__controller.js";
+import { SubjectDataXUser } from "../student_x_subject/models/student_x_subject.js";
+import { Institution } from "../institution/models/institution.js";
 import InstitutionAllowedEmailController from "../institution_allowed_emails/institution_allowed_email_controller.js";
 
 class UserController {
@@ -26,7 +28,7 @@ class UserController {
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
 
     const user_institution: Institution = await new InstitutionController().read_by_id(
-        create_user_dto.institution_id
+      create_user_dto.institution_id
     );
 
     if (await this.repository.read_by_email(create_user_dto.email)) {
@@ -36,13 +38,13 @@ class UserController {
     if (user_institution.domain != null) {
       if (user_institution.domain != create_user_dto.email.split("@")[1]) {
         throw new HTTPError(
-            403,
-            "Inserted email domain does not belong to the institution"
+          403,
+          "Inserted email domain does not belong to the institution"
         );
       }
     } else {
       await new InstitutionAllowedEmailController().read_by_email(
-          create_user_dto.email
+        create_user_dto.email
       );
     }
 
@@ -148,6 +150,12 @@ class UserController {
     }
     return courses;
 
+  }
+
+  public async getUserRoadmapData(user_id: Id, roadmap_id: Id): Promise<SubjectDataXUser[]> {
+    const user_x_subject_controller = new StudentXSubjectController();
+    const subjects = await user_x_subject_controller.getStudentRoadmapSubjects(user_id, roadmap_id);
+    return subjects;
   }
 }
 

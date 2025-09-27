@@ -7,6 +7,7 @@ import { Separator } from "~/components/ui/separator";
 import { AppSidebar } from "~/components/app-sidebar";
 import { UserData } from "~/utils/types.server";
 import { Link } from "@remix-run/react";
+import ThemeToggleButton from "~/components/themeToggleButton";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const res = await getSession(request);
@@ -19,7 +20,7 @@ export default function Home() {
     const { userData } = useLoaderData<{ userData: UserData }>();
 
     return (
-        <div className="flex h-screen w-screen">
+        <div className="flex h-screen w-screen ">
             <SidebarProvider
             >
                 {/* Sidebar fija */}
@@ -27,8 +28,8 @@ export default function Home() {
 
                 {/* Header fija arriba */}
                 <SidebarInset>
-                    <header className="flex h-10 shrink-0 items-center gap-2 border-b px-4">
-                        <SidebarTrigger className="-ml-1" />
+                    <header className="flex h-10 shrink-0 items-center gap-2 border-b px-4 dark:bg-black">
+                        <SidebarTrigger className="-ml-1 dark:text-text-dark" />
                         <Separator
                             orientation="vertical"
                             className="mr-2 data-[orientation=vertical]:h-4"

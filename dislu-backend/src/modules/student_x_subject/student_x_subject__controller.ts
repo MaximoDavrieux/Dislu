@@ -6,6 +6,7 @@ import {
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 import StudentXSubjectRepository from "./student_x_subject__repository.js";
+import { SubjectDataXUser } from "./models/student_x_subject.js";
 
 class StudentXSubjectController {
   repository: StudentXSubjectRepository;
@@ -56,6 +57,17 @@ class StudentXSubjectController {
     }
 
     return student_x_subject;
+  }
+
+  public async getStudentRoadmapSubjects(user_id: Id, roadmap_id: Id): Promise<SubjectDataXUser[]> {
+    const userRoadmapSubjects = await this.repository.read_student_roadmap_subjects(user_id, roadmap_id);
+    if (!userRoadmapSubjects) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "No se datos del usuario para el roadmap");
+    }
+
+    return userRoadmapSubjects
+
+
   }
 }
 

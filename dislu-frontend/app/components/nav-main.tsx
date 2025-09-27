@@ -15,9 +15,10 @@ export function NavMain({
   items,
 }: {
   items: {
-    title: string
-    url: string
+    title?: string
+    url?: string
     icon?: LucideIcon
+    button?: React.ReactNode
   }[]
 }) {
   return (
@@ -44,16 +45,20 @@ export function NavMain({
         </SidebarMenu>
         <SidebarMenu>
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild tooltip={item.title} >
+            <SidebarMenuItem key={item.title || item.url}>
+              {item.title && item.url ? (
+                <SidebarMenuButton asChild tooltip={item.title}>
 
-                <Link to={item.url} >
-
-                  {item.icon && <item.icon />}
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
+                  <Link to={item.url}>
+                    {item.icon && <item.icon />}
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              ) : (
+                item.button
+              )}
             </SidebarMenuItem>
+
           ))}
         </SidebarMenu>
       </SidebarGroupContent>

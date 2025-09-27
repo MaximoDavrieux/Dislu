@@ -127,6 +127,8 @@ class CourseController {
             roadmaps
         }
 
+        console.log("Data curso \n\n\n\n" + courseWithRoadmaps);
+
         return courseWithRoadmaps;
     }
 

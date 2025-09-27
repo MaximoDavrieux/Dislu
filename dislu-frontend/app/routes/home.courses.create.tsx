@@ -53,7 +53,7 @@ export default function Create() {
     const data = useActionData<typeof action>();
     console.log("Data del action " + data);
     // Estado para el select de institución
-    const [institution, setInstitution] = useState("");
+    const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
 
 
     //useEffect(() => {
@@ -94,7 +94,7 @@ export default function Create() {
                                 <Label htmlFor="name">Clave: </Label>
                                 <Input
                                     name="matriculation_key"
-                                    type="text"
+                                    type="password"
                                     className="border p-1 rounded"
                                     placeholder="12345..."
                                     required
