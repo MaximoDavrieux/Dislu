@@ -29,6 +29,10 @@ class UserController {
         create_user_dto.institution_id
     );
 
+    if (await this.repository.read_by_email(create_user_dto.email)) {
+      throw new HTTPError(StatusCodes.CONFLICT, "This email address is already registered");
+    }
+
     if (user_institution.domain != null) {
       if (user_institution.domain != create_user_dto.email.split("@")[1]) {
         throw new HTTPError(
