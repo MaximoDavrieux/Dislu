@@ -45,30 +45,30 @@ async function main() {
   console.log(course);
 
 
-
-
-  const create_user_dto: CreateUserDTO = {
-    name: "nico",
-    surname: "garcia",
-    institution_id: institution_id,
-    email: "pepito2@gmail.com",
-    password: "1234",
-  };
-
-  const user_id = await user_controller.create(create_user_dto);
-  console.log("User created %s", user_id);
-
-  await user_controller.login(create_user_dto.email, create_user_dto.password);
-
-  const enroll_student_dto: EnrollStudentDTO = {
-    user_id: user_id,
-    course_id: course_id,
-    matriculation_key: "a",
-  };
-
-  const student_enrollment = await user_controller.enroll(enroll_student_dto);
-  console.log(student_enrollment);
-
+  /*
+  
+    const create_user_dto: CreateUserDTO = {
+      name: "nico",
+      surname: "garcia",
+      institution_id: institution_id,
+      email: "pepito2@gmail.com",
+      password: "1234",
+    };
+    const user_id = await user_controller.create(create_user_dto);
+    console.log("User created %s", user_id);
+  
+    await user_controller.login(create_user_dto.email, create_user_dto.password);
+  
+    const enroll_student_dto: EnrollStudentDTO = {
+      user_id: user_id,
+      course_id: course_id,
+      matriculation_key: "a",
+    };
+  
+    const student_enrollment = await user_controller.enroll(enroll_student_dto);
+    console.log(student_enrollment);
+  
+  */
   const professor: User = {
     name: "Gabriela",
     surname: "Salem",
