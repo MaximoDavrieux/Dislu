@@ -86,6 +86,7 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
+
     return await course_controller.enroll_student(enroll_student_dto);
   }
 

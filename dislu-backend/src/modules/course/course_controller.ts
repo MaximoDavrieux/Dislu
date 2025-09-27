@@ -51,6 +51,9 @@ class CourseController {
     public async enroll_student(
         enroll_student_dto: EnrollStudentDTO
     ): Promise<Id> {
+
+        const user_x_course_repository = new UserXCourseRepository();
+
         const course = await this.repository.read_by_id(
             enroll_student_dto.course_id
         );
@@ -74,13 +77,17 @@ class CourseController {
             throw new HTTPError(StatusCodes.FORBIDDEN, "User not allowed to enroll");
         }
 
+        if(await user_x_course_repository.read_by_user_and_course(enroll_student_dto.user_id, enroll_student_dto.course_id)){
+            throw new HTTPError(StatusCodes.CONFLICT, "You are already enrolled in this course");
+        }
+
         const create_user_x_course: CreateUserXCourseDTO = {
             user_id: enroll_student_dto.user_id,
             course_id: enroll_student_dto.course_id,
             role: Role.STUDENT,
         };
 
-        const user_x_course_repository = new UserXCourseRepository();
+
         const new_user_x_course_id = await user_x_course_repository.create(
             create_user_x_course
         );
