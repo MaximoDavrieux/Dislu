@@ -13,6 +13,8 @@ import { user_data_selector } from "../../persistence/drizzle_orm/selectors.js"
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import { Course, CreateCourseDTO } from "../course/models/course.js";
 import { CourseDataXUser } from "../user_x_course/models/user_x_course.js";
+import {Institution} from "../institution/models/institution.js";
+import InstitutionAllowedEmailController from "../institution_allowed_emails/institution_allowed_email_controller.js";
 
 class UserController {
   repository: UserRepository;
@@ -22,9 +24,23 @@ class UserController {
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
-    await new InstitutionController().read_by_id(
-      create_user_dto.institution_id
+
+    const user_institution: Institution = await new InstitutionController().read_by_id(
+        create_user_dto.institution_id
     );
+
+    if (user_institution.domain != null) {
+      if (user_institution.domain != create_user_dto.email.split("@")[1]) {
+        throw new HTTPError(
+            403,
+            "Inserted email domain does not belong to the institution"
+        );
+      }
+    } else {
+      await new InstitutionAllowedEmailController().read_by_email(
+          create_user_dto.email
+      );
+    }
 
     const created_user_id = await this.repository.create(create_user_dto);
 
