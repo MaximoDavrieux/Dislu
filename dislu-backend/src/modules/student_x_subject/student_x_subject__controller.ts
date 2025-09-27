@@ -62,12 +62,21 @@ class StudentXSubjectController {
   public async getStudentRoadmapSubjects(user_id: Id, roadmap_id: Id): Promise<SubjectDataXUser[]> {
     const userRoadmapSubjects = await this.repository.read_student_roadmap_subjects(user_id, roadmap_id);
     if (!userRoadmapSubjects) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, "No se datos del usuario para el roadmap");
+      throw new HTTPError(StatusCodes.NOT_FOUND, "No hay datos del usuario para el roadmap");
     }
 
-    return userRoadmapSubjects
+    const filtered = this.filterStudentRoadmapData(userRoadmapSubjects);
 
+    return userRoadmapSubjects;
 
+  }
+  private filterStudentRoadmapData(data: SubjectDataXUser[]): SubjectDataXUser[] {
+    console.log(data);
+    const subjectWithUserData: string[] = data.filter(d => d.user_id !== null).map(d => d.subject_id as string);
+
+    console.log("Subjects id" + subjectWithUserData);
+
+    return data.filter(d => !(subjectWithUserData.includes(d.subject_id as string)) || d.user_id !== null);
   }
 }
 

@@ -251,9 +251,9 @@ export const courses_user_x_course_view = pgView("courses_user_x_course_view")
 export const user_x_subject_view = pgView("user_x_subject_view")
   .as((qb) => qb.select(
     {
-      user_id: student_x_subject_table.student_id,
-      subject_id: subject_table.id,
-      roadmap_id: subject_table.roadmap_id,
+      user_id: sql`${student_x_subject_table.student_id}`.as("student_id"),
+      subject_id: sql`${subject_table.id}`.as("id"),
+      roadmap_id: sql`${subject_table.roadmap_id}`.as("roadmap_id"),
       subject_name: subject_table.name,
       description: subject_table.description,
       //instituion: courses_table.institution_id, 
@@ -261,6 +261,8 @@ export const user_x_subject_view = pgView("user_x_subject_view")
 
     }).
     from(subject_table)
-    .fullJoin(student_x_subject_table, eq(subject_table.id, student_x_subject_table.subject_id)));
+    .leftJoin(student_x_subject_table,
+      eq(subject_table.id, student_x_subject_table.subject_id)
+    ));
 
 

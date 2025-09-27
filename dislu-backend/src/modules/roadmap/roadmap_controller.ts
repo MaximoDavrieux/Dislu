@@ -154,12 +154,16 @@ class RoadmapController {
     });
 
     const corpus_id = corpus_name.split("/").pop()!;
+
+    console.log("Corpus ID " + corpus_id);
+
     await this.subject_controller.generate_subjects(
       corpus_id,
       roadmap.id,
       roadmap.professor_prompt
     );
 
+    console.log("Se generaron los temas");
     roadmap.generated = true;
     roadmap.corpus_name = corpus_name;
     this.repository.update(roadmap);

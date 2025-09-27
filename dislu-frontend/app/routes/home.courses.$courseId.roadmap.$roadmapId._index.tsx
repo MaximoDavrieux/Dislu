@@ -1,4 +1,4 @@
-import { SubjectData } from "./home.courses.$courseId";
+import { RoadmapData, SubjectData } from "./home.courses.$courseId";
 import { SectionCards } from "~/components/section-cards";
 import { Link, Params } from "@remix-run/react";
 import { CardData } from "~/components/section-cards";
@@ -7,22 +7,20 @@ import { LoaderFunctionArgs } from "@remix-run/node";
 import { CourseData } from "./home.courses.$courseId";
 import { useRouteLoaderData } from "@remix-run/react";
 import { useLoaderData } from "@remix-run/react";
+import { fetchUserRoadmapData } from "~/utils/roadmap.server";
 export default function Roadmap() {
 
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
     if (!data) return null;
 
-    const roadmapId = useLoaderData<string>();
+    const { subjectData, roadmapId } = useLoaderData<{ subjectData: SubjectData[], roadmapId: string | null }>();
+
     const { courseData } = data;
 
     const roadmapData = courseData.roadmaps.find(roadmap => roadmap.id == roadmapId);
-    const dummy_subject: SubjectData[] = [{
-        id: "1",
-        name: "dummy",
-        description: "Dummy",
-        progress: 54,
 
-    }];
+    const dummy_subject: SubjectData[] = subjectData;
+
 
 
     const cardsData = convertSubjetToCard(dummy_subject);
@@ -47,12 +45,22 @@ export default function Roadmap() {
     )
 }
 export async function loader({ request, params }: LoaderFunctionArgs) {
-    return params.roadmapId;
+    if (params.roadmapId) {
+        const subjectData: SubjectData[] = await (await fetchUserRoadmapData(request, params.roadmapId)).json();
+        console.log(subjectData)
+        return {
+            subjectData,
+            roadmapId: params.roadmapId,
+        };
+    }
+
+    return { subjectData: [], roadmapId: null };
 }
 
 function convertSubjetToCard(sections: SubjectData[]) {
+    console.log(sections);
     const cards: CardData[] = sections.map((item) => ({
-        title: item.name,
+        title: item.subject_name,
         description: item.description,
         value: "",
         footerTitle:
@@ -66,7 +74,7 @@ function convertSubjetToCard(sections: SubjectData[]) {
                 </Progress.Root>
             </div>,
         footerSubtitle: "",
-        action: <Link to={`./exam/${item.id}`}> Realizar examen </Link>
+        action: <Link to={`./exam/${item.subject_id}`}> Realizar examen </Link>
         ,
     }))
     return cards;

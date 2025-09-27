@@ -15,6 +15,8 @@ import ObjectStorage from "./persistence/object_storage/object_storage.js";
 import { User } from "./modules/user/models/user.js";
 import AssignProfessorDTO from "./modules/user/models/assign_professor_dto.js";
 import UserXCourseController from "./modules/user_x_course/user_x_course_controller.js";
+import { CreateModelDTO } from "./modules/model/models/model.js";
+import ModelController from "./modules/model/model_controller.js";
 
 const institution_controller = new InstitutionController();
 const course_controller = new CourseController();
@@ -120,7 +122,17 @@ async function main() {
   );
   console.log("\n\nSe asigna el profesor al curso: \n");
   console.log(professor_x_course);
-
+  const model_controller = new ModelController();
+  const create_model_dto: CreateModelDTO = {
+    name: "generate_subjects", //Las otras opciones son: "generate_questions", "generate_evaluation", "tutor"
+    model: "gemini-2.5-flash-lite",
+    description: "description",
+    system_prompt:
+      "Devolveme un JSON formado con el nombre y la descripción de los distintos temas que encontraste en el prompt. Va a tener el formate [{name, description}}",
+    system_prompt_agg:
+      "Vas a seguir las siguientes instrucciones del profesor: ",
+  };
+  const response = await model_controller.create(create_model_dto);
 }
 
 //main();

@@ -35,15 +35,28 @@ export async function uploadMaterial(request: Request, forwardData: FormData) {
 	return checkedRes
 
 }
-
-export async function fetchCourseRoadmaps(request: Request, body: string) {
+//NOTE: No se usa
+export async function fetchUserRoadmapData(request: Request, roadmap_id: string) {
 	console.log("Fetching roadmaps");
-	const res = await protectedFetch(request, 'api/roadmaps', "POST", body);
+	const res = await protectedFetch(request, 'api/users/roadmap_data/' + roadmap_id, 'GET');
+	return res;
+}
+
+
+export async function generateRoadmap(request: Request, body: string) {
+	console.log("Generating roadmap");
+	const res = await protectedFetch(request, 'api/roadmaps/generate', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
-			403: "No estas autorizado a ver los roadmaps de este curso",
-			500: "Ocurrio un error al buscar los roadmaps",
-			200: "Roadmap encontrados con exito"
+			403: "No estas autorizado a generar este roadmap",
+			500: "Ocurrio un error al generar el roadmap",
+			200: "Roadmap generado con exito",
+			201: "Roadmap generado con exito"
 		})
+	console.log(checkedRes);
 	return checkedRes
+
 }
+
+
+
