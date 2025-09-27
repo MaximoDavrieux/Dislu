@@ -43,7 +43,9 @@ function convertCourseToCard(courses: UserCourses[]) {
     value: "",
     footerTitle: item.role,
     footerSubtitle: "",
-    action: <Link to={`/home/courses/${item.course_id}`}> Ingresar </Link>
+    actions: [
+      <Link to={`/home/courses/${item.course_id}`}> Ingresar </Link>
+    ]
 
   }))
 

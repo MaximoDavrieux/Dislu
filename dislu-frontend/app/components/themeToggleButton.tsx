@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 //NOTE: Codigo de gpt 
 export default function ThemeToggleButton() {
     const [theme, setTheme] = useState<"light" | "dark">(() => {
+        if (typeof window === "undefined") return "light";
         // 1️⃣ check localStorage
         const saved = localStorage.getItem("theme") as "light" | "dark" | null;
         if (saved) return saved;

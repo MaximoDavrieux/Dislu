@@ -31,10 +31,16 @@ class RoadmapController {
 
     await this.course_controller.read_by_id(course_id);
     const course_roadmaps = await this.repository.list_by_course(course_id);
-
-    return course_roadmaps
-
+    const study_material_controller = new StudyMaterialController();
+    const roadmap_x_material = await Promise.all(course_roadmaps.map(async roadmap => ({
+      ...roadmap,
+      materials: await study_material_controller.getRoadmapMaterial(roadmap.id)
+    }))
+    );
+    console.log(roadmap_x_material);
+    return roadmap_x_material
   }
+
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
     await this.course_controller.read_by_id(create_roadmap_dto.course_id);
 

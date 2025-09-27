@@ -151,7 +151,7 @@ export default function upload() {
             ) : null}
 
             <div className="flex justify-center m-8 ">
-                <Link to=".." className="text-blue-600 hover:underline">
+                <Link to="../.." className="text-blue-600 hover:underline">
                     Volver
                 </Link>
             </div>

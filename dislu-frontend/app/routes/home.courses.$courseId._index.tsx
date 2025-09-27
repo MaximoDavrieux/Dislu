@@ -6,7 +6,8 @@ import { RoadmapData } from "./home.courses.$courseId";
 import { CardData } from "~/components/section-cards";
 import { SectionCards } from "~/components/section-cards";
 import { convertDataToCard } from "~/utils/commons.server";
-import { LoaderFunctionArgs } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { Button } from "~/components/ui/button";
 
 export default function courseIndex() {
 
@@ -28,7 +29,7 @@ export default function courseIndex() {
                 <SectionCards cards={cardsData} />
             </div>
 
-            <Link to='./roadmap/create' className="bg-green-800 text-white" > Crear nuevo roadmap + </Link>
+            <Link to='./roadmap/create' className="bg-green-800 " > Crear nuevo roadmap + </Link>
 
         </div>
 
@@ -37,6 +38,11 @@ export default function courseIndex() {
 export async function loader({ request }: LoaderFunctionArgs) {
     const url = new URL(request.url);
     return url;
+}
+
+export async function action({ request }: ActionFunctionArgs) {
+
+    return null
 }
 
 //TODO: Esto es feo y repetido por varios lugares.
@@ -49,11 +55,39 @@ function convertRoadmapToCard(sections: RoadmapData[], url: string) {
         footerTitle: <div>
             {item.generated == false ? <p>No generado</p> : <p> Generado</p>}
         </div>,
-        footerSubtitle: item.id,
-        action: <Link to={`${url}/roadmap/${item.id}`}>Ver</Link>,
-        subAction: <div>
-            {item.generated == false ? <Link to={`${url}/roadmap/${item.id}/upload_material`}>Subir material</Link> : null}
+        footerSubtitle: <div>
+            <ul>
+
+                <p> Materiales: </p>
+                {item.materials.map((material, index) => (
+                    <li key={index}>{material.name}</li>
+                ))
+                }
+            </ul>
         </div>,
+        actions: [
+            <Link to={`${url}/roadmap/${item.id}`}>Ver</Link>,
+            <div>
+                {item.generated == false ? <Link to={`${url}/roadmap/${item.id}/upload_material`}>Subir material</Link> : null}
+            </div>,
+            <div>
+                <Form method="post">
+                    {item.materials.length > 0 ? (
+                        <Button type="submit" value={item.id} className="bg-transparent">
+                            Generar
+                        </Button>
+                    ) :
+                        (
+                            <Button type="submit" disabled value={item.id} className="bg-transparent">
+                                Generar
+                            </Button>
+                        )
+                    }
+                </Form>
+
+            </div>
+        ]
+
 
 
 

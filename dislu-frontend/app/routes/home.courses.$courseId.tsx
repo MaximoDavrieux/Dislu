@@ -44,6 +44,12 @@ export type RoadmapData = {
     name: string,
     description: string,
     generated: boolean
+    materials: MaterialData[]
+}
+
+export type MaterialData = {
+    id: string,
+    name: string
 }
 
 export type SubjectData = {

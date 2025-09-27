@@ -3,14 +3,15 @@ import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 
 import StudyMaterialRepository from "./study_material_repository.js";
-import { CreateStudyMaterialDTO } from "./models/study_material.js";
+import { CreateStudyMaterialDTO, StudyMaterial } from "./models/study_material.js";
 import RoadmapController from "../roadmap/roadmap_controller.js";
 
 class StudyMaterialController {
   repository: StudyMaterialRepository;
-
+  roadmap_controller: RoadmapController;
   constructor() {
     this.repository = new StudyMaterialRepository();
+    this.roadmap_controller = new RoadmapController();
   }
 
   public async create(
@@ -29,6 +30,14 @@ class StudyMaterialController {
     }
 
     return study_material_id;
+  }
+
+  public async getRoadmapMaterial(roadmap_id: Id): Promise<StudyMaterial[]> {
+    await this.roadmap_controller.read_by_id(roadmap_id);
+
+    console.log("Roadmap id \n" + roadmap_id);
+    const study_materials = await this.repository.list_by_roadmap(roadmap_id);
+    return study_materials;
   }
 }
 

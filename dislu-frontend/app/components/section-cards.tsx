@@ -15,8 +15,7 @@ export type CardData = {
   value: string | React.ReactNode,
   footerTitle: string | React.ReactNode,
   footerSubtitle: string | React.ReactNode,
-  action: React.ReactNode
-  subAction?: React.ReactNode
+  actions?: React.ReactNode[]
 }
 
 export type SectionCardsProps = {
@@ -36,13 +35,15 @@ export function SectionCards({ cards }: SectionCardsProps) {
 
             <div className="absolute right-4 top-4">
 
-              <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-                {card.action}
-              </Badge>
-              {card.subAction ?
-                <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-                  {card.subAction}
-                </Badge> : null}
+              {card.actions ?
+                card.actions.map((action, _) =>
+                (
+
+                  <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
+                    {action}
+                  </Badge>
+                ))
+                : null}
             </div>
           </CardHeader>
           <CardFooter className="flex-col items-start gap-1 text-sm">
