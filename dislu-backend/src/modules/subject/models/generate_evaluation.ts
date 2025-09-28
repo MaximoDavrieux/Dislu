@@ -1,10 +1,10 @@
-import { CreateExamDTO } from "../../exam/models/exam";
+import { CreateExamDTO } from "../../exam/models/exam.js";
 import {
   CreateExamQuestionDTO,
   ExamQuestionPrompt,
-} from "../../exam_question/models/exam_question";
-import { PromptParams } from "../../shared/utils/prompt_params";
-import { Id } from "../../shared/utils/types";
+} from "../../exam_question/models/exam_question.js";
+import { PromptParams } from "../../shared/utils/prompt_params.js";
+import { Id } from "../../shared/utils/types.js";
 
 interface StudentAnswer {
   number: number;
