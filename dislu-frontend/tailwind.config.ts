@@ -7,22 +7,22 @@ export default {
         extend: {
             colors: {
                 text: {
-                    light: "#000000",
-                    dark: "#e9f1f7",
+                    light: "#1c2009",
+                    dark: "#f2f6df",
                 },
                 background: {
-                    light: "#f7f7f7",
-                    dark: "#020608",
+                    light: "#fbfcf8",
+                    dark: "#060703",
                 },
                 primary: {
-                    light: "#248ecc",
-                    dark: "#248ecc",
+                    light: "#c85d3c",
+                    dark: "#c35837",
                     DEFAULT: "hsl(var(--primary))",
                     foreground: "hsl(var(--primary-foreground))",
                 },
                 secondary: {
-                    light: "#0d547d",
-                    dark: "#0d547d",
+                    light: "#90e0a8",
+                    dark: "#1f6f37",
                     DEFAULT: "hsl(var(--secondary))",
                     foreground: "hsl(var(--secondary-foreground))",
                 },
