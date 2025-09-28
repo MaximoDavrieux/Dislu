@@ -1,7 +1,6 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Form, useActionData, useLoaderData } from "@remix-run/react";
-import { useRouteError, isRouteErrorResponse } from "@remix-run/react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { createCourse } from "~/utils/course.server";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
@@ -54,7 +53,7 @@ export default function Create() {
     const data = useActionData<typeof action>();
     console.log("Data del action " + data);
     // Estado para el select de institución
-    const [institution, setInstitution] = useState("");
+    const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
 
 
     //useEffect(() => {
@@ -95,7 +94,7 @@ export default function Create() {
                                 <Label htmlFor="name">Clave: </Label>
                                 <Input
                                     name="matriculation_key"
-                                    type="text"
+                                    type="password"
                                     className="border p-1 rounded"
                                     placeholder="12345..."
                                     required

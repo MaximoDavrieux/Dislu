@@ -1,4 +1,5 @@
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react"
+import { ReactNode } from "react"
 
 import { Badge } from "~/components/ui/badge"
 import {
@@ -9,12 +10,12 @@ import {
   CardTitle,
 } from "~/components/ui/card"
 export type CardData = {
-  title: string
-  description: string
-  value: string
-  footerTitle: string
-  footerSubtitle: string,
-  action: React.ReactNode
+  title: string,
+  description: string,
+  value: string | React.ReactNode,
+  footerTitle: string | React.ReactNode,
+  footerSubtitle: string | React.ReactNode,
+  actions?: React.ReactNode[]
 }
 
 export type SectionCardsProps = {
@@ -34,9 +35,15 @@ export function SectionCards({ cards }: SectionCardsProps) {
 
             <div className="absolute right-4 top-4">
 
-              <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-                {card.action}
-              </Badge>
+              {card.actions ?
+                card.actions.map((action, _) =>
+                (
+
+                  <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
+                    {action}
+                  </Badge>
+                ))
+                : null}
             </div>
           </CardHeader>
           <CardFooter className="flex-col items-start gap-1 text-sm">
@@ -44,6 +51,7 @@ export function SectionCards({ cards }: SectionCardsProps) {
               {card.footerTitle}
             </div>
             <div className="text-muted-foreground">
+              {card.footerSubtitle}
             </div>
           </CardFooter>
         </Card>

@@ -1,0 +1,82 @@
+import { StatusCodes } from "http-status-codes";
+import { HTTPError } from "../shared/error/http_error.js";
+import { Id } from "../shared/utils/types.js";
+import UserXCourseRepository from "./user_x_course_repository.js";
+import { CourseDataXUser, UserXCourse } from "./models/user_x_course.js";
+import Role from "./models/role.js";
+import UserController from "../user/user_controller.js";
+import { Course } from "../course/models/course.js";
+class UserXCourseController {
+  repository: UserXCourseRepository;
+
+  constructor() {
+    this.repository = new UserXCourseRepository();
+  }
+
+  public async read_by_id(id: Id): Promise<UserXCourse> {
+    const user_x_course = await this.repository.read_by_id(id);
+    if (!user_x_course) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid User x Course id");
+    }
+
+    return user_x_course;
+  }
+
+  public async read_by_user_and_course(
+    user_id: Id,
+    course_id: Id
+  ): Promise<UserXCourse> {
+    const user_x_course = await this.repository.read_by_user_and_course(
+      user_id,
+      course_id
+    );
+    if (!user_x_course) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user or course");
+    }
+
+    return user_x_course;
+  }
+
+  public async does_the_user_have_permissions(
+    user_id: Id,
+    course_id: Id,
+    role?: Role,
+    only_admin: boolean = false
+  ): Promise<boolean> {
+    const user_controller = new UserController();
+    const user = await user_controller.read_by_id(user_id);
+    if (user.is_admin) {
+      return true;
+    }
+
+    if (!role) {
+      throw new HTTPError(StatusCodes.BAD_REQUEST, "Role not found");
+    }
+
+    const user_x_course = await this.read_by_user_and_course(
+      user_id,
+      course_id
+    );
+
+    if (
+      user_x_course.role !== role ||
+      only_admin ||
+      user_x_course.banned ||
+      user.banned
+    ) {
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
+    }
+
+    return true;
+  }
+  public async getUserCourses(id: Id): Promise<CourseDataXUser[]> {
+    const userCourses = await this.repository.read_user_courses(id);
+    console.log("Curso del usuario con Id " + id + "\n " + userCourses);
+    if (!userCourses) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "No se encontraron cursos");
+    }
+    return userCourses
+  }
+}
+
+export default UserXCourseController;

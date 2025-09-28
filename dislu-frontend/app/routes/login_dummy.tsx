@@ -1,13 +1,13 @@
-import {Form, redirect, useActionData, useNavigation} from "@remix-run/react"
-import {dummy_authenticate} from "~/utils/auth.server";
+import { Form, redirect, useActionData, useNavigation } from "@remix-run/react"
+import { dummy_authenticate } from "~/utils/auth.server";
 
-import {ifLoggedIn} from "~/utils/commons.server";
-import {ActionFunctionArgs, LoaderFunctionArgs} from "@remix-run/node";
+import { ifLoggedIn } from "~/utils/commons.server";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "~/components/ui/card";
-import {Label} from "~/components/ui/label";
-import {Input} from "~/components/ui/input";
-import {Button} from "~/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { Label } from "~/components/ui/label";
+import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
 
 export default function Login() {
     const data = useActionData<typeof action>();
@@ -54,14 +54,14 @@ export default function Login() {
                                         name="password"
                                         id="password"
                                         type="password"
-                                        required/>
+                                        required />
                                 </div>
                                 <Button type="submit" disabled={navigation.state === "submitting"} variant="outline"
-                                        className="w-full">
+                                    className="w-full">
                                     Login
                                 </Button>
                                 {data?.error && (
-                                    <div style={{color: "red", marginBottom: "1rem"}}>
+                                    <div style={{ color: "red", marginBottom: "1rem" }}>
                                         {data.error}
                                     </div>
                                 )}
@@ -85,18 +85,18 @@ export default function Login() {
     )
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
     const result = await ifLoggedIn(request, async () => redirect("/home"));
     return result?.response ?? null;
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const email = formData.get("email");
     const password = formData.get("password");
 
     if (typeof email !== "string" || typeof password !== "string") {
-        return new Response("Invalid form", {status: 400});
+        return new Response("Invalid form", { status: 400 });
     }
     const response = await dummy_authenticate(email, password);
 
@@ -104,13 +104,14 @@ export async function action({request}: ActionFunctionArgs) {
     const setCookie = response.headers.get("set-cookie");
     console.log(setCookie);
     return new Response(
-        JSON.stringify({message: "Logged in successful"}),
+        JSON.stringify({ message: "Logged in successful" }),
         {
             status: 302,
             headers: {
                 location: '/home',
                 "Content-Type": "application/json",
-                ...(setCookie ? {"Set-Cookie": setCookie} : {})
+                //NOTE: Aca hay que cambiar para enviar los parametros como lo esperan en el back
+                ...(setCookie ? { "Set-Cookie": setCookie } : {})
             },
         }
     );

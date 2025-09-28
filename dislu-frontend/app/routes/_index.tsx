@@ -19,7 +19,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function Index() {
 
     return (
-        <div>
+        <div className="dark:text-text-dark dark:bg-black">
             <Header userId={null} />
             <ul>
                 <li>

@@ -26,13 +26,14 @@ export async function fetchCourseData(request: Request, course_id?: string): Pro
 				500: "Ocurrio un error al pedir los datos del curso",
 			})
 
+		console.log(checkedRes);
 		return checkedRes;
 	}
 	return res;
 
 }
 export async function fetchUserCourses(request: Request): Promise<Response> {
-	const res = await protectedFetch(request, 'api/courses/fetch', 'GET');
+	const res = await protectedFetch(request, 'api/users/courses', 'GET');
 	//console.log(res);
 	return res;
 }

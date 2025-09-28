@@ -26,6 +26,7 @@ export default function Course() {
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
     const courseData: CourseData = await (await fetchCourseData(request, params.courseId)).json();
+    console.log(courseData);
     return { courseData };
 }
 
@@ -35,18 +36,26 @@ export type CourseData = {
     name: string,
     description: string,
     institution_name: string,
-    sections: RoadmapData[]
+    roadmaps: RoadmapData[]
 }
 
 export type RoadmapData = {
     id: string
     name: string,
     description: string,
+    generated: boolean
+    materials: MaterialData[]
+    subjects: SubjectData[]
+}
+
+export type MaterialData = {
+    id: string,
+    name: string
 }
 
 export type SubjectData = {
-    id: string,
-    name: string,
+    subject_id: string,
+    subject_name: string,
     description: string,
     progress: number
 }

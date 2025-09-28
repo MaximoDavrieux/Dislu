@@ -8,7 +8,7 @@ import { users_table } from "../../persistence/drizzle_orm/schema.js";
 abstract class Repository<T extends PgTable> {
   db: NodePgDatabase;
   protected abstract table: PgTableWithColumns<any>;
-  //protected abstract views: { [key: string]: PgView }
+  protected views: { [key: string]: PgView } = {};
   //NOTE: Ver de agregar las views que tenga la tabla 
   constructor() {
     this.db = drizzle(process.env.DB_URL!);
@@ -77,6 +77,27 @@ abstract class Repository<T extends PgTable> {
     }
   }
 
+  async update(
+    t: InferSelectModel<T>
+  ): Promise<InferSelectModel<T> | undefined> {
+    const { id, created_at, ...rest } = t;
+
+    const to_update = {
+      ...rest,
+      modified_at: new Date(),
+    };
+
+    const [updated_t] = (await this.db
+      .update(this.table)
+      .set(to_update)
+      .where(eq(this.table.id, id))
+      .returning()) as [InferSelectModel<T>];
+
+    return updated_t;
+  }
+  async delete(id: Id): Promise<void> {
+    await this.db.delete(this.table).where(eq(this.table.id, id));
+  }
   //NOTE: Esto es de pajero y porque son las 4 am
   async read_by_id(id: Id, selector?: any) {
     console.log(id);
@@ -117,8 +138,6 @@ abstract class Repository<T extends PgTable> {
     }
   }
 
-  async update() { }
-  async delete() { }
 }
 
 export default Repository;

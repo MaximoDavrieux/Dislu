@@ -2,9 +2,11 @@ import { Router, Request, Response, CookieOptions } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import UserController from "./user_controller.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
-import { return_http_error } from "../shared/error/http_error.js";
+import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
-import { CreateUserDTO } from "./models/user.js";
+import { CreateUserDTO, User } from "./models/user.js";
+import ModifyUserDTO from "./models/modify_user_dto.js";
+import AssignProfessorDTO from "./models/assign_professor_dto.js";
 import { UserDataRequestDTO } from "./models/user_data_dto.js"
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
@@ -20,9 +22,9 @@ router.post(
       const user_controller = new UserController();
       const create_user_dto = req.body;
 
-      const course_id: Id = await user_controller.create(create_user_dto);
+      const user_id: Id = await user_controller.create(create_user_dto);
 
-      res.status(StatusCodes.CREATED).json({ id: course_id });
+      res.status(StatusCodes.CREATED).json({ id: user_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }
@@ -86,6 +88,41 @@ router.post(
   }
 );
 
+router.post(
+  "/assign_professor",
+  async (req: TypedRequestBody<AssignProfessorDTO>, res: Response) => {
+    try {
+      const assign_professor_dto = req.body;
+      const user_id: Id = req.jwt_payload!.userId;
+
+      if (!(await controller.is_admin(user_id))) {
+        throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
+      }
+      const assignment_id: Id = await controller.assign_professor(assign_professor_dto);
+
+      res.status(StatusCodes.ACCEPTED).json({ id: assignment_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/modify_user",
+  async (req: TypedRequestBody<ModifyUserDTO>, res: Response) => {
+    try {
+      const modify_user_dto = req.body;
+
+      const user_req_id: Id = req.jwt_payload!.userId;
+
+      await controller.modify_user(modify_user_dto, user_req_id);
+
+      res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
 router.get('/session', async (req, res) => {
   console.log('Verificando sesion');
   //console.log(req);
@@ -126,6 +163,28 @@ router.get("/courses",
   }
 );
 
+
+
+router.get("/roadmap_data/:id",
+  async (req: Request, res: Response) => {
+    try {
+
+      const user_id: Id = verifyJWT(req, res);
+      const roadmap_id: Id = req.params.id;
+      console.log(roadmap_id);
+
+      const roadmap_data = await controller.getUserRoadmapData(user_id, roadmap_id);
+
+
+      res.status(StatusCodes.OK).json(roadmap_data);
+
+    }
+    catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+  }
+)
 
 
 
