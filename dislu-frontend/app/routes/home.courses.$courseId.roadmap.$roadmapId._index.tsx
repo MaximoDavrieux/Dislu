@@ -3,11 +3,16 @@ import { SectionCards } from "~/components/section-cards";
 import { Link, Params } from "@remix-run/react";
 import { CardData } from "~/components/section-cards";
 import * as Progress from "@radix-ui/react-progress";
-import { LoaderFunctionArgs } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { CourseData } from "./home.courses.$courseId";
 import { useRouteLoaderData } from "@remix-run/react";
 import { useLoaderData } from "@remix-run/react";
 import { fetchUserRoadmapData } from "~/utils/roadmap.server";
+import { Form } from "@remix-run/react";
+import { Button } from "~/components/ui/button";
+import { generateExam } from "~/utils/subject.server";
+import { useActionData } from "@remix-run/react";
+import { useEffect } from "react";
 export default function Roadmap() {
 
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
@@ -20,6 +25,18 @@ export default function Roadmap() {
     const roadmapData = courseData.roadmaps.find(roadmap => roadmap.id == roadmapId);
 
     const dummy_subject: SubjectData[] = subjectData;
+
+    const generateResponse = useActionData<typeof action>();
+
+    useEffect(() => {
+        console.log("Generate response" + data);
+        if (!generateResponse) return;
+
+        const msg = generateResponse?.message ?? generateResponse?.error;
+        console.log(msg);
+        if (msg) alert(msg);
+    }
+        , [generateResponse]);
 
 
 
@@ -47,7 +64,7 @@ export default function Roadmap() {
 export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (await fetchUserRoadmapData(request, params.roadmapId)).json();
-        console.log(subjectData)
+        //console.log(subjectData)
         return {
             subjectData,
             roadmapId: params.roadmapId,
@@ -57,8 +74,19 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     return { subjectData: [], roadmapId: null };
 }
 
+export async function action({ request }: ActionFunctionArgs) {
+
+    const body = Object.fromEntries(await request.formData());
+    console.log(body);
+    const response = await generateExam(request, JSON.stringify(body));
+
+    console.log("Generacion de examen", response);
+    return await response.json();
+
+}
+
 function convertSubjetToCard(sections: SubjectData[]) {
-    console.log(sections);
+    console.log(sections)
     const cards: CardData[] = sections.map((item) => ({
         title: item.subject_name,
         description: item.description,
@@ -74,7 +102,16 @@ function convertSubjetToCard(sections: SubjectData[]) {
                 </Progress.Root>
             </div>,
         footerSubtitle: "",
-        action: <Link to={`./exam/${item.subject_id}`}> Realizar examen </Link>
+        actions: [
+
+            <Form method="post">
+                <input type="hidden" name="subject_id" value={item.subject_id} />
+                <Button type="submit" className="bg-lime-800">
+                    Generar
+                </Button>
+
+            </Form>,
+            <Link to={`./exam/${item.subject_id}`}> Realizar examen </Link>]
         ,
     }))
     return cards;

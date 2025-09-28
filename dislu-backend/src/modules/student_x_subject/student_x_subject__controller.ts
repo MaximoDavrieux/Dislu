@@ -67,14 +67,14 @@ class StudentXSubjectController {
 
     const filtered = this.filterStudentRoadmapData(userRoadmapSubjects);
 
-    return userRoadmapSubjects;
+    return filtered;
 
   }
   private filterStudentRoadmapData(data: SubjectDataXUser[]): SubjectDataXUser[] {
     console.log(data);
     const subjectWithUserData: string[] = data.filter(d => d.user_id !== null).map(d => d.subject_id as string);
 
-    console.log("Subjects id" + subjectWithUserData);
+    //    console.log("Subjects id" + subjectWithUserData);
 
     return data.filter(d => !(subjectWithUserData.includes(d.subject_id as string)) || d.user_id !== null);
   }

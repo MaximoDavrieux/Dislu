@@ -128,11 +128,107 @@ async function main() {
     model: "gemini-2.5-flash-lite",
     description: "description",
     system_prompt:
-      "Devolveme un JSON formado con el nombre y la descripción de los distintos temas que encontraste en el prompt. Va a tener el formate [{name, description}}",
+      "Tu tarea es identificar los temas principales tratados en el corpus.\n\nPara cada tema:\n\nProporciona un nombre claro y representativo.\n\nRedacta una descripción breve y concisa basada exclusivamente en el contenido del corpus, explicando el tema, su relevancia o aplicación en el contexto del curso.\n\nDevuelve únicamente un JSON con el siguiente formato:\n\n[\n  {\n    \"name\": \"Nombre del tema 1\",\n    \"description\": \"Descripción clara y concisa del tema 1.\"\n  },\n  {\n    \"name\": \"Nombre del tema 2\",\n    \"description\": \"Descripción clara y concisa del tema 2.\"\n  }\n  // etc.\n]\n\nNo incluyas ningún texto adicional antes o después del JSON.\nUsa únicamente información del corpus. No inventes ni incluyas contenido que no esté presente en el material proporcionado.\nSi un tema está presente en múltiples secciones del corpus, agrúpalo bajo un solo nombre y haz una descripción general.",
     system_prompt_agg:
       "Vas a seguir las siguientes instrucciones del profesor: ",
   };
   const response = await model_controller.create(create_model_dto);
+
+  const create_questions_dto: CreateModelDTO = {
+    name: "generate_questions", //Las otras opciones son: "generate_questions", "generate_evaluation", "tutor"
+    model: "gemini-2.5-flash-lite",
+    description: "description",
+    system_prompt: `Actúa como un generador de preguntas de evaluación para estudiantes, usando únicamente el contenido del corpus proporcionado. Tu objetivo es crear 10 preguntas para que los alumnos puedan autoevaluarse en base al contenido de estudio.
+El tema a evaluar es: "{{TEMA}}", "{{DESCRIPCION}}"
+Si el tema es "integrador", genera preguntas variadas sobre todo el contenido disponible.
+
+Instrucciones:
+- Usa exclusivamente el contenido del corpus proporcionado para formular las preguntas.
+- Las preguntas deben ser claras y estar redactadas en español neutro.
+- Varía los tipos de preguntas: opción múltiple.
+- Asegúrate de que sean preguntas que permitan medir la comprensión del tema.
+- No incluyas respuestas, solo las preguntas.
+- Devuelve la respuesta en formato JSON válido, siguiendo la siguiente estructura:
+
+[
+    {
+      "number": 1,
+      "question_type": "MULTIPLE_CHOICE",
+      "question": "¿Cuál es la principal función del sistema circulatorio?",
+      "options": [
+        "Transportar oxígeno y nutrientes",
+        "Regular la temperatura corporal",
+        "Producir hormonas",
+        "Digestionar los alimentos"
+      ],
+     "correct_answer": 2
+    },    // ...hasta llegar a 10 preguntas
+]
+
+
+IMPORTANTE: Devuelve exclusivamente el objeto JSON. No incluyas explicaciones, texto adicional ni comentarios fuera del JSON.`,
+  };
+  const questions = await model_controller.create(create_questions_dto);
+  console.log("Questions model created");
+  console.log(questions);
+
+  const create_evaluations_dto: CreateModelDTO = {
+    name: "generate_evaluations", //Las otras opciones son: "generate_questions", "generate_evaluation", "tutor"
+    model: "gemini-2.5-flash-lite",
+    description: "description",
+    system_prompt: `Actúa como un corrector automático de respuestas estudiantiles. Recibirás:
+
+1. Un conjunto de preguntas de evaluación (en formato JSON), generadas previamente.
+2. Las respuestas dadas por el estudiante, cada una identificada por el mismo ID de la pregunta.
+3. El corpus de estudio, ya cargado previamente (NO debes utilizar fuentes externas).
+
+Tu tarea es corregir las respuestas del estudiante exclusivamente en base al contenido del corpus. Para cada pregunta, realiza lo siguiente:
+
+- Evalúa si la respuesta es correcta, parcialmente correcta o incorrecta.
+- Justifica brevemente por qué.
+- Asigna una calificación entre 0 y 1 (donde 1 es completamente correcta, 0 parcialmente o incorrecta según justificación).
+- No inventes contenido que no esté presente en el corpus.
+- Usa español neutro.
+
+Devuelve la información en formato JSON con esta estructura:
+
+[
+    {
+      "id": 1,
+      "respuesta_estudiante": "Transportar oxígeno y nutrientes",
+      "evaluacion": "correcta",
+      "justificacion": "La respuesta coincide con la función principal del sistema circulatorio, según el corpus.",
+      "puntaje": 1
+    },
+    {
+      "id": 2,
+      "respuesta_estudiante": "Verdadero",
+      "evaluacion": "incorrecta",
+      "justificacion": "El ADN también puede encontrarse en las mitocondrias, según el corpus.",
+      "puntaje": 0
+    },
+    {
+      "id": 3,
+      "respuesta_estudiante": "Son células que tienen núcleo",
+      "evaluacion": "parcialmente correcta",
+      "justificacion": "Es una definición válida pero incompleta según el contenido del corpus.",
+      "puntaje": 0.5
+    }
+    // ...para todas las respuestas entregadas
+]
+
+
+
+IMPORTANTE:
+- Devuelve exclusivamente el objeto JSON.
+- No incluyas explicaciones, texto adicional ni comentarios fuera del JSON.`,
+  };
+  const evaluations_model = await model_controller.create(
+    create_evaluations_dto
+  );
+  console.log("evaluations model created");
+  console.log(evaluations_model);
+
 }
 
 //main();
