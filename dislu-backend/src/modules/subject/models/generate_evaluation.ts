@@ -8,7 +8,7 @@ import { Id } from "../../shared/utils/types";
 
 interface StudentAnswer {
   number: number;
-  student_answer: string;
+  student_answer: string | number;
 }
 
 export interface GenerateEvaluationDTO {
