@@ -63,4 +63,7 @@ export type Question = {
     options: string[]
 }
 
-
+export type Answer = {
+    number: number,
+    student_answer: string
+}

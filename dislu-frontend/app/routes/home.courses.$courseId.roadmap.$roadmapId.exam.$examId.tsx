@@ -1,23 +1,34 @@
-import { ActionFunctionArgs } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
-import { Question_Type, Question, QuestionMultiple, QuestionTF } from "~/components/question-trueOrFalse";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { useActionData, useLoaderData } from "@remix-run/react";
+import { Question_Type, Question, QuestionMultiple, QuestionTF, Answer } from "~/components/question-trueOrFalse";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { fetchExamQuestions } from "~/utils/exam.server";
-import { Link } from "@remix-run/react";
+import { Link, Form } from "@remix-run/react";
+import { useEffect } from "react";
 export default function Exam() {
 
     const { questions } = useLoaderData<{ questions: Question[] }>()
     let index = 0;
     const [selectedIndex, setSelectedIndex] = useState(index);
     const selectedQuestion = questions[selectedIndex];
-    console.log(questions);
-    const [answers, setAnswers] = useState<Record<string, string>>({});
+    const [answers, setAnswers] = useState<Record<number, string>>({});
 
 
-    const handleAnswerChange = (questionId: string, answer: string) => {
-        setAnswers((prev) => ({ ...prev, [questionId]: answer }));
+    const handleAnswerChange = (question_number: number, answer: string) => {
+        setAnswers((prev) => ({ ...prev, [question_number]: answer }));
     };
+
+    const response = useActionData<typeof action>();
+    useEffect(() => {
+        if (!response) return;
+
+        const msg = response?.message ?? response?.error;
+        console.log(msg);
+        if (msg) alert(msg);
+    }
+        , [response]);
+
     return (
         <div className="@container/main ">
             <div>
@@ -35,8 +46,8 @@ export default function Exam() {
                 {selectedQuestion.question_type == 'MULTIPLE_CHOICE' && (
                     <QuestionMultiple
                         question={selectedQuestion}
-                        selectedValue={answers[selectedQuestion.id]}
-                        onChange={(val) => handleAnswerChange(selectedQuestion.id, val)}
+                        selectedValue={answers[selectedQuestion.number]}
+                        onChange={(val) => handleAnswerChange(selectedQuestion.number, val)}
                     />
                 )}
                 {selectedQuestion.question_type == 'TRUE_OR_FALSE' && (
@@ -44,8 +55,14 @@ export default function Exam() {
                 )}
             </div>
             <div className="grid place-items-center">
-
-                <Button> Enviar examen </Button>
+                <Form method="post">
+                    <input
+                        type="hidden"
+                        name="answers"
+                        value={JSON.stringify({ answers_record: answers, questionsNumber: questions.length })}
+                    />
+                    <Button type="submit"> Enviar examen </Button>
+                </Form>
                 <Link to=".." className="items-center hover:underline bg-blue-500">
                     Volver
                 </Link>
@@ -63,7 +80,30 @@ type Exam = {
 }
 
 
-export async function loader({ request, params }: ActionFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
+    const formData = await request.formData();
+    const raw = formData.get("answers");
+    if (typeof raw !== "string") {
+        throw new Error("Missing answers payload");
+    }
+    const { answers_record, questionsNumber }:
+        { answers_record: Record<number, string>, questionsNumber: number } = JSON.parse(raw);
+    console.log(answers_record);
+    if (!answers_record) return (
+        { error: "No se recibieron las respuestas" })
+    const answer_object = Object.entries(answers_record)
+    if (answer_object.length < questionsNumber)
+        return ({ error: "Faltan preguntas por responder" })
+
+    const answers: Answer[] = answer_object
+        .map(([question_number, answer]) =>
+            ({ number: Number(question_number), student_answer: answer }))
+    console.log(answers);
+    return answers
+}
+
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
     //TODO: Fetch exam
     //
     //
