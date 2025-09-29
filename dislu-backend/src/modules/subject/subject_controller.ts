@@ -29,6 +29,7 @@ import {
   GenerateEvaluationDTO,
   GenerateEvaluationParams,
 } from "./models/generate_evaluation.js";
+import { LearningProgress } from "../learning_progress/models/learning_progress.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -260,8 +261,8 @@ class SubjectController {
       );
       generate_exam_request.is_first_exam = true;
     }
-    //FIX: Ver de que tipo tiene que ser
-    let learning_progress: any;
+
+    let learning_progress: LearningProgress | undefined;
     if (student_x_subject.actual_learning_progress) {
       learning_progress =
         await learning_progress_controller.repository.read_by_id(
