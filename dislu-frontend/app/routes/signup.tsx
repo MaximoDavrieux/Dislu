@@ -62,6 +62,10 @@ export async function action({ request }: ActionFunctionArgs) {
 
     const response = await dummy_register(request, JSON.stringify(userData));
 
+    if (!response.ok) {
+        return response.json();
+    }
+
     const user_id = (await response.json());
     console.log("Se creo un nuevo usuario con id " + user_id.id);
 
