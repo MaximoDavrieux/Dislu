@@ -1,5 +1,4 @@
 import { Link } from "@remix-run/react"
-import { Badge } from "~/components/ui/badge"
 import {
     Card,
     CardDescription,
@@ -7,6 +6,7 @@ import {
     CardHeader,
     CardTitle,
 } from "~/components/ui/card"
+import { Button } from "~/components/ui/button"
 
 export type CardData = {
     title: string
@@ -24,7 +24,7 @@ export type SectionCardsProps = {
 
 export function SectionCards({ cards }: SectionCardsProps) {
     return (
-        <div className="*:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card lg:px-6">
+        <div className="@xl/main:grid-cols-2 @5xl/main:grid-cols-4 grid grid-cols-1 gap-4 px-4 lg:px-6">
             {cards.map((card, index) => {
                 const cardContent = (
                     <Card
@@ -37,18 +37,31 @@ export function SectionCards({ cards }: SectionCardsProps) {
                             </CardTitle>
                             <CardDescription>{card.description}</CardDescription>
 
-                            {/* Mostramos actions solo si NO hay link */}
-                            {!card.link && card.actions?.length ? (
-                                <div className="absolute right-4 top-4">
-                                    {card.actions.map((action, i) => (
-                                        <Badge
-                                            key={i}
-                                            variant="outline"
-                                            className="flex gap-1 rounded-lg text-xs"
-                                        >
-                                            {action}
-                                        </Badge>
-                                    ))}
+                            {/* 🔹 Acciones siempre visibles a la derecha */}
+                            {card.actions?.length ? (
+                                <div className="absolute right-4 top-4 flex flex-col gap-2">
+                                    {card.actions.map((action, i) => {
+                                        // Si la acción es un Link (ej. Subir material)
+                                        if ((action as any)?.type?.displayName === "Link") {
+                                            return (
+                                                <Button
+                                                    asChild
+                                                    key={i}
+                                                    variant="default"
+                                                    className="w-28 rounded-lg bg-secondary hover:bg-secondary-dark text-white"
+                                                >
+                                                    {action}
+                                                </Button>
+                                            )
+                                        }
+
+                                        // Si la acción es un Form con Button (ej. Generar)
+                                        return (
+                                            <div key={i} className="w-28">
+                                                {action}
+                                            </div>
+                                        )
+                                    })}
                                 </div>
                             ) : null}
                         </CardHeader>
