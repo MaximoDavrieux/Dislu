@@ -1,6 +1,6 @@
 import { RoadmapData, SubjectData } from "./home.courses.$courseId";
 import { SectionCards } from "~/components/section-cards";
-import { Link, Params } from "@remix-run/react";
+import { Link, Links, Params } from "@remix-run/react";
 import { CardData } from "~/components/section-cards";
 import * as Progress from "@radix-ui/react-progress";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
@@ -90,7 +90,16 @@ function convertSubjetToCard(sections: SubjectData[]) {
     const cards: CardData[] = sections.map((item) => ({
         title: item.subject_name,
         description: item.description,
-        value: "",
+        value: <ul className="">
+
+            {item.exams.map((exam) =>
+            (
+                <li key={exam.id}>
+                    <Link to={`./exam/${exam.id}`}> Realizar examen {exam.id}</Link>]
+                </li>
+            )
+            )}
+        </ul>,
         footerTitle:
             <div>
                 <h3> Progreso </h3>
@@ -107,12 +116,11 @@ function convertSubjetToCard(sections: SubjectData[]) {
             <Form method="post">
                 <input type="hidden" name="subject_id" value={item.subject_id} />
                 <Button type="submit" className="bg-lime-800">
-                    Generar
+                    Generar nuevo examen
                 </Button>
 
             </Form>,
-            <Link to={`./exam/${item.subject_id}`}> Realizar examen </Link>]
-        ,
+        ]
     }))
     return cards;
 }

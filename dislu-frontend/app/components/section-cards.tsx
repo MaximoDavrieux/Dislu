@@ -31,7 +31,7 @@ export function SectionCards({ cards }: SectionCardsProps) {
             <CardTitle className="@[250px]/card:text-3xl text-2xl font-semibold tabular-nums">
               {card.title}
             </CardTitle>
-            <CardDescription>{card.description}</CardDescription>
+            <CardDescription className="w-3/5">Descripcion: <br />{card.description}</CardDescription>
 
             <div className="absolute right-4 top-4">
 
@@ -45,7 +45,12 @@ export function SectionCards({ cards }: SectionCardsProps) {
                 ))
                 : null}
             </div>
+
+            <div className=" left-1 top-1">
+              {card.value}
+            </div>
           </CardHeader>
+
           <CardFooter className="flex-col items-start gap-1 text-sm">
             <div className="line-clamp-1 flex gap-2 font-medium">
               {card.footerTitle}

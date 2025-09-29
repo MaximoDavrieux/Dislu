@@ -58,4 +58,12 @@ export type SubjectData = {
     subject_name: string,
     description: string,
     progress: number
+    exams: ExamData[]
+}
+
+export type ExamData = {
+    id: string,
+    target_learning_progress: number,
+    result_learning_progress: number,
+    description: string
 }

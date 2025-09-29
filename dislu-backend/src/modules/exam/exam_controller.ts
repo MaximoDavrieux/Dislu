@@ -3,6 +3,8 @@ import { CreateExamDTO, Exam } from "./models/exam.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 import ExamRepository from "./exam_repository.js";
+import { eq } from "drizzle-orm";
+import ExamQuestionController from "../exam_question/exam_question_controller.js";
 
 class ExamController {
   repository: ExamRepository;
@@ -31,6 +33,18 @@ class ExamController {
     }
 
     return exam;
+  }
+
+  public async read_student_subject_exams(student_x_subject_id: Id) {
+    const exams = await this.repository.read_all(undefined, eq(this.repository.table.student_x_subject_id, student_x_subject_id));
+
+    return exams;
+  }
+
+  public async get_exam_questions(exam_id: Id) {
+    const questions_controller = new ExamQuestionController()
+    const questions = await questions_controller.list_by_exam_id(exam_id);
+    return questions;
   }
 }
 
