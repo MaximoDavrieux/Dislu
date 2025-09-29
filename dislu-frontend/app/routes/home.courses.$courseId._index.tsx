@@ -24,23 +24,22 @@ export default function CourseIndex() {
     const cardsData = convertRoadmapToCard(courseData.roadmaps, courseUrl.pathname, courseData.id);
 
     return (
-        <div className="@container/main">
-            <div className="flex justify-end">
-                <Link to=".." className="text-blue-600 hover:underline">
-                    Volver
-                </Link>
+        <div className="@container/main space-y-6 py-4 md:py-6">
+            <div className="@container/main flex gap-2">
+                {/* Limitar ancho al del contenedor y mantener mismo tamaño */}
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                    <Link to="..">Volver</Link>
+                </Button>
+
+                <Button asChild className="flex-1 max-w-[160px]">
+                    <Link to="./roadmap/create">Crear nuevo roadmap +</Link>
+                </Button>
             </div>
 
-            <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+            {/* 🔹 Tarjetas */}
+            <div className="flex flex-col gap-4 md:gap-6">
                 <SectionCards cards={cardsData} />
             </div>
-
-            <Link
-                to="./roadmap/create"
-                className="bg-primary text-white px-4 py-2 rounded hover:bg-primary-dark"
-            >
-                Crear nuevo roadmap +
-            </Link>
         </div>
     );
 }
@@ -78,7 +77,7 @@ function convertRoadmapToCard(sections: RoadmapData[], url: string, course_id: s
         ),
         // Link principal de la tarjeta
         link: `${url}/roadmap/${item.id}`,
-        // Acciones internas: Subir material y Generar
+        // Acciones internas
         actions: [
             <div key="upload" className="flex justify-end mt-1 pointer-events-auto">
                 {item.generated === false && (
