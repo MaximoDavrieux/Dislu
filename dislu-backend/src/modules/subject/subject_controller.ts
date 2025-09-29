@@ -300,7 +300,7 @@ class SubjectController {
     return exam_id;
   }
 
-  public async generate_evaluations(req: GenerateEvaluationDTO) {
+  public async evaluate_exam(req: GenerateEvaluationDTO) {
     const exam = await this.exam_controller.read_by_id(req.exam_id);
     if (exam.result_learning_progress) {
       throw new HTTPError(StatusCodes.CONFLICT, "Exam already evaluated");
@@ -339,29 +339,24 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Corpus id does not exists");
     }
 
-    const questions = await this.generate_evaluation(
+    const evaluations = await this.generate_evaluation(
       corpus_id,
       generate_evaluation_params
     );
-    if (!questions) {
+
+    for (const evaluation of evaluations) {
+      await this.exam_question_controller.update_by_generated_evaluation(
+        exam.id,
+        evaluation
+      );
+    }
+
+    if (!evaluations) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
         "Error while generating evaluation"
       );
     }
-  }
-
-  public async generate_evaluation(
-    corpus_id: string,
-    params?: GenerateEvaluationParams
-  ): Promise<Array<GeneratedEvaluation>> {
-    const resp = await this.generate(
-      corpus_id,
-      "generate_evaluations",
-      "Generate evaluations",
-      params
-    );
-    return parse_evaluations(resp);
   }
 
   public async generate_questions(

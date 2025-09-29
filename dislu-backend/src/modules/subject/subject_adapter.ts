@@ -41,7 +41,7 @@ router.post(
         request_user_id: user_id,
         ...req.body,
       };
-      const exam_id = await subject_controller.generate_evaluations(
+      const exam_id = await subject_controller.evaluate_exam(
         generate_evaluation_dto
       );
 
