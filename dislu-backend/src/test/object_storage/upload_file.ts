@@ -4,7 +4,7 @@ import * as path from "path";
 
 async function main(): Promise<void> {
   const object_storage = new ObjectStorage();
-  const gpath = "testdir/testsubdir";
+  const gpath = "testdir/testsubdir1";
   const file_name = "unidad2.pdf";
 
   // Read the PDF file as Buffer

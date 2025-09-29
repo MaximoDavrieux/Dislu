@@ -7,13 +7,9 @@ import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import SubjectDetected from "./models/subject_detected.js";
 import ModelController from "../model/model_controller.js";
 import GenerativeAI from "../../generative/generative_ai.js";
-import {
-  GenerateContentParams,
-  SafetySetting,
-} from "../../generative/models/generate_params.js";
-import { concat_promts } from "../model/utils.js";
+import { GenerateContentParams } from "../../generative/models/generate_params.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
-import { parse_questions, parse_subjects } from "./utils.js";
+import { parse_evaluations, parse_questions, parse_subjects } from "./utils.js";
 import RoadmapRepository from "../roadmap/roadmap_repository.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import GeneratedQuestion from "./models/generate_exam.js";
@@ -24,12 +20,16 @@ import {
 import StudentXSubjectController from "../student_x_subject/student_x_subject__controller.js";
 import { CreateStudentXSubjectDTO } from "../student_x_subject/models/student_x_subject.js";
 import LearningProgressController from "../learning_progress/learning_progress_controller.js";
-import { CreateLearningProgressDTO, LearningProgress } from "../learning_progress/models/learning_progress.js";
+
 import { Model } from "../model/models/model.js";
 import ExamQuestionController from "../exam_question/exam_question_controller.js";
 import ExamController from "../exam/exam_controller.js";
-import { CreateExamQuestionDTO } from "../exam_question/models/exam_question.js";
-import { GenerateEvaluationRequest } from "./models/generate_evaluation.js";
+import {
+  GeneratedEvaluation,
+  GenerateEvaluationDTO,
+  GenerateEvaluationParams,
+} from "./models/generate_evaluation.js";
+import { LearningProgress } from "../learning_progress/models/learning_progress.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -99,7 +99,6 @@ class SubjectController {
       ],
     };
 
-
     const generated_subjects = await this.generative_ai.send_message(req);
     if (!generated_subjects) {
       throw new HTTPError(
@@ -136,7 +135,6 @@ class SubjectController {
     }
     return res_prompt;
   }
-
 
   public async detect_subjects(
     corpus_id: string,
@@ -263,8 +261,8 @@ class SubjectController {
       );
       generate_exam_request.is_first_exam = true;
     }
-    //FIX: Ver de que tipo tiene que ser
-    let learning_progress: any;
+
+    let learning_progress: LearningProgress | undefined;
     if (student_x_subject.actual_learning_progress) {
       learning_progress =
         await learning_progress_controller.repository.read_by_id(
@@ -301,40 +299,71 @@ class SubjectController {
 
     return exam_id;
   }
-  /*
-  public async generate_evaluations(
-    request_user_id: Id,
-    exam_id: Id,
-    answers: Array<GenerateEvaluationRequest>
-  ) {
-    const exam = await this.exam_controller.read_by_id(exam_id);
+
+  public async generate_evaluations(req: GenerateEvaluationDTO) {
+    const exam = await this.exam_controller.read_by_id(req.exam_id);
     if (exam.result_learning_progress) {
       throw new HTTPError(StatusCodes.CONFLICT, "Exam already evaluated");
     }
- 
+
     const student_x_subject =
       await this.student_x_subject_controller.read_by_id(
         exam.student_x_subject_id
       );
-    if (student_x_subject.student_id !== request_user_id) {
+    if (student_x_subject.student_id !== req.request_user_id) {
       throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user");
     }
- 
-    const aux_exam_questions =
-      await this.exam_question_controller.list_by_exam_id(exam_id);
- 
-    const answersMap = new Map<number, string>();
-    answers.forEach((item) => {
-      answersMap.set(item.number, item.student_answer);
-    });
- 
-    const exam_questions = answers.map((item) => ({
-      ...item,
-      answer: answersMap.get(item.number) ?? item.student_answer,
-    }));
- 
-    this.generate_evaluations;
-  }*/
+
+    const exam_questions =
+      await this.exam_question_controller.list_questions_by_exam_id(
+        req.exam_id
+      );
+
+    const subject = await this.read_by_id(student_x_subject.subject_id);
+
+    const generate_evaluation_params: GenerateEvaluationParams = {
+      exam_questions: exam_questions,
+      student_answers: req.answers,
+      professor_guidelines: subject.evaluator_professor_prompt,
+    };
+
+    const roadmap = await this.roadmap_repository.read_by_id(
+      subject.roadmap_id
+    );
+    if (!roadmap) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Roadmap not found");
+    }
+
+    const corpus_id = roadmap.corpus_name!.split("/").pop();
+    if (!corpus_id) {
+      throw new HTTPError(StatusCodes.CONFLICT, "Corpus id does not exists");
+    }
+
+    const questions = await this.generate_evaluation(
+      corpus_id,
+      generate_evaluation_params
+    );
+    if (!questions) {
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while generating evaluation"
+      );
+    }
+  }
+
+  public async generate_evaluation(
+    corpus_id: string,
+    params?: GenerateEvaluationParams
+  ): Promise<Array<GeneratedEvaluation>> {
+    const resp = await this.generate(
+      corpus_id,
+      "generate_evaluations",
+      "Generate evaluations",
+      params
+    );
+    return parse_evaluations(resp);
+  }
+
   public async generate_questions(
     corpus_id: string,
     params?: GenerateExamParams
