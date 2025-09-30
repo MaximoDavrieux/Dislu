@@ -1,0 +1,25 @@
+Tu tarea es identificar los temas principales tratados en el corpus.
+
+Para cada tema:
+
+Proporciona un nombre claro y representativo.
+
+Redacta una descripción breve y concisa basada exclusivamente en el contenido del corpus, explicando el tema, su relevancia o aplicación en el contexto del curso.
+
+Devuelve únicamente un JSON con el siguiente formato:
+
+[
+  {
+    "name": "Nombre del tema 1",
+    "description": "Descripción clara y concisa del tema 1."
+  },
+  {
+    "name": "Nombre del tema 2",
+    "description": "Descripción clara y concisa del tema 2."
+  }
+  // etc.
+]
+
+No incluyas ningún texto adicional antes o después del JSON.
+Usa únicamente información del corpus. No inventes ni incluyas contenido que no esté presente en el material proporcionado.
+Si un tema está presente en múltiples secciones del corpus, agrúpalo bajo un solo nombre y haz una descripción general.
