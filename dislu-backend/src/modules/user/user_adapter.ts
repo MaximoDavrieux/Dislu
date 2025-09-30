@@ -54,7 +54,6 @@ router.post("/login", async (req: Request, res: Response) => {
 
     res.cookie("token", token, cookie_options);
 
-    console.log(token);
     res.status(StatusCodes.ACCEPTED).send("User logged in succesfully");
   } catch (error: unknown) {
     return_http_error(res, error);
@@ -68,14 +67,15 @@ router.post("/login", async (req: Request, res: Response) => {
 //O tener algo para diferenciarlo
 router.post(
   "/enroll",
-  async (req: Request, res: Response) => {
+  async (req: TypedRequestBody<EnrollStudentDTO>, res: Response) => {
     try {
 
 
-      const userId = verifyJWT(req, res);
+      const user_id: Id = req.jwt_payload!.userId;
+      //const userId = verifyJWT(req, res);
 
-      if (!userId) return res.sendStatus(401);
-      req.body.user_id = userId;
+      if (!user_id) return res.sendStatus(401);
+      req.body.user_id = user_id;
       const enroll_student_dto: EnrollStudentDTO = req.body;
       console.log("Body request enroll" + req.body)
 
@@ -132,14 +132,14 @@ router.get('/session', async (req, res) => {
 });
 
 //NOTE: Esto se reemplaza por el id que lo tiene que sacar del middleware
-router.get('/data', async (req, res: Response) => {
+router.get('/data', async (req: TypedRequestBody<Request>, res: Response) => {
   try {
 
-    //NOTE: Reeemplazar cuando este el middleware
 
-    const userId = verifyJWT(req, res);
-    if (!userId) return res.sendStatus(401);
-    const user_data_dto: UserDataRequestDTO = { user_id: userId };
+    //const userId = verifyJWT(req, res);
+    const user_id: Id = req.jwt_payload!.userId;
+    if (!user_id) return res.sendStatus(401);
+    const user_data_dto: UserDataRequestDTO = { user_id: user_id };
     const user_data = await controller.data(user_data_dto);
     res.status(StatusCodes.ACCEPTED).json(user_data);
   } catch (error: unknown) {
@@ -150,12 +150,12 @@ router.get('/data', async (req, res: Response) => {
 
 
 router.get("/courses",
-  //NOTE: Si le especifico el tipo a req tira error???
-  async (req: Request, res: Response) => {
+  async (req: TypedRequestBody<Request>, res: Response) => {
     try {
-      //NOTE: Esto se reemplaza con el middleware
-      const userId: Id = verifyJWT(req, res);
-      const courses_data = await controller.getUserCourses(userId);
+
+      //const userId: Id = verifyJWT(req, res);
+      const user_id: Id = req.jwt_payload!.userId;
+      const courses_data = await controller.getUserCourses(user_id);
       res.status(StatusCodes.OK).json(courses_data);
     } catch (error: unknown) {
       return_http_error(res, error);
@@ -166,11 +166,11 @@ router.get("/courses",
 
 
 router.get("/roadmap_data/:id",
-  async (req: Request, res: Response) => {
+  async (req: TypedRequestBody<Request>, res: Response) => {
     try {
-
-      const user_id: Id = verifyJWT(req, res);
-      const roadmap_id: Id = req.params.id;
+      const user_id: Id = req.jwt_payload!.userId;
+      //const user_id: Id = verifyJWT(req, res);
+      const roadmap_id: Id = req.body.params.id;
       console.log(roadmap_id);
 
       const roadmap_data = await controller.getUserRoadmapData(user_id, roadmap_id);

@@ -25,13 +25,10 @@ router.post(
     try {
       const create_roadmap_dto = req.body;
 
-
       console.log("Roadmap body" + req.body);
-      //FIX: Consultar como le paso el jwt con el user id 
-      //
-      //const user_id: Id = req.jwt_payload!.userId;
+      const user_id: Id = req.jwt_payload!.userId;
 
-      const user_id: Id = verifyJWT(req as Request, res);
+      //const user_id: Id = verifyJWT(req as Request, res);
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
         create_roadmap_dto.course_id,
@@ -57,9 +54,8 @@ router.post(
       );
 
       console.log(create_roadmap_dto);
-      //FIX: Consultar como le paso el jwt con el user id 
-      //const user_id: Id = req.jwt_payload!.userId;
-      const user_id: Id = verifyJWT(req as Request, res);
+      const user_id: Id = req.jwt_payload!.userId;
+      //const user_id: Id = verifyJWT(req as Request, res);
 
       console.log("User id " + user_id);
       await user_x_course_controller.does_the_user_have_permissions(
@@ -89,7 +85,8 @@ router.post(
     try {
       const generate_roadmap_dto = req.body;
 
-      const user_id: Id = verifyJWT(req as Request, res);
+      const user_id: Id = req.jwt_payload!.userId;
+      //const user_id: Id = verifyJWT(req as Request, res);
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
         generate_roadmap_dto.course_id,
