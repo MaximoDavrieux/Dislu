@@ -156,6 +156,7 @@ class RoadmapController {
       corpus_id: corpus_full_id,
     };
 
+
     await this.rag_client.import_documents(import_corpus_req);
 
     const corpus_id = corpus_full_id.split("/").pop()!;
@@ -165,6 +166,7 @@ class RoadmapController {
       roadmap.professor_prompt
     );
 
+    console.log("Se generaron los temas");
     roadmap.generated = true;
     roadmap.corpus_name = corpus_id;
     this.repository.update(roadmap);

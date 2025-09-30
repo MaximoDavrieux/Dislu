@@ -3,7 +3,7 @@ import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import RoadmapController from "./roadmap_controller.js";
 import { Id } from "../shared/utils/types.js";
-import {CreateRoadmapDTO, GenerateRoadmapDTO} from "./models/roadmap.js";
+import { CreateRoadmapDTO, GenerateRoadmapDTO } from "./models/roadmap.js";
 import { StatusCodes } from "http-status-codes";
 import multer from "multer";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
@@ -84,23 +84,24 @@ router.post(
 );
 
 router.post(
-    "/generate",
-    async (req: TypedRequestBody<GenerateRoadmapDTO>, res: Response) => {
-      try {
-        const generate_roadmap_dto = req.body;
+  "/generate",
+  async (req: TypedRequestBody<GenerateRoadmapDTO>, res: Response) => {
+    try {
+      const generate_roadmap_dto = req.body;
 
-        const user_id: Id = verifyJWT(req as Request, res);
-        await user_x_course_controller.does_the_user_have_permissions(
-            user_id,
-            generate_roadmap_dto.course_id,
-            Role.PROFESSOR
-        );
-        const roadmap_id = await roadmap_controller.generate_roadmap(generate_roadmap_dto.roadmap_id);
+      const user_id: Id = verifyJWT(req as Request, res);
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        generate_roadmap_dto.course_id,
+        Role.PROFESSOR
+      );
+      console.log("Generando roadmap " + generate_roadmap_dto);
+      const roadmap_id = await roadmap_controller.generate_roadmap(generate_roadmap_dto.roadmap_id);
 
-        res.status(StatusCodes.CREATED).json({ id: roadmap_id });
-      } catch (error: unknown) {
-        return_http_error(res, error);
-      }
+      res.status(StatusCodes.CREATED).json({ id: roadmap_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
     }
+  }
 );
 export default router;

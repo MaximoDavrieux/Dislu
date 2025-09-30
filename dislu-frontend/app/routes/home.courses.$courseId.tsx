@@ -45,6 +45,7 @@ export type RoadmapData = {
     description: string,
     generated: boolean
     materials: MaterialData[]
+    subjects: SubjectData[]
 }
 
 export type MaterialData = {
@@ -53,8 +54,16 @@ export type MaterialData = {
 }
 
 export type SubjectData = {
-    id: string,
-    name: string,
+    subject_id: string,
+    subject_name: string,
     description: string,
     progress: number
+    exams: ExamData[]
+}
+
+export type ExamData = {
+    id: string,
+    target_learning_progress: number,
+    result_learning_progress: number,
+    description: string
 }

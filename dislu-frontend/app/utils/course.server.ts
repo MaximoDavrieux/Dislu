@@ -26,6 +26,7 @@ export async function fetchCourseData(request: Request, course_id?: string): Pro
 				500: "Ocurrio un error al pedir los datos del curso",
 			})
 
+		console.log(checkedRes);
 		return checkedRes;
 	}
 	return res;
