@@ -2,8 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { users_table } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
 import { User } from "./models/user.js";
-import {Id} from "../shared/utils/types.js";
-import {InstitutionAllowedEmail} from "../institution_allowed_emails/models/institution_allowed_email";
+import { Id } from "../shared/utils/types.js";
+import { InstitutionAllowedEmail } from "../institution_allowed_emails/models/institution_allowed_email";
 
 class UserRepository extends Repository<typeof users_table> {
   table = users_table; //Acá lo obligo a poner el table asignandolo como un atributo abstracto en Repository
@@ -17,20 +17,20 @@ class UserRepository extends Repository<typeof users_table> {
       .where(
         and(eq(users_table.email, email), eq(users_table.password, password))
       )
-      .limit(1);
+      .limit(1) as User[];
 
     return result;
   }
 
-  public async modify_user(updated_data : Partial<User>, user_id : Id){
+  public async modify_user(updated_data: Partial<User>, user_id: Id) {
     await this.db.update(users_table).set(updated_data).where(eq(users_table.id, user_id));
   }
 
   async read_by_email(email: string): Promise<User> {
     const [t] = await this.db
-        .select()
-        .from(this.table)
-        .where(eq(this.table.email, email));
+      .select()
+      .from(this.table)
+      .where(eq(this.table.email, email));
     return t;
   }
 }
