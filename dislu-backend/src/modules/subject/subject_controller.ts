@@ -359,6 +359,20 @@ class SubjectController {
     }
   }
 
+  public async generate_evaluation(
+    corpus_id: string,
+    params?: GenerateEvaluationParams
+  ): Promise<Array<GeneratedEvaluation>> {
+    const resp = await this.generate(
+      corpus_id,
+      "generate_evaluation",
+      "Generate evaluations",
+      params
+    );
+
+    return parse_evaluations(resp);
+  }
+
   public async generate_questions(
     corpus_id: string,
     params?: GenerateExamParams
