@@ -10,8 +10,8 @@ const PORT = process.env.PORT || 4000;
 
 app.use(express.json());
 
-//app.use(refresh_session);
-//app.use(validate_request);
+app.use(refresh_session);
+app.use(validate_request);
 
 app.use("/api/", router);
 console.log(process.env.FRONT_URL);
