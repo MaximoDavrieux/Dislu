@@ -7,7 +7,7 @@ import { parse } from "cookie";
 import { refresh_cookie_session } from "./jwt-utils.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 
-export const refresh_session = function(req, res, next) {
+export const refresh_session = function (req: any, res: any, next: any): void {
   try {
     if (!req.headers.cookie) {
       next();
@@ -28,7 +28,7 @@ export const refresh_session = function(req, res, next) {
   }
 };
 
-export const validate_request = function(req, res, next) {
+export const validate_request = function (req: any, res: any, next: any): void {
   try {
     if (!req.headers.cookie) {
       next();
