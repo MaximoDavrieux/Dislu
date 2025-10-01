@@ -8,7 +8,6 @@ import {
 import type { LinksFunction } from "@remix-run/node";
 import "./tailwind.css";
 import { Toaster } from "sonner";
-import { useEffect, useState } from "react";
 
 export const links: LinksFunction = () => [
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -23,12 +22,38 @@ export const links: LinksFunction = () => [
     },
 ];
 
-function ClientOnlyToaster() {
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-    if (!mounted) return null;
+// 🔹 Script inline para aplicar el tema ANTES del primer render
+function ThemeScript() {
+    const code = `
+    (function() {
+      try {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored || (prefersDark ? "dark" : "light");
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+      } catch (_) {}
+    })();
+  `;
+    return <script dangerouslySetInnerHTML={{ __html: code }} />;
+}
 
+export function Layout({ children }: { children: React.ReactNode }) {
     return (
+        <html lang="en">
+        <head>
+            <meta charSet="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <Meta />
+            <Links />
+        </head>
+        <body className="relative">
+        {children}
+
+        {/* Toaster */}
         <Toaster
             position="top-center"
             richColors
@@ -40,26 +65,11 @@ function ClientOnlyToaster() {
                     "border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 shadow-md",
             }}
         />
-    );
-}
 
-export function Layout({ children }: { children: React.ReactNode }) {
-    return (
-        <html lang="en" className="dark">
-            <head>
-                <meta charSet="utf-8" />
-                <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <Meta />
-                <Links />
-            </head>
-            <body className="relative dark:text-text-dark dark:bg-black">
-                {children}
-
-                <ClientOnlyToaster />
-
-                <ScrollRestoration />
-                <Scripts />
-            </body>
+        <ScrollRestoration />
+        <Scripts />
+        <ThemeScript />
+        </body>
         </html>
     );
 }

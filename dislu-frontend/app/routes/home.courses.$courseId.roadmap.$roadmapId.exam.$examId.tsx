@@ -70,9 +70,9 @@ export default function Exam() {
                     />
                     <Button type="submit"> Enviar examen </Button>
                 </Form>
-                <Link to=".." className="items-center hover:underline bg-blue-500">
-                    Volver
-                </Link>
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                    <Link to="..">Volver</Link>
+                </Button>
             </div>
         </div>
 
