@@ -13,6 +13,7 @@ import { Button } from "~/components/ui/button";
 import { generateExam } from "~/utils/subject.server";
 import { useActionData } from "@remix-run/react";
 import { useEffect } from "react";
+import {CardHeader, CardTitle} from "~/components/ui/card";
 export default function Roadmap() {
 
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
@@ -43,12 +44,17 @@ export default function Roadmap() {
     const cardsData = convertSubjetToCard(dummy_subject);
 
     return (
-        <div className="@container/main ">
-            <h1>{roadmapData?.name}</h1>
-            <div className="flex justify-end">
-                <Link to=".." className="text-blue-600 hover:underline">
-                    Volver
-                </Link>
+        <div className="@container/main space-y-6 py-4 md:py-6">
+            <CardHeader>
+                <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
+            </CardHeader>
+            <div className="@container/main flex gap-2">
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                    <Link to="..">Volver</Link>
+                </Button>
+                <Button asChild className="flex-1 max-w-[160px]">
+                    <Link to="./chatbot">Chatbot </Link>
+                </Button>
             </div>
 
 
@@ -56,8 +62,6 @@ export default function Roadmap() {
 
                 <SectionCards cards={cardsData} />
             </div>
-
-            <Link to="./chatbot"> Chatbot </Link>
         </div>
     )
 }
