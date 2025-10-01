@@ -6,3 +6,17 @@ export async function fetchExamQuestions(request: Request, exam_id: string) {
 	return res;
 }
 
+
+export async function submitExam(request: Request, body: string) {
+	console.log("Submiting exam");
+	const res = await protectedFetch(request, 'api/subjects/generate_evaluation', "POST", body);
+	const checkedRes = await checkErrorOnFetch(res,
+		{
+			401: "No estas autorizado responder este examen",
+			500: "Ocurrio un error al evaluar este examen",
+			201: "Examen corregido con exito",
+			200: "Examen corregido con exito"
+		})
+	return checkedRes;
+
+}
