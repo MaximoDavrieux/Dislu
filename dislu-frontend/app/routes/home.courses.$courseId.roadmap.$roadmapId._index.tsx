@@ -1,6 +1,6 @@
 import { RoadmapData, SubjectData } from "./home.courses.$courseId";
 import { SectionCards } from "~/components/section-cards";
-import { Link, Params } from "@remix-run/react";
+import { Link, Links, Params } from "@remix-run/react";
 import { CardData } from "~/components/section-cards";
 import * as Progress from "@radix-ui/react-progress";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
@@ -13,7 +13,7 @@ import { Button } from "~/components/ui/button";
 import { generateExam } from "~/utils/subject.server";
 import { useActionData } from "@remix-run/react";
 import { useEffect } from "react";
-import {CardHeader, CardTitle} from "~/components/ui/card";
+import { CardHeader, CardTitle } from "~/components/ui/card";
 export default function Roadmap() {
 
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
@@ -49,10 +49,10 @@ export default function Roadmap() {
                 <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
             </CardHeader>
             <div className="@container/main flex gap-2">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
                     <Link to="..">Volver</Link>
                 </Button>
-                <Button asChild className="flex-1 max-w-[160px] rounded">
+                <Button asChild className="flex-1 max-w-[160px]">
                     <Link to="./chatbot">Chatbot </Link>
                 </Button>
             </div>
@@ -69,6 +69,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (await fetchUserRoadmapData(request, params.roadmapId)).json();
         //console.log(subjectData)
+        console.log(subjectData);
         return {
             subjectData,
             roadmapId: params.roadmapId,
@@ -90,11 +91,19 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 function convertSubjetToCard(sections: SubjectData[]) {
-    console.log(sections)
     const cards: CardData[] = sections.map((item) => ({
         title: item.subject_name,
         description: item.description,
-        value: "",
+        value: <ul className="">
+
+            {item.exams.map((exam) =>
+            (
+                <li key={exam.id}>
+                    <Link to={`./exam/${exam.id}`}> Realizar examen {exam.id}</Link>]
+                </li>
+            )
+            )}
+        </ul>,
         footerTitle:
             <div>
                 <h3> Progreso </h3>
@@ -108,15 +117,19 @@ function convertSubjetToCard(sections: SubjectData[]) {
         footerSubtitle: "",
         actions: [
 
-            <Form method="post">
-                <input type="hidden" name="subject_id" value={item.subject_id} />
-                <Button type="submit" className="bg-lime-800 rounded">
-                    Generar
-                </Button>
+            <div key="generate" className="flex justify-end mt-1 pointer-events-auto">
+                <Form method="post">
+                    <input type="hidden" name="subject_id" value={item.subject_id} />
+                    <Button type="submit"
+                        className="inline-block rounded-lg bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors"
+                    >
+                        Generar nuevo examen
+                    </Button>
 
-            </Form>,
-            <Link to={`./exam/${item.subject_id}`}> Realizar examen </Link>]
-        ,
+                </Form>
+            </div>
+            ,
+        ]
     }))
     return cards;
 }

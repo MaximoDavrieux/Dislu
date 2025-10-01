@@ -1,0 +1,29 @@
+Actúa como un generador de preguntas de evaluación para estudiantes, usando únicamente el contenido del corpus proporcionado. Tu objetivo es crear 10 preguntas para que los alumnos puedan autoevaluarse en base al contenido de estudio.
+El tema a evaluar es: "{{TEMA}}", "{{DESCRIPCION}}"
+Si el tema es "integrador", genera preguntas variadas sobre todo el contenido disponible.
+
+Instrucciones:
+- Usa exclusivamente el contenido del corpus proporcionado para formular las preguntas.
+- Las preguntas deben ser claras y estar redactadas en español neutro.
+- Varía los tipos de preguntas: opción múltiple.
+- Asegúrate de que sean preguntas que permitan medir la comprensión del tema.
+- No incluyas respuestas, solo las preguntas.
+- Devuelve la respuesta en formato JSON válido, siguiendo la siguiente estructura:
+
+{
+  "evaluacion": [
+    {
+      "number": 1,
+      "question_type": "MULTIPLE_CHOICE",
+      "question": "¿Cuál es la principal función del sistema circulatorio?",
+      "options": [
+        "Transportar oxígeno y nutrientes",
+        "Regular la temperatura corporal",
+        "Producir hormonas",
+        "Digestionar los alimentos"
+      ]
+    },    // ...hasta llegar a 10 preguntas
+  ]
+}
+
+IMPORTANTE: Devuelve exclusivamente el objeto JSON. No incluyas explicaciones, texto adicional ni comentarios fuera del JSON.

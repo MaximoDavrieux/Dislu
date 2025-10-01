@@ -6,6 +6,7 @@ import type { CardData } from "~/components/section-cards";
 import { generateRoadmap } from "~/utils/roadmap.server";
 import type { CourseData, RoadmapData } from "./home.courses.$courseId";
 import { useEffect } from "react";
+import { useNavigation } from "@remix-run/react";
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");

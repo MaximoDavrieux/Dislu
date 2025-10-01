@@ -6,6 +6,7 @@ import { CourseDataXUser, UserXCourse } from "./models/user_x_course.js";
 import Role from "./models/role.js";
 import UserController from "../user/user_controller.js";
 import { Course } from "../course/models/course.js";
+import { eq } from "drizzle-orm";
 class UserXCourseController {
   repository: UserXCourseRepository;
 
@@ -20,6 +21,17 @@ class UserXCourseController {
     }
 
     return user_x_course;
+  }
+
+  public async read_by_user_id(id: Id): Promise<UserXCourse> {
+    const user_x_course = await this.repository
+      .read_by_one(eq(this.repository.table.user_id, id));
+    if (!user_x_course) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user id");
+    }
+
+    return user_x_course;
+
   }
 
   public async read_by_user_and_course(

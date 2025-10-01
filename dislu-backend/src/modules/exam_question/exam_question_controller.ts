@@ -3,6 +3,7 @@ import { CreateExamQuestionDTO, ExamQuestion } from "./models/exam_question.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 import ExamQuestionRepository from "./exam_question_repository.js";
+import { GeneratedEvaluation } from "../subject/models/generate_evaluation.js";
 
 class ExamQuestionController {
   repository: ExamQuestionRepository;
@@ -43,6 +44,44 @@ class ExamQuestionController {
       throw new HTTPError(StatusCodes.NOT_FOUND, "Not found exam questions");
     }
     return exam_questions;
+  }
+
+  public async list_questions_by_exam_id(exam_id: Id) {
+    const exam_questions = await this.repository.list_questions_by_exam_id(
+      exam_id
+    );
+    if (!exam_questions) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Not found exam questions");
+    }
+    return exam_questions;
+  }
+
+  public async update_by_generated_evaluation(
+    exam_id: Id,
+    generated_evaluation: GeneratedEvaluation
+  ) {
+    const exam_question = await this.read_by_exam_id_and_number(
+      exam_id,
+      generated_evaluation.number
+    );
+    exam_question.devolution = generated_evaluation.justification;
+    exam_question.score = generated_evaluation.score;
+    return await this.repository.update(exam_question);
+  }
+
+  public async read_by_exam_id_and_number(
+    exam_id: Id,
+    number: number
+  ): Promise<ExamQuestion> {
+    const exam_question = await this.repository.read_by_exam_id_and_number(
+      exam_id,
+      number
+    );
+    if (!exam_question) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Exam question not found");
+    }
+
+    return exam_question;
   }
 }
 

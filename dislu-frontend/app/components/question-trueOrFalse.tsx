@@ -18,17 +18,26 @@ export function QuestionTF({ question }: { question: Question }) {
         </div>
     )
 }
-export function QuestionMultiple({ question }: { question: Question }) {
-
+export function QuestionMultiple(
+    { question,
+        selectedValue,
+        onChange,
+    }:
+        {
+            question: Question,
+            selectedValue: string | undefined,
+            onChange: (val: string) => void
+        },
+) {
     return (
         <div>
             <h1>{question.question}</h1>
-            <RadioGroup defaultValue="">
+            <RadioGroup value={selectedValue ? (selectedValue) : ""} onValueChange={onChange}>
                 {question.options?.map((option, id) => (
 
-                    <div className="flex items-center gap-3">
-                        <RadioGroupItem value={id.toString()} id={id.toString()} />
-                        <Label htmlFor={id.toString()}>{option}</Label>
+                    <div key={id} className="flex items-center gap-3">
+                        <RadioGroupItem value={id.toString()} id={`${question.id}-${id}`} />
+                        <Label htmlFor={`${question.id}-${id}`}>{option}</Label>
                     </div>
                 ))
                 }
@@ -48,9 +57,13 @@ export enum Question_Type {
 }
 export type Question = {
     id: string,
-    type: Question_Type,
+    number: number,
     question: string,
+    question_type: string,
     options: string[]
 }
 
-
+export type Answer = {
+    number: number,
+    student_answer: string
+}
