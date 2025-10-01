@@ -13,10 +13,10 @@ Instrucciones:
 {
   "evaluacion": [
     {
-      "id": 1,
-      "tipo": "multiple_choice",
-      "pregunta": "¿Cuál es la principal función del sistema circulatorio?",
-      "opciones": [
+      "number": 1,
+      "question_type": "MULTIPLE_CHOICE",
+      "question": "¿Cuál es la principal función del sistema circulatorio?",
+      "options": [
         "Transportar oxígeno y nutrientes",
         "Regular la temperatura corporal",
         "Producir hormonas",

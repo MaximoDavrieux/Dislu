@@ -25,12 +25,12 @@ router.post("/read_by_id", async (req: TypedRequestBody<Id>, res: Response) => {
 });
 
 router.get("/questions/:id",
-  async (req: TypedRequestBody<Request>, res: Response) => {
+  async (req: TypedRequestBody<any>, res: Response) => {
     try {
 
       const user_id: Id = req.jwt_payload!.userId;
       //const user_id: Id = verifyJWT(req, res);
-      const exam_id: Id = req.body.params.id;
+      const exam_id: Id = req.params.id;
       //TODO: Validar que el examen le pertenezca al usuario
       const questions = await exam_controller.get_exam_questions(exam_id);
 

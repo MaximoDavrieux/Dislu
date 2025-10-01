@@ -166,11 +166,10 @@ router.get("/courses",
 
 
 router.get("/roadmap_data/:id",
-  async (req: TypedRequestBody<Request>, res: Response) => {
+  async (req: TypedRequestBody<any>, res: Response) => {
     try {
       const user_id: Id = req.jwt_payload!.userId;
-      //const user_id: Id = verifyJWT(req, res);
-      const roadmap_id: Id = req.body.params.id;
+      const roadmap_id: Id = req.params.id;
       console.log(roadmap_id);
 
       const roadmap_data = await controller.getUserRoadmapData(user_id, roadmap_id);

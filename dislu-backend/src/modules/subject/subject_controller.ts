@@ -30,6 +30,7 @@ import {
   GenerateEvaluationParams,
 } from "./models/generate_evaluation.js";
 import { LearningProgress } from "../learning_progress/models/learning_progress.js";
+import UserController from "../user/user_controller.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -310,7 +311,11 @@ class SubjectController {
       await this.student_x_subject_controller.read_by_id(
         exam.student_x_subject_id
       );
-    if (student_x_subject.student_id !== req.request_user_id) {
+    const user_x_course_controller = new UserXCourseController();
+
+    const user_x_course = await user_x_course_controller
+      .read_by_id(student_x_subject.student_id);
+    if (user_x_course.user_id !== req.request_user_id) {
       throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user");
     }
 
@@ -339,10 +344,12 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Corpus id does not exists");
     }
 
+    //FIX: Nico arregla esto que tira undefined
     const evaluations = await this.generate_evaluation(
       corpus_id,
       generate_evaluation_params
     );
+    console.log(evaluations);
 
     for (const evaluation of evaluations) {
       await this.exam_question_controller.update_by_generated_evaluation(
