@@ -31,16 +31,23 @@ export default function Exam() {
 
     return (
         <div className="@container/main ">
-            <div>
-                {questions.map((question, id) => (
-                    <Button key={question.id} onClick={() => {
-                        setSelectedIndex(id),
-                            console.log(answers);
-                    }
-                    } >
-                        {id + 1}
-                    </Button>
-                ))}
+            <div className="flex">
+                {questions.map((question, id) => {
+                    const found = Object.entries(answers).find(([key, value]) => Number(key) == question.number)
+
+                    return (
+                        <Button className={found ? "bg-green-500" : ""} key={question.id} onClick={() => {
+                            setSelectedIndex(id);
+
+                            console.log(questions);
+                            console.log(Object.entries(answers).find(([key, value]) => Number(key) == question.number));
+                        }} >
+                            {id + 1}
+                        </Button>
+                    )
+
+                }
+                )}
             </div>
             <div>
                 {selectedQuestion.question_type == 'MULTIPLE_CHOICE' && (

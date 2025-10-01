@@ -11,7 +11,7 @@ import { Button } from "~/components/ui/button";
 import { generateRoadmap } from "~/utils/roadmap.server";
 import { useEffect } from "react";
 import { useActionData } from "@remix-run/react";
-
+import { useNavigation } from "@remix-run/react";
 export default function courseIndex() {
 
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
