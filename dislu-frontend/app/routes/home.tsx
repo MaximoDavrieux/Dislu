@@ -10,7 +10,6 @@ import {
 import { Separator } from "~/components/ui/separator";
 import { AppSidebar } from "~/components/app-sidebar";
 import { UserData } from "~/utils/types.server";
-import ThemeToggleButton from "~/components/themeToggleButton";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const res = await getSession(request);
