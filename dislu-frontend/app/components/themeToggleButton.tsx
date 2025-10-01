@@ -16,15 +16,18 @@ export default function ThemeToggleButton() {
         }
     }, []);
 
+    // Cada vez que cambie theme, guarda y aplica
     useEffect(() => {
-        document.documentElement.classList.toggle("dark", theme === "dark");
         localStorage.setItem("theme", theme);
+        document.documentElement.classList.toggle("dark", theme === "dark");
     }, [theme]);
+
+    const toggleTheme = () => setTheme(theme === "light" ? "dark" : "light");
 
     return (
         <button
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            className="p-2 rounded bg-gray-200 dark:bg-gray-800"
+            onClick={toggleTheme}
+            className="p-2 rounded bg-gray-200 dark:bg-gray-800 transition-colors"
         >
             {theme === "light" ? "🌙 Dark Mode" : "☀️ Light Mode"}
         </button>
