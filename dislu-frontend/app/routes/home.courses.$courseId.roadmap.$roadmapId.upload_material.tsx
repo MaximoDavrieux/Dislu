@@ -133,9 +133,9 @@ export default function upload() {
 
                 <div className="flex justify-center m-8">
                     {files.length > 0 ? (
-                        <Button name="intent" type="submit" value="upload" className="flex-1 max-w-[160px]">Subir</Button>
+                        <Button name="intent" type="submit" value="upload" className="flex-1 max-w-[160px] rounded">Subir</Button>
                     ) : (
-                        <Button name="intent" disabled type="submit" value="upload" className="flex-1 max-w-[160px]">Subir</Button>
+                        <Button name="intent" disabled type="submit" value="upload" className="flex-1 max-w-[160px] rounded">Subir</Button>
                     )}
                 </div>
             </Form>
@@ -152,7 +152,7 @@ export default function upload() {
 
             <div className="flex justify-center m-8 ">
                 <div className="flex justify-center m-8 ">
-                    <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                    <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                         <Link to="..">Volver</Link>
                     </Button>
                 </div>

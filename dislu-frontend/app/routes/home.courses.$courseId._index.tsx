@@ -27,11 +27,11 @@ export default function CourseIndex() {
         <div className="@container/main space-y-6 py-4 md:py-6">
             <div className="@container/main flex gap-2">
                 {/* Limitar ancho al del contenedor y mantener mismo tamaño */}
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
                 </Button>
 
-                <Button asChild className="flex-1 max-w-[160px]">
+                <Button asChild className="flex-1 max-w-[160px] rounded">
                     <Link to="./roadmap/create">Crear nuevo roadmap +</Link>
                 </Button>
             </div>
@@ -83,7 +83,7 @@ function convertRoadmapToCard(sections: RoadmapData[], url: string, course_id: s
                 {item.generated === false && (
                     <Link
                         to={`${url}/roadmap/${item.id}/upload_material`}
-                        className="inline-block whitespace-nowrap rounded-lg bg-secondary px-3 py-1.5 text-white hover:bg-secondary-dark transition-colors"
+                        className="inline-block whitespace-nowrap rounded bg-secondary px-3 py-1.5 text-white hover:bg-secondary-dark transition-colors"
                     >
                         Subir material
                     </Link>
@@ -98,7 +98,7 @@ function convertRoadmapToCard(sections: RoadmapData[], url: string, course_id: s
                             <input type="hidden" name="course_id" value={course_id} />
                             <Button
                                 type="submit"
-                                className="inline-block rounded-lg bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors"
+                                className="inline-block rounded-lg bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors rounded"
                             >
                                 Generar
                             </Button>
@@ -107,7 +107,7 @@ function convertRoadmapToCard(sections: RoadmapData[], url: string, course_id: s
                         <Button
                             type="submit"
                             disabled
-                            className="inline-block rounded-lg bg-muted text-muted-foreground px-3 py-1.5"
+                            className="inline-block rounded-lg bg-muted text-muted-foreground px-3 py-1.5 rounded"
                         >
                             Generar
                         </Button>

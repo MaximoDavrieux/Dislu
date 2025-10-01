@@ -49,10 +49,10 @@ export default function Roadmap() {
                 <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
             </CardHeader>
             <div className="@container/main flex gap-2">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
                 </Button>
-                <Button asChild className="flex-1 max-w-[160px]">
+                <Button asChild className="flex-1 max-w-[160px] rounded">
                     <Link to="./chatbot">Chatbot </Link>
                 </Button>
             </div>
@@ -110,7 +110,7 @@ function convertSubjetToCard(sections: SubjectData[]) {
 
             <Form method="post">
                 <input type="hidden" name="subject_id" value={item.subject_id} />
-                <Button type="submit" className="bg-lime-800">
+                <Button type="submit" className="bg-lime-800 rounded">
                     Generar
                 </Button>
 
