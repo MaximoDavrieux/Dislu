@@ -1,0 +1,72 @@
+import { Router, Response, Request } from "express";
+import CourseController from "./course_controller.js";
+import { TypedRequestBody } from "../shared/models/typed_request.js";
+import { Id } from "../shared/utils/types.js";
+import { CreateCourseDTO } from "./models/course.js";
+import { HTTPError, return_http_error } from "../shared/error/http_error.js";
+import { StatusCodes, ReasonPhrases } from "http-status-codes";
+import Role from "../user_x_course/models/role.js";
+import UserController from "../user/user_controller.js";
+import { verifyJWT } from "../../utils/jwt-utils.js";
+
+const router = Router();
+const course_controller = new CourseController();
+
+// Crear curso
+router.post(
+    "/create",
+    async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
+        try {
+            const course_controller = new CourseController();
+            const user_controller = new UserController();
+            const create_course_dto = req.body;
+            //FIX: Patch temporal de ciro, preguntar como se setean las cookies para que pueda recibir esto
+            const user_id: Id = req.jwt_payload!.userId;
+            //const user_id: Id = verifyJWT(req as Request, res)
+            console.log("\n\n\n\nUser id" + user_id);
+
+            if (!(await user_controller.is_admin(user_id))) {
+                throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
+            }
+
+            const course_id: Id = await course_controller.create(create_course_dto);
+            console.log("Id creado " + course_id);
+            res.status(StatusCodes.CREATED).json({ id: course_id });
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
+// Buscar cursos por query param ?q=texto
+router.get(
+    "/fetch",
+    async (req: Request, res: Response) => {
+        try {
+            //const query = (req.query.q as string)?.toLowerCase() ?? "";
+            const courses_data = await course_controller.getCourses();
+            res.status(StatusCodes.OK).json(courses_data);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
+router.get("/fetch/:id",
+    async (req: Request, res: Response) => {
+        try {
+            //const query = (req.query.q as string)?.toLowerCase() ?? "";
+            const course_id: Id = req.params.id;
+            //TODO: Agregar validacion que sea un usuario dentro del curso
+            const course_data = await course_controller.getAllCourseData(course_id);
+            console.log(course_data)
+            res.status(StatusCodes.OK).json(course_data);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
+
+
+export default router;
