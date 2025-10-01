@@ -3,12 +3,12 @@ import { useActionData, useLoaderData } from "@remix-run/react";
 import { Question_Type, Question, QuestionMultiple, QuestionTF, Answer } from "~/components/question-trueOrFalse";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
-import { fetchExamQuestions } from "~/utils/exam.server";
+import { fetchExamQuestions, submitExam } from "~/utils/exam.server";
 import { Link, Form } from "@remix-run/react";
 import { useEffect } from "react";
 export default function Exam() {
 
-    const { questions } = useLoaderData<{ questions: Question[] }>()
+    const { questions, examId } = useLoaderData<{ questions: Question[], examId: string }>()
     let index = 0;
     const [selectedIndex, setSelectedIndex] = useState(index);
     const selectedQuestion = questions[selectedIndex];
@@ -31,16 +31,23 @@ export default function Exam() {
 
     return (
         <div className="@container/main ">
-            <div>
-                {questions.map((question, id) => (
-                    <Button key={question.id} onClick={() => {
-                        setSelectedIndex(id),
-                            console.log(answers);
-                    }
-                    } >
-                        {id + 1}
-                    </Button>
-                ))}
+            <div className="flex">
+                {questions.map((question, id) => {
+                    const found = Object.entries(answers).find(([key, value]) => Number(key) == question.number)
+
+                    return (
+                        <Button className={found ? "bg-green-500" : ""} key={question.id} onClick={() => {
+                            setSelectedIndex(id);
+
+                            console.log(questions);
+                            console.log(Object.entries(answers).find(([key, value]) => Number(key) == question.number));
+                        }} >
+                            {id + 1}
+                        </Button>
+                    )
+
+                }
+                )}
             </div>
             <div>
                 {selectedQuestion.question_type == 'MULTIPLE_CHOICE' && (
@@ -59,7 +66,7 @@ export default function Exam() {
                     <input
                         type="hidden"
                         name="answers"
-                        value={JSON.stringify({ answers_record: answers, questionsNumber: questions.length })}
+                        value={JSON.stringify({ answers_record: answers, questionsNumber: questions.length, exam_id: examId })}
                     />
                     <Button type="submit"> Enviar examen </Button>
                 </Form>
@@ -86,8 +93,8 @@ export async function action({ request }: ActionFunctionArgs) {
     if (typeof raw !== "string") {
         throw new Error("Missing answers payload");
     }
-    const { answers_record, questionsNumber }:
-        { answers_record: Record<number, string>, questionsNumber: number } = JSON.parse(raw);
+    const { answers_record, questionsNumber, exam_id }:
+        { answers_record: Record<number, string>, questionsNumber: number, exam_id: string } = JSON.parse(raw);
     console.log(answers_record);
     if (!answers_record) return (
         { error: "No se recibieron las respuestas" })
@@ -98,19 +105,17 @@ export async function action({ request }: ActionFunctionArgs) {
     const answers: Answer[] = answer_object
         .map(([question_number, answer]) =>
             ({ number: Number(question_number), student_answer: answer }))
-    console.log(answers);
-    return answers
+    console.log("Exam id" + exam_id);
+    const response = await submitExam(request, JSON.stringify({ exam_id, answers }));
+    return await response.json();
 }
 
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
-    //TODO: Fetch exam
-    //
-    //
     if (params.examId) {
         const questions: Question[] = await (await fetchExamQuestions(request, params.examId)).json();
         console.log("Preguntas \n" + questions[0].question);
-        return { questions };
+        return { questions: questions, examId: params.examId };
     }
     const exam = {
         id: "1",

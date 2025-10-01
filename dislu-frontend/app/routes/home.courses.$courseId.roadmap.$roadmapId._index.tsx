@@ -65,6 +65,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (await fetchUserRoadmapData(request, params.roadmapId)).json();
         //console.log(subjectData)
+        console.log(subjectData);
         return {
             subjectData,
             roadmapId: params.roadmapId,
@@ -86,7 +87,6 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 function convertSubjetToCard(sections: SubjectData[]) {
-    console.log(sections)
     const cards: CardData[] = sections.map((item) => ({
         title: item.subject_name,
         description: item.description,
