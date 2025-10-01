@@ -11,12 +11,12 @@ export default {
                     dark: "#f2f4f3",
                 },
                 background: {
-                    light: "#f9fafb",
+                    light: "#f5f5f5",
                     dark: "#121417",
                 },
                 primary: {
-                    light: "#3a7ca5",
-                    dark: "#4ea8de",
+                    light: "#4ea8de",
+                    dark: "#3a7ca5",
                     DEFAULT: "hsl(var(--primary))",
                     foreground: "hsl(var(--primary-foreground))",
                 },
