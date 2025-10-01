@@ -2,7 +2,7 @@ import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import ConversationRepository from "./conversation_repository.js";
-import { CreateConversationDTO } from "./models/conversation.js";
+import { Conversation, CreateConversationDTO } from "./models/conversation.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 
 import { role_enum } from "../../persistence/drizzle_orm/schema.js";
@@ -37,6 +37,11 @@ class ConversationController {
 
     return new_conversation_id;
   }
+
+  public async list(roadmap_id: Id): Promise<Array<Conversation> | undefined> {
+    return await this.repository.list(roadmap_id);
+  }
+  public async read_full_conversation(id: Id) {}
 }
 
 export default ConversationController;

@@ -3,6 +3,8 @@ import { HTTPError } from "../shared/error/http_error.js";
 import SubjectDetected from "./models/subject_detected.js";
 import QuestionsGenerated from "./models/generate_exam.js";
 import { GeneratedEvaluation } from "./models/generate_evaluation.js";
+import { LearningProgress } from "../learning_progress/models/learning_progress.js";
+import { GeneratedLearningProgress } from "./models/generate_learning_progress.js";
 
 export function parse_subjects(
   generative_response: string
@@ -23,6 +25,13 @@ export function parse_evaluations(
 ): Array<GeneratedEvaluation> {
   const regex = /\[[\s\S]*\]/;
   return parser(generative_response, regex) as Array<GeneratedEvaluation>;
+}
+
+export function parse_learning_progress(
+  generative_response: string
+): GeneratedLearningProgress {
+  const regex = /\{[\s\S]*\}/;
+  return parser(generative_response, regex) as GeneratedLearningProgress;
 }
 
 function parser(generative_response: string, regex: RegExp) {

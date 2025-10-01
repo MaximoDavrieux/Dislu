@@ -29,19 +29,23 @@ class RoadmapController {
   }
 
   public async getCourseRoadmaps(course_id: Id): Promise<Roadmap[]> {
-
     await this.course_controller.read_by_id(course_id);
     const course_roadmaps = await this.repository.list_by_course(course_id);
     //NOTE: Si lo meto en el constructor crashea ????
     const study_material_controller = new StudyMaterialController();
-    const roadmap_x_material = await Promise.all(course_roadmaps.map(async roadmap => ({
-      ...roadmap,
-      materials: await study_material_controller.getRoadmapMaterial(roadmap.id),
-      subjects: await this.subject_controller.get_subjects_in_roadmap(roadmap.id)
-    }))
+    const roadmap_x_material = await Promise.all(
+      course_roadmaps.map(async (roadmap) => ({
+        ...roadmap,
+        materials: await study_material_controller.getRoadmapMaterial(
+          roadmap.id
+        ),
+        subjects: await this.subject_controller.get_subjects_in_roadmap(
+          roadmap.id
+        ),
+      }))
     );
     console.log(roadmap_x_material);
-    return roadmap_x_material
+    return roadmap_x_material;
   }
 
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
@@ -156,7 +160,6 @@ class RoadmapController {
       corpus_id: corpus_full_id,
     };
 
-
     await this.rag_client.import_documents(import_corpus_req);
 
     const corpus_id = corpus_full_id.split("/").pop()!;
@@ -171,6 +174,11 @@ class RoadmapController {
     roadmap.corpus_name = corpus_id;
     this.repository.update(roadmap);
     return roadmap_id;
+  }
+
+  public async talk_to_tutor(): Promise<string> {
+    const a: Promise<string>;
+    return a;
   }
 }
 

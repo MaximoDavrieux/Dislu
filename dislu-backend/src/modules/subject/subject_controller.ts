@@ -9,10 +9,18 @@ import ModelController from "../model/model_controller.js";
 import GenerativeAI from "../../generative/generative_ai.js";
 import { GenerateContentParams } from "../../generative/models/generate_params.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
-import { parse_evaluations, parse_questions, parse_subjects } from "./utils.js";
+import {
+  parse_evaluations,
+  parse_learning_progress,
+  parse_questions,
+  parse_subjects,
+} from "./utils.js";
 import RoadmapRepository from "../roadmap/roadmap_repository.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
-import GeneratedQuestion from "./models/generate_exam.js";
+import GeneratedQuestion, {
+  MultipleChoiceQuestion,
+  TrueOrFalseQuestion,
+} from "./models/generate_exam.js";
 import {
   GenerateExamParams,
   PromptParams,
@@ -29,7 +37,18 @@ import {
   GenerateEvaluationDTO,
   GenerateEvaluationParams,
 } from "./models/generate_evaluation.js";
-import { LearningProgress } from "../learning_progress/models/learning_progress.js";
+import {
+  CreateLearningProgressDTO,
+  LearningProgress,
+} from "../learning_progress/models/learning_progress.js";
+import {
+  GeneratedLearningProgress,
+  GenerateLearningPlanParams,
+  LearningPlanExamQuestion,
+} from "./models/generate_learning_progress.js";
+import { ExamQuestion } from "../exam_question/models/exam_question.js";
+import { Socket } from "dgram";
+import { MultiPartUploadError } from "@google-cloud/storage";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -287,14 +306,34 @@ class SubjectController {
 
     const exam_id = await this.exam_controller.create({
       student_x_subject_id: student_x_subject.id,
-      target_learning_progress: learning_progress?.id,
+      target_learning_progress: student_x_subject.actual_learning_progress,
     });
 
     for (const question of questions) {
-      await this.exam_question_controller.create({
+      let options: Array<string> | undefined = undefined;
+      let correct_answer: number | undefined = undefined;
+
+      // Check the type of question to set options and correct_answer accordingly
+      if (question.question_type === "MULTIPLE_CHOICE") {
+        // MultipleChoiceQuestion
+        options = (question as MultipleChoiceQuestion).options;
+        correct_answer = (question as MultipleChoiceQuestion).correct_answer;
+      } else if (question.question_type === "TRUE_OR_FALSE") {
+        // TrueOrFalseQuestion
+        correct_answer = (question as TrueOrFalseQuestion).correct_answer;
+      }
+
+      const dto = {
         exam_id: exam_id,
-        ...question,
-      });
+        number: question.number,
+        question: question.question,
+        question_type: question.question_type,
+        score: question.score,
+        options: options,
+        correct_answer: correct_answer,
+      };
+
+      await this.exam_question_controller.create(dto);
     }
 
     return exam_id;
@@ -344,12 +383,32 @@ class SubjectController {
       generate_evaluation_params
     );
 
+    const learning_progress_exam_questions: Array<LearningPlanExamQuestion> =
+      [];
     for (const evaluation of evaluations) {
-      await this.exam_question_controller.update_by_generated_evaluation(
-        exam.id,
-        evaluation
-      );
+      learning_progress_exam_questions.push({
+        ...(await this.exam_question_controller.update_by_generated_evaluation(
+          exam.id,
+          evaluation
+        ))!,
+      });
     }
+
+    const generate_learning_progress: GenerateLearningPlanParams = {
+      exam_questions: learning_progress_exam_questions,
+    };
+    const generated_learning_progress = await this.generate_learning_progress(
+      corpus_id,
+      generate_learning_progress
+    );
+
+    const create_learning_progress_dto: CreateLearningProgressDTO = {
+      student_x_subject_id: student_x_subject.id,
+      ...generated_learning_progress,
+    };
+
+    const learning_progress_controller = new LearningProgressController();
+    learning_progress_controller.create(exam.id, create_learning_progress_dto);
 
     if (!evaluations) {
       throw new HTTPError(
@@ -357,6 +416,20 @@ class SubjectController {
         "Error while generating evaluation"
       );
     }
+  }
+
+  public async generate_learning_progress(
+    corpus_id: string,
+    params?: GenerateLearningPlanParams
+  ): Promise<GeneratedLearningProgress> {
+    const resp = await this.generate(
+      corpus_id,
+      "generate_learnign_progress",
+      "Generate learning progress",
+      params
+    );
+
+    return parse_learning_progress(resp);
   }
 
   public async generate_evaluation(

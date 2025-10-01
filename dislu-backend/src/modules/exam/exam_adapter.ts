@@ -24,10 +24,11 @@ router.post("/read_by_id", async (req: TypedRequestBody<Id>, res: Response) => {
   }
 });
 
-router.get("/questions/:id",
+router.get(
+  "/questions/:id",
   async (req: TypedRequestBody<Request>, res: Response) => {
     try {
-
+      Request;
       const user_id: Id = req.jwt_payload!.userId;
       //const user_id: Id = verifyJWT(req, res);
       const exam_id: Id = req.body.params.id;
@@ -35,12 +36,10 @@ router.get("/questions/:id",
       const questions = await exam_controller.get_exam_questions(exam_id);
 
       res.status(StatusCodes.OK).json(questions);
-    }
-    catch (error: unknown) {
+    } catch (error: unknown) {
       return_http_error(res, error);
     }
-
   }
-)
+);
 
 export default router;

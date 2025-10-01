@@ -59,7 +59,7 @@ class ExamQuestionController {
   public async update_by_generated_evaluation(
     exam_id: Id,
     generated_evaluation: GeneratedEvaluation
-  ) {
+  ): Promise<ExamQuestion | undefined> {
     const exam_question = await this.read_by_exam_id_and_number(
       exam_id,
       generated_evaluation.number
