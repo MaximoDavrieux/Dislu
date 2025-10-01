@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-//NOTE: Codigo de gpt 
+
 export default function ThemeToggleButton() {
     const [theme, setTheme] = useState<"light" | "dark">(() => {
         if (typeof window === "undefined") return "light";
@@ -12,16 +12,19 @@ export default function ThemeToggleButton() {
         return prefersDark ? "dark" : "light";
     });
 
-    // Load theme from localStorage on mount
     useEffect(() => {
-        const storedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-        if (storedTheme) {
-            setTheme(storedTheme);
-            document.documentElement.classList.toggle("dark", storedTheme === "dark");
+        const stored = localStorage.getItem("theme") as "light" | "dark" | null;
+        if (stored) {
+            setTheme(stored);
+            document.documentElement.classList.toggle("dark", stored === "dark");
+        } else {
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const systemTheme = prefersDark ? "dark" : "light";
+            setTheme(systemTheme);
+            document.documentElement.classList.toggle("dark", prefersDark);
         }
     }, []);
 
-    // Apply theme when it changes
     useEffect(() => {
         document.documentElement.classList.toggle("dark", theme === "dark");
         localStorage.setItem("theme", theme);

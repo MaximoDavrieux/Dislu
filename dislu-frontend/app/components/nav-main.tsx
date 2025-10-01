@@ -1,6 +1,6 @@
 import { MailIcon, PlusCircleIcon, type LucideIcon } from "lucide-react"
 
-import { Link } from "@remix-run/react/dist/components"
+import { Link } from "@remix-run/react"
 
 import { Button } from "~/components/ui/button"
 import {

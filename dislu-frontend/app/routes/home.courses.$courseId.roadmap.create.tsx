@@ -7,6 +7,7 @@ import { ActionFunctionArgs, UploadHandler } from "@remix-run/node";
 import { createRoadmap } from "~/utils/roadmap.server";
 import { Label } from "~/components/ui/label";
 import { useActionData } from "@remix-run/react";
+import {CardHeader, CardTitle} from "~/components/ui/card";
 
 export default function createRoadmapView() {
 
@@ -19,7 +20,9 @@ export default function createRoadmapView() {
     return (
 
         <div className="@container/main w-96 mx-auto">
-            <h1>Crear nuevo roadmap</h1>
+            <CardHeader>
+                <CardTitle className="text-2xl">Crear nuevo Roadmap</CardTitle>
+            </CardHeader>
 
             <Form method="post" >
 
@@ -33,9 +36,8 @@ export default function createRoadmapView() {
                 <Input name="professor_prompt" type="text" />
 
                 <div className="flex justify-center m-8">
-                    <Button type="submit" name="intent" value="create" >Crear</Button>
+                    <Button type="submit" name="intent" value="create" className="flex-1 max-w-[160px]" >Crear</Button>
                 </div>
-
                 <input type="hidden" name="course_id" value={data.courseData.id} />
             </Form>
             {formData?.error ? (
@@ -49,12 +51,12 @@ export default function createRoadmapView() {
                 </div>
             ) : null}
 
-
             <div className="flex justify-center m-8 ">
-                <Link to=".." className="text-blue-600 hover:underline">
-                    Volver
-                </Link>
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                    <Link to="..">Volver</Link>
+                </Button>
             </div>
+
         </div>
     )
 }
