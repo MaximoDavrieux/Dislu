@@ -2,6 +2,7 @@ import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import SubjectDetected from "./models/subject_detected.js";
 import QuestionsGenerated from "./models/generate_exam.js";
+import { GeneratedEvaluation } from "./models/generate_evaluation.js";
 
 export function parse_subjects(
   generative_response: string
@@ -15,6 +16,13 @@ export function parse_questions(
 ): Array<QuestionsGenerated> {
   const regex = /\[[\s\S]*\]/;
   return parser(generative_response, regex) as Array<QuestionsGenerated>;
+}
+
+export function parse_evaluations(
+  generative_response: string
+): Array<GeneratedEvaluation> {
+  const regex = /\[[\s\S]*\]/;
+  return parser(generative_response, regex) as Array<GeneratedEvaluation>;
 }
 
 function parser(generative_response: string, regex: RegExp) {

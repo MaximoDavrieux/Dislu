@@ -153,7 +153,7 @@ export default function upload() {
             <div className="flex justify-center m-8 ">
                 <div className="flex justify-center m-8 ">
                     <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
-                        <Link to="..">Volver</Link>
+                        <Link to="../..">Volver</Link>
                     </Button>
                 </div>
             </div>

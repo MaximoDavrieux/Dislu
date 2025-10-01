@@ -24,8 +24,8 @@ class RagClient {
 
   public async create_corpus(req: CreateCorpusRequest): Promise<CorpusName> {
     try {
-      const gcsUri = `gs://${process.env.OBJECT_STORAGE_BUCKET_NAME}/${req.bucket_path}/`;
-      const corpus_name = req.bucket_path;
+      const gcsUri = `gs://${process.env.OBJECT_STORAGE_BUCKET_NAME}/${req.bucket_path}/${req.corpus_name}/`;
+      const corpus_name = req.corpus_name;
       const request = {
         parent: `projects/${this.project}/locations/${this.location}`,
         ragCorpus: {
@@ -49,10 +49,10 @@ class RagClient {
 
   public async import_documents(req: ImportCorpusRequest): Promise<void> {
     try {
-      const gcsUri = `gs://${process.env.OBJECT_STORAGE_BUCKET_NAME}/${req.bucket_path}/`;
+      const gcsUri = `gs://${process.env.OBJECT_STORAGE_BUCKET_NAME}/${req.bucket_path}/${req.corpus_name}/`;
 
       const request = {
-        parent: req.corpus_name,
+        parent: req.corpus_id,
         importRagFilesConfig: {
           gcsSource: {
             uris: [gcsUri],

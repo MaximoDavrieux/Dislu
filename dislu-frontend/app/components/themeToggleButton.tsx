@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 
 export default function ThemeToggleButton() {
-    const [theme, setTheme] = useState<"light" | "dark">("light");
+    const [theme, setTheme] = useState<"light" | "dark">(() => {
+        if (typeof window === "undefined") return "light";
+        // 1️⃣ check localStorage
+        const saved = localStorage.getItem("theme") as "light" | "dark" | null;
+        if (saved) return saved;
+
+        // 2️⃣ fallback to system preference
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        return prefersDark ? "dark" : "light";
+    });
 
     useEffect(() => {
         const stored = localStorage.getItem("theme") as "light" | "dark" | null;

@@ -11,6 +11,7 @@ import RagClient from "../../generative/rag.js";
 import { bytesToMb } from "./utils.js";
 import StudyMaterialController from "../study_material/study_material_controller.js";
 import { CreateStudyMaterialDTO } from "../study_material/models/study_material.js";
+import { ImportCorpusRequest } from "../../generative/models/rag_request.js";
 
 class RoadmapController {
   repository: RoadmapRepository;
@@ -144,19 +145,21 @@ class RoadmapController {
     }
     //AGREGAR EL UPDATE DE generated
 
-    const corpus_name = await this.rag_client.create_corpus({
+    const corpus_full_id = await this.rag_client.create_corpus({
       bucket_path: roadmap.course_id,
+      corpus_name: roadmap.id,
     });
 
-    await this.rag_client.import_documents({
+    const import_corpus_req: ImportCorpusRequest = {
       bucket_path: roadmap.course_id,
-      corpus_name: corpus_name,
-    });
+      corpus_name: roadmap.id,
+      corpus_id: corpus_full_id,
+    };
 
-    const corpus_id = corpus_name.split("/").pop()!;
 
-    console.log("Corpus ID " + corpus_id);
+    await this.rag_client.import_documents(import_corpus_req);
 
+    const corpus_id = corpus_full_id.split("/").pop()!;
     await this.subject_controller.generate_subjects(
       corpus_id,
       roadmap.id,
@@ -165,7 +168,7 @@ class RoadmapController {
 
     console.log("Se generaron los temas");
     roadmap.generated = true;
-    roadmap.corpus_name = corpus_name;
+    roadmap.corpus_name = corpus_id;
     this.repository.update(roadmap);
     return roadmap_id;
   }
