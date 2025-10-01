@@ -70,7 +70,9 @@ export function SectionCards({ cards }: SectionCardsProps) {
                                 </div>
                             ) : null}
                         </CardHeader>
-
+                        <div className=" left-1 top-1">
+                            {card.value}
+                        </div>
                         <CardFooter className="flex-col items-start gap-1 text-sm">
                             <div className="line-clamp-1 flex gap-2 font-medium">
                                 {card.footerTitle}
