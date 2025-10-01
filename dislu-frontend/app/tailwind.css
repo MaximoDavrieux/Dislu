@@ -2,8 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* -------------------------------
+   🎨 Variables globales
+--------------------------------*/
 @layer base {
     :root {
+        /* Base */
+        --background: 0 0% 100%;
+        --foreground: 240 5.3% 26.1%;
+
+        /* Cards */
+        --card: 0 0% 100%;
+        --card-foreground: 240 5.3% 26.1%;
+
+        /* Popovers (menus, modales flotantes) */
+        --popover: 0 0% 100%;
+        --popover-foreground: 240 5.3% 26.1%;
+
+        /* Bordes & inputs */
+        --border: 220 13% 91%;
+        --input: 220 13% 91%;
+
+        /* Colores principales */
+        --primary: 224.3 76.3% 48%;
+        --primary-foreground: 0 0% 98%;
+
+        --secondary: 210 10% 85%;
+        --secondary-foreground: 210 10% 30%;
+
+        --accent: 240 4.8% 95.9%;
+        --accent-foreground: 240 5.9% 10%;
+
+        --muted: 210 10% 85%;
+        --muted-foreground: 210 10% 30%;
+
+        /* Sidebar */
         --sidebar-background: 0 0% 98%;
         --sidebar-foreground: 240 5.3% 26.1%;
         --sidebar-primary: 240 5.9% 10%;
@@ -12,12 +45,39 @@
         --sidebar-accent-foreground: 240 5.9% 10%;
         --sidebar-border: 220 13% 91%;
         --sidebar-ring: 217.2 91.2% 59.8%;
-
-        --muted: 210 10% 85%;
-        --muted-foreground: 210 10% 30%;
     }
 
     .dark {
+        /* Base */
+        --background: 240 5.9% 10%;
+        --foreground: 240 4.8% 95.9%;
+
+        /* Cards */
+        --card: 240 3.7% 15.9%;
+        --card-foreground: 240 4.8% 95.9%;
+
+        /* Popovers */
+        --popover: 240 3.7% 15.9%;
+        --popover-foreground: 240 4.8% 95.9%;
+
+        /* Bordes & inputs */
+        --border: 240 3.7% 25%;
+        --input: 240 3.7% 25%;
+
+        /* Colores principales */
+        --primary: 224.3 76.3% 48%;
+        --primary-foreground: 0 0% 100%;
+
+        --secondary: 210 10% 20%;
+        --secondary-foreground: 210 10% 80%;
+
+        --accent: 217.2 32.6% 17.5%;
+        --accent-foreground: 210 40% 98%;
+
+        --muted: 210 10% 20%;
+        --muted-foreground: 210 10% 80%;
+
+        /* Sidebar */
         --sidebar-background: 240 5.9% 10%;
         --sidebar-foreground: 240 4.8% 95.9%;
         --sidebar-primary: 224.3 76.3% 48%;
@@ -26,12 +86,12 @@
         --sidebar-accent-foreground: 240 4.8% 95.9%;
         --sidebar-border: 240 3.7% 15.9%;
         --sidebar-ring: 217.2 91.2% 59.8%;
-
-        --muted: 210 10% 20%;
-        --muted-foreground: 210 10% 80%;
     }
 }
 
+/* -------------------------------
+    Utilities personalizadas
+--------------------------------*/
 @layer utilities {
     .bg-primary {
         @apply bg-primary-light dark:bg-primary-dark;
@@ -53,7 +113,9 @@
     }
 }
 
-/* Base light/dark */
+/* -------------------------------
+   ️ Base light/dark
+--------------------------------*/
 @layer base {
     html,
     body {
