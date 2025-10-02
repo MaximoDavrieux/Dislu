@@ -38,9 +38,15 @@ export function QuestionMultiple(
                     <div key={id} className="flex items-center gap-3">
                         <RadioGroupItem value={id.toString()} id={`${question.id}-${id}`} />
                         <Label htmlFor={`${question.id}-${id}`}>{option}</Label>
+
                     </div>
                 ))
+
                 }
+
+                <p>Respuesta correcta {question.correct_answer} </p>
+                <p>Score {question.score} </p>
+                <p>Devolucion {question.devolution} </p>
             </RadioGroup>
         </div>
     )
@@ -60,7 +66,10 @@ export type Question = {
     number: number,
     question: string,
     question_type: string,
-    options: string[]
+    options: string[],
+    score: number,
+    devolution: string,
+    correct_answer: string,
 }
 
 export type Answer = {
