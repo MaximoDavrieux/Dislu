@@ -38,7 +38,7 @@ export const refresh_session = function(req: any, res: any, next: any): void {
 export const validate_request = function(req: any, res: any, next: any): void {
   try {
     // Allow login and create routes without authentication
-    if (req.url.includes("/users/login") || req.url.includes("/users/create")) {
+    if (req.url.includes("/users/login") || req.url.includes("/users/create") || req.url.includes("/institution/data")) {
       return next();
     }
 
