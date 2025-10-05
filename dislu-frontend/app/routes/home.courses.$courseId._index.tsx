@@ -1,4 +1,11 @@
-import { useLoaderData, useRouteLoaderData, Link, Form, useActionData, useNavigation } from "@remix-run/react";
+import {
+    useLoaderData,
+    useRouteLoaderData,
+    Link,
+    Form,
+    useActionData,
+    useNavigation,
+} from "@remix-run/react";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Button } from "~/components/ui/button";
 import { SectionCards } from "~/components/section-cards";
@@ -8,9 +15,18 @@ import type { CourseData, RoadmapData } from "./home.courses.$courseId";
 import { useEffect, useState } from "react";
 import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { AlertTriangle } from "lucide-react";
 
 export default function CourseIndex() {
-    const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
+    const data = useRouteLoaderData<{ courseData: CourseData }>(
+        "routes/home.courses.$courseId"
+    );
     const courseUrl: URL = useLoaderData();
     if (!data) return null;
 
@@ -18,40 +34,119 @@ export default function CourseIndex() {
     const generateResponse = useActionData<typeof action>();
     const navigation = useNavigation();
 
-    // 🔹 Estado local para controlar loading por id
+    // 🔹 Estados locales
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
-    // 🔹 Estado local para controlar cuáles tarjetas ya se generaron
     const [generatedIds, setGeneratedIds] = useState<{ [key: string]: boolean }>(
-        () => Object.fromEntries(courseData.roadmaps.map(r => [r.id, r.generated]))
+        () =>
+            Object.fromEntries(
+                courseData.roadmaps.map((r) => [r.id, r.generated])
+            )
     );
 
+    // 🔹 Procesamos respuesta de generación
     useEffect(() => {
         if (!generateResponse) return;
 
-        const generatedRoadmapId = generateResponse?.roadmap_id as string | undefined;
+        const generatedRoadmapId = generateResponse?.roadmap_id as
+            | string
+            | undefined;
         if (generatedRoadmapId) {
-            // Marcamos esa tarjeta como generada
-            setGeneratedIds(prev => ({ ...prev, [generatedRoadmapId]: true }));
-            // Quitamos el loading de esa tarjeta
-            setLoadingIds(prev => ({ ...prev, [generatedRoadmapId]: false }));
+            setGeneratedIds((prev) => ({
+                ...prev,
+                [generatedRoadmapId]: true,
+            }));
+            setLoadingIds((prev) => ({
+                ...prev,
+                [generatedRoadmapId]: false,
+            }));
         }
 
         const msg = generateResponse?.message ?? generateResponse?.error;
         if (msg) alert(msg);
     }, [generateResponse]);
 
-    const cardsData = convertRoadmapToCard(courseData.roadmaps, courseUrl.pathname, courseData.id, loadingIds, setLoadingIds, generatedIds);
+    // 🔹 Preparamos tarjetas
+    const cardsData = convertRoadmapToCard(
+        courseData.roadmaps,
+        courseUrl.pathname,
+        courseData.id,
+        loadingIds,
+        setLoadingIds,
+        generatedIds
+    );
+
+    // 🔹 Límite de roadmaps
+    const MAX_ROADMAPS = 5;
+    const hasReachedLimit = courseData.roadmaps.length >= MAX_ROADMAPS;
 
     return (
         <div className="@container/main space-y-6 py-4 md:py-6">
+            {/* 🔹 Botones superiores */}
             <div className="@container/main flex gap-2">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                >
                     <Link to="..">Volver</Link>
                 </Button>
 
-                <Button asChild className="flex-1 max-w-[160px] rounded">
-                    <Link to="./roadmap/create">Crear nuevo roadmap +</Link>
-                </Button>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <div className="flex-1 max-w-[220px] group">
+                                <Button
+                                    asChild
+                                    disabled={hasReachedLimit}
+                                    className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${
+                                        hasReachedLimit
+                                            ? "bg-gray-400 text-white cursor-not-allowed"
+                                            : "hover:shadow-md hover:scale-105"
+                                    }`}
+                                >
+                                    <Link
+                                        to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                        onClick={(e) => {
+                                            if (hasReachedLimit) e.preventDefault();
+                                        }}
+                                    >
+                                        <span className="inline-flex items-center gap-2">
+                                            {hasReachedLimit && (
+                                                <motion.span
+                                                    key="alert"
+                                                    initial={{ scale: 0.9, opacity: 0 }}
+                                                    whileHover={{
+                                                        scale: [0.9, 1, 0.9],
+                                                        opacity: 1,
+                                                    }}
+                                                    transition={{
+                                                        duration: 1,
+                                                        repeat: Infinity,
+                                                    }}
+                                                    className="flex items-center"
+                                                >
+                                                    <AlertTriangle
+                                                        size={18}
+                                                        className="text-yellow-400"
+                                                    />
+                                                </motion.span>
+                                            )}
+                                            Crear nuevo roadmap +
+                                        </span>
+                                    </Link>
+                                </Button>
+                            </div>
+                        </TooltipTrigger>
+
+                        {hasReachedLimit && (
+                            <TooltipContent side="top">
+                                <p className="text-sm">
+                                    Límite de {MAX_ROADMAPS} roadmaps alcanzado
+                                </p>
+                            </TooltipContent>
+                        )}
+                    </Tooltip>
+                </TooltipProvider>
             </div>
 
             {/* 🔹 Tarjetas */}
@@ -72,7 +167,6 @@ export async function action({ request }: ActionFunctionArgs) {
     const response = await generateRoadmap(request, JSON.stringify(body));
 
     const jsonResponse = await response.json();
-    // Retornamos también el roadmap_id generado para identificar la tarjeta
     return { ...jsonResponse, roadmap_id: body.roadmap_id };
 }
 
@@ -84,7 +178,9 @@ function convertRoadmapToCard(
     url: string,
     course_id: string,
     loadingIds: { [key: string]: boolean },
-    setLoadingIds: React.Dispatch<React.SetStateAction<{ [key: string]: boolean }>>,
+    setLoadingIds: React.Dispatch<
+        React.SetStateAction<{ [key: string]: boolean }>
+    >,
     generatedIds: { [key: string]: boolean }
 ) {
     const cards: CardData[] = sections.map((item) => {
@@ -92,14 +188,16 @@ function convertRoadmapToCard(
         const isGenerated = generatedIds[item.id] === true;
 
         const handleSubmit = () => {
-            setLoadingIds(prev => ({ ...prev, [item.id]: true }));
+            setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
         };
 
         return {
             title: item.name,
             description: item.description,
             value: "",
-            footerTitle: <div>{isGenerated ? <p>Generado</p> : <p>No generado</p>}</div>,
+            footerTitle: (
+                <div>{isGenerated ? <p>Generado</p> : <p>No generado</p>}</div>
+            ),
             footerSubtitle: (
                 <div>
                     <p>Materiales:</p>
@@ -112,7 +210,10 @@ function convertRoadmapToCard(
             ),
             link: `${url}/roadmap/${item.id}`,
             actions: [
-                <div key="upload" className="flex justify-end mt-1 pointer-events-auto">
+                <div
+                    key="upload"
+                    className="flex justify-end mt-1 pointer-events-auto"
+                >
                     {!isGenerated && item.generated === false && (
                         <Link
                             to={`${url}/roadmap/${item.id}/upload_material`}
@@ -123,11 +224,22 @@ function convertRoadmapToCard(
                     )}
                 </div>,
 
-                <div key="generate" className="flex justify-end mt-1 pointer-events-auto">
+                <div
+                    key="generate"
+                    className="flex justify-end mt-1 pointer-events-auto"
+                >
                     {!isGenerated && item.materials.length > 0 && (
                         <Form method="post" onSubmit={handleSubmit}>
-                            <input type="hidden" name="roadmap_id" value={item.id} />
-                            <input type="hidden" name="course_id" value={course_id} />
+                            <input
+                                type="hidden"
+                                name="roadmap_id"
+                                value={item.id}
+                            />
+                            <input
+                                type="hidden"
+                                name="course_id"
+                                value={course_id}
+                            />
                             <Button
                                 type="submit"
                                 disabled={isSubmitting}
@@ -143,7 +255,10 @@ function convertRoadmapToCard(
                                             exit={{ opacity: 0, scale: 0.95 }}
                                             transition={{ duration: 0.2 }}
                                         >
-                                            <Spinner size={16} className="text-white" />
+                                            <Spinner
+                                                size={16}
+                                                className="text-white"
+                                            />
                                             Generando...
                                         </motion.span>
                                     ) : (
