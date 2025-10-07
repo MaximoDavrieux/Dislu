@@ -8,14 +8,14 @@ Devuelve el resultado en formato JSON con la siguiente estructura:
   "evaluation": [
     {
       "number": 1,
-      "type": "Tipo de pregunta (por ejemplo: múltiple choice, verdadero o falso, desarrollo, etc.)",
+      "question_type": "Tipo de pregunta" (Debe de indicarse con alguna de las siguientes opciones: "MULTIPLE_CHOICE" | "WRITTEN" | "TRUE_OR_FALSE")",
       "question": "Texto de la pregunta",
       "options": ["Opción A", "Opción B", "Opción C"] // Solo si el tipo lo requiere
     },
     // ...
     {
       "number": 10,
-      "type": "...",
+      "question_type": "...",
       "question": "...",
       "options": []
     }
