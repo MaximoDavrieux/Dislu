@@ -27,10 +27,11 @@ import ExamController from "../exam/exam_controller.js";
 import {
   GeneratedEvaluation,
   GenerateEvaluationDTO,
-  GenerateEvaluationParams,
+  GenerateEvaluationParams, StudentAnswer,
 } from "./models/generate_evaluation.js";
 import { LearningProgress } from "../learning_progress/models/learning_progress.js";
 import UserController from "../user/user_controller.js";
+import {ExamQuestionPrompt} from "../exam_question/models/exam_question.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -68,18 +69,20 @@ class SubjectController {
   public async generate(
     corpus_id: string,
     model_name: string,
-    user_prompt: string,
+    base_user_prompt: string,
     params?: PromptParams
   ): Promise<string> {
     const model = await this.model_controller.read_by_name(model_name);
 
-    const sys_prompt = this.replace_params(model.system_prompt, model, params);
+    const user_prompt = this.replace_params(base_user_prompt, model_name, params);
+
+    console.log(user_prompt);
 
     const req: GenerateContentParams = {
       corpus: corpus_id,
       model: model.model,
       user_prompt: user_prompt,
-      system_prompt: sys_prompt,
+      system_prompt: model.system_prompt,
       safety_settings: [
         {
           category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
@@ -111,7 +114,7 @@ class SubjectController {
     return generated_subjects;
   }
 
-  public replace_params(
+  /*public replace_params(
     prompt: string,
     model: Model,
     params?: PromptParams
@@ -135,6 +138,69 @@ class SubjectController {
       }
     }
     return res_prompt;
+  }*/
+
+  public replace_params(
+      prompt: string,
+      model_name: string,
+      params?: PromptParams
+  ): string {
+    let res_prompt: string = prompt;
+
+    switch (model_name){
+      case `generate_questions`:{
+        const genParams = params as GenerateExamParams;
+        res_prompt = res_prompt.replace(
+            "{{tema}}",
+            genParams.subject_name)
+        res_prompt = res_prompt.replace(
+            "{{descripcion}}",
+            genParams.subject_description)
+        break;
+      }
+      case 'generate_evaluation': {
+        const genParams = params as GenerateEvaluationParams;
+
+        res_prompt = res_prompt.replace(
+            "{{preguntas}}",
+            this.questionsToJSONString(genParams.exam_questions)
+        )
+        res_prompt = res_prompt.replace(
+            "{{respuestas}}",
+            this.answersToJSONString(genParams.student_answers)
+        )
+        break;
+      }
+      default:{
+        break;
+      }
+    }
+
+    return res_prompt;
+  }
+
+  public questionsToJSONString(questions: Array<ExamQuestionPrompt>): string {
+    const transformed = {
+      evaluation: questions.map(q => ({
+        number: q.number,
+        type: q.question_type,
+        question: q.question,
+        options: q.options
+      }))
+    };
+
+    return JSON.stringify(transformed, null, 2);
+  }
+
+  public answersToJSONString(answers: Array<StudentAnswer>): string {
+    const transformed = {
+      answers: answers.map(a => ({
+        number: a.number,
+        response: a.student_answer
+      }))
+    };
+
+    return JSON.stringify(transformed, null, 2);
   }
 
   public async detect_subjects(
@@ -144,7 +210,7 @@ class SubjectController {
     const resp = await this.generate(
       corpus_id,
       "generate_subjects",
-      "Generate subjects",
+      "Analiza los temas dentro de este RAG.",
       { professor_guidelines: professor_prompt }
     );
 
@@ -370,24 +436,38 @@ class SubjectController {
     corpus_id: string,
     params?: GenerateEvaluationParams
   ): Promise<Array<GeneratedEvaluation>> {
+
+    const base_user_prompt = `Corrige las siguientes respuestas del estudiante basándote en las preguntas de evaluación.
+
+Preguntas:
+{{preguntas}}
+
+Respuestas del estudiante:
+{{respuestas}}
+`;
+
     const resp = await this.generate(
       corpus_id,
       "generate_evaluation",
-      "Generate evaluations",
+        base_user_prompt,
       params
     );
 
     return parse_evaluations(resp);
   }
 
+
   public async generate_questions(
     corpus_id: string,
     params?: GenerateExamParams
   ): Promise<Array<GeneratedQuestion>> {
+
+    const base_user_prompt = "Genera un set de 10 preguntas tipo parcial basadas en el siguiente tema y descripción:\nTema:{{tema}}\nDescripción:{{descripcion}}"
+
     const resp = await this.generate(
       corpus_id,
-      "generate_questions",
-      "Generate questions",
+        "generate_questions",
+      base_user_prompt,
       params
     );
 
