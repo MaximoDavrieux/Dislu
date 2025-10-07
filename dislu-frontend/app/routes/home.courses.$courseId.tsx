@@ -1,33 +1,31 @@
-import { LoaderFunctionArgs } from "@remix-run/node";
-import { Outlet } from "@remix-run/react";
-import { useLoaderData } from "@remix-run/react";
-import { fetchCourseData } from "~/utils/course.server";
+import {LoaderFunctionArgs} from "@remix-run/node";
+import {Outlet} from "@remix-run/react";
+import {useLoaderData} from "@remix-run/react";
+import {fetchCourseData} from "~/utils/course.server";
+import {CardHeader, CardTitle, CardDescription} from "~/components/ui/card";
 
 export default function Course() {
 
-    const { courseData } = useLoaderData<{ courseData: CourseData }>();
+    const {courseData} = useLoaderData<{ courseData: CourseData }>();
     //NOTE: Esto es mas limpio poniendo un outlet y renderizando lo que esta aca en un index
     return (
 
         <div className="@container/main flex flex-1 flex-col gap-2">
-            <h1>{courseData.name}</h1>
-            <h2>{courseData.description}</h2>
+            <CardHeader>
+                <CardTitle>{courseData.name}</CardTitle>
+                {/*<CardDescription>{courseData.description}</CardDescription>*/}
+            </CardHeader>
 
-            <hr />
-
-            <Outlet />
-
-
+            <Outlet/>
         </div>
     )
 }
 
 
-
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
     const courseData: CourseData = await (await fetchCourseData(request, params.courseId)).json();
     console.log(courseData);
-    return { courseData };
+    return {courseData};
 }
 
 export type CourseData = {
