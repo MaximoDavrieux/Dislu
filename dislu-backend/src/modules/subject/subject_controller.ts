@@ -75,7 +75,7 @@ class SubjectController {
 
     const sys_prompt = this.replace_params(user_prompt, model, params);
 
-    console.log(sys_prompt);
+    console.log(user_prompt);
 
     const req: GenerateContentParams = {
       corpus: corpus_id,
