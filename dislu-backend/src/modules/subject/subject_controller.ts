@@ -73,7 +73,9 @@ class SubjectController {
   ): Promise<string> {
     const model = await this.model_controller.read_by_name(model_name);
 
-    const sys_prompt = this.replace_params(model.system_prompt, model, params);
+    const sys_prompt = this.replace_params(user_prompt, model, params);
+
+    console.log(sys_prompt);
 
     const req: GenerateContentParams = {
       corpus: corpus_id,
@@ -144,7 +146,7 @@ class SubjectController {
     const resp = await this.generate(
       corpus_id,
       "generate_subjects",
-      "Generate subjects",
+      "Analiza los temas dentro de este RAG.",
       { professor_guidelines: professor_prompt }
     );
 
@@ -380,13 +382,17 @@ class SubjectController {
     return parse_evaluations(resp);
   }
 
+
   public async generate_questions(
     corpus_id: string,
     params?: GenerateExamParams
   ): Promise<Array<GeneratedQuestion>> {
+
+    const base_user_prompt = "Genera un set de 10 preguntas tipo parcial basadas en el siguiente tema y descripción:\nTema:{{tema}}\nDescripción:{{descripcion}}"
+
     const resp = await this.generate(
       corpus_id,
-      "generate_questions",
+      base_user_prompt,
       "Generate questions",
       params
     );

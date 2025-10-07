@@ -24,4 +24,4 @@ Devuelve la información en formato JSON con esta estructura:
 
 IMPORTANTE:
 Devuelve exclusivamente el objeto JSON.
-No incluyas explicaciones, texto adicional ni comentarios fuera del JSON. 
+No incluyas explicaciones, texto adicional ni comentarios fuera del JSON.
