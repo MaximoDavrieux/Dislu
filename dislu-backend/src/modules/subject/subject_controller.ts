@@ -392,8 +392,8 @@ class SubjectController {
 
     const resp = await this.generate(
       corpus_id,
+        "generate_questions",
       base_user_prompt,
-      "Generate questions",
       params
     );
 
