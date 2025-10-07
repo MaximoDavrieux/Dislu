@@ -46,6 +46,8 @@ router.post("/login", async (req: Request, res: Response) => {
     const token = jwt.sign(payload, private_key, jwt_options);
 
     const cookie_options: CookieOptions = {
+      //TODO: Setear solo para produccion
+      //domain: ".adaptardislu.com",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",

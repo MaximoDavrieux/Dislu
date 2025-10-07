@@ -114,8 +114,9 @@ export async function action({ request }: ActionFunctionArgs) {
 export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.examId) {
         const questions: Question[] = await (await fetchExamQuestions(request, params.examId)).json();
-        console.log("Preguntas \n" + questions[0].question);
-        return { questions: questions, examId: params.examId };
+
+
+        return { questions: questions.sort((a, b) => a.number - b.number), examId: params.examId };
     }
     const exam = {
         id: "1",

@@ -4,6 +4,7 @@ import {
     ListIcon,
     HouseIcon,
     UsersIcon,
+    UniversityIcon
 } from "lucide-react"
 
 import { NavMain } from "~/components/nav-main"
@@ -26,6 +27,7 @@ const data = {
         email: "pepito@gmail.com",
         avatar: "/logo-dark.png",
     },
+    //TODO: Renderisar esto segun los permisos del user
     navMain: [
         {
             title: "Inicio",
@@ -42,6 +44,12 @@ const data = {
             url: "/home/courses/search",
             icon: ListIcon,
         },
+        {
+            title: "Administrar institucion",
+            url: "/home/institution/admin",
+            icon: UniversityIcon
+        }
+
     ],
     /*navClouds: [
         {
@@ -141,9 +149,14 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                         >
                             <a href="/home">
                                 <img
+                                    src="/logo-light.png"
+                                    alt="Dislu Logo Dark"
+                                    className="h-5 w-5 dark:hidden" />
+                                <img
                                     src="/logo-dark.png"
                                     alt="Dislu Logo Dark"
-                                    className="h-5 w-5" />
+                                    className="h-5 w-5 hidden dark:block" />
+
                                 <span className="text-base font-semibold">Dislu</span>
                             </a>
                         </SidebarMenuButton>

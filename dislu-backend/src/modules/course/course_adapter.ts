@@ -20,7 +20,6 @@ router.post(
             const course_controller = new CourseController();
             const user_controller = new UserController();
             const create_course_dto = req.body;
-            //FIX: Patch temporal de ciro, preguntar como se setean las cookies para que pueda recibir esto
             const user_id: Id = req.jwt_payload!.userId;
             //const user_id: Id = verifyJWT(req as Request, res)
             console.log("\n\n\n\nUser id" + user_id);
