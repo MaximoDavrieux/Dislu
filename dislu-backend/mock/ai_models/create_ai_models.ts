@@ -3,6 +3,7 @@ import { CreateModelDTO } from "../../src/modules/model/models/model.js";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { join, dirname } from "path";
+import { param } from "drizzle-orm";
 
 const model_controller = new ModelController();
 const __filename = fileURLToPath(import.meta.url);
@@ -19,7 +20,7 @@ function read_prompt(name: string): string {
   }
 }
 
-async function create(name, model, description): Promise<void> {
+async function create(name, model, description, parameters): Promise<void> {
   const create_model_dto: CreateModelDTO = {
     name: name,
     model: model,
@@ -31,27 +32,54 @@ async function create(name, model, description): Promise<void> {
   console.log("Created AI Model : " + name);
 }
 
+/*
+const params = {
+  param1: "Prompt del param 1 blabal {$}",
+  param2: "Prompt del param 2 blabal {$}"
+};
+*/
+
 async function create_generate_subjects(): Promise<void> {
+  const params = {};
+
   await create(
     "generate_subjects",
     "gemini-2.5-flash-lite",
-    "Promp que crea los temas"
+    "Promp que crea los temas",
+    params
   );
 }
 
 async function create_generate_questions(): Promise<void> {
+  const params = {};
+
   await create(
     "generate_questions",
     "gemini-2.5-flash-lite",
-    "Promp que crea las preguntas"
+    "Promp que crea las preguntas",
+    params
   );
 }
 
 async function create_generate_evaluation(): Promise<void> {
+  const params = {};
+
   await create(
     "generate_evaluation",
     "gemini-2.5-flash-lite",
-    "Promp que evalúa las respuestas"
+    "Promp que evalúa las respuestas",
+    params
+  );
+}
+
+async function create_generate_learning_progress(): Promise<void> {
+  const params = {};
+
+  await create(
+    "generate_learning_progress",
+    "gemini-2.5-flash-lite",
+    "Promp que evalúa el progreso del estudiante",
+    params
   );
 }
 
@@ -59,6 +87,7 @@ async function main(): Promise<void> {
   await create_generate_subjects();
   await create_generate_questions();
   await create_generate_evaluation();
+  await create_generate_learning_progress();
 }
 
 export default main;

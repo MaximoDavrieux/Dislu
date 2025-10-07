@@ -9,7 +9,12 @@ import ModelController from "../model/model_controller.js";
 import GenerativeAI from "../../generative/generative_ai.js";
 import { GenerateContentParams } from "../../generative/models/generate_params.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
-import { parse_evaluations, parse_questions, parse_subjects } from "./utils.js";
+import {
+  parse_evaluations,
+  parse_learning_progress,
+  parse_questions,
+  parse_subjects,
+} from "./utils.js";
 import RoadmapRepository from "../roadmap/roadmap_repository.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import GeneratedQuestion from "./models/generate_exam.js";
@@ -28,9 +33,15 @@ import {
   GeneratedEvaluation,
   GenerateEvaluationDTO,
   GenerateEvaluationParams,
+  TargetLearningProgress,
 } from "./models/generate_evaluation.js";
 import { LearningProgress } from "../learning_progress/models/learning_progress.js";
 import UserController from "../user/user_controller.js";
+import {
+  GeneratedLearningProgress,
+  GenerateLearningProgressParams,
+  LearningProgressExamQuestionPrompt,
+} from "./models/generate_learning_progress.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -313,8 +324,9 @@ class SubjectController {
       );
     const user_x_course_controller = new UserXCourseController();
 
-    const user_x_course = await user_x_course_controller
-      .read_by_id(student_x_subject.student_id);
+    const user_x_course = await user_x_course_controller.read_by_id(
+      student_x_subject.student_id
+    );
     if (user_x_course.user_id !== req.request_user_id) {
       throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user");
     }
@@ -326,10 +338,27 @@ class SubjectController {
 
     const subject = await this.read_by_id(student_x_subject.subject_id);
 
+    const learning_progress_controller = new LearningProgressController();
+
+    let target_learning_progress: TargetLearningProgress | undefined =
+      undefined;
+    if (exam.target_learning_progress) {
+      const aux = await learning_progress_controller.read_by_id(
+        exam.target_learning_progress
+      );
+
+      target_learning_progress = {
+        completition_level: aux.completition_level,
+        justification: aux.justification,
+        need_to_reforce: aux.need_to_reforce,
+      };
+    }
+
     const generate_evaluation_params: GenerateEvaluationParams = {
       exam_questions: exam_questions,
       student_answers: req.answers,
       professor_guidelines: subject.evaluator_professor_prompt,
+      target_learning_progress: target_learning_progress,
     };
 
     const roadmap = await this.roadmap_repository.read_by_id(
@@ -350,20 +379,67 @@ class SubjectController {
       generate_evaluation_params
     );
     console.log(evaluations);
+    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
+ 
+let exam_question_learning_progress: Array<LearningProgressExamQuestionPrompt> =
+[];
+for (const evaluation of evaluations) {
+  const updated_question =
+  await this.exam_question_controller.update_by_generated_evaluation(
+    exam.id,
+    evaluation
+  );
+  const { id, number, created_at, modified_at, exam_id, ...rest } =
+  updated_question!;
+  exam_question_learning_progress.push(rest);
+}
 
-    for (const evaluation of evaluations) {
-      await this.exam_question_controller.update_by_generated_evaluation(
-        exam.id,
-        evaluation
-      );
-    }
-
+*/
     if (!evaluations) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
         "Error while generating evaluation"
       );
     }
+    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
+
+const generate_learning_progress_params: GenerateLearningProgressParams = {
+  exam_questions: exam_question_learning_progress,
+  last_learnign_progress: target_learning_progress,
+};
+const result_learning_progress = await this.generate_learning_progress(
+  corpus_id,
+  generate_learning_progress_params
+);
+
+const new_learning_progress_id = await learning_progress_controller.create({
+  student_x_subject_id: student_x_subject.id,
+  ...result_learning_progress,
+});
+
+await this.exam_controller.update(exam.id, {
+  result_learning_progress: new_learning_progress_id,
+});
+
+await this.student_x_subject_controller.update(student_x_subject.id, {
+  actual_learning_progress: new_learning_progress_id,
+});
+
+*/
+  }
+
+  public async generate_learning_progress(
+    corpus_id: string,
+    params?: GenerateLearningProgressParams
+  ): Promise<GeneratedLearningProgress> {
+    const resp = await this.generate(
+      corpus_id,
+      "generate_learning_progress",
+      "Generate learning progress",
+      params
+    );
+
+    return parse_learning_progress(resp);
   }
 
   public async generate_evaluation(
