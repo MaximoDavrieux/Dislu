@@ -68,12 +68,12 @@ class SubjectController {
   public async generate(
     corpus_id: string,
     model_name: string,
-    user_prompt: string,
+    base_user_prompt: string,
     params?: PromptParams
   ): Promise<string> {
     const model = await this.model_controller.read_by_name(model_name);
 
-    const sys_prompt = this.replace_params(user_prompt, model, params);
+    const user_prompt = this.replace_params(base_user_prompt, model, params);
 
     console.log(user_prompt);
 
@@ -81,7 +81,7 @@ class SubjectController {
       corpus: corpus_id,
       model: model.model,
       user_prompt: user_prompt,
-      system_prompt: sys_prompt,
+      system_prompt: model.system_prompt,
       safety_settings: [
         {
           category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
