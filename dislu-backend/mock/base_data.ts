@@ -1,21 +1,22 @@
-
-import InstitutionController from "../src/modules/institution/institution_controller";
-import CourseController from "../src/modules/course/course_controller";
-import UserController from "../src/modules/user/user_controller";
-import { CreateInstitutionDTO } from "../src/modules/institution/models/institution";
-import { CreateCourseDTO } from "../src/modules/course/models/course";
-import { User } from "../src/modules/user/models/user";
-import { CreateUserDTO } from "../src/modules/user/models/user";
-import AssignProfessorDTO from "../src/modules/user/models/assign_professor_dto";
-import UserXCourseController from "../src/modules/user_x_course/user_x_course_controller";
+import InstitutionController from "../src/modules/institution/institution_controller.js";
+import CourseController from "../src/modules/course/course_controller.js";
+import UserController from "../src/modules/user/user_controller.js";
+import { CreateInstitutionDTO } from "../src/modules/institution/models/institution.js";
+import { CreateCourseDTO } from "../src/modules/course/models/course.js";
+import { User } from "../src/modules/user/models/user.js";
+import { CreateUserDTO } from "../src/modules/user/models/user.js";
+import AssignProfessorDTO from "../src/modules/user/models/assign_professor_dto.js";
+import UserXCourseController from "../src/modules/user_x_course/user_x_course_controller.js";
 
 const institution_controller = new InstitutionController();
 const course_controller = new CourseController();
 const user_controller = new UserController();
 
 export default async function inititate_base_data() {
-
-  const create_institution_dto: CreateInstitutionDTO = { name: "UTN", domain: "frba.utn.edu.ar" };
+  const create_institution_dto: CreateInstitutionDTO = {
+    name: "UTN",
+    domain: "frba.utn.edu.ar",
+  };
   const institution_id = await institution_controller.create(
     create_institution_dto
   );
@@ -27,6 +28,7 @@ export default async function inititate_base_data() {
   const create_course_dto: CreateCourseDTO = {
     institution_id: institution.id!,
     name: "curso",
+    description: "curso",
     is_self_enrollment_allowed: true,
     matriculation_key: "a",
   };
@@ -35,7 +37,6 @@ export default async function inititate_base_data() {
 
   const course = await course_controller.read_by_id(course_id);
   console.log(course);
-
 
   const professor: User = {
     name: "Gabriela",
@@ -52,6 +53,7 @@ export default async function inititate_base_data() {
 
   const create_course_dto2: CreateCourseDTO = {
     name: "Matematica Superior",
+    description: "mate superior",
     institution_id: institution.id,
     matriculation_key: "0123456789",
   };
@@ -86,5 +88,4 @@ export default async function inititate_base_data() {
   const professor_x_course = await user_x_course_controller.read_by_id(
     professor_x_course_id
   );
-
 }

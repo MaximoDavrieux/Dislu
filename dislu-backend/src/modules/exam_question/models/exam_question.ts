@@ -11,5 +11,4 @@ export interface ExamQuestionPrompt {
   question: string;
   question_type: "MULTIPLE_CHOICE" | "WRITTEN" | "TRUE_OR_FALSE";
   options: Array<string>;
-  correct_answer: number;
 }

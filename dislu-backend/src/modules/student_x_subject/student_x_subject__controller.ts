@@ -2,6 +2,7 @@ import { Id } from "../shared/utils/types.js";
 import {
   CreateStudentXSubjectDTO,
   StudentXSubject,
+  UpdateSXSDTO,
 } from "./models/student_x_subject.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
@@ -60,35 +61,56 @@ class StudentXSubjectController {
     return student_x_subject;
   }
 
-  public async getStudentRoadmapSubjects(user_id: Id, roadmap_id: Id): Promise<SubjectDataXUser[]> {
-    const userRoadmapSubjects = await this.repository.read_student_roadmap_subjects(user_id, roadmap_id);
+  public async update(
+    id: Id,
+    update_sxs_dto: UpdateSXSDTO
+  ): Promise<StudentXSubject | undefined> {
+    const sxs = await this.read_by_id(id);
+    return await this.repository.update({ ...sxs, ...update_sxs_dto });
+  }
+
+  public async getStudentRoadmapSubjects(
+    user_id: Id,
+    roadmap_id: Id
+  ): Promise<SubjectDataXUser[]> {
+    const userRoadmapSubjects =
+      await this.repository.read_student_roadmap_subjects(user_id, roadmap_id);
     if (!userRoadmapSubjects) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, "No hay datos del usuario para el roadmap");
+      throw new HTTPError(
+        StatusCodes.NOT_FOUND,
+        "No hay datos del usuario para el roadmap"
+      );
     }
     console.log("Cantidad de temas" + userRoadmapSubjects.length);
     const filtered = this.filterStudentRoadmapData(userRoadmapSubjects);
     const exam_controller = new ExamController();
-    const withExams = await Promise.all(filtered.map(
-      async (item) =>
-      ({
+    const withExams = await Promise.all(
+      filtered.map(async (item) => ({
         ...item,
-        exams: await exam_controller.read_student_subject_exams(item.student_x_subject_id as Id)
-      }
-      )
-    )
-    )
+        exams: await exam_controller.read_student_subject_exams(
+          item.student_x_subject_id as Id
+        ),
+      }))
+    );
 
     console.log(withExams);
     return withExams;
-
   }
-  private filterStudentRoadmapData(data: SubjectDataXUser[]): SubjectDataXUser[] {
+  private filterStudentRoadmapData(
+    data: SubjectDataXUser[]
+  ): SubjectDataXUser[] {
     console.log(data);
-    const subjectWithUserData: string[] = data.filter(d => d.user_id !== null).map(d => d.subject_id as string);
+    const subjectWithUserData: string[] = data
+      .filter((d) => d.user_id !== null)
+      .map((d) => d.subject_id as string);
 
     console.log("Subjects id" + subjectWithUserData);
 
-    return data.filter(d => !(subjectWithUserData.includes(d.subject_id as string)) || d.user_id !== null);
+    return data.filter(
+      (d) =>
+        !subjectWithUserData.includes(d.subject_id as string) ||
+        d.user_id !== null
+    );
   }
 }
 

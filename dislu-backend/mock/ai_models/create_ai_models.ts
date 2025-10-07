@@ -55,10 +55,19 @@ async function create_generate_evaluation(): Promise<void> {
   );
 }
 
+async function create_generate_learning_progress(): Promise<void> {
+  await create(
+    "generate_learning_progress",
+    "gemini-2.5-flash-lite",
+    "Promp que evalúa las respuestas"
+  );
+}
+
 async function main(): Promise<void> {
   await create_generate_subjects();
   await create_generate_questions();
   await create_generate_evaluation();
+  await create_generate_learning_progress();
 }
 
 export default main;
