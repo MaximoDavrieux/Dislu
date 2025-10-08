@@ -17,6 +17,7 @@ import StudentXSubjectController from "../student_x_subject/student_x_subject__c
 import { SubjectDataXUser } from "../student_x_subject/models/student_x_subject.js";
 import { Institution } from "../institution/models/institution.js";
 import InstitutionAllowedEmailController from "../institution_allowed_emails/institution_allowed_email_controller.js";
+import { eq } from "drizzle-orm";
 
 class UserController {
   repository: UserRepository;
@@ -156,6 +157,17 @@ class UserController {
     const user_x_subject_controller = new StudentXSubjectController();
     const subjects = await user_x_subject_controller.getStudentRoadmapSubjects(user_id, roadmap_id);
     return subjects;
+  }
+
+
+  public async getInstitutionUsers(institution_id: Id): Promise<User[]> {
+    //TODO: Agregar el selector para solo traer datos no sensibles
+    const institution_users = await this.repository.read_all(undefined, eq(this.repository.table.institution_id, institution_id));
+
+    if (!institution_users)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, 'Error while getting insitution users');
+
+    return institution_users;
   }
 }
 

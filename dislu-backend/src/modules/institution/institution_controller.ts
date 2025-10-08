@@ -3,6 +3,10 @@ import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionRepository from "./institution_repository.js";
 import { CreateInstitutionDTO, Institution } from "./models/institution.js";
+import UserController from "./../user/user_controller.js"
+import CourseController from "../course/course_controller.js";
+import { Course } from "../course/models/course.js";
+import { User } from "../user/models/user.js";
 
 class InstitutionController {
   repository: InstitutionRepository;
@@ -53,6 +57,40 @@ class InstitutionController {
     }
     return institutions;
   }
+  /*
+  public async institution_admin_data(user_id: Id) {
+      const institution_id = await this.checkInstitutionCourseAdmin(user_id); 
+      const institution_data = await this.read_by_id(institution_id);
+      return institution_data;
+  
+    }*/
+
+  public async checkInstitutionAdmin(user_id: Id): Promise<Institution> {
+
+    console.log("Checking admin rights");
+    const user_controller = new UserController();
+    const user_data = await user_controller.read_by_id(user_id);
+    if (!user_data.is_admin)
+      throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN)
+    const institution_data = this.read_by_id(user_data.institution_id);
+    return institution_data;
+  }
+
+  public async getInstitutionCourses(id: Id): Promise<Course[]> {
+    const course_controller = new CourseController();
+    const institution_courses = await course_controller.get_institution_courses(id);
+
+    return institution_courses;
+  }
+
+  public async getInstitutionUsers(id: Id): Promise<User[]> {
+    const user_controller = new UserController();
+    const institution_users = await user_controller.getInstitutionUsers(id);
+
+    return institution_users;
+
+  }
+
 
 }
 

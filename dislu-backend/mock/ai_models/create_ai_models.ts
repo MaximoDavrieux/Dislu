@@ -19,11 +19,13 @@ function read_prompt(name: string): string {
   }
 }
 
-async function create(name, model, description): Promise<void> {
+async function create(name, model, description, temp, topP): Promise<void> {
   const create_model_dto: CreateModelDTO = {
     name: name,
     model: model,
     description: description,
+    temperature: temp,
+    topP: topP,
     system_prompt: read_prompt(name),
     system_prompt_agg: read_prompt(name + "_agg"),
   };
@@ -34,24 +36,30 @@ async function create(name, model, description): Promise<void> {
 async function create_generate_subjects(): Promise<void> {
   await create(
     "generate_subjects",
-    "gemini-2.5-flash-lite",
-    "Promp que crea los temas"
+    "gemini-2.5-pro",
+    "Promp que crea los temas",
+      0.3,
+      0.8
   );
 }
 
 async function create_generate_questions(): Promise<void> {
   await create(
     "generate_questions",
-    "gemini-2.5-flash-lite",
-    "Promp que crea las preguntas"
+    "gemini-2.5-pro",
+    "Promp que crea las preguntas",
+      0.5,
+      0.8
   );
 }
 
 async function create_generate_evaluation(): Promise<void> {
   await create(
     "generate_evaluation",
-    "gemini-2.5-flash-lite",
-    "Promp que evalúa las respuestas"
+    "gemini-2.5-pro",
+    "Promp que evalúa las respuestas",
+      0.3,
+      0.8
   );
 }
 

@@ -6,7 +6,7 @@ import {
 import { PromptParams } from "../../shared/utils/prompt_params.js";
 import { Id } from "../../shared/utils/types.js";
 
-interface StudentAnswer {
+export interface StudentAnswer {
   number: number;
   student_answer: string | number;
 }

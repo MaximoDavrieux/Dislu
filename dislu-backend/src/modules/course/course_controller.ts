@@ -17,6 +17,7 @@ import UserController from "../user/user_controller.js";
 import RoadmapController from "../roadmap/roadmap_controller.js"
 import { User } from "../user/models/user.js";
 import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
+import { eq } from "drizzle-orm";
 
 class CourseController {
     repository: CourseRepository;
@@ -77,7 +78,7 @@ class CourseController {
             throw new HTTPError(StatusCodes.FORBIDDEN, "User not allowed to enroll");
         }
 
-        if(await user_x_course_repository.read_by_user_and_course(enroll_student_dto.user_id, enroll_student_dto.course_id)){
+        if (await user_x_course_repository.read_by_user_and_course(enroll_student_dto.user_id, enroll_student_dto.course_id)) {
             throw new HTTPError(StatusCodes.CONFLICT, "You are already enrolled in this course");
         }
 
@@ -110,7 +111,7 @@ class CourseController {
     public async getCourseData(id: Id) {
         const course = await this.repository.read_by_id(id);
         if (!course) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "Course don't found");
+            throw new HTTPError(StatusCodes.NOT_FOUND, "Course not found");
         }
         return course;
     }
@@ -119,7 +120,7 @@ class CourseController {
     public async getAllCourseData(id: Id) {
         const course = await this.repository.read_by_id(id);
         if (!course) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "Course don't found");
+            throw new HTTPError(StatusCodes.NOT_FOUND, "Course not found");
         }
         const roadmaps = await new RoadmapController().getCourseRoadmaps(id);
         const courseWithRoadmaps = {
@@ -174,6 +175,14 @@ class CourseController {
         }
 
         return new_user_x_course_id;
+    }
+
+    public async get_institution_courses(institution_id: Id): Promise<Course[]> {
+        const institution_courses = await this.repository
+            .read_all(undefined, eq(this.repository.table.institution_id, institution_id));
+        if (!institution_courses)
+            throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, 'Error while getting insitution courses');
+        return institution_courses;
     }
 }
 
