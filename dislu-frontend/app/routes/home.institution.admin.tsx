@@ -1,7 +1,19 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
 import { Outlet, useLoaderData, useRouteError } from "@remix-run/react";
 import { checkInstitutionAdmin } from "~/utils/institution.server";
+import {
+    NavigationMenu,
+    NavigationMenuList,
+    NavigationMenuItem,
+    NavigationMenuTrigger,
+    NavigationMenuContent,
+    NavigationMenuLink
+
+} from "~/components/ui/navigation-menu"
+import { Link } from "@remix-run/react";
+import { navigationMenuTriggerStyle } from "~/components/ui/navigation-menu";
 import { isRouteErrorResponse } from "@remix-run/react";
+import { ToggleGroupItem, ToggleGroup } from "~/components/ui/toggle-group";
 
 
 type institution = {
@@ -28,6 +40,20 @@ export default function InstitutionAdmin() {
             <div className="text-center mt-5">
                 <h1 className="text-2xl font-bold">{institution_data.name}</h1>
             </div>
+            <ToggleGroup
+                type="single"
+
+            >
+                <ToggleGroupItem value="Info" asChild >
+                    <Link to={"/home/institution/admin"}>Informacion general</Link>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="Curso" asChild>
+                    <Link to={"./courses"}>Cursos</Link>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="Usuario" asChild>
+                    <Link to={"./users"}>Usuarios</Link>
+                </ToggleGroupItem>
+            </ToggleGroup>
             <Outlet />
         </div>
     )

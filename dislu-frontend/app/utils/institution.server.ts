@@ -18,9 +18,9 @@ export async function checkInstitutionAdmin(request: Request) {
 	return checkedRes;
 }
 
-export async function fetchInstitutionData(request: Request, institution_id: string) {
+export async function fetchInstitutionData(request: Request) {
 	const res = await protectedFetch(request,
-		'api/institution/' + institution_id, 'GET');
+		'api/institution/info', 'GET');
 	const checkedRes = await checkErrorOnFetch(res,
 		{
 		}
@@ -28,21 +28,20 @@ export async function fetchInstitutionData(request: Request, institution_id: str
 	return checkedRes;
 }
 
-export async function fetchInstitutionUsers(request: Request, institution_id: string) {
+export async function fetchInstitutionUsers(request: Request) {
 	const res = await protectedFetch(request,
-		'api/institution/' + institution_id + '/users', 'GET');
-	const checkedRes = await checkErrorOnFetch(res,
-		{
-		}
-	)
-	return checkedRes;
+		'api/institution/users', 'GET');
+
+	return res;
 }
 
-export async function fetchInstitutionCourses(request: Request, institution_id: string) {
+export async function fetchInstitutionCourses(request: Request) {
 	const res = await protectedFetch(request,
-		'api/institution/' + institution_id + '/courses', 'GET');
+		'api/institution/courses', 'GET');
 	const checkedRes = await checkErrorOnFetch(res,
 		{
+
+			403: "No tienes autorizacion para administrar la institucion"
 		}
 	)
 	return checkedRes;
