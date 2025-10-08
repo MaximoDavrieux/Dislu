@@ -31,7 +31,7 @@ import {
 } from "./models/generate_evaluation.js";
 import { LearningProgress } from "../learning_progress/models/learning_progress.js";
 import UserController from "../user/user_controller.js";
-import {ExamQuestionPrompt} from "../exam_question/models/exam_question.js";
+import { ExamQuestionPrompt } from "../exam_question/models/exam_question.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -141,37 +141,37 @@ class SubjectController {
   }*/
 
   public replace_params(
-      prompt: string,
-      model_name: string,
-      params?: PromptParams
+    prompt: string,
+    model_name: string,
+    params?: PromptParams
   ): string {
     let res_prompt: string = prompt;
 
-    switch (model_name){
-      case `generate_questions`:{
+    switch (model_name) {
+      case `generate_questions`: {
         const genParams = params as GenerateExamParams;
         res_prompt = res_prompt.replace(
-            "{{tema}}",
-            genParams.subject_name)
+          "{{tema}}",
+          genParams.subject_name)
         res_prompt = res_prompt.replace(
-            "{{descripcion}}",
-            genParams.subject_description)
+          "{{descripcion}}",
+          genParams.subject_description)
         break;
       }
       case 'generate_evaluation': {
         const genParams = params as GenerateEvaluationParams;
 
         res_prompt = res_prompt.replace(
-            "{{preguntas}}",
-            this.questionsToJSONString(genParams.exam_questions)
+          "{{preguntas}}",
+          this.questionsToJSONString(genParams.exam_questions)
         )
         res_prompt = res_prompt.replace(
-            "{{respuestas}}",
-            this.answersToJSONString(genParams.student_answers)
+          "{{respuestas}}",
+          this.answersToJSONString(genParams.student_answers)
         )
         break;
       }
-      default:{
+      default: {
         break;
       }
     }
@@ -392,6 +392,7 @@ class SubjectController {
 
     const subject = await this.read_by_id(student_x_subject.subject_id);
 
+    console.log("Respuestas " + req.answers[0].student_answer);
     const generate_evaluation_params: GenerateEvaluationParams = {
       exam_questions: exam_questions,
       student_answers: req.answers,
@@ -410,17 +411,19 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Corpus id does not exists");
     }
 
-    //FIX: Nico arregla esto que tira undefined
     const evaluations = await this.generate_evaluation(
       corpus_id,
       generate_evaluation_params
     );
     console.log(evaluations);
 
+    console.log("Respuestas " + req.answers[0].student_answer);
+
     for (const evaluation of evaluations) {
       await this.exam_question_controller.update_by_generated_evaluation(
         exam.id,
-        evaluation
+        evaluation,
+        req.answers[evaluation.number - 1].student_answer
       );
     }
 
@@ -449,7 +452,7 @@ Respuestas del estudiante:
     const resp = await this.generate(
       corpus_id,
       "generate_evaluation",
-        base_user_prompt,
+      base_user_prompt,
       params
     );
 
@@ -466,7 +469,7 @@ Respuestas del estudiante:
 
     const resp = await this.generate(
       corpus_id,
-        "generate_questions",
+      "generate_questions",
       base_user_prompt,
       params
     );

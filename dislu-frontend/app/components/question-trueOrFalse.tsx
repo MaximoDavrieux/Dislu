@@ -1,20 +1,40 @@
 import { Label } from "./ui/label";
 import { RadioGroupItem, RadioGroup } from "./ui/radio-group";
-export function QuestionTF({ question }: { question: Question }) {
+import { Textarea } from "./ui/textarea";
+import { useEffect, useState } from "react";
+export function QuestionTF({ question,
+    selectedValue,
+    onChange,
+}: {
+    question: Question,
+    selectedValue: string | undefined,
+    onChange: (val: string) => void
+
+}) {
 
     return (
         <div>
             <h1>{question.question}</h1>
-            <RadioGroup defaultValue={TF_Answer.TRUE.toString()}>
+            <RadioGroup
+                value={selectedValue ? (selectedValue) : ""}
+                onValueChange={onChange}
+            >
                 <div className="flex items-center gap-3">
-                    <RadioGroupItem value="True" id="True" />
-                    <Label htmlFor="True">Verdadero</Label>
+                    <RadioGroupItem value="True" id={`${question.id}-True`} />
+                    <Label htmlFor={`${question.id}-True`}>Verdadero</Label>
                 </div>
                 <div className="flex items-center gap-3">
-                    <RadioGroupItem value="False" id="False" />
-                    <Label htmlFor="False">Falso</Label>
+                    <RadioGroupItem value="False" id={`${question.id}-False`} />
+                    <Label htmlFor={`${question.id}-False`}>Falso</Label>
                 </div>
             </RadioGroup>
+
+            {question.devolution && (
+                <div>
+                    <p>Score {question.score} </p>
+                    <p>Devolucion {question.devolution} </p>
+                </div>
+            )}
         </div>
     )
 }
@@ -36,7 +56,7 @@ export function QuestionMultiple(
                 {question.options?.map((option, id) => (
 
                     <div key={id} className="flex items-center gap-3">
-                        <RadioGroupItem value={id.toString()} id={`${question.id}-${id}`} />
+                        <RadioGroupItem value={(id + 1).toString()} id={`${question.id}-${id}`} />
                         <Label htmlFor={`${question.id}-${id}`}>{option}</Label>
 
                     </div>
@@ -44,13 +64,58 @@ export function QuestionMultiple(
 
                 }
 
-                <p>Respuesta correcta {question.correct_answer} </p>
-                <p>Score {question.score} </p>
-                <p>Devolucion {question.devolution} </p>
+                {question.devolution && (
+                    <div>
+                        <p>Score {question.score} </p>
+                        <p>Devolucion: {question.devolution} </p>
+                    </div>
+                )}
             </RadioGroup>
         </div>
     )
 }
+
+export function QuestionWritten(
+    { question,
+        selectedValue,
+        onChange,
+    }:
+        {
+            question: Question,
+            selectedValue: string | undefined,
+            onChange: (val: string) => void
+        },
+
+) {
+
+    const [value, setValue] = useState(selectedValue ?? "");
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            onChange(value);
+        }, 500); // save after 500ms pause
+        return () => clearTimeout(timeout);
+    }, [value]);
+
+    return (
+        <div>
+            <h1>{question.question}</h1>
+
+            <Textarea placeholder="Ingresa tu respuesta"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+            />
+            {question.devolution && (
+                <div>
+                    <p>Score {question.score} </p>
+                    <p>Devolucion {question.devolution} </p>
+                </div>
+            )}
+
+        </div>
+    )
+}
+
 
 enum TF_Answer {
     TRUE,
@@ -69,7 +134,8 @@ export type Question = {
     options: string[],
     score: number,
     devolution: string,
-    correct_answer: string,
+    correct_answer: number,
+    student_answer: string
 }
 
 export type Answer = {

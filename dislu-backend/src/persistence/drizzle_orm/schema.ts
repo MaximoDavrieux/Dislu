@@ -13,6 +13,8 @@ import {
   PgTableWithColumns,
   json,
   pgView,
+  doublePrecision,
+  real
 
 } from "drizzle-orm/pg-core";
 //TODO: Separar este archivo en un directorio the schema para no tener las views y las tablas juntas 
@@ -158,7 +160,7 @@ export const exam_question_table = pgTable("exam_question", {
   correct_answer: integer(),
   student_answer: text(),
   devolution: text(),
-  score: integer(),
+  score: real(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
