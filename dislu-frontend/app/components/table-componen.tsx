@@ -36,11 +36,15 @@ import {
 type TableProps<TData> = {
     data: TData[]
     columns: ColumnDef<TData>[]
+    searchColumn: string,
+    searchPlaceholder: string,
     defaultHiddenColumns?: string[]
 }
 
 export function GenericTable<T>({ data,
     columns,
+    searchColumn,
+    searchPlaceholder,
     defaultHiddenColumns = [],
 }: TableProps<T>) {
 
@@ -79,10 +83,10 @@ export function GenericTable<T>({ data,
         <div className="w-full">
             <div className="flex items-center py-4">
                 <Input
-                    placeholder="Buscar por email..."
-                    value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
+                    placeholder={searchPlaceholder}
+                    value={(table.getColumn(searchColumn)?.getFilterValue() as string) ?? ""}
                     onChange={(event) =>
-                        table.getColumn("email")?.setFilterValue(event.target.value)
+                        table.getColumn(searchColumn)?.setFilterValue(event.target.value)
                     }
                     className="max-w-sm"
                 />
@@ -164,10 +168,11 @@ export function GenericTable<T>({ data,
                 </Table>
             </div>
             <div className="flex items-center justify-end space-x-2 py-4">
+                {/*
                 <div className="text-muted-foreground flex-1 text-sm">
                     {table.getFilteredSelectedRowModel().rows.length} of{" "}
                     {table.getFilteredRowModel().rows.length} row(s) selected.
-                </div>
+                </div>*/}
                 <div className="space-x-2">
                     <Button
                         variant="outline"

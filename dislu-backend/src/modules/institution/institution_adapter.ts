@@ -90,7 +90,7 @@ router.get("/courses",
 
       const institution_courses = await institution_controller.getInstitutionCourses(institution_data.id);
 
-      res.status(StatusCodes.OK).json({ institution_courses });
+      res.status(StatusCodes.OK).json(institution_courses);
     } catch (error: unknown) {
       return_http_error(res, error);
     }

@@ -48,20 +48,6 @@ export const columns: ColumnDef<User>[] = [
         enableHiding: false,
     },*/
     {
-        accessorKey: "name",
-        header: "Nombre",
-        cell: ({ row }) => (
-            <div className="capitalize">{row.getValue("name")}</div>
-        ),
-    },
-    {
-        accessorKey: "surname",
-        header: "Apellido",
-        cell: ({ row }) => (
-            <div className="capitalize">{row.getValue("surname")}</div>
-        ),
-    },
-    {
         accessorKey: "email",
         header: ({ column }) => {
             return (
@@ -77,9 +63,37 @@ export const columns: ColumnDef<User>[] = [
         cell: ({ row }) => <div className="lowercase">{row.getValue("email")}</div>,
     },
     {
+        accessorKey: "name",
+        header: "Nombre",
+        cell: ({ row }) => (
+            <div className="capitalize">{row.getValue("name")}</div>
+        ),
+    },
+    {
+        accessorKey: "surname",
+        header: "Apellido",
+        cell: ({ row }) => (
+            <div className="capitalize">{row.getValue("surname")}</div>
+        ),
+    },
+
+    {
         accessorKey: "Rol",
         header: "Rol",
         cell: ({ row }) => <div className="lowercase">{row.getValue("rol")}</div>,
+    },
+    {
+        accessorKey: "Detail",
+        header: ({ column }) => {
+            return (
+                <p className="flex items-center justify-center">
+                    Ver detalles
+                </p>
+            )
+        },
+        cell: ({ row }) => <div className="flex items-center justify-center " >
+            <Button>...</Button>
+        </div>,
     },
     {
         accessorKey: "Ban",
@@ -101,16 +115,19 @@ export async function loader({ request }: LoaderFunctionArgs,
     return { institution_users };
 
 }
-export default function DataTableDemo() {
+export default function UserDataTable() {
     const { institution_users } = useLoaderData<{ institution_users: User[] }>();
-
     console.log(institution_users);
     return (
-        <GenericTable
-            data={institution_users}
-            columns={columns}
-            defaultHiddenColumns={["Ban"]}
-        />
+        <div>
+            <GenericTable
+                data={institution_users}
+                columns={columns}
+                searchColumn="email"
+                searchPlaceholder="Buscar por email..."
+                defaultHiddenColumns={["Ban"]}
+            />
+        </div>
     )
 }
 

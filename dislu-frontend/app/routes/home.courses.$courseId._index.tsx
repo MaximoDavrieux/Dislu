@@ -80,9 +80,10 @@ export default function CourseIndex() {
     const hasReachedLimit = courseData.roadmaps.length >= MAX_ROADMAPS;
 
     return (
-        <div className="@container/main space-y-6 py-4 md:py-6">
+
+        <div className="@container/main  ">
             {/* 🔹 Botones superiores */}
-            <div className="@container/main flex gap-2">
+            <div className="@container/main flex gap-2 justify-end mr-5">
                 <Button
                     asChild
                     variant="secondary"
@@ -98,11 +99,10 @@ export default function CourseIndex() {
                                 <Button
                                     asChild
                                     disabled={hasReachedLimit}
-                                    className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${
-                                        hasReachedLimit
-                                            ? "bg-gray-400 text-white cursor-not-allowed"
-                                            : "hover:shadow-md hover:scale-105"
-                                    }`}
+                                    className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
+                                        ? "bg-gray-400 text-white cursor-not-allowed"
+                                        : "hover:shadow-md hover:scale-105"
+                                        }`}
                                 >
                                     <Link
                                         to={hasReachedLimit ? "#" : "./roadmap/create"}

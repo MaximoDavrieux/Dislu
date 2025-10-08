@@ -36,13 +36,13 @@ export default function InstitutionAdmin() {
     const { institution_data } = useLoaderData<{ institution_data: institution }>();
     return (
         <div className="@container/main ">
-            <h2 className="mt-2 ml-2"> Panel de administracion </h2>
+            <h3 className="mt-2 ml-2 text-xl font-bold"> Panel de administracion </h3>
             <div className="text-center mt-5">
                 <h1 className="text-2xl font-bold">{institution_data.name}</h1>
             </div>
             <ToggleGroup
                 type="single"
-
+                className="justify-end mr-5"
             >
                 <ToggleGroupItem value="Info" asChild >
                     <Link to={"/home/institution/admin"}>Informacion general</Link>
@@ -54,7 +54,9 @@ export default function InstitutionAdmin() {
                     <Link to={"./users"}>Usuarios</Link>
                 </ToggleGroupItem>
             </ToggleGroup>
-            <Outlet />
+            <div className="ml-5 mr-5">
+                <Outlet />
+            </div>
         </div>
     )
 }

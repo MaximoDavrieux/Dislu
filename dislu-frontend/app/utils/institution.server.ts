@@ -17,7 +17,7 @@ export async function checkInstitutionAdmin(request: Request) {
 	)
 	return checkedRes;
 }
-
+//NOTE: Este serian las metricas 
 export async function fetchInstitutionData(request: Request) {
 	const res = await protectedFetch(request,
 		'api/institution/info', 'GET');
@@ -31,19 +31,12 @@ export async function fetchInstitutionData(request: Request) {
 export async function fetchInstitutionUsers(request: Request) {
 	const res = await protectedFetch(request,
 		'api/institution/users', 'GET');
-
 	return res;
 }
 
 export async function fetchInstitutionCourses(request: Request) {
 	const res = await protectedFetch(request,
 		'api/institution/courses', 'GET');
-	const checkedRes = await checkErrorOnFetch(res,
-		{
-
-			403: "No tienes autorizacion para administrar la institucion"
-		}
-	)
-	return checkedRes;
+	return res;
 }
 

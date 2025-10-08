@@ -38,8 +38,8 @@ export default async function inititate_base_data() {
 
 
   const professor: User = {
-    name: "Gabriela",
-    surname: "Salem",
+    name: "Pepito",
+    surname: "Gonzales",
     email: "gsalem@frba.utn.edu.ar",
     institution_id: institution_id,
     password: "qwerty",
