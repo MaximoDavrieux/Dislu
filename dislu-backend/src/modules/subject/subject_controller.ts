@@ -318,6 +318,14 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Exam already evaluated");
     }
 
+    for (const question_answer of req.answers) {
+      await this.exam_question_controller.update_answer(
+        req.exam_id,
+        question_answer.number,
+        question_answer.student_answer
+      );
+    }
+
     const student_x_subject =
       await this.student_x_subject_controller.read_by_id(
         exam.student_x_subject_id
@@ -379,22 +387,21 @@ class SubjectController {
       generate_evaluation_params
     );
     console.log(evaluations);
-    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
- 
-let exam_question_learning_progress: Array<LearningProgressExamQuestionPrompt> =
-[];
-for (const evaluation of evaluations) {
-  const updated_question =
-  await this.exam_question_controller.update_by_generated_evaluation(
-    exam.id,
-    evaluation
-  );
-  const { id, number, created_at, modified_at, exam_id, ...rest } =
-  updated_question!;
-  exam_question_learning_progress.push(rest);
-}
 
-*/
+    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
+    let exam_question_learning_progress: Array<LearningProgressExamQuestionPrompt> =
+      [];
+    for (const evaluation of evaluations) {
+      const updated_question =
+        await this.exam_question_controller.update_by_generated_evaluation(
+          exam.id,
+          evaluation
+        );
+      const { id, number, created_at, modified_at, exam_id, ...rest } =
+        updated_question!;
+      exam_question_learning_progress.push(rest);
+    }
+     */
     if (!evaluations) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
