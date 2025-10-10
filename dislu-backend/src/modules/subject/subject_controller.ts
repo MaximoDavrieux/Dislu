@@ -128,22 +128,39 @@ class SubjectController {
     params?: PromptParams
   ): string {
     let res_prompt: string = prompt;
-    const prompt_variables = model.prompt_variables as Record<string, string>;
+    const model_prompt_variables = model.prompt_variables as Record<
+      string,
+      string
+    >;
+    const model_params_keys = Object.keys(model_prompt_variables || {});
 
-    const var_keys = Object.keys(model.prompt_variables || {});
+    if (!params) {
+      // Si no recibe ningun parametro, los borra todas
+      for (const aux_key of model_params_keys) {
+        res_prompt = res_prompt.replace(`{{${aux_key}}}`, "");
+      }
+      return res_prompt;
+    }
+
     let string_replacement: string;
 
-    for (const key of Object.keys(params || {})) {
-      //NOTE: Centrazo de gpt
-      const value = (params as Record<string, string | undefined>)[key];
-      if (!value) continue;
-      if (var_keys.includes(key)) {
-        string_replacement = prompt_variables[key].replace("{$}", value);
-        res_prompt = res_prompt.replace(
-          prompt_variables[key],
-          string_replacement
-        );
+    let param_value: string | undefined;
+    for (const key of model_params_keys) {
+      param_value = params[key as keyof PromptParams] as string | undefined;
+      /*
+       */
+
+      if (!param_value) {
+        //Si no recibe ese parametro, lo borra
+        res_prompt = res_prompt.replace(`{{${key}}}`, "");
+        continue;
       }
+
+      string_replacement = model_prompt_variables[key].replace(
+        "{$}",
+        param_value
+      );
+      res_prompt = res_prompt.replace(`{{${key}}}`, string_replacement);
     }
     return res_prompt;
   }
