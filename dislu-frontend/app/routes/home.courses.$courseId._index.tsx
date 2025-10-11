@@ -83,7 +83,7 @@ export default function CourseIndex() {
 
         <div className="@container/main  ">
             {/* 🔹 Botones superiores */}
-            <div className="@container/main flex gap-2 justify-end mr-5">
+            <div className="@container/main flex gap-2 justify-end mr-5 mb-2">
                 <Button
                     asChild
                     variant="secondary"

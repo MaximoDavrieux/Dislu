@@ -19,18 +19,19 @@ export default function Course() {
                 <CardTitle className="text-2xl font-bold">{courseData.name}</CardTitle>
                 {/*<CardDescription>{courseData.description}</CardDescription>*/}
             </CardHeader>
+            {/*
             <ToggleGroup
                 type="single"
                 className="justify-end mr-5"
             >
                 <ToggleGroupItem value="Info" className=" rounded px-5 py-3 text-base" asChild >
-                    <Link to={location} className="">Informacion general</Link>
+                    <Link to={location} className="">Inicio</Link>
                 </ToggleGroupItem>
                 <ToggleGroupItem value="Usuario" className="rounded px-5 py-3 text-base" asChild>
                     <Link to={"./users"}>Alumnos</Link>
                 </ToggleGroupItem>
             </ToggleGroup>
-
+*/}
             <Outlet />
         </div>
     )

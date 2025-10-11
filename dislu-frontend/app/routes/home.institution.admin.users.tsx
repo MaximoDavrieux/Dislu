@@ -14,6 +14,7 @@ import { useLoaderData } from "@remix-run/react"
 import type { loader as parentLoader } from "./home.institution.admin.tsx"
 import { ErrorScreen } from "~/components/error-screen.js"
 import { useRouteError } from "@remix-run/react"
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar.js"
 
 
 
@@ -51,6 +52,7 @@ export const columns: ColumnDef<User>[] = [
         accessorKey: "email",
         header: ({ column }) => {
             return (
+
                 <Button
                     variant="ghost"
                     onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -60,7 +62,14 @@ export const columns: ColumnDef<User>[] = [
                 </Button>
             )
         },
-        cell: ({ row }) => <div className="lowercase">{row.getValue("email")}</div>,
+        cell: ({ row }) => <div className="flex lowercase  items-center ">
+            <Avatar className="relative max-w-sm">
+                <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+                <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
+
+            {row.getValue("email")}
+        </div>,
     },
     {
         accessorKey: "name",

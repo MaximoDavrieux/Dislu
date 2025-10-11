@@ -104,6 +104,7 @@ export function QuestionWritten(
             <Textarea placeholder="Ingresa tu respuesta"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
+                className="dark:text-black"
             />
             {question.devolution && (
                 <div>

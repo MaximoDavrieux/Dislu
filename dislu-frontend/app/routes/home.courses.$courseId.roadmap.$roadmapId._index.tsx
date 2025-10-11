@@ -71,12 +71,12 @@ export default function Roadmap() {
     const cardsData = convertSubjectToCard(dummy_subject, loadingIds, setLoadingIds);
 
     return (
-        <div className="@container/main space-y-6 py-4 md:py-6">
-            <CardHeader>
+        <div className="@container/main space-y-6 py-4 md:py-6 ">
+            {/*<CardHeader>
                 <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
-            </CardHeader>
-
-            <div className="@container/main flex gap-2">
+            </CardHeader>*/}
+            <h1 className="text-xl font-bold ml-5">{roadmapData?.name}</h1>
+            <div className="@container/main flex gap-2 ml-5">
                 <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
                     <Link to="..">Volver</Link>
                 </Button>

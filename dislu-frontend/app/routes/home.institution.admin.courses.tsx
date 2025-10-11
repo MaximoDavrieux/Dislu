@@ -74,7 +74,11 @@ export const columns: ColumnDef<Course>[] = [
             )
         },
         cell: ({ row }) => <div className="flex items-center justify-center " >
-            <Button>+</Button>
+            <Button asChild className="rounded">
+                <Link to={`./${row.getValue("id")}`}>
+                    +
+                </Link>
+            </Button>
         </div>,
     },
 
@@ -114,6 +118,8 @@ export default function InstitutionCourses() {
                 searchPlaceholder="Buscar por nombre..."
                 defaultHiddenColumns={[]}
             />
+
+            <Outlet />
         </div>
     )
 }

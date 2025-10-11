@@ -14,6 +14,7 @@ import { Link } from "@remix-run/react";
 import { navigationMenuTriggerStyle } from "~/components/ui/navigation-menu";
 import { isRouteErrorResponse } from "@remix-run/react";
 import { ToggleGroupItem, ToggleGroup } from "~/components/ui/toggle-group";
+import { useLocation } from "@remix-run/react";
 
 
 type institution = {
@@ -34,6 +35,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function InstitutionAdmin() {
     const { institution_data } = useLoaderData<{ institution_data: institution }>();
+    const location = useLocation();
+    const path = location.pathname;
+    let currentTab: string = "info";
+    if (path.endsWith("/courses")) currentTab = "courses";
+    else if (path.endsWith("/users")) currentTab = "users";
+
     return (
         <div className="@container/main ">
             <h3 className="mt-2 ml-2 text-xl font-bold"> Panel de administracion </h3>
@@ -42,15 +49,16 @@ export default function InstitutionAdmin() {
             </div>
             <ToggleGroup
                 type="single"
+                value={currentTab}
                 className="justify-end mr-5"
             >
-                <ToggleGroupItem value="Info" asChild >
+                <ToggleGroupItem value="info" asChild >
                     <Link to={"/home/institution/admin"}>Informacion general</Link>
                 </ToggleGroupItem>
-                <ToggleGroupItem value="Curso" asChild>
+                <ToggleGroupItem value="courses" asChild>
                     <Link to={"./courses"}>Cursos</Link>
                 </ToggleGroupItem>
-                <ToggleGroupItem value="Usuario" asChild>
+                <ToggleGroupItem value="users" asChild>
                     <Link to={"./users"}>Usuarios</Link>
                 </ToggleGroupItem>
             </ToggleGroup>
