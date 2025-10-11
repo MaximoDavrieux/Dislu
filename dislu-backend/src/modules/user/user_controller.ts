@@ -17,6 +17,8 @@ import StudentXSubjectController from "../student_x_subject/student_x_subject__c
 import { SubjectDataXUser } from "../student_x_subject/models/student_x_subject.js";
 import { Institution } from "../institution/models/institution.js";
 import InstitutionAllowedEmailController from "../institution_allowed_emails/institution_allowed_email_controller.js";
+import { hashPassword, checkPassword } from "../../utils/encryption.js";
+import { eq } from "drizzle-orm";
 
 class UserController {
   repository: UserRepository;
@@ -47,6 +49,8 @@ class UserController {
         create_user_dto.email
       );
     }
+    create_user_dto.password = await hashPassword(create_user_dto.password);
+
 
     const created_user_id = await this.repository.create(create_user_dto);
 
@@ -66,13 +70,18 @@ class UserController {
     return user;
   }
 
-  public async login(email: string, password: string): Promise<Id> {
-    const user = await this.repository.login(email, password);
+  public async login(email: string, plain_password: string): Promise<Id> {
+    //const user = await this.repository.login(email, password);
+    const user = await this.repository.read_by_email(email);
 
     if (!user || !user.id) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
     }
 
+    const result = await checkPassword(plain_password, user.password);
+    if (!result) {
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
+    }
     return user.id;
   }
 
@@ -157,6 +166,19 @@ class UserController {
     const subjects = await user_x_subject_controller.getStudentRoadmapSubjects(user_id, roadmap_id);
     return subjects;
   }
+
+
+  public async getInstitutionUsers(institution_id: Id): Promise<User[]> {
+    //TODO: Agregar el selector para solo traer datos no sensibles
+    const institution_users = await this.repository.read_all(user_data_selector, eq(this.repository.table.institution_id, institution_id));
+
+    if (!institution_users)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, 'Error while getting insitution users');
+
+    return institution_users;
+  }
+
+
 }
 
 export default UserController;

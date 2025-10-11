@@ -1,6 +1,6 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { useActionData, useLoaderData } from "@remix-run/react";
-import { Question_Type, Question, QuestionMultiple, QuestionTF, Answer } from "~/components/question-trueOrFalse";
+import { Question_Type, Question, QuestionMultiple, QuestionTF, Answer, QuestionWritten } from "~/components/question-trueOrFalse";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { fetchExamQuestions, submitExam } from "~/utils/exam.server";
@@ -8,12 +8,12 @@ import { Link, Form } from "@remix-run/react";
 import { useEffect } from "react";
 export default function Exam() {
 
-    const { questions, examId } = useLoaderData<{ questions: Question[], examId: string }>()
+    const { questions, examId, initialAnswers } =
+        useLoaderData<{ questions: Question[], examId: string, initialAnswers: Record<number, string> }>()
     let index = 0;
     const [selectedIndex, setSelectedIndex] = useState(index);
     const selectedQuestion = questions[selectedIndex];
-    const [answers, setAnswers] = useState<Record<number, string>>({});
-
+    const [answers, setAnswers] = useState<Record<number, string>>(initialAnswers);
 
     const handleAnswerChange = (question_number: number, answer: string) => {
         setAnswers((prev) => ({ ...prev, [question_number]: answer }));
@@ -58,7 +58,17 @@ export default function Exam() {
                     />
                 )}
                 {selectedQuestion.question_type == 'TRUE_OR_FALSE' && (
-                    <QuestionTF question={selectedQuestion} />
+                    <QuestionTF question={selectedQuestion}
+                        selectedValue={answers[selectedQuestion.number]}
+                        onChange={(val) => handleAnswerChange(selectedQuestion.number, val)}
+                    />
+                )}
+
+                {selectedQuestion.question_type == 'WRITTEN' && (
+                    <QuestionWritten question={selectedQuestion}
+                        selectedValue={answers[selectedQuestion.number]}
+                        onChange={(val) => handleAnswerChange(selectedQuestion.number, val)}
+                    />
                 )}
             </div>
             <div className="grid place-items-center">
@@ -112,10 +122,18 @@ export async function action({ request }: ActionFunctionArgs) {
 
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
+    const initialAnswers: Record<number, string> = {};
     if (params.examId) {
         const questions: Question[] = await (await fetchExamQuestions(request, params.examId)).json();
-        console.log("Preguntas \n" + questions[0].question);
-        return { questions: questions, examId: params.examId };
+        console.log(questions);
+
+        //TODO: Aca habria que darle una marca para saber que se realizo el examen mejor
+        for (var question of questions) {
+            if (question.devolution) {
+                initialAnswers[question.number] = question.student_answer;
+            }
+        }
+        return { questions: questions.sort((a, b) => a.number - b.number), examId: params.examId, initialAnswers };
     }
     const exam = {
         id: "1",

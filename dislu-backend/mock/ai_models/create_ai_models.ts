@@ -20,11 +20,17 @@ function read_prompt(name: string): string {
   }
 }
 
+/*<<<<<<< HEAD
+async function create(name, model, description, temp, topP): Promise<void> {
+=======*/
 async function create(name, model, description, parameters): Promise<void> {
+  //>>>>>>> dev
   const create_model_dto: CreateModelDTO = {
     name: name,
     model: model,
     description: description,
+    //temperature: temp,
+    //topP: topP,
     system_prompt: read_prompt(name),
     system_prompt_agg: read_prompt(name + "_agg"),
   };
@@ -44,9 +50,16 @@ async function create_generate_subjects(): Promise<void> {
 
   await create(
     "generate_subjects",
+    /*<<<<<<< HEAD
+        "gemini-2.5-pro",
+        "Promp que crea los temas",
+          0.3,
+          0.8
+    =======*/
     "gemini-2.5-flash-lite",
     "Promp que crea los temas",
     params
+    //>>>>>>> dev
   );
 }
 
@@ -55,9 +68,16 @@ async function create_generate_questions(): Promise<void> {
 
   await create(
     "generate_questions",
+    /*<<<<<<< HEAD
+        "gemini-2.5-pro",
+        "Promp que crea las preguntas",
+          0.5,
+          0.8
+    =======*/
     "gemini-2.5-flash-lite",
     "Promp que crea las preguntas",
     params
+    //>>>>>>> dev
   );
 }
 
@@ -69,6 +89,12 @@ async function create_generate_evaluation(): Promise<void> {
 
   await create(
     "generate_evaluation",
+    /*<<<<<<< HEAD
+        "gemini-2.5-pro",
+        "Promp que evalúa las respuestas",
+          0.3,
+          0.8
+    =======*/
     "gemini-2.5-flash-lite",
     "Promp que evalúa las respuestas",
     params
@@ -83,6 +109,7 @@ async function create_generate_learning_progress(): Promise<void> {
     "gemini-2.5-flash-lite",
     "Promp que evalúa el progreso del estudiante",
     params
+    //>>>>>>> dev
   );
 }
 

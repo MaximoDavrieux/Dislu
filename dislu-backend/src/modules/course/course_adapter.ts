@@ -20,7 +20,6 @@ router.post(
             const course_controller = new CourseController();
             const user_controller = new UserController();
             const create_course_dto = req.body;
-            //FIX: Patch temporal de ciro, preguntar como se setean las cookies para que pueda recibir esto
             const user_id: Id = req.jwt_payload!.userId;
             //const user_id: Id = verifyJWT(req as Request, res)
             console.log("\n\n\n\nUser id" + user_id);
@@ -59,6 +58,20 @@ router.get("/fetch/:id",
             const course_id: Id = req.params.id;
             //TODO: Agregar validacion que sea un usuario dentro del curso
             const course_data = await course_controller.getAllCourseData(course_id);
+            console.log(course_data)
+            res.status(StatusCodes.OK).json(course_data);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
+router.get("/:id/users",
+    async (req: Request, res: Response) => {
+        try {
+            const course_id: Id = req.params.id;
+            //TODO: Agregar validacion que sea un usuario dentro del curso
+            const course_data = await course_controller.getCourseUsers(course_id);
             console.log(course_data)
             res.status(StatusCodes.OK).json(course_data);
         } catch (error: unknown) {

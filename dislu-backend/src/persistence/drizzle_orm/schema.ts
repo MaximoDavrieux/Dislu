@@ -13,6 +13,8 @@ import {
   PgTableWithColumns,
   json,
   pgView,
+  doublePrecision,
+  real
 } from "drizzle-orm/pg-core";
 //TODO: Separar este archivo en un directorio the schema para no tener las views y las tablas juntas
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
@@ -157,7 +159,7 @@ export const exam_question_table = pgTable("exam_question", {
   correct_answer: integer(),
   student_answer: text(),
   devolution: text(),
-  score: integer(),
+  score: real(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -281,3 +283,33 @@ export const user_x_subject_view = pgView("user_x_subject_view").as((qb) =>
       eq(user_x_course_table.id, student_x_subject_table.student_id)
     )
 );
+
+
+export const student_profesor_view = pgView("student_profesor_view")
+  .as((qb) => qb.select(
+    {
+      user_id: sql`${users_table.id}`.as("user_id"),
+      course_id: sql`${courses_table.id}`.as("course_id"),
+      user_x_course_id: sql`${user_x_course_table.id}`.as("student_id"),
+      name: sql`${users_table.name}`.as("name"),
+      surname: sql`${users_table.surname}`.as("surname"),
+      email: sql`${users_table.email} `.as("email"),
+      course_name: sql`${courses_table.name} `.as("course_name"),
+      role: sql`${user_x_course_table.role} `.as("role"),
+
+
+
+
+    })
+    .from(users_table)
+    .fullJoin(user_x_course_table,
+      eq(users_table.id, user_x_course_table.user_id)
+    )
+    .fullJoin(courses_table,
+      eq(user_x_course_table.course_id, courses_table.id)
+    )
+
+  );
+
+
+
