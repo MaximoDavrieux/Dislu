@@ -243,7 +243,7 @@ function convertRoadmapToCard(
                             <Button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors"
+                                className="inline-flex items-center gap-2 rounded bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors"
                             >
                                 <AnimatePresence mode="wait" initial={false}>
                                     {isSubmitting ? (

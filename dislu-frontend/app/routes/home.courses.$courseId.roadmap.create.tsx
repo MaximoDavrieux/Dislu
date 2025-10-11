@@ -36,7 +36,7 @@ export default function createRoadmapView() {
                 <Input name="professor_prompt" type="text" />
 
                 <div className="flex justify-center m-8">
-                    <Button type="submit" name="intent" value="create" className="flex-1 max-w-[160px]" >Crear</Button>
+                    <Button type="submit" name="intent" value="create" className="flex-1 max-w-[160px] rounded" >Crear</Button>
                 </div>
                 <input type="hidden" name="course_id" value={data.courseData.id} />
             </Form>
@@ -52,7 +52,7 @@ export default function createRoadmapView() {
             ) : null}
 
             <div className="flex justify-center m-8 ">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
                 </Button>
             </div>
