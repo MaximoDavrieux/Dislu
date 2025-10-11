@@ -9,7 +9,12 @@ import ModelController from "../model/model_controller.js";
 import GenerativeAI from "../../generative/generative_ai.js";
 import { GenerateContentParams } from "../../generative/models/generate_params.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
-import { parse_evaluations, parse_questions, parse_subjects } from "./utils.js";
+import {
+  parse_evaluations,
+  parse_learning_progress,
+  parse_questions,
+  parse_subjects,
+} from "./utils.js";
 import RoadmapRepository from "../roadmap/roadmap_repository.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import GeneratedQuestion from "./models/generate_exam.js";
@@ -27,11 +32,18 @@ import ExamController from "../exam/exam_controller.js";
 import {
   GeneratedEvaluation,
   GenerateEvaluationDTO,
-  GenerateEvaluationParams, StudentAnswer,
+  GenerateEvaluationParams,
+  TargetLearningProgress,
 } from "./models/generate_evaluation.js";
 import { LearningProgress } from "../learning_progress/models/learning_progress.js";
 import UserController from "../user/user_controller.js";
+import {
+  GeneratedLearningProgress,
+  GenerateLearningProgressParams,
+  LearningProgressExamQuestionPrompt,
+} from "./models/generate_learning_progress.js";
 import { ExamQuestionPrompt } from "../exam_question/models/exam_question.js";
+import { StudentAnswer } from "./models/generate_evaluation.js";
 
 class SubjectController {
   repository: SubjectRepository;
@@ -120,22 +132,38 @@ class SubjectController {
     params?: PromptParams
   ): string {
     let res_prompt: string = prompt;
-    const prompt_variables = model.prompt_variables as Record<string, string>;
+    const model_prompt_variables = model.prompt_variables as Record<
+      string,
+      string
+    >;
+    const model_params_keys = Object.keys(model_prompt_variables || {});
 
-    const var_keys = Object.keys(model.prompt_variables || {});
+    if (!params) {
+      // Si no recibe ningun parametro, los borra todas
+      for (const aux_key of model_params_keys) {
+        res_prompt = res_prompt.replace(`{{${aux_key}}}`, "");
+      }
+      return res_prompt;
+    }
+
     let string_replacement: string;
 
-    for (const key of Object.keys(params || {})) {
-      //NOTE: Centrazo de gpt
-      const value = (params as Record<string, string | undefined>)[key];
-      if (!value) continue;
-      if (var_keys.includes(key)) {
-        string_replacement = prompt_variables[key].replace("{$}", value);
-        res_prompt = res_prompt.replace(
-          prompt_variables[key],
-          string_replacement
-        );
+    let param_value: string | undefined;
+    for (const key of model_params_keys) {
+      param_value = params[key as keyof PromptParams] as string | undefined;
+      /*
+
+      if (!param_value) {
+        //Si no recibe ese parametro, lo borra
+        res_prompt = res_prompt.replace(`{{${key}}}`, "");
+        continue;
       }
+
+      string_replacement = model_prompt_variables[key].replace(
+        "{$}",
+        param_value
+      );
+      res_prompt = res_prompt.replace(`{{${key}}}`, string_replacement);
     }
     return res_prompt;
   }*/
@@ -373,14 +401,23 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Exam already evaluated");
     }
 
+    for (const question_answer of req.answers) {
+      await this.exam_question_controller.update_answer(
+        req.exam_id,
+        question_answer.number,
+        question_answer.student_answer
+      );
+    }
+
     const student_x_subject =
       await this.student_x_subject_controller.read_by_id(
         exam.student_x_subject_id
       );
     const user_x_course_controller = new UserXCourseController();
 
-    const user_x_course = await user_x_course_controller
-      .read_by_id(student_x_subject.student_id);
+    const user_x_course = await user_x_course_controller.read_by_id(
+      student_x_subject.student_id
+    );
     if (user_x_course.user_id !== req.request_user_id) {
       throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user");
     }
@@ -392,11 +429,28 @@ class SubjectController {
 
     const subject = await this.read_by_id(student_x_subject.subject_id);
 
-    console.log("Respuestas " + req.answers[0].student_answer);
+
+    const learning_progress_controller = new LearningProgressController();
+
+    let target_learning_progress: TargetLearningProgress | undefined =
+      undefined;
+    if (exam.target_learning_progress) {
+      const aux = await learning_progress_controller.read_by_id(
+        exam.target_learning_progress
+      );
+
+      target_learning_progress = {
+        completition_level: aux.completition_level,
+        justification: aux.justification,
+        need_to_reforce: aux.need_to_reforce,
+      };
+    }
+
     const generate_evaluation_params: GenerateEvaluationParams = {
       exam_questions: exam_questions,
       student_answers: req.answers,
       professor_guidelines: subject.evaluator_professor_prompt,
+      target_learning_progress: target_learning_progress,
     };
 
     const roadmap = await this.roadmap_repository.read_by_id(
@@ -415,24 +469,75 @@ class SubjectController {
       corpus_id,
       generate_evaluation_params
     );
-    console.log(evaluations);
 
-    console.log("Respuestas " + req.answers[0].student_answer);
-
+    /*<<<<<<< HEAD
+        console.log("Respuestas " + req.answers[0].student_answer);
+    
+        for (const evaluation of evaluations) {
+          await this.exam_question_controller.update_by_generated_evaluation(
+            exam.id,
+            evaluation,
+            req.answers[evaluation.number - 1].student_answer
+          );
+    =======*/
+    //
+    let exam_question_learning_progress: Array<LearningProgressExamQuestionPrompt> =
+      [];
     for (const evaluation of evaluations) {
-      await this.exam_question_controller.update_by_generated_evaluation(
-        exam.id,
-        evaluation,
-        req.answers[evaluation.number - 1].student_answer
-      );
+      const updated_question =
+        await this.exam_question_controller.update_by_generated_evaluation(
+          exam.id,
+          evaluation
+        );
+      const { id, number, created_at, modified_at, exam_id, ...rest } =
+        updated_question!;
+      exam_question_learning_progress.push(rest);
+      //>>>>>>> dev
     }
 
     if (!evaluations) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
-        "Error while generating evaluation"
+        "Error while evaluation exam"
       );
     }
+
+    const generate_learning_progress_params: GenerateLearningProgressParams = {
+      exam_questions: exam_question_learning_progress,
+      last_learnign_progress: target_learning_progress,
+    };
+    const result_learning_progress = await this.generate_learning_progress(
+      corpus_id,
+      generate_learning_progress_params
+    );
+
+    const new_learning_progress_id = await learning_progress_controller.create({
+      student_x_subject_id: student_x_subject.id,
+      ...result_learning_progress,
+    });
+
+    await this.exam_controller.update(exam.id, {
+      result_learning_progress: new_learning_progress_id,
+    });
+
+    await this.student_x_subject_controller.update_learning_progress(
+      student_x_subject.id,
+      new_learning_progress_id
+    );
+  }
+
+  public async generate_learning_progress(
+    corpus_id: string,
+    params?: GenerateLearningProgressParams
+  ): Promise<GeneratedLearningProgress> {
+    const resp = await this.generate(
+      corpus_id,
+      "generate_learning_progress",
+      "Generate learning progress",
+      params
+    );
+
+    return parse_learning_progress(resp);
   }
 
   public async generate_evaluation(
