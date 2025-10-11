@@ -160,7 +160,7 @@ export default function Upload() {
                             name="intent"
                             type="submit"
                             value="upload"
-                            className="flex-1 max-w-[160px]"
+                            className="flex-1 max-w-[160px] rounded"
                         >
                             Subir
                         </Button>
@@ -170,7 +170,7 @@ export default function Upload() {
                             disabled
                             type="submit"
                             value="upload"
-                            className="flex-1 max-w-[160px]"
+                            className="flex-1 max-w-[160px] rounded"
                         >
                             Subir
                         </Button>
@@ -192,7 +192,7 @@ export default function Upload() {
                 <Button
                     asChild
                     variant="secondary"
-                    className="flex-1 max-w-[160px]"
+                    className="flex-1 max-w-[160px] rounded"
                 >
                     <Link to="../..">Volver</Link>
                 </Button>

@@ -10,7 +10,7 @@ import { Button } from "~/components/ui/button";
 import { generateExam } from "~/utils/subject.server";
 import { useActionData } from "@remix-run/react";
 import { useEffect, useState, useRef } from "react";
-import { CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { CardHeader, CardTitle } from "~/components/ui/card";
 import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -77,11 +77,11 @@ export default function Roadmap() {
             </CardHeader>
 
             <div className="@container/main flex gap-2">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
+                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
                 </Button>
-                <Button asChild className="flex-1 max-w-[160px]">
-                    <Link to="./chatbot">Chatbot </Link>
+                <Button asChild className="flex-1 max-w-[160px] rounded">
+                    <Link to="./chatbot">Chatbot</Link>
                 </Button>
             </div>
 
@@ -114,7 +114,6 @@ export async function action({ request }: ActionFunctionArgs) {
     return { ...(await response.json()), subject_id: body.subject_id };
 }
 
-// 🔹 Convertimos subjects a CardData con spinner independiente y estilo consistente
 function convertSubjectToCard(
     sections: SubjectData[],
     loadingIds: { [key: string]: boolean },
@@ -133,10 +132,10 @@ function convertSubjectToCard(
             value: (
                 <ul className="ml-4 list-disc space-y-1">
                     {item.exams.map((exam) => (
-                        <li className="ml-6 list-disc" key={exam.id}>
+                        <li key={exam.id} className="ml-4 list-disc">
                             <Link
                                 to={`./exam/${exam.id}`}
-                                className="text-white hover:underline"
+                                className="text-[var(--text)] dark:text-white hover:underline"
                             >
                                 Realizar examen {exam.id}
                             </Link>
@@ -147,7 +146,7 @@ function convertSubjectToCard(
             footerTitle:
                 item.exams.length > 0 ? (
                     <div>
-                        <CardHeader> Progreso </CardHeader>
+                        <CardHeader>Progreso</CardHeader>
                         <Progress.Root
                             className="relative h-4 w-[300px] overflow-hidden rounded-full bg-gray-200"
                             value={item.progress}
@@ -168,7 +167,7 @@ function convertSubjectToCard(
                         <Button
                             type="submit"
                             disabled={isSubmitting}
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary text-white px-4 py-2 hover:bg-primary-dark transition-colors min-w-[180px]"
+                            className="inline-flex items-center gap-2 rounded bg-primary text-white px-4 py-2 hover:bg-primary-dark transition-colors min-w-[180px]"
                         >
                             <AnimatePresence mode="wait" initial={false}>
                                 {isSubmitting ? (
