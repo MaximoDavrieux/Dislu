@@ -62,7 +62,10 @@ async function create_generate_questions(): Promise<void> {
 }
 
 async function create_generate_evaluation(): Promise<void> {
-  const params = {};
+  const params = {
+    exam_questions: "Estas son las preguntas y respuestas: {$}",
+    last_learnign_progress: "El estudiante fue evaluado según este perfil: {$}",
+  };
 
   await create(
     "generate_evaluation",

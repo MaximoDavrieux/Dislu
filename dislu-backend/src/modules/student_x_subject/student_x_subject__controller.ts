@@ -2,7 +2,6 @@ import { Id } from "../shared/utils/types.js";
 import {
   CreateStudentXSubjectDTO,
   StudentXSubject,
-  UpdateSXSDTO,
 } from "./models/student_x_subject.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
@@ -89,12 +88,13 @@ class StudentXSubjectController {
     return withExams;
   }
 
-  public async update(
+  public async update_learning_progress(
     id: Id,
-    update_sxs_dto: UpdateSXSDTO
+    learning_progress: Id
   ): Promise<StudentXSubject | undefined> {
     const sxs = await this.read_by_id(id);
-    return await this.repository.update({ ...sxs, ...update_sxs_dto });
+    sxs.actual_learning_progress = learning_progress;
+    return await this.repository.update(sxs);
   }
   private filterStudentRoadmapData(
     data: SubjectDataXUser[]

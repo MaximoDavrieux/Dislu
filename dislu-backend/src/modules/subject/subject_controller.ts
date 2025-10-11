@@ -398,14 +398,12 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Corpus id does not exists");
     }
 
-    //FIX: Nico arregla esto que tira undefined
     const evaluations = await this.generate_evaluation(
       corpus_id,
       generate_evaluation_params
     );
-    console.log(evaluations);
 
-    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
+    //
     let exam_question_learning_progress: Array<LearningProgressExamQuestionPrompt> =
       [];
     for (const evaluation of evaluations) {
@@ -418,38 +416,36 @@ class SubjectController {
         updated_question!;
       exam_question_learning_progress.push(rest);
     }
-     */
+
     if (!evaluations) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
-        "Error while generating evaluation"
+        "Error while evaluation exam"
       );
     }
-    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
 
-const generate_learning_progress_params: GenerateLearningProgressParams = {
-  exam_questions: exam_question_learning_progress,
-  last_learnign_progress: target_learning_progress,
-};
-const result_learning_progress = await this.generate_learning_progress(
-  corpus_id,
-  generate_learning_progress_params
-);
+    const generate_learning_progress_params: GenerateLearningProgressParams = {
+      exam_questions: exam_question_learning_progress,
+      last_learnign_progress: target_learning_progress,
+    };
+    const result_learning_progress = await this.generate_learning_progress(
+      corpus_id,
+      generate_learning_progress_params
+    );
 
-const new_learning_progress_id = await learning_progress_controller.create({
-  student_x_subject_id: student_x_subject.id,
-  ...result_learning_progress,
-});
+    const new_learning_progress_id = await learning_progress_controller.create({
+      student_x_subject_id: student_x_subject.id,
+      ...result_learning_progress,
+    });
 
-await this.exam_controller.update(exam.id, {
-  result_learning_progress: new_learning_progress_id,
-});
+    await this.exam_controller.update(exam.id, {
+      result_learning_progress: new_learning_progress_id,
+    });
 
-await this.student_x_subject_controller.update(student_x_subject.id, {
-  actual_learning_progress: new_learning_progress_id,
-});
-
-*/
+    await this.student_x_subject_controller.update_learning_progress(
+      student_x_subject.id,
+      new_learning_progress_id
+    );
   }
 
   public async generate_learning_progress(
