@@ -12,8 +12,5 @@ export type StudentXSubject = InferSelectModel<typeof student_x_subject_table>;
 export type CreateStudentXSubjectDTO = InferInsertModel<
   typeof student_x_subject_table
 >;
-export type UpdateSXSDTO = Partial<
-  Omit<CreateStudentXSubjectDTO, "id" | "created_at" | "modified_at">
->;
 
 export type SubjectDataXUser = InferSelectViewModel<typeof user_x_subject_view>;

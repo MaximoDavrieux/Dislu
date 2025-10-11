@@ -9,7 +9,7 @@ import { Id } from "../../shared/utils/types.js";
 
 interface StudentAnswer {
   number: number;
-  student_answer: string | number;
+  student_answer: string;
 }
 
 export interface GenerateEvaluationDTO {

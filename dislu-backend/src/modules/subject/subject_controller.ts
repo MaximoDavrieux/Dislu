@@ -128,22 +128,39 @@ class SubjectController {
     params?: PromptParams
   ): string {
     let res_prompt: string = prompt;
-    const prompt_variables = model.prompt_variables as Record<string, string>;
+    const model_prompt_variables = model.prompt_variables as Record<
+      string,
+      string
+    >;
+    const model_params_keys = Object.keys(model_prompt_variables || {});
 
-    const var_keys = Object.keys(model.prompt_variables || {});
+    if (!params) {
+      // Si no recibe ningun parametro, los borra todas
+      for (const aux_key of model_params_keys) {
+        res_prompt = res_prompt.replace(`{{${aux_key}}}`, "");
+      }
+      return res_prompt;
+    }
+
     let string_replacement: string;
 
-    for (const key of Object.keys(params || {})) {
-      //NOTE: Centrazo de gpt
-      const value = (params as Record<string, string | undefined>)[key];
-      if (!value) continue;
-      if (var_keys.includes(key)) {
-        string_replacement = prompt_variables[key].replace("{$}", value);
-        res_prompt = res_prompt.replace(
-          prompt_variables[key],
-          string_replacement
-        );
+    let param_value: string | undefined;
+    for (const key of model_params_keys) {
+      param_value = params[key as keyof PromptParams] as string | undefined;
+      /*
+       */
+
+      if (!param_value) {
+        //Si no recibe ese parametro, lo borra
+        res_prompt = res_prompt.replace(`{{${key}}}`, "");
+        continue;
       }
+
+      string_replacement = model_prompt_variables[key].replace(
+        "{$}",
+        param_value
+      );
+      res_prompt = res_prompt.replace(`{{${key}}}`, string_replacement);
     }
     return res_prompt;
   }
@@ -318,6 +335,14 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Exam already evaluated");
     }
 
+    for (const question_answer of req.answers) {
+      await this.exam_question_controller.update_answer(
+        req.exam_id,
+        question_answer.number,
+        question_answer.student_answer
+      );
+    }
+
     const student_x_subject =
       await this.student_x_subject_controller.read_by_id(
         exam.student_x_subject_id
@@ -373,59 +398,54 @@ class SubjectController {
       throw new HTTPError(StatusCodes.CONFLICT, "Corpus id does not exists");
     }
 
-    //FIX: Nico arregla esto que tira undefined
     const evaluations = await this.generate_evaluation(
       corpus_id,
       generate_evaluation_params
     );
-    console.log(evaluations);
-    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
- 
-let exam_question_learning_progress: Array<LearningProgressExamQuestionPrompt> =
-[];
-for (const evaluation of evaluations) {
-  const updated_question =
-  await this.exam_question_controller.update_by_generated_evaluation(
-    exam.id,
-    evaluation
-  );
-  const { id, number, created_at, modified_at, exam_id, ...rest } =
-  updated_question!;
-  exam_question_learning_progress.push(rest);
-}
 
-*/
+    //
+    let exam_question_learning_progress: Array<LearningProgressExamQuestionPrompt> =
+      [];
+    for (const evaluation of evaluations) {
+      const updated_question =
+        await this.exam_question_controller.update_by_generated_evaluation(
+          exam.id,
+          evaluation
+        );
+      const { id, number, created_at, modified_at, exam_id, ...rest } =
+        updated_question!;
+      exam_question_learning_progress.push(rest);
+    }
+
     if (!evaluations) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
-        "Error while generating evaluation"
+        "Error while evaluation exam"
       );
     }
-    /* DESCOMENTAR CUANDO SOLUCIONEMOS EL TEMA DE LAS VARIBALES
 
-const generate_learning_progress_params: GenerateLearningProgressParams = {
-  exam_questions: exam_question_learning_progress,
-  last_learnign_progress: target_learning_progress,
-};
-const result_learning_progress = await this.generate_learning_progress(
-  corpus_id,
-  generate_learning_progress_params
-);
+    const generate_learning_progress_params: GenerateLearningProgressParams = {
+      exam_questions: exam_question_learning_progress,
+      last_learnign_progress: target_learning_progress,
+    };
+    const result_learning_progress = await this.generate_learning_progress(
+      corpus_id,
+      generate_learning_progress_params
+    );
 
-const new_learning_progress_id = await learning_progress_controller.create({
-  student_x_subject_id: student_x_subject.id,
-  ...result_learning_progress,
-});
+    const new_learning_progress_id = await learning_progress_controller.create({
+      student_x_subject_id: student_x_subject.id,
+      ...result_learning_progress,
+    });
 
-await this.exam_controller.update(exam.id, {
-  result_learning_progress: new_learning_progress_id,
-});
+    await this.exam_controller.update(exam.id, {
+      result_learning_progress: new_learning_progress_id,
+    });
 
-await this.student_x_subject_controller.update(student_x_subject.id, {
-  actual_learning_progress: new_learning_progress_id,
-});
-
-*/
+    await this.student_x_subject_controller.update_learning_progress(
+      student_x_subject.id,
+      new_learning_progress_id
+    );
   }
 
   public async generate_learning_progress(

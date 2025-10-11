@@ -13,9 +13,8 @@ import {
   PgTableWithColumns,
   json,
   pgView,
-
 } from "drizzle-orm/pg-core";
-//TODO: Separar este archivo en un directorio the schema para no tener las views y las tablas juntas 
+//TODO: Separar este archivo en un directorio the schema para no tener las views y las tablas juntas
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
 
 export const users_table = pgTable("users", {
@@ -111,7 +110,7 @@ export const student_x_subject_table = pgTable("student_x_subject", {
   subject_id: uuid()
     .references(() => subject_table.id)
     .notNull(),
-  actual_learning_progress: uuid().references(() => subject_table.id),
+  actual_learning_progress: uuid(), //.references(() => learning_progress_table.id) <- Lo dejo comentado para no generar una dependencia circular
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -222,52 +221,63 @@ export const institution_allowed_email_table: PgTableWithColumns<any> = pgTable(
   }
 );
 
+export const institution_courses = pgView("institution_courses").as((qb) =>
+  qb
+    .select({
+      course_id: courses_table.id,
+      course_name: courses_table.name,
+      institution_name: sql`${institution_table.name}`.as("institution_name"),
+    })
+    .from(courses_table)
+    .fullJoin(
+      institution_table,
+      eq(courses_table.institution_id, institution_table.id)
+    )
+);
 
-export const institution_courses = pgView("institution_courses")
-  .as((qb) => qb.select({
-    course_id: courses_table.id,
-    course_name: courses_table.name,
-    institution_name: sql`${institution_table.name}`.as("institution_name")
-  }).
-    from(courses_table).fullJoin(institution_table, eq(courses_table.institution_id, institution_table.id)))
-
-
-export const courses_user_x_course_view = pgView("courses_user_x_course_view")
-  .as((qb) => qb.select(
-
-    {
+export const courses_user_x_course_view = pgView(
+  "courses_user_x_course_view"
+).as((qb) =>
+  qb
+    .select({
       user_id: user_x_course_table.user_id,
       course_id: courses_table.id,
       course_name: courses_table.name,
-      //instituion: courses_table.institution_id, 
+      //instituion: courses_table.institution_id,
       banned: sql`${user_x_course_table.banned}`.as("banned"),
       role: sql`${user_x_course_table.role}`.as("role"),
-      registration_data: user_x_course_table.created_at
+      registration_data: user_x_course_table.created_at,
+    })
+    .from(courses_table)
+    .fullJoin(
+      user_x_course_table,
+      eq(courses_table.id, user_x_course_table.course_id)
+    )
+);
 
-
-    }).
-    from(courses_table).fullJoin(user_x_course_table, eq(courses_table.id, user_x_course_table.course_id)));
-
-export const user_x_subject_view = pgView("user_x_subject_view")
-  .as((qb) => qb.select(
-    {
+export const user_x_subject_view = pgView("user_x_subject_view").as((qb) =>
+  qb
+    .select({
       user_id: sql`${user_x_course_table.user_id}`.as("student_id"),
       subject_id: sql`${subject_table.id}`.as("id"),
       roadmap_id: sql`${subject_table.roadmap_id}`.as("roadmap_id"),
       subject_name: subject_table.name,
       description: subject_table.description,
-      //instituion: courses_table.institution_id, 
-      progress: sql`${student_x_subject_table.actual_learning_progress}`.as("learning_progress"),
-      student_x_subject_id: sql`${student_x_subject_table.id}`.as("student_x_subject_id")
-
-    }).
-    from(subject_table)
-    .leftJoin(student_x_subject_table,
+      //instituion: courses_table.institution_id,
+      progress: sql`${student_x_subject_table.actual_learning_progress}`.as(
+        "learning_progress"
+      ),
+      student_x_subject_id: sql`${student_x_subject_table.id}`.as(
+        "student_x_subject_id"
+      ),
+    })
+    .from(subject_table)
+    .leftJoin(
+      student_x_subject_table,
       eq(subject_table.id, student_x_subject_table.subject_id)
     )
-    .leftJoin(user_x_course_table,
+    .leftJoin(
+      user_x_course_table,
       eq(user_x_course_table.id, student_x_subject_table.student_id)
     )
-  );
-
-
+);

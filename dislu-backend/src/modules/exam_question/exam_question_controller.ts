@@ -83,6 +83,19 @@ class ExamQuestionController {
 
     return exam_question;
   }
+
+  public async update_answer(
+    exam_id: Id,
+    number: number,
+    student_answer: string
+  ): Promise<ExamQuestion | undefined> {
+    const exam_question = await this.read_by_exam_id_and_number(
+      exam_id,
+      number
+    );
+    exam_question.student_answer = student_answer;
+    return await this.repository.update(exam_question);
+  }
 }
 
 export default ExamQuestionController;
