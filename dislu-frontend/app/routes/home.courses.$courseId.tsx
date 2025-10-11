@@ -1,31 +1,47 @@
-import {LoaderFunctionArgs} from "@remix-run/node";
-import {Outlet} from "@remix-run/react";
-import {useLoaderData} from "@remix-run/react";
-import {fetchCourseData} from "~/utils/course.server";
-import {CardHeader, CardTitle, CardDescription} from "~/components/ui/card";
+import { LoaderFunctionArgs } from "@remix-run/node";
+import { Outlet, useLocation } from "@remix-run/react";
+import { useLoaderData } from "@remix-run/react";
+import { fetchCourseData } from "~/utils/course.server";
+import { CardHeader, CardTitle, CardDescription } from "~/components/ui/card";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import { Link } from "@remix-run/react";
 
 export default function Course() {
 
-    const {courseData} = useLoaderData<{ courseData: CourseData }>();
+    const { courseData } = useLoaderData<{ courseData: CourseData }>();
+    const location = useLocation().pathname;
+
     //NOTE: Esto es mas limpio poniendo un outlet y renderizando lo que esta aca en un index
     return (
 
         <div className="@container/main flex flex-1 flex-col gap-2">
             <CardHeader>
-                <CardTitle>{courseData.name}</CardTitle>
+                <CardTitle className="text-2xl font-bold">{courseData.name}</CardTitle>
                 {/*<CardDescription>{courseData.description}</CardDescription>*/}
             </CardHeader>
-
-            <Outlet/>
+            {/*
+            <ToggleGroup
+                type="single"
+                className="justify-end mr-5"
+            >
+                <ToggleGroupItem value="Info" className=" rounded px-5 py-3 text-base" asChild >
+                    <Link to={location} className="">Inicio</Link>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="Usuario" className="rounded px-5 py-3 text-base" asChild>
+                    <Link to={"./users"}>Alumnos</Link>
+                </ToggleGroupItem>
+            </ToggleGroup>
+*/}
+            <Outlet />
         </div>
     )
 }
 
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
     const courseData: CourseData = await (await fetchCourseData(request, params.courseId)).json();
     console.log(courseData);
-    return {courseData};
+    return { courseData };
 }
 
 export type CourseData = {

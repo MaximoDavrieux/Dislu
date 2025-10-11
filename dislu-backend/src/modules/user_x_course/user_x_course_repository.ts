@@ -29,14 +29,21 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
     return user_x_course;
   }
 
-  public async read_user_courses(user_id: Id): Promise<CourseDataXUser[]> {
-    const courses = (await this.db
-      .select(userCoursesView_selector)
-      .from(this.views.coursesData_x_user)
-      .where(eq(this.views.coursesData_x_user.user_id, user_id))
-    );
+  public async read_user_courses(user_id: Id): Promise<CourseDataXUser[] | undefined> {
+    try {
+      const courses = (await this.db
+        .select(userCoursesView_selector)
+        .from(this.views.coursesData_x_user)
+        .where(eq(this.views.coursesData_x_user.user_id, user_id))
+      );
 
-    return courses
+      return courses
+    }
+    catch (error: unknown) {
+      console.error("Failed to get courses from user" + user_id);
+      return undefined;
+    }
+
   }
 }
 

@@ -17,10 +17,10 @@ export async function checkInstitutionAdmin(request: Request) {
 	)
 	return checkedRes;
 }
-
-export async function fetchInstitutionData(request: Request, institution_id: string) {
+//NOTE: Este serian las metricas 
+export async function fetchInstitutionData(request: Request) {
 	const res = await protectedFetch(request,
-		'api/institution/' + institution_id, 'GET');
+		'api/institution/info', 'GET');
 	const checkedRes = await checkErrorOnFetch(res,
 		{
 		}
@@ -28,23 +28,15 @@ export async function fetchInstitutionData(request: Request, institution_id: str
 	return checkedRes;
 }
 
-export async function fetchInstitutionUsers(request: Request, institution_id: string) {
+export async function fetchInstitutionUsers(request: Request) {
 	const res = await protectedFetch(request,
-		'api/institution/' + institution_id + '/users', 'GET');
-	const checkedRes = await checkErrorOnFetch(res,
-		{
-		}
-	)
-	return checkedRes;
+		'api/institution/users', 'GET');
+	return res;
 }
 
-export async function fetchInstitutionCourses(request: Request, institution_id: string) {
+export async function fetchInstitutionCourses(request: Request) {
 	const res = await protectedFetch(request,
-		'api/institution/' + institution_id + '/courses', 'GET');
-	const checkedRes = await checkErrorOnFetch(res,
-		{
-		}
-	)
-	return checkedRes;
+		'api/institution/courses', 'GET');
+	return res;
 }
 

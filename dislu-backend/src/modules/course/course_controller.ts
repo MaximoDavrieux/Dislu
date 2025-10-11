@@ -8,7 +8,7 @@ import UserXCourseRepository from "../user_x_course/user_x_course_repository.js"
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
 import { Id } from "../shared/utils/types.js";
-import { Course, CreateCourseDTO } from "./models/course.js";
+import { Course, CourseUser, CreateCourseDTO } from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { validate_matriculation_key } from "./utils.js";
 
@@ -183,6 +183,17 @@ class CourseController {
         if (!institution_courses)
             throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, 'Error while getting insitution courses');
         return institution_courses;
+    }
+
+
+    public async getCourseUsers(course_id: Id): Promise<CourseUser[]> {
+
+        const users = await this.repository.getCourseUsers(course_id);
+        if (!users) throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+            'Error while getting users from course');
+        return users;
+
+
     }
 }
 

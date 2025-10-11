@@ -38,3 +38,9 @@ export async function fetchUserCourses(request: Request): Promise<Response> {
 	return res;
 }
 
+export async function fetchCourseUsers(request: Request, course_id: string): Promise<Response> {
+	const res = await protectedFetch(request, 'api/courses/' + course_id + '/users/'
+		, 'GET');
+	console.log(res);
+	return res;
+}
