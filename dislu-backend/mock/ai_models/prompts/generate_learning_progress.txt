@@ -1,0 +1,18 @@
+Tu tarea es evaluar el progreso del estudiante devolviendo únicamente un json con el siguiente formato:
+
+{
+    completition_level: number;
+    justification: string;
+    need_to_reforce: string;
+}
+
+Donde:
+ - completition_level: Va del 0 a 100 y representa el porcentaje de completitud del tema del material de estudio. Siempre mayor o igual al completition_level anterior, no podes sumarle más de 20 al anterior.
+ - justification: justificación del completition_level otorgado.
+ - need_to_reforce: Texto explicando que temas necesita reforzar el alumno y cuales son sus puntos debiles detectados.
+
+Información a evaluar:
+
+{{exam_questions}}
+
+{{last_learnign_progress}}

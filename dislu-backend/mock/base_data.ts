@@ -26,7 +26,7 @@ export default async function inititate_base_data() {
 
   const create_course_dto: CreateCourseDTO = {
     institution_id: institution.id!,
-    name: "curso",
+    name: "Redes",
     is_self_enrollment_allowed: true,
     matriculation_key: "a",
   };
@@ -38,9 +38,9 @@ export default async function inititate_base_data() {
 
 
   const professor: User = {
-    name: "Gabriela",
-    surname: "Salem",
-    email: "gsalem@frba.utn.edu.ar",
+    name: "Pepe",
+    surname: "Gonzales",
+    email: "pepe@frba.utn.edu.ar",
     institution_id: institution_id,
     password: "qwerty",
     id: "",

@@ -66,6 +66,20 @@ router.get("/fetch/:id",
     }
 );
 
+router.get("/:id/users",
+    async (req: Request, res: Response) => {
+        try {
+            const course_id: Id = req.params.id;
+            //TODO: Agregar validacion que sea un usuario dentro del curso
+            const course_data = await course_controller.getCourseUsers(course_id);
+            console.log(course_data)
+            res.status(StatusCodes.OK).json(course_data);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
 
 
 export default router;

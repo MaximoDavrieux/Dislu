@@ -1,14 +1,14 @@
-import {Label} from "./ui/label";
-import {RadioGroupItem, RadioGroup} from "./ui/radio-group";
-import {Textarea} from "./ui/textarea";
-import {useEffect, useState} from "react";
-import {Card, CardContent, CardHeader, CardTitle} from "~/components/ui/card";
+import { Label } from "./ui/label";
+import { RadioGroupItem, RadioGroup } from "./ui/radio-group";
+import { Textarea } from "./ui/textarea";
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 export function QuestionTF({
-                               question,
-                               selectedValue,
-                               onChange,
-                           }: {
+    question,
+    selectedValue,
+    onChange,
+}: {
     question: Question;
     selectedValue: string | undefined;
     onChange: (val: string) => void;
@@ -20,16 +20,16 @@ export function QuestionTF({
                     <CardTitle className="text-2xl">{question.question}</CardTitle>
                 </CardHeader>
                 <CardContent>
-            <RadioGroup
-                value={selectedValue ?? ""}
-                onValueChange={onChange}
-                className="space-y-2"
-            >
-                <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                        value="True"
-                        id={`${question.id}-True`}
-                        className="
+                    <RadioGroup
+                        value={selectedValue ?? ""}
+                        onValueChange={onChange}
+                        className="space-y-2"
+                    >
+                        <div className="flex items-center gap-3">
+                            <RadioGroupItem
+                                value="True"
+                                id={`${question.id}-True`}
+                                className="
               border border-gray-400 dark:border-gray-500
               text-primary-light dark:text-primary-dark
               data-[state=checked]:bg-primary-light dark:data-[state=checked]:bg-primary-dark
@@ -37,19 +37,19 @@ export function QuestionTF({
               focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark
               transition-colors duration-200
             "
-                    />
-                    <Label
-                        htmlFor={`${question.id}-True`}
-                        className="text-text-light dark:text-text-dark"
-                    >
-                        Verdadero
-                    </Label>
-                </div>
-                <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                        value="False"
-                        id={`${question.id}-False`}
-                        className="
+                            />
+                            <Label
+                                htmlFor={`${question.id}-True`}
+                                className="text-text-light dark:text-text-dark"
+                            >
+                                Verdadero
+                            </Label>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <RadioGroupItem
+                                value="False"
+                                id={`${question.id}-False`}
+                                className="
               border border-gray-400 dark:border-gray-500
               text-primary-light dark:text-primary-dark
               data-[state=checked]:bg-primary-light dark:data-[state=checked]:bg-primary-dark
@@ -57,22 +57,22 @@ export function QuestionTF({
               focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark
               transition-colors duration-200
             "
-                    />
-                    <Label
-                        htmlFor={`${question.id}-False`}
-                        className="text-text-light dark:text-text-dark"
-                    >
-                        Falso
-                    </Label>
-                </div>
-            </RadioGroup>
+                            />
+                            <Label
+                                htmlFor={`${question.id}-False`}
+                                className="text-text-light dark:text-text-dark"
+                            >
+                                Falso
+                            </Label>
+                        </div>
+                    </RadioGroup>
 
-            {question.devolution && (
-                <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
-                    <p>Score: {question.score}</p>
-                    <p>Devolución: {question.devolution}</p>
-                </div>
-            )}
+                    {question.devolution && (
+                        <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
+                            <p>Score: {question.score}</p>
+                            <p>Devolución: {question.devolution}</p>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
@@ -80,10 +80,10 @@ export function QuestionTF({
 }
 
 export function QuestionMultiple({
-                                     question,
-                                     selectedValue,
-                                     onChange,
-                                 }: {
+    question,
+    selectedValue,
+    onChange,
+}: {
     question: Question;
     selectedValue: string | undefined;
     onChange: (val: string) => void;
@@ -96,18 +96,18 @@ export function QuestionMultiple({
                 <CardHeader>
                     <CardTitle className="text-2xl">{question.question}</CardTitle>
                 </CardHeader>
-            <CardContent>
-                <RadioGroup
-                    value={selectedValue ?? ""}
-                    onValueChange={onChange}
-                    className="space-y-2"
-                >
-                    {question.options?.map((option, id) => (
-                        <div key={id} className="flex items-center gap-3">
-                            <RadioGroupItem
-                                value={(id + 1).toString()}
-                                id={`${question.id}-${id}`}
-                                className="
+                <CardContent>
+                    <RadioGroup
+                        value={selectedValue ?? ""}
+                        onValueChange={onChange}
+                        className="space-y-2"
+                    >
+                        {question.options?.map((option, id) => (
+                            <div key={id} className="flex items-center gap-3">
+                                <RadioGroupItem
+                                    value={(id + 1).toString()}
+                                    id={`${question.id}-${id}`}
+                                    className="
                 border border-gray-400 dark:border-gray-500
                 text-primary-light dark:text-primary-dark
                 data-[state=checked]:bg-primary-light dark:data-[state=checked]:bg-primary-dark
@@ -115,35 +115,35 @@ export function QuestionMultiple({
                 focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark
                 transition-colors duration-200
               "
-                            />
-                            <Label
-                                htmlFor={`${question.id}-${id}`}
-                                className="text-text-light dark:text-text-dark"
-                            >
-                                {option}
-                            </Label>
-                        </div>
-                    ))}
-                </RadioGroup>
+                                />
+                                <Label
+                                    htmlFor={`${question.id}-${id}`}
+                                    className="text-text-light dark:text-text-dark"
+                                >
+                                    {option}
+                                </Label>
+                            </div>
+                        ))}
+                    </RadioGroup>
 
-                {question.devolution && (
-                    <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
-                        <p>Score: {question.score}</p>
-                        <p>Devolución: {question.devolution}</p>
-                    </div>
-                )}
-                <div></div>
-            </CardContent>
+                    {question.devolution && (
+                        <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
+                            <p>Score: {question.score}</p>
+                            <p>Devolución: {question.devolution}</p>
+                        </div>
+                    )}
+                    <div></div>
+                </CardContent>
             </Card>
         </div>
     );
 }
 
 export function QuestionWritten({
-                                    question,
-                                    selectedValue,
-                                    onChange,
-                                }: {
+    question,
+    selectedValue,
+    onChange,
+}: {
     question: Question;
     selectedValue: string | undefined;
     onChange: (val: string) => void;
@@ -165,25 +165,26 @@ export function QuestionWritten({
                     <CardTitle className="text-2xl">{question.question}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                <Textarea
-                    placeholder="Ingresa tu respuesta"
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    className="
+                    <Textarea
+                        placeholder="Ingresa tu respuesta"
+                        value={value}
+                        onChange={(e) => setValue(e.target.value)}
+                        className="
           border border-gray-300 dark:border-gray-600
           text-text-light dark:text-text-dark
           bg-background-light dark:bg-background-dark
           focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark
           transition-colors duration-200
         "
-                />
+                    />
 
-                {question.devolution && (
-                    <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
-                        <p>Score: {question.score}</p>
-                        <p>Devolución: {question.devolution}</p>
-                    </div>
-                )}
+
+                    {question.devolution && (
+                        <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
+                            <p>Score: {question.score}</p>
+                            <p>Devolución: {question.devolution}</p>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>

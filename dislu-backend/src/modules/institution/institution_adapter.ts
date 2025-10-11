@@ -54,10 +54,12 @@ router.get("/admin",
 //NOTE: Aca no agregue la validacion de admin porque es data que no pasa nada 
 //si acceden usuarios no administradores
 //Las validaciones quedan solo del lado de modificar datos
-router.get("/:id",
+router.get("/info",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
       const institution_id = req.params.id;
+
+      const user_id: Id = req.jwt_payload!.userId;
       const institution_data = await institution_controller.read_by_id(institution_id);
 
       res.status(StatusCodes.OK).json(institution_data);
@@ -66,23 +68,27 @@ router.get("/:id",
     }
   })
 
-router.get("/:id/users",
+router.get("/users",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
-      const institution_id = req.params.id;
-      const institution_users = await institution_controller.getInstitutionUsers(institution_id);
 
+      const user_id: Id = req.jwt_payload!.userId;
+      const institution_data = await institution_controller.checkInstitutionAdmin(user_id);
+
+      const institution_users = await institution_controller.getInstitutionUsers(institution_data.id);
       res.status(StatusCodes.OK).json(institution_users);
     } catch (error: unknown) {
       return_http_error(res, error);
     }
   })
 
-router.get("/:id/courses",
+router.get("/courses",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
-      const institution_id = req.params.id;
-      const institution_courses = await institution_controller.getInstitutionCourses(institution_id);
+      const user_id: Id = req.jwt_payload!.userId;
+      const institution_data = await institution_controller.checkInstitutionAdmin(user_id);
+
+      const institution_courses = await institution_controller.getInstitutionCourses(institution_data.id);
 
       res.status(StatusCodes.OK).json(institution_courses);
     } catch (error: unknown) {

@@ -1,7 +1,20 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
 import { Outlet, useLoaderData, useRouteError } from "@remix-run/react";
 import { checkInstitutionAdmin } from "~/utils/institution.server";
+import {
+    NavigationMenu,
+    NavigationMenuList,
+    NavigationMenuItem,
+    NavigationMenuTrigger,
+    NavigationMenuContent,
+    NavigationMenuLink
+
+} from "~/components/ui/navigation-menu"
+import { Link } from "@remix-run/react";
+import { navigationMenuTriggerStyle } from "~/components/ui/navigation-menu";
 import { isRouteErrorResponse } from "@remix-run/react";
+import { ToggleGroupItem, ToggleGroup } from "~/components/ui/toggle-group";
+import { useLocation } from "@remix-run/react";
 
 
 type institution = {
@@ -22,13 +35,36 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function InstitutionAdmin() {
     const { institution_data } = useLoaderData<{ institution_data: institution }>();
+    const location = useLocation();
+    const path = location.pathname;
+    let currentTab: string = "info";
+    if (path.endsWith("/courses")) currentTab = "courses";
+    else if (path.endsWith("/users")) currentTab = "users";
+
     return (
         <div className="@container/main ">
-            <h2 className="mt-2 ml-2"> Panel de administracion </h2>
+            <h3 className="mt-2 ml-2 text-xl font-bold"> Panel de administracion </h3>
             <div className="text-center mt-5">
                 <h1 className="text-2xl font-bold">{institution_data.name}</h1>
             </div>
-            <Outlet />
+            <ToggleGroup
+                type="single"
+                value={currentTab}
+                className="justify-end mr-5"
+            >
+                <ToggleGroupItem value="info" asChild >
+                    <Link to={"/home/institution/admin"}>Informacion general</Link>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="courses" asChild>
+                    <Link to={"./courses"}>Cursos</Link>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="users" asChild>
+                    <Link to={"./users"}>Usuarios</Link>
+                </ToggleGroupItem>
+            </ToggleGroup>
+            <div className="ml-5 mr-5">
+                <Outlet />
+            </div>
         </div>
     )
 }
