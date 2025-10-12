@@ -72,6 +72,8 @@ export type SubjectData = {
     subject_name: string,
     description: string,
     progress: number
+    justification: string,
+    need_to_reforce: string,
     exams: ExamData[]
 }
 

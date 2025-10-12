@@ -152,7 +152,11 @@ function convertSubjectToCard(
             footerTitle:
                 item.exams.length > 0 ? (
                     <div>
-                        <CardHeader>Progreso</CardHeader>
+                        <div className="flex">
+                            <CardTitle>Progreso:</CardTitle>
+                            <h2 className="font-bold"> {item.progress} </h2>
+                        </div>
+                        <p> {item.justification}</p>
                         <Progress.Root
                             className="relative h-4 w-[300px] overflow-hidden rounded-full bg-gray-200"
                             value={item.progress}
