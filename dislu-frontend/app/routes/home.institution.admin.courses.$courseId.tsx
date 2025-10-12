@@ -71,10 +71,14 @@ export default function AddUser() {
                     <CardContent className="grid p-6 space-y-4">
                         <TabsContent value="teachers">
 
-                            <CardTitle> Profesores </CardTitle>
+                            <CardTitle className="mb-4"> Profesores </CardTitle>
                             {teachers.length > 0 ? (
                                 teachers.map((teacher, index) => (
-                                    <UserCard key={index} user_data={teacher} />
+                                    <div className="relative flex items-center space-x-2">
+                                        <UserCard key={index} user_data={teacher} />
+
+                                        <Button className="rounded"> - </Button>
+                                    </div>
                                 ))
                             ) :
                                 (<h1 className="text-sm text-grey-500/25 text-center">
@@ -90,7 +94,10 @@ export default function AddUser() {
                             <CardTitle> Estudiantes </CardTitle>
                             {students.length > 0 ? (
                                 students.map((teacher, index) => (
-                                    <UserCard key={index} user_data={teacher} />
+                                    <div className="relative flex items-center space-x-2">
+                                        <UserCard key={index} user_data={teacher} />
+                                        <Button className="rounded"> - </Button>
+                                    </div>
                                 ))
                             ) :
                                 (<h1 className="text-sm text-grey-500/25 text-center">
@@ -105,7 +112,10 @@ export default function AddUser() {
                         {institution_user_filtered.length > 0 ? (
 
                             institution_user_filtered.map((user, index) => (
-                                <UserCard key={index} user_data={user} />
+                                <div className="relative flex items-center space-x-2">
+                                    <UserCard key={index} user_data={user} />
+                                    <Button className="rounded"> + </Button>
+                                </div>
                             ))
 
                         ) : (<h1 className="text-sm text-grey-500/25 text-center">

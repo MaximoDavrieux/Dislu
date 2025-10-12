@@ -91,6 +91,7 @@ export const study_material_table = pgTable("study_material", {
   modified_at: timestamp().notNull().defaultNow(),
 });
 
+//NOTE: Agregar un numero para ordenar los temas 
 export const subject_table = pgTable("subject", {
   id: uuid().primaryKey().defaultRandom(),
   roadmap_id: uuid()
@@ -266,8 +267,14 @@ export const user_x_subject_view = pgView("user_x_subject_view").as((qb) =>
       subject_name: subject_table.name,
       description: subject_table.description,
       //instituion: courses_table.institution_id,
-      progress: sql`${student_x_subject_table.actual_learning_progress}`.as(
+      progress: sql`${learning_progress_table.completition_level}`.as(
         "learning_progress"
+      ),
+      justification: sql`${learning_progress_table.justification}`.as(
+        "justifcation"
+      ),
+      need_to_reforce: sql`${learning_progress_table.need_to_reforce}`.as(
+        "need_to_reforce"
       ),
       student_x_subject_id: sql`${student_x_subject_table.id}`.as(
         "student_x_subject_id"
@@ -281,6 +288,10 @@ export const user_x_subject_view = pgView("user_x_subject_view").as((qb) =>
     .leftJoin(
       user_x_course_table,
       eq(user_x_course_table.id, student_x_subject_table.student_id)
+    )
+    .leftJoin(
+      learning_progress_table,
+      eq(learning_progress_table.id, student_x_subject_table.actual_learning_progress)
     )
 );
 

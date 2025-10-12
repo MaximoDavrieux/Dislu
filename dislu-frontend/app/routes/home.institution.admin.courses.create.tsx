@@ -19,6 +19,7 @@ import {
     SelectLabel
 } from "~/components/ui/select";
 import { refreshCourses } from "./home.courses.search";
+import { Textarea } from "~/components/ui/textarea";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
@@ -62,10 +63,10 @@ export default function Create() {
     // }, [data]);
 
     return (
-        <div className="flex min-h-svh w-full  p-6 md:p-10">
+        <div className="flex w-full justify-center items-center">
 
 
-            <div className="w-full max-w-sm">
+            <div className="w-full max-w-xl ">
 
                 <CardHeader>
                     <div><CardTitle className="text-2xl"> Crear curso
@@ -91,7 +92,7 @@ export default function Create() {
 
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Clave: </Label>
+                                <Label htmlFor="matriculation_key">Clave: </Label>
                                 <Input
                                     name="matriculation_key"
                                     type="password"
@@ -102,6 +103,27 @@ export default function Create() {
 
                             </div>
                             <div className="grid gap-2">
+                                <Label htmlFor="description">Descripcion: </Label>
+                                <Textarea
+                                    name="description"
+                                    className="
+          border border-gray-300 dark:border-gray-600
+          text-text-light dark:text-text-dark
+          bg-background-light dark:bg-background-dark
+           focus:ring-primary-light 
+          transition-colors duration-200 rounded
+        "
+
+                                    placeholder="..."
+                                    required
+
+                                />
+
+                            </div>
+
+                            {/*
+                            <div className="grid gap-2">
+                                
                                 <Label htmlFor="institution_id">
                                     Institución:</Label>
                                 <Select value={institution} onValueChange={setInstitution} required>
@@ -120,9 +142,10 @@ export default function Create() {
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
-                                {/* este input es lo que viaja al backend */}
-                                <input type="hidden" name="institution_id" value={institution} />
                             </div>
+                        */}
+
+                            <input type="hidden" name="institution_id" value={institution} />
                             <div className="flex items-start gap-3">
                                 <Checkbox
                                     id="is_self_enrollment_allowed"

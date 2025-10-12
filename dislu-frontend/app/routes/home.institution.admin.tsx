@@ -38,8 +38,8 @@ export default function InstitutionAdmin() {
     const location = useLocation();
     const path = location.pathname;
     let currentTab: string = "info";
-    if (path.endsWith("/courses")) currentTab = "courses";
-    else if (path.endsWith("/users")) currentTab = "users";
+    if (path.includes("/courses")) currentTab = "courses";
+    else if (path.includes("/users")) currentTab = "users";
 
     return (
         <div className="@container/main ">
