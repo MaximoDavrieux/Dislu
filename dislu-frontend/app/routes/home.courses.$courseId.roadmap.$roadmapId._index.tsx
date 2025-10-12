@@ -77,7 +77,7 @@ export default function Roadmap() {
                 <CardTitle className="text-xl">Roadmap:</CardTitle>
                 <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
             </div>
-            <div className="@container/main flex gap-2">
+            <div className="@container/main flex gap-2 justify-end">
                 <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
                 </Button>
