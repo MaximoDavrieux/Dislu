@@ -15,10 +15,13 @@ export default function Course() {
     return (
 
         <div className="@container/main flex flex-1 flex-col gap-2">
-            <CardHeader>
+
+            <div className="flex space-x-2 items-baseline ml-4 mt-4">
+
+                <CardTitle className="text-xl">Curso:</CardTitle>
                 <CardTitle className="text-2xl font-bold">{courseData.name}</CardTitle>
                 {/*<CardDescription>{courseData.description}</CardDescription>*/}
-            </CardHeader>
+            </div>
             {/*
             <ToggleGroup
                 type="single"

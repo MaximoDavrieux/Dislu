@@ -1,18 +1,16 @@
 import { RoadmapData, SubjectData, CourseData } from "./home.courses.$courseId";
-import { SectionCards } from "~/components/section-cards";
-import { Link } from "@remix-run/react";
-import { CardData } from "~/components/section-cards";
-import * as Progress from "@radix-ui/react-progress";
+import { Link, useRouteLoaderData, useLoaderData, Form, useActionData } from "@remix-run/react";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { useRouteLoaderData, useLoaderData, Form } from "@remix-run/react";
 import { fetchUserRoadmapData } from "~/utils/roadmap.server";
-import { Button } from "~/components/ui/button";
 import { generateExam } from "~/utils/subject.server";
-import { useActionData } from "@remix-run/react";
-import { useEffect, useState, useRef } from "react";
+import { Button } from "~/components/ui/button";
+import * as Progress from "@radix-ui/react-progress";
 import { CardHeader, CardTitle } from "~/components/ui/card";
 import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState, useRef } from "react";
+import { ChevronDown, ChevronUp, CheckCircle, Clock, Eye } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/components/ui/accordion";
 
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -27,18 +25,15 @@ export default function Roadmap() {
 
     const { courseData } = data;
     const roadmapData = courseData.roadmaps.find((r) => r.id === roadmapId);
-
     const dummy_subject: SubjectData[] = subjectData;
 
     const generateResponse = useActionData<typeof action>();
 
-    // 🔹 Estado local para controlar loading por subject_id
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
-
-    // 🔹 Ref para guardar conteo previo de exams por subject_id
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>({});
     const prevExamsRef = useRef<{ [key: string]: number }>({});
 
-    // 🔹 Inicializamos el ref
     useEffect(() => {
         dummy_subject.forEach((s) => {
             if (!(s.subject_id in prevExamsRef.current)) {
@@ -47,43 +42,43 @@ export default function Roadmap() {
         });
     }, [dummy_subject]);
 
-    // 🔹 Detectamos cambios en exams y liberamos spinners
     useEffect(() => {
         dummy_subject.forEach((s) => {
             const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
             const currentCount = s.exams.length;
-
             if (currentCount > prevCount) {
                 setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
             }
-
             prevExamsRef.current[s.subject_id] = currentCount;
         });
     }, [dummy_subject]);
 
-    // 🔹 Procesamos respuesta de acción (opcional alerta)
     useEffect(() => {
         if (!generateResponse) return;
         const msg = generateResponse?.message ?? generateResponse?.error;
         if (msg) alert(msg);
     }, [generateResponse]);
 
-    const cardsData = convertSubjectToCard(dummy_subject, loadingIds, setLoadingIds);
+    const handlePrev = () => {
+        setCurrentIndex((prev) => (prev === 0 ? dummy_subject.length - 1 : prev - 1));
+    };
+
+    const handleNext = () => {
+        setCurrentIndex((prev) => (prev === dummy_subject.length - 1 ? 0 : prev + 1));
+    };
+
+    const toggleExpand = (id: string) => {
+        setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
+    };
 
     return (
-        <div className="@container/main space-y-6 py-4 md:py-6 ">
-            {/*<CardHeader>
+        <div className="@container/main space-y-6  ml-4 mr-4">
+            <div className="flex space-x-2 items-baseline">
+                <CardTitle className="text-xl">Roadmap:</CardTitle>
                 <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
-<<<<<<< HEAD
-            </CardHeader>
-
+            </div>
             <div className="@container/main flex gap-2">
                 <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
-=======
-            </CardHeader>*/}
-            <h1 className="text-xl font-bold ml-5">{roadmapData?.name}</h1>
-            <div className="@container/main flex gap-2 ml-5">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
                     <Link to="..">Volver</Link>
                 </Button>
                 <Button asChild className="flex-1 max-w-[160px] rounded">
@@ -91,8 +86,183 @@ export default function Roadmap() {
                 </Button>
             </div>
 
-            <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-                <SectionCards cards={cardsData} />
+            {/* Carousel vertical */}
+            <div className="relative flex flex-col items-center py-6">
+                <div className="relative w-full max-w-3xl flex justify-center">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={currentIndex}
+                            initial={{ opacity: 0, y: 40 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -40 }}
+                            transition={{ duration: 0.4 }}
+                            className="relative w-full max-w-2xl bg-card text-card-foreground rounded-2xl shadow-md p-6 flex flex-col gap-4"
+                        >
+                            {/* Flecha arriba */}
+                            <button
+                                onClick={handlePrev}
+                                className="absolute -top-5 left-1/2 -translate-x-1/2 bg-gray-200 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full p-2 shadow-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-all z-10"
+                            >
+                                <ChevronUp className="w-5 h-5" />
+                            </button>
+
+                            {/* Header con título y botón generar */}
+                            <div className="flex items-start justify-between w-full">
+                                <CardTitle className="text-xl font-semibold">
+                                    #{currentIndex + 1}/{dummy_subject.length} - {dummy_subject[currentIndex].subject_name}
+                                </CardTitle>
+                                <Form
+                                    method="post"
+                                    onSubmit={() =>
+                                        setLoadingIds((prev) => ({
+                                            ...prev,
+                                            [dummy_subject[currentIndex].subject_id]: true,
+                                        }))
+                                    }
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="subject_id"
+                                        value={dummy_subject[currentIndex].subject_id}
+                                    />
+                                    <Button
+                                        type="submit"
+                                        disabled={loadingIds[dummy_subject[currentIndex].subject_id]}
+                                        className="inline-flex items-center gap-2 rounded bg-primary text-white px-4 py-2 hover:bg-primary/90 transition-colors min-w-[180px]"
+                                    >
+                                        <AnimatePresence mode="wait" initial={false}>
+                                            {loadingIds[dummy_subject[currentIndex].subject_id] ? (
+                                                <motion.span
+                                                    key="loading"
+                                                    className="flex items-center gap-2 text-gray-100"
+                                                    initial={{ opacity: 0, scale: 0.95 }}
+                                                    animate={{ opacity: 1, scale: 1 }}
+                                                    exit={{ opacity: 0, scale: 0.95 }}
+                                                    transition={{ duration: 0.2 }}
+                                                >
+                                                    <Spinner size={14} className="text-gray-100" />
+                                                    Generando...
+                                                </motion.span>
+                                            ) : (
+                                                <motion.span
+                                                    key="idle"
+                                                    initial={{ opacity: 0, scale: 0.95 }}
+                                                    animate={{ opacity: 1, scale: 1 }}
+                                                    exit={{ opacity: 0, scale: 0.95 }}
+                                                    transition={{ duration: 0.2 }}
+                                                >
+                                                    Generar nuevo examen
+                                                </motion.span>
+                                            )}
+                                        </AnimatePresence>
+                                    </Button>
+                                </Form>
+                            </div>
+
+                            {/* Descripción */}
+                            <p className="text-sm text-muted-foreground">
+                                {dummy_subject[currentIndex].description}
+                            </p>
+
+                            {/* Botón ver examenes */}
+                            {dummy_subject[currentIndex].exams.length > 0 && (
+                                <div>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="flex items-center gap-2 mt-2"
+                                        onClick={() =>
+                                            toggleExpand(dummy_subject[currentIndex].subject_id)
+                                        }
+                                    >
+                                        <Eye className="w-4 h-4" />
+                                        {expandedCards[dummy_subject[currentIndex].subject_id]
+                                            ? "Ocultar exámenes"
+                                            : "Ver exámenes"}
+                                    </Button>
+
+                                    <AnimatePresence>
+                                        {expandedCards[dummy_subject[currentIndex].subject_id] && (
+                                            <motion.ul
+                                                initial={{ opacity: 0, height: 0 }}
+                                                animate={{ opacity: 1, height: "auto" }}
+                                                exit={{ opacity: 0, height: 0 }}
+                                                transition={{ duration: 0.3 }}
+                                                className="ml-4 mt-2 list-none space-y-2 overflow-hidden"
+                                            >
+                                                {dummy_subject[currentIndex].exams.map((exam) => (
+                                                    <li
+                                                        key={exam.id}
+                                                        className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-700 pb-1"
+                                                    >
+                                                        {exam.completed ? (
+                                                            <CheckCircle className="text-green-500 w-4 h-4" />
+                                                        ) : (
+                                                            <Clock className="text-yellow-500 w-4 h-4" />
+                                                        )}
+                                                        <Link
+                                                            to={`./exam/${exam.id}`}
+                                                            className="text-[var(--text)] dark:text-white hover:underline"
+                                                        >
+                                                            Examen {exam.id}
+                                                        </Link>
+                                                    </li>
+                                                ))}
+                                            </motion.ul>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            )}
+
+                            {/* Progreso */}
+                            {dummy_subject[currentIndex].exams.length > 0 && (
+                                <div className="mt-2">
+                                    <CardHeader className="pb-1">
+                                        <CardTitle className="text-base font-medium">
+                                            Progreso
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <div className="flex items-center space-x-2">
+                                        <Progress.Root
+                                            className="relative h-4 w-full max-w-[300px] overflow-hidden rounded-full bg-gray-200"
+                                            value={dummy_subject[currentIndex].progress}
+                                        >
+                                            <Progress.Indicator
+                                                className="h-full bg-blue-500 transition-transform duration-300"
+                                                style={{
+                                                    transform: `translateX(-${100 - dummy_subject[currentIndex].progress
+                                                        }%)`,
+                                                }}
+                                            />
+                                        </Progress.Root>
+                                        {dummy_subject[currentIndex].progress}%
+                                    </div>
+                                    <Accordion
+                                        type="single"
+                                        collapsible
+                                        className="w-full"
+                                        defaultValue="item-1">
+                                        <AccordionItem value="item-1">
+                                            <AccordionTrigger>Product Information</AccordionTrigger>
+                                            <AccordionContent className="flex flex-col gap-4 ">
+                                                <p>{dummy_subject[currentIndex].justification}</p>
+                                            </AccordionContent>
+                                        </AccordionItem>
+
+                                    </Accordion>
+                                </div>
+                            )}
+
+                            {/* Flecha abajo */}
+                            <button
+                                onClick={handleNext}
+                                className="absolute -bottom-5 left-1/2 -translate-x-1/2 bg-gray-200 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full p-2 shadow-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-all z-10"
+                            >
+                                <ChevronDown className="w-5 h-5" />
+                            </button>
+                        </motion.div>
+                    </AnimatePresence>
+                </div>
             </div>
         </div>
     );
@@ -116,10 +286,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request }: ActionFunctionArgs) {
     const body = Object.fromEntries(await request.formData());
     const response = await generateExam(request, JSON.stringify(body));
-
     return { ...(await response.json()), subject_id: body.subject_id };
 }
-
+/*
 function convertSubjectToCard(
     sections: SubjectData[],
     loadingIds: { [key: string]: boolean },
@@ -212,4 +381,4 @@ function convertSubjectToCard(
     });
 
     return cards;
-}
+}*/
