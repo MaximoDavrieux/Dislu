@@ -10,6 +10,7 @@ import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 import { ChevronDown, ChevronUp, CheckCircle, Clock, Eye } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/components/ui/accordion";
 
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -71,11 +72,11 @@ export default function Roadmap() {
     };
 
     return (
-        <div className="@container/main space-y-6 py-4 md:py-6">
-            <CardHeader>
+        <div className="@container/main space-y-6  ml-4 mr-4">
+            <div className="flex space-x-2 items-baseline">
+                <CardTitle className="text-xl">Roadmap:</CardTitle>
                 <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
-            </CardHeader>
-
+            </div>
             <div className="@container/main flex gap-2">
                 <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
@@ -221,20 +222,34 @@ export default function Roadmap() {
                                             Progreso
                                         </CardTitle>
                                     </CardHeader>
-                                    <Progress.Root
-                                        className="relative h-4 w-full max-w-[300px] overflow-hidden rounded-full bg-gray-200"
-                                        value={dummy_subject[currentIndex].progress}
-                                    >
-                                        <Progress.Indicator
-                                            className="h-full bg-blue-500 transition-transform duration-300"
-                                            style={{
-                                                transform: `translateX(-${
-                                                    100 - dummy_subject[currentIndex].progress
-                                                }%)`,
-                                            }}
-                                        />{" "}
+                                    <div className="flex items-center space-x-2">
+                                        <Progress.Root
+                                            className="relative h-4 w-full max-w-[300px] overflow-hidden rounded-full bg-gray-200"
+                                            value={dummy_subject[currentIndex].progress}
+                                        >
+                                            <Progress.Indicator
+                                                className="h-full bg-blue-500 transition-transform duration-300"
+                                                style={{
+                                                    transform: `translateX(-${100 - dummy_subject[currentIndex].progress
+                                                        }%)`,
+                                                }}
+                                            />
+                                        </Progress.Root>
                                         {dummy_subject[currentIndex].progress}%
-                                    </Progress.Root>
+                                    </div>
+                                    <Accordion
+                                        type="single"
+                                        collapsible
+                                        className="w-full"
+                                        defaultValue="item-1">
+                                        <AccordionItem value="item-1">
+                                            <AccordionTrigger>Product Information</AccordionTrigger>
+                                            <AccordionContent className="flex flex-col gap-4 ">
+                                                <p>{dummy_subject[currentIndex].justification}</p>
+                                            </AccordionContent>
+                                        </AccordionItem>
+
+                                    </Accordion>
                                 </div>
                             )}
 
@@ -273,3 +288,97 @@ export async function action({ request }: ActionFunctionArgs) {
     const response = await generateExam(request, JSON.stringify(body));
     return { ...(await response.json()), subject_id: body.subject_id };
 }
+/*
+function convertSubjectToCard(
+    sections: SubjectData[],
+    loadingIds: { [key: string]: boolean },
+    setLoadingIds: React.Dispatch<React.SetStateAction<{ [key: string]: boolean }>>
+) {
+    const cards: CardData[] = sections.map((item) => {
+        const isSubmitting = loadingIds[item.subject_id] === true;
+
+        const handleSubmit = () => {
+            setLoadingIds((prev) => ({ ...prev, [item.subject_id]: true }));
+        };
+
+        return {
+            title: item.subject_name,
+            description: item.description,
+            value: (
+                <ul className="ml-4 list-disc space-y-1">
+                    {item.exams.map((exam) => (
+                        <li key={exam.id} className="ml-4 list-disc">
+                            <Link
+                                to={`./exam/${exam.id}`}
+                                className="text-[var(--text)] dark:text-white hover:underline"
+                            >
+                                Realizar examen {exam.id}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            ),
+            footerTitle:
+                item.exams.length > 0 ? (
+                    <div>
+                        <div className="flex">
+                            <CardTitle>Progreso:</CardTitle>
+                            <h2 className="font-bold"> {item.progress} </h2>
+                        </div>
+                        <p> {item.justification}</p>
+                        <Progress.Root
+                            className="relative h-4 w-[300px] overflow-hidden rounded-full bg-gray-200"
+                            value={item.progress}
+                        >
+                            <Progress.Indicator
+                                className="h-full bg-blue-500 transition-transform duration-300"
+                                style={{ transform: `translateX(-${100 - item.progress}%)` }}
+                            />{" "}
+                            {item.progress}%
+                        </Progress.Root>
+                    </div>
+                ) : null,
+            footerSubtitle: "",
+            actions: [
+                <div key="generate" className="flex justify-end mt-1 pointer-events-auto">
+                    <Form method="post" onSubmit={handleSubmit}>
+                        <input type="hidden" name="subject_id" value={item.subject_id} />
+                        <Button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="inline-flex items-center gap-2 rounded bg-primary text-white px-4 py-2 hover:bg-primary-dark transition-colors min-w-[180px]"
+                        >
+                            <AnimatePresence mode="wait" initial={false}>
+                                {isSubmitting ? (
+                                    <motion.span
+                                        key="loading"
+                                        className="flex items-center gap-2 text-gray-300"
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.95 }}
+                                        transition={{ duration: 0.2 }}
+                                    >
+                                        <Spinner size={16} className="text-gray-300" />
+                                        Generando...
+                                    </motion.span>
+                                ) : (
+                                    <motion.span
+                                        key="idle"
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.95 }}
+                                        transition={{ duration: 0.2 }}
+                                    >
+                                        Generar nuevo examen
+                                    </motion.span>
+                                )}
+                            </AnimatePresence>
+                        </Button>
+                    </Form>
+                </div>,
+            ],
+        };
+    });
+
+    return cards;
+}*/
