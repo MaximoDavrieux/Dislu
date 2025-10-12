@@ -86,7 +86,7 @@ class SubjectController {
   ): Promise<string> {
     const model = await this.model_controller.read_by_name(model_name);
 
-    const user_prompt = this.replace_params(base_user_prompt, model_name, params);
+    const user_prompt = this.replace_params(base_user_prompt, model, params);
 
     console.log(user_prompt);
 
@@ -126,7 +126,7 @@ class SubjectController {
     return generated_subjects;
   }
 
-  /*public replace_params(
+  public replace_params(
     prompt: string,
     model: Model,
     params?: PromptParams
@@ -151,7 +151,6 @@ class SubjectController {
     let param_value: string | undefined;
     for (const key of model_params_keys) {
       param_value = params[key as keyof PromptParams] as string | undefined;
-      /*
 
       if (!param_value) {
         //Si no recibe ese parametro, lo borra
@@ -166,46 +165,47 @@ class SubjectController {
       res_prompt = res_prompt.replace(`{{${key}}}`, string_replacement);
     }
     return res_prompt;
-  }*/
-
-  public replace_params(
-    prompt: string,
-    model_name: string,
-    params?: PromptParams
-  ): string {
-    let res_prompt: string = prompt;
-
-    switch (model_name) {
-      case `generate_questions`: {
-        const genParams = params as GenerateExamParams;
-        res_prompt = res_prompt.replace(
-          "{{tema}}",
-          genParams.subject_name)
-        res_prompt = res_prompt.replace(
-          "{{descripcion}}",
-          genParams.subject_description)
-        break;
-      }
-      case 'generate_evaluation': {
-        const genParams = params as GenerateEvaluationParams;
-
-        res_prompt = res_prompt.replace(
-          "{{preguntas}}",
-          this.questionsToJSONString(genParams.exam_questions)
-        )
-        res_prompt = res_prompt.replace(
-          "{{respuestas}}",
-          this.answersToJSONString(genParams.student_answers)
-        )
-        break;
-      }
-      default: {
-        break;
-      }
-    }
-
-    return res_prompt;
   }
+  /*
+    public replace_params(
+      prompt: string,
+      model_name: string,
+      params?: PromptParams
+    ): string {
+      let res_prompt: string = prompt;
+  
+      switch (model_name) {
+        case `generate_questions`: {
+          const genParams = params as GenerateExamParams;
+          res_prompt = res_prompt.replace(
+            "{{tema}}",
+            genParams.subject_name)
+          res_prompt = res_prompt.replace(
+            "{{descripcion}}",
+            genParams.subject_description)
+          break;
+        }
+        case 'generate_evaluation': {
+          const genParams = params as GenerateEvaluationParams;
+  
+          res_prompt = res_prompt.replace(
+            "{{preguntas}}",
+            this.questionsToJSONString(genParams.exam_questions)
+          )
+          res_prompt = res_prompt.replace(
+            "{{respuestas}}",
+            this.answersToJSONString(genParams.student_answers)
+          )
+          break;
+        }
+        default: {
+          break;
+        }
+      }
+  
+      return res_prompt;
+    }
+    */
 
   public questionsToJSONString(questions: Array<ExamQuestionPrompt>): string {
     const transformed = {
