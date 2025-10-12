@@ -32,6 +32,7 @@ export default function InstitutionAdmin() {
     let currentTab = "info";
     if (path.endsWith("/courses")) currentTab = "courses";
     else if (path.endsWith("/users")) currentTab = "users";
+    else if (path.endsWith("/integrations")) currentTab = "integrations";
 
     return (
         <div className="@container/main">
@@ -66,6 +67,13 @@ export default function InstitutionAdmin() {
                             className="flex-1 rounded-full px-4 py-2 transition-colors hover:bg-muted/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                         >
                             <Link to={"./users"}>Usuarios</Link>
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="integrations"
+                            asChild
+                            className="flex-1 rounded-full px-4 py-2 transition-colors hover:bg-muted/50 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                        >
+                            <Link to={"./integrations"}>Integraciones</Link>
                         </TabsTrigger>
                     </TabsList>
 
