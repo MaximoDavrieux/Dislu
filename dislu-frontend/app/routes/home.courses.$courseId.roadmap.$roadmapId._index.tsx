@@ -243,9 +243,15 @@ export default function Roadmap() {
                                         className="w-full"
                                         defaultValue="item-1">
                                         <AccordionItem value="item-1">
-                                            <AccordionTrigger>Product Information</AccordionTrigger>
+                                            <AccordionTrigger>Justifacion del progreso</AccordionTrigger>
                                             <AccordionContent className="flex flex-col gap-4 ">
                                                 <p>{dummy_subject[currentIndex].justification}</p>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                        <AccordionItem value="item-2">
+                                            <AccordionTrigger>Que se necesita reforzar</AccordionTrigger>
+                                            <AccordionContent className="flex flex-col gap-4 ">
+                                                <p>{dummy_subject[currentIndex].need_to_reforce}</p>
                                             </AccordionContent>
                                         </AccordionItem>
 
