@@ -31,28 +31,130 @@ export type UserCourse = {
     surname: string,
     email: string,
     role: string,
+    institution_id: string
+    avatar: string
 }
 export default function AddUser() {
     const { course_users, institution_users } =
         useLoaderData<{ course_users: UserCourse[], institution_users: UserData[] }>();
     const courseUserIds = new Set(course_users.map((u) => u.user_id));
-    const institution_user_filtered = institution_users.filter((user) =>
+    const institution_user_filteredArr = institution_users.filter((user) =>
         !courseUserIds.has(user.id));
-    const students = course_users.filter((user) => user.role == "STUDENT")
-    const teachers = course_users.filter((user) => user.role == "PROFESSOR")
+    const studentsArr = course_users.filter((user) => user.role == "STUDENT")
+    const teachersArr = course_users.filter((user) => user.role == "PROFESSOR")
     console.log(course_users);
 
-    console.log(institution_user_filtered);
+    console.log(institution_user_filteredArr);
+
+    const [teachers, setTeachers] = useState<UserCourse[]>(teachersArr);
+
+    const [students, setStudents] = useState<UserCourse[]>(studentsArr);
+
+    const [users, setUsers] = useState<UserData[]>(institution_user_filteredArr);
+
+
     const navigate = useNavigate();
     const location = useLocation();
     const state = location.state as { backgroundLocation?: Location };
     const isModal = !!state?.backgroundLocation;
+    const [currentTab, setCurrentTab] = useState("teachers");
+    function AddToCourse(user: UserData) {
+        if (currentTab == "teachers") {
+            const newTeacher: UserCourse = {
+                user_id: user.id,
+                name: user.name,
+                surname: user.surname,
+                email: user.email,
+                role: "PROFESSOR",
+                institution_id: user.institution_id,
+                avatar: user.avatar
+            }
+            setTeachers(prev => [...prev, newTeacher]);
+
+        }
+        else if (currentTab == "students") {
+            const newStudent: UserCourse = {
+                user_id: user.id,
+                name: user.name,
+                surname: user.surname,
+                email: user.email,
+                role: "STUDENT",
+                institution_id: user.institution_id,
+                avatar: user.avatar
+            }
+
+
+            setStudents(prev => [...prev, newStudent]);
+
+
+        }
+        else return
+
+        setUsers(prev => prev.filter(t => user.id != t.id));
+
+    }
+
+
+    function removeUser(user: UserCourse) {
+        const removedUser: UserData = {
+            id: user.user_id,
+            name: user.name,
+            surname: user.surname,
+            email: user.email,
+            institution_id: user.institution_id,
+            avatar: user.avatar
+        }
+
+
+        if (currentTab == "teachers")
+            setTeachers(prev => prev.filter(t => user.user_id != t.user_id));
+
+        else if (currentTab == "students")
+            setStudents(prev => prev.filter(t => user.user_id != t.user_id));
+        else return
+
+
+        setUsers(prev => [...prev, removedUser]);
+
+    }
+
+    function moveUser(user: UserCourse) {
+        if (currentTab == "teachers") {
+            setTeachers(prev => prev.filter(t => user.user_id != t.user_id));
+            const user_aux: UserCourse = {
+                user_id: user.user_id,
+                name: user.name,
+                surname: user.surname,
+                email: user.email,
+                role: "STUDENT",
+                institution_id: user.institution_id,
+                avatar: user.avatar
+            }
+
+
+            setStudents(prev => [...prev, user_aux]);
+        }
+        else if (currentTab == "students") {
+            setStudents(prev => prev.filter(t => user.user_id != t.user_id));
+            const user_aux: UserCourse = {
+                user_id: user.user_id,
+                name: user.name,
+                surname: user.surname,
+                email: user.email,
+                role: "PROFESSOR",
+                institution_id: user.institution_id,
+                avatar: user.avatar
+            }
+            setTeachers(prev => [...prev, user_aux]);
+        }
+        else return
+    }
 
     const closeModal = () => navigate(-1);
     return (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50">
             <Card className="relative w-full max-w-2xl  overflow-y-auto">
-                <Tabs defaultValue="teachers" className="">
+                <Tabs value={currentTab} onValueChange={setCurrentTab} className="">
                     <CardHeader>
                         <CardTitle>
                             <TabsList>
@@ -77,7 +179,8 @@ export default function AddUser() {
                                     <div className="relative flex items-center space-x-2">
                                         <UserCard key={index} user_data={teacher} />
 
-                                        <Button className="rounded"> - </Button>
+                                        <Button className="rounded" onClick={() => removeUser(teacher)}> - </Button>
+                                        <Button className="rounded" onClick={() => moveUser(teacher)}> → </Button>
                                     </div>
                                 ))
                             ) :
@@ -93,10 +196,12 @@ export default function AddUser() {
 
                             <CardTitle> Estudiantes </CardTitle>
                             {students.length > 0 ? (
-                                students.map((teacher, index) => (
+                                students.map((student, index) => (
                                     <div className="relative flex items-center space-x-2">
-                                        <UserCard key={index} user_data={teacher} />
-                                        <Button className="rounded"> - </Button>
+                                        <UserCard key={index} user_data={student} />
+                                        <Button className="rounded" onClick={() => removeUser(student)}> - </Button>
+                                        <Button className="rounded" onClick={() => moveUser(student)}> ← </Button>
+
                                     </div>
                                 ))
                             ) :
@@ -109,12 +214,12 @@ export default function AddUser() {
                         </TabsContent>
                         <br />
                         <CardTitle className="mb-4"> Usuarios </CardTitle>
-                        {institution_user_filtered.length > 0 ? (
+                        {users.length > 0 ? (
 
-                            institution_user_filtered.map((user, index) => (
+                            users.map((user, index) => (
                                 <div className="relative flex items-center space-x-2">
                                     <UserCard key={index} user_data={user} />
-                                    <Button className="rounded"> + </Button>
+                                    <Button className="rounded" onClick={() => AddToCourse(user)}> + </Button>
                                 </div>
                             ))
 
