@@ -89,13 +89,15 @@ export default function SearchCourse() {
                         />
 
                         {fetcher.data?.courses && (
-                            <ul className="mt-2 space-y-1">
+                            <ul className="mt-2 space-y-4">
                                 {fetcher.data.courses.length > 0 ? (
                                     fetcher.data.courses.map((c) => (
                                         <li key={c.id}
-                                            className=" border rounded bg-gray-800 
-                                            hover:bg-white hover:text-black hover:shadow-md 
-                                            transition duration-200 cursor-pointer "
+                                            className={`border rounded transition duration-200 cursor-pointer
+                                                    ${selectedCourseId === c.id
+                                                    ? "bg-white text-black shadow-md" // selected style
+                                                    : " hover:bg-white hover:text-black hover:shadow-md"}
+                                            `}
                                             onClick={() => setSelectedCourseId(c.id)}
                                         >
                                             {c.name}
