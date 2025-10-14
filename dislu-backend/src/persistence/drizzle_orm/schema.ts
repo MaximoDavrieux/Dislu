@@ -206,6 +206,7 @@ export const model_table = pgTable("model", {
   temperature: numeric<"number">({ precision: 3, scale: 1 }),
   topP: numeric<"number">({ precision: 3, scale: 2 }),
   stopSequences: text(),
+  thinkingBudget: integer(),
   enabled: boolean().default(true),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),

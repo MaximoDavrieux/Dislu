@@ -15,6 +15,7 @@ export interface GenerateContentParams {
   maxOutputTokens?: number;
   temperature?: number;
   topP?: number;
+  thinking_budget?: number | null;
 }
 
 export interface SafetySetting {

@@ -108,16 +108,25 @@ class ConversationController {
         },
       ],
       contents: formated_messages,
+      thinking_budget: model.thinkingBudget,
     };
 
     const response = await this.generative.send_chat(
       send_message_dto.message,
       config
     );
-    console.log(response);
 
-    //Guardar mensaje del usuario en la db
-    //Guardar mensaje del chat en la db
+    await this.messages_repository.create({
+      message: send_message_dto.message,
+      conversation_id: conversation.id,
+      conversation_actor: "user",
+    });
+
+    await this.messages_repository.create({
+      message: response,
+      conversation_id: conversation.id,
+      conversation_actor: "model",
+    });
 
     return response;
   }

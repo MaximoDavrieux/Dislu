@@ -3,6 +3,7 @@ import {
   GenerateContentConfig,
   GenerateContentParameters,
   GoogleGenAI,
+  ThinkingConfig,
   Tool,
 } from "@google/genai";
 import {
@@ -44,6 +45,10 @@ class GenerativeAI {
         },
       };
 
+      const thinking_config = config.thinking_budget
+        ? { thinkingBudget: config.thinking_budget }
+        : undefined;
+
       const config_request: GenerateContentConfig = {
         maxOutputTokens: config.maxOutputTokens,
         temperature: config.temperature,
@@ -51,6 +56,7 @@ class GenerativeAI {
         systemInstruction: config.system_prompt,
         safetySettings: config.safety_settings,
         tools: [tool_request],
+        thinkingConfig: thinking_config,
       };
 
       return config_request;
