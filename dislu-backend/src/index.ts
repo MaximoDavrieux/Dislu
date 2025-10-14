@@ -82,6 +82,7 @@ async function main() {
     modified_at: new Date(),
     is_admin: true,
     banned: false,
+    profile_picture: "",
   };
 
   const create_course_dto2: CreateCourseDTO = {

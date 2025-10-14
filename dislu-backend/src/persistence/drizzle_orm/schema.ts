@@ -30,8 +30,9 @@ export const users_table = pgTable("users", {
   email: varchar({ length: 100 }).unique().notNull(),
   password: varchar({ length: 100 }).notNull(),
   banned: boolean().default(false),
-  created_at: timestamp().notNull().defaultNow(),
-  modified_at: timestamp().notNull().defaultNow(),
+    created_at: timestamp().notNull().defaultNow(),
+    modified_at: timestamp().notNull().defaultNow(),
+    profile_picture: varchar({ length: 200 }),
 });
 
 export const user_x_course_table = pgTable("user_x_course", {
