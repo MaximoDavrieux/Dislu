@@ -18,7 +18,7 @@ import {
 } from "lucide-react"
 import { Card } from "~/components/ui/card"
 import { LoaderFunctionArgs } from "@remix-run/node"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { MessageCircle } from "lucide-react"
 import { Button } from "./ui/button"
 
@@ -182,7 +182,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
             message: user_message
         }
 
-        messages.push(cache_message);
+        setMessages((prev) => [...prev, cache_message]);
         setMessage("");
         const res = await fetch(`/chat/message`
             , {
@@ -195,16 +195,23 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
             conversation_actor: "model",
             message: data.response_message
         }
-        console.log(data.response_message);
-        messages.push(tutor_response);
+        setMessages((prev) => [...prev, tutor_response]);
         const msg = data?.message ?? data?.error;
-        if (msg) alert(msg);
 
 
     }
 
     const [isOpen, setIsOpen] = useState(false);
-    console.log(messages);
+
+
+
+    const bottomRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        // Scroll smoothly to the bottom every time messages change
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages, isOpen])
+
     return (
         <>
             {!isOpen && (
@@ -216,7 +223,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                 </button>
             )}
             {isOpen && (
-                <Card className="absolute bottom-4 right-4 z-50    grid  min-h-md min-w-sm  bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
+                <Card className="absolute bottom-4 right-4 z-50 grid  min-h-md max-w-sm  bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
                     <h1> {actual_conversation?.id} </h1>
                     <div className="flex flex-col">
                         <div className="flex justify-end ">
@@ -237,6 +244,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                         </div>
                         <div className="max-h-[400px] overflow-y-auto flex flex-col gap-2 p-4">
                             <MessagesHistory messages={messages} />
+                            <div ref={bottomRef} />
                         </div>
 
 
@@ -247,6 +255,13 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                     placeholder="Escribí tu mensaje"
                                     name="message"
                                     onChange={(e) => setMessage(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        // If the user presses Enter *without* Shift
+                                        if (e.key === "Enter" && !e.shiftKey) {
+                                            e.preventDefault(); // Prevent newline
+                                            sendMessage(message);
+                                        }
+                                    }}
                                     value={message}
                                     rows={1}
                                     className="min-h-[48px] rounded-2xl resize-none p-4 pr-12 border border-neutral-400 shadow-sm

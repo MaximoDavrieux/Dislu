@@ -92,6 +92,14 @@ export default function CourseIndex() {
                     <Link to="..">Volver</Link>
                 </Button>
 
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                >
+                    <Link to="./users">Usuarios del curso</Link>
+                </Button>
+
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
