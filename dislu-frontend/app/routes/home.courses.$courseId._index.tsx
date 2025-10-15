@@ -84,12 +84,13 @@ export default function CourseIndex() {
         <div className="@container/main  ">
             {/* 🔹 Botones superiores */}
             <div className="@container/main flex gap-2 justify-end mr-5 mb-2">
+
                 <Button
                     asChild
                     variant="secondary"
                     className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
                 >
-                    <Link to="..">Volver</Link>
+                    <Link to="./users">Usuarios del curso</Link>
                 </Button>
 
                 <TooltipProvider>
@@ -147,6 +148,14 @@ export default function CourseIndex() {
                         )}
                     </Tooltip>
                 </TooltipProvider>
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                >
+                    <Link to="..">Volver</Link>
+                </Button>
+
             </div>
 
             {/* 🔹 Tarjetas */}

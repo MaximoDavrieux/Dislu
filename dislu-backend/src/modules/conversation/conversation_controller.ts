@@ -13,6 +13,7 @@ import { GenerateChatParams } from "../../generative/models/generate_params.js";
 import { HarmBlockThreshold, HarmCategory } from "@google/genai";
 import RoadmapController from "../roadmap/roadmap_controller.js";
 import SendMessageDTO from "./models/send_message_dto.js";
+import { and, eq } from "drizzle-orm";
 
 class ConversationController {
   repository: ConversationRepository;
@@ -70,6 +71,18 @@ class ConversationController {
       conversation_id
     );
     return messages;
+  }
+
+  public async getRoadmapConversations(user_id: Id, roadmap_id: Id): Promise<Conversation[]> {
+    const conversations = await this.repository
+      .read_all(undefined, and(
+        eq(this.repository.table.user_id, user_id),
+        eq(this.repository.table.roadmap_id, roadmap_id)
+      ));
+    if (!conversations) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Invalid conversation ID");
+    };
+    return conversations;
   }
 
   public async send_message(send_message_dto: SendMessageDTO): Promise<string> {

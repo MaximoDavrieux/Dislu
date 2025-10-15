@@ -11,7 +11,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 import { ChevronDown, ChevronUp, CheckCircle, Clock, Eye } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/components/ui/accordion";
-
+import { useRouteError } from "@remix-run/react";
+import ChatPage from "~/components/chatbot";
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
         "routes/home.courses.$courseId"
@@ -20,7 +21,7 @@ export default function Roadmap() {
 
     const { subjectData, roadmapId } = useLoaderData<{
         subjectData: SubjectData[];
-        roadmapId: string | null;
+        roadmapId: string;
     }>();
 
     const { courseData } = data;
@@ -270,6 +271,8 @@ export default function Roadmap() {
                     </AnimatePresence>
                 </div>
             </div>
+
+            <ChatPage roadmapId={roadmapId} />
         </div>
     );
 }
@@ -279,14 +282,62 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         const subjectData: SubjectData[] = await (
             await fetchUserRoadmapData(request, params.roadmapId)
         ).json();
-
-        return {
-            subjectData,
-            roadmapId: params.roadmapId,
-        };
+        if (subjectData.length > 0) {
+            return {
+                subjectData,
+                roadmapId: params.roadmapId,
+            };
+        }
+        else throw {
+            message: "El roadmap no tiene materiales cargados",
+        }
+    } else throw {
+        message: "Este no es un roadmap existente",
     }
 
-    return { subjectData: [], roadmapId: null };
+}
+
+export function ErrorBoundary() {
+    const caught = useRouteError();
+
+    if ((caught as any)?.message) {
+        return (
+            <div className="text-center mt-10">
+                <h1 className="text-2xl font-bold text-red-500">
+                    {(caught as any).message}
+                </h1>
+
+                <div>
+                    <Button
+                        asChild
+                        variant="secondary"
+                        className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                    >
+
+                        <Link
+                            to={`./upload_material`}
+                        >
+                            Subir material
+                        </Link>
+                    </Button>
+                    <Button
+                        asChild
+                        variant="secondary"
+                        className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
+
+                </div>
+            </div>)
+    }
+
+    return (
+        <div className="text-center mt-10">
+            <h1 className="text-2xl font-bold text-red-500">Unexpected Error</h1>
+            <p>{(caught as Error)?.message}</p>
+        </div>
+    );
 }
 
 export async function action({ request }: ActionFunctionArgs) {
