@@ -42,7 +42,7 @@ type Message = {
 }
 
 function MessagesHistory({ messages }: { messages: Message[] }) {
-    console.log(messages);
+    console.log("Mensajes " + messages.length);
     return (
 
         <div >
@@ -95,16 +95,33 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
     )
 }
 
+type Conversation = {
+    id: string,
+    user_id: string,
+    roadmap_id: string,
+    title: string
+}
 export default function ChatPage({ roadmapId }: { roadmapId: string }) {
     //   const { messages } = useLoaderData<{ messages: Message[] }>();
     const [messages, setMessages] = useState<Message[]>([]);
+    const [conversations, setConversations] = useState<Conversation[]>([]);
+
+    const [actual_conversation, setActualConv] = useState<Conversation | null>(null);
+
+    const [message, setMessage] = useState("");
     useEffect(() => {
-        async function fetchMessages() {
-            const res = await fetch(`/chat/${roadmapId}`);
-            const data = await res.json();
-            setMessages(data.messages);
+        if (conversations.length > 0 && !actual_conversation) {
+            setActualConv(conversations[0]);
         }
-        fetchMessages();
+    }, [conversations, actual_conversation]);
+    useEffect(() => {
+        async function fetchConversations() {
+            const res = await fetch(`/chat/conversations/${roadmapId}`);
+            const data = await res.json();
+            console.log(data);
+            setConversations(data.conversations.user_conversations);
+        }
+        fetchConversations();
     }, [roadmapId]);
 
     useEffect(() => {
@@ -113,6 +130,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                 setIsOpen(false);
             }
         };
+
 
         // Run once on mount in case screen is already small
         handleResize();
@@ -123,6 +141,55 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
         // Cleanup listener on unmount
         return () => window.removeEventListener("resize", handleResize);
     }, []);
+    async function getConversationMessages(conversation_id: string, index: number) {
+
+        const res = await fetch(`/chat/conversation/messages/${conversation_id}`);
+        const data = await res.json();
+        if (data.messages.messages) {
+            const messages: Message[] = data.messages.messages
+
+            console.log("Se recibio estos mensajes" + messages);
+            if (messages.length > 0)
+                setMessages(messages);
+            return
+        }
+        setMessages([]);
+        setActualConv(conversations[index]);
+
+    }
+
+    async function createConversation() {
+
+        const res = await fetch(`/chat/conversations/${roadmapId}`
+            , {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ roadmap_id: roadmapId }),
+            });
+        const data = await res.json();
+        console.log(data);
+        const msg = data?.message ?? data?.error;
+        if (msg) alert(msg);
+
+    }
+
+    async function sendMessage(message: string) {
+        if (!message.trim()) return;
+        if (!actual_conversation) return;
+        const res = await fetch(`/chat/message`
+            , {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ conversation_id: actual_conversation?.id, message }),
+            });
+        const data = await res.json();
+        console.log(data);
+        const msg = data?.message ?? data?.error;
+        if (msg) alert(msg);
+
+        setMessage("");
+
+    }
 
     const [isOpen, setIsOpen] = useState(false);
     console.log(messages);
@@ -138,9 +205,23 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
             )}
             {isOpen && (
                 <Card className="absolute bottom-4 right-4 z-50    grid  min-h-md w-md bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
+                    <h1> {actual_conversation?.id} </h1>
                     <div className="flex flex-col">
                         <div className="flex justify-end ">
                             <Button className="bg-transparent w-2xs rounded-xl justify-end" onClick={() => setIsOpen(false)}>-</Button>
+
+                            <Button className=" w-2xs rounded-xl justify-end"
+                                onClick={createConversation}>
+                                Crear conversacion
+                            </Button>
+                            {conversations?.map((conversation, index) => (
+                                <Button className=" w-2xs rounded-xl justify-end"
+                                    onClick={() =>
+                                        getConversationMessages(conversation.id, index)}>
+                                    Conversacion {conversation.title + " " + index}
+                                </Button>
+                            ))}
+
                         </div>
                         <div className="max-h-[400px] overflow-y-auto flex flex-col gap-2 p-4">
                             <MessagesHistory messages={messages} />
@@ -153,13 +234,15 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                 <Textarea
                                     placeholder="Escribí tu mensaje"
                                     name="message"
+                                    onChange={(e) => setMessage(e.target.value)}
+                                    value={message}
                                     rows={1}
                                     className="min-h-[48px] rounded-2xl resize-none p-4 pr-12 border border-neutral-400 shadow-sm
               bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark
               placeholder:text-text-light/70 dark:placeholder:text-text-dark/70"
                                 />
                                 <button
-                                    type="submit"
+                                    onClick={() => sendMessage(message)}
                                     className="absolute top-1/2 right-4 -translate-y-1/2 p-1 text-text-light dark:text-text-dark hover:text-primary-dark dark:hover:text-primary-light"
                                 >
                                     <Send className="w-5 h-5" />
