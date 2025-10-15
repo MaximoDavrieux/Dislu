@@ -93,7 +93,7 @@ router.post(
         send_message_dto
       );
 
-      res.status(StatusCodes.CREATED).json({ body: response_message });
+      res.status(StatusCodes.CREATED).json({ response_message });
     } catch (error: unknown) {
       return_http_error(res, error);
     }

@@ -112,6 +112,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
     useEffect(() => {
         if (conversations.length > 0 && !actual_conversation) {
             setActualConv(conversations[0]);
+            getConversationMessages(conversations[0].id, 0);
         }
     }, [conversations, actual_conversation]);
     useEffect(() => {
@@ -173,21 +174,32 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
 
     }
 
-    async function sendMessage(message: string) {
+    async function sendMessage(user_message: string) {
         if (!message.trim()) return;
         if (!actual_conversation) return;
+        const cache_message: Message = {
+            conversation_actor: "user",
+            message: user_message
+        }
+
+        messages.push(cache_message);
+        setMessage("");
         const res = await fetch(`/chat/message`
             , {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ conversation_id: actual_conversation?.id, message }),
+                body: JSON.stringify({ conversation_id: actual_conversation?.id, message: user_message }),
             });
         const data = await res.json();
-        console.log(data);
+        const tutor_response: Message = {
+            conversation_actor: "model",
+            message: data.response_message
+        }
+        console.log(data.response_message);
+        messages.push(tutor_response);
         const msg = data?.message ?? data?.error;
         if (msg) alert(msg);
 
-        setMessage("");
 
     }
 
@@ -204,7 +216,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                 </button>
             )}
             {isOpen && (
-                <Card className="absolute bottom-4 right-4 z-50    grid  min-h-md w-md bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
+                <Card className="absolute bottom-4 right-4 z-50    grid  min-h-md min-w-sm  bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
                     <h1> {actual_conversation?.id} </h1>
                     <div className="flex flex-col">
                         <div className="flex justify-end ">
