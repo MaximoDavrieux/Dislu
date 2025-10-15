@@ -61,6 +61,14 @@ export default function InstitutionAdmin() {
                 <ToggleGroupItem value="users" asChild>
                     <Link to={"./users"}>Usuarios</Link>
                 </ToggleGroupItem>
+                <ToggleGroupItem value="integraciones" asChild>
+                    <Link to={"./integrations"}>Integraciones</Link>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="integraciones" asChild>
+                    <Link to={"./integrationsAux"}>Integraciones pago</Link>
+                </ToggleGroupItem>
+
+
             </ToggleGroup>
             <div className="ml-5 mr-5">
                 <Outlet />
