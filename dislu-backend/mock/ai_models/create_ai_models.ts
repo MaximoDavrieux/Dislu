@@ -23,7 +23,12 @@ function read_prompt(name: string): string {
 /*<<<<<<< HEAD
 async function create(name, model, description, temp, topP): Promise<void> {
 =======*/
-async function create(name, model, description, parameters): Promise<void> {
+async function create(
+  name: string,
+  model: string,
+  description: string,
+  parameters: object
+): Promise<void> {
   //>>>>>>> dev
   const create_model_dto: CreateModelDTO = {
     name: name,
@@ -113,11 +118,18 @@ async function create_generate_learning_progress(): Promise<void> {
   );
 }
 
+async function create_tutor(): Promise<void> {
+  const params = {};
+
+  await create("tutor", "gemini-2.5-flash-lite", "tutor", params);
+}
+
 async function main(): Promise<void> {
   await create_generate_subjects();
   await create_generate_questions();
   await create_generate_evaluation();
   await create_generate_learning_progress();
+  await create_tutor();
 }
 
 export default main;

@@ -1,7 +1,20 @@
 import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
-import { PgTable, PgTableWithColumns, PgView, PgViewWithSelection } from "drizzle-orm/pg-core";
+import {
+  PgTable,
+  PgTableWithColumns,
+  PgView,
+  PgViewWithSelection,
+} from "drizzle-orm/pg-core";
 import { Attributes, Id } from "./utils/types.js";
-import { eq, InferInsertModel, InferSelectModel, SQL, ilike, or, SQLWrapper } from "drizzle-orm";
+import {
+  eq,
+  InferInsertModel,
+  InferSelectModel,
+  SQL,
+  ilike,
+  or,
+  SQLWrapper,
+} from "drizzle-orm";
 
 import { users_table } from "../../persistence/drizzle_orm/schema.js";
 
@@ -9,7 +22,7 @@ abstract class Repository<T extends PgTable> {
   db: NodePgDatabase;
   protected abstract table: PgTableWithColumns<any>;
   protected views: { [key: string]: PgView } = {};
-  //NOTE: Ver de agregar las views que tenga la tabla 
+  //NOTE: Ver de agregar las views que tenga la tabla
   constructor() {
     this.db = drizzle(process.env.DB_URL!);
   }
@@ -21,19 +34,20 @@ abstract class Repository<T extends PgTable> {
     attributes.created_at = new Date();
     attributes.modified_at = new Date();
 
-    console.log("Inserting register");
     try {
       const [result] = await this.db
         .insert(this.table)
         .values(attributes)
         .returning({ id: this.table.id });
 
-
       return result.id;
-    }
-    catch (error: unknown) {
-
-      console.error("Failed to create register:", attributes, "on table:", this.table);
+    } catch (error: unknown) {
+      console.error(
+        "Failed to create register:",
+        attributes,
+        "on table:",
+        this.table
+      );
       return undefined;
     }
   }
@@ -43,7 +57,6 @@ abstract class Repository<T extends PgTable> {
     selector?: any
   ): Promise<InferSelectModel<T> | undefined> {
     try {
-      console.log("Selector " + selector);
       const [t] = (await this.db
         .select(selector as any)
         .from(this.table)
@@ -51,9 +64,13 @@ abstract class Repository<T extends PgTable> {
         .limit(1)) as [InferSelectModel<T>];
 
       return t;
-    }
-    catch (error: unknown) {
-      console.error("Failed to find the register with condition:", conditon, "on table:", this.table);
+    } catch (error: unknown) {
+      console.error(
+        "Failed to find the register with condition:",
+        conditon,
+        "on table:",
+        this.table
+      );
       return undefined;
     }
   }
@@ -63,15 +80,12 @@ abstract class Repository<T extends PgTable> {
     condtition?: SQL<unknown>
   ): Promise<InferSelectModel<T>[] | undefined> {
     try {
-      console.log("Selector " + selector);
       const t = (await this.db
         .select(selector as any)
         .from(this.table)
-        .where(condtition)
-      ) as [InferSelectModel<T>];
+        .where(condtition)) as [InferSelectModel<T>];
       return t;
-    }
-    catch (error: unknown) {
+    } catch (error: unknown) {
       console.error("Failed to find the registers on table:", this.table);
       return undefined;
     }
@@ -100,8 +114,7 @@ abstract class Repository<T extends PgTable> {
   }
   //NOTE: Esto es de pajero y porque son las 4 am
   async read_by_id(id: Id, selector?: any) {
-    console.log(id);
-    return this.read_by_one(eq(this.table.id, id), selector)
+    return this.read_by_one(eq(this.table.id, id), selector);
   }
 
   async search(
@@ -115,8 +128,8 @@ abstract class Repository<T extends PgTable> {
 
     try {
       // lista de condiciones con ILIKE
-      const conditions: SQL[] = fields.map(
-        (field) => ilike(this.table[field as string], `%${query}%`)
+      const conditions: SQL[] = fields.map((field) =>
+        ilike(this.table[field as string], `%${query}%`)
       );
 
       const results = (await this.db
@@ -137,7 +150,6 @@ abstract class Repository<T extends PgTable> {
       return undefined;
     }
   }
-
 }
 
 export default Repository;

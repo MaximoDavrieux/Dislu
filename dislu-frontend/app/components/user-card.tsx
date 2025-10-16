@@ -7,7 +7,7 @@ import { Badge } from "./ui/badge";
 export default function UserCard({ user_data }: { user_data: UserCourse | UserData }) {
 
     return (
-        <Card className="relative flex items-center text-center space-x-4 w-full mt-4">
+        <Card className="relative flex items-center text-center space-x-4 w-full">
             <Avatar className="relative max-w-sm">
                 <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
                 <AvatarFallback>CN</AvatarFallback>

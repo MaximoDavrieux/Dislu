@@ -14,7 +14,7 @@ import {
   json,
   pgView,
   doublePrecision,
-  real
+  real,
 } from "drizzle-orm/pg-core";
 //TODO: Separar este archivo en un directorio the schema para no tener las views y las tablas juntas
 export const role_enum = pgEnum("role", ["STUDENT", "PROFESSOR"]);
@@ -91,7 +91,7 @@ export const study_material_table = pgTable("study_material", {
   modified_at: timestamp().notNull().defaultNow(),
 });
 
-//NOTE: Agregar un numero para ordenar los temas 
+//NOTE: Agregar un numero para ordenar los temas
 export const subject_table = pgTable("subject", {
   id: uuid().primaryKey().defaultRandom(),
   roadmap_id: uuid()
@@ -170,10 +170,10 @@ export const conversation_table = pgTable("conversation", {
   user_id: uuid()
     .references(() => user_x_course_table.id)
     .notNull(),
-  subject_id: uuid()
-    .references(() => subject_table.id)
+  roadmap_id: uuid()
+    .references(() => roadmap_table.id)
     .notNull(),
-  summary: text(),
+  title: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -206,6 +206,7 @@ export const model_table = pgTable("model", {
   temperature: numeric<"number">({ precision: 3, scale: 1 }),
   topP: numeric<"number">({ precision: 3, scale: 2 }),
   stopSequences: text(),
+  thinkingBudget: integer(),
   enabled: boolean().default(true),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
@@ -291,14 +292,16 @@ export const user_x_subject_view = pgView("user_x_subject_view").as((qb) =>
     )
     .leftJoin(
       learning_progress_table,
-      eq(learning_progress_table.id, student_x_subject_table.actual_learning_progress)
+      eq(
+        learning_progress_table.id,
+        student_x_subject_table.actual_learning_progress
+      )
     )
 );
 
-
-export const student_profesor_view = pgView("student_profesor_view")
-  .as((qb) => qb.select(
-    {
+export const student_profesor_view = pgView("student_profesor_view").as((qb) =>
+  qb
+    .select({
       user_id: sql`${users_table.id}`.as("user_id"),
       course_id: sql`${courses_table.id}`.as("course_id"),
       user_x_course_id: sql`${user_x_course_table.id}`.as("student_id"),
@@ -307,20 +310,14 @@ export const student_profesor_view = pgView("student_profesor_view")
       email: sql`${users_table.email} `.as("email"),
       course_name: sql`${courses_table.name} `.as("course_name"),
       role: sql`${user_x_course_table.role} `.as("role"),
-
-
-
-
     })
     .from(users_table)
-    .fullJoin(user_x_course_table,
+    .fullJoin(
+      user_x_course_table,
       eq(users_table.id, user_x_course_table.user_id)
     )
-    .fullJoin(courses_table,
+    .fullJoin(
+      courses_table,
       eq(user_x_course_table.course_id, courses_table.id)
     )
-
-  );
-
-
-
+);
