@@ -18,15 +18,7 @@ import { useEffect, useState, useRef } from "react";
 import { CheckCircle, Clock, Eye } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/components/ui/accordion";
 import ChatPage from "~/components/chatbot";
-
-// ✅ Importar componentes del carousel de shadcn
-import {
-    Carousel,
-    CarouselContent,
-    CarouselItem,
-    CarouselNext,
-    CarouselPrevious,
-} from "~/components/ui/carousel";
+import { Dialog, DialogContent, DialogClose, DialogPortal } from "~/components/ui/dialog";
 
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
@@ -39,9 +31,10 @@ export default function Roadmap() {
 
     const generateResponse = useActionData<typeof action>();
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>({});
     const prevExamsRef = useRef<{ [key: string]: number }>({});
+    const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     useEffect(() => {
         dummy_subject.forEach((s) => {
@@ -69,11 +62,15 @@ export default function Roadmap() {
     const toggleExpand = (id: string) =>
         setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
 
-    const handleSelect = (index: number) => {
-        setCurrentIndex(index);
+    const openModal = (subject: SubjectData) => {
+        setSelectedSubject(subject);
+        setIsModalOpen(true);
     };
 
-    const selectedSubject = dummy_subject[currentIndex];
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setSelectedSubject(null);
+    };
 
     return (
         <div className="space-y-6">
@@ -91,166 +88,154 @@ export default function Roadmap() {
                 </Button>
             </div>
 
-            {/* Sección superior: Carousel */}
-            <div className="relative w-full px-12 pt-6">
-                <Carousel
-                    opts={{
-                        align: "start",
-                        loop: true,
-                    }}
-                    className="w-full"
-                >
-                    <CarouselContent className="-ml-4">
-                        {dummy_subject.map((subject, i) => {
-                            const isSelected = i === currentIndex;
-                            return (
-                                <CarouselItem
-                                    key={subject.subject_id}
-                                    className="basis-1/4 pl-4 cursor-pointer"
-                                    onClick={() => handleSelect(i)}
-                                >
-                                    <div
-                                        className={`rounded-2xl shadow-md p-4 transition-all duration-300
-                                        ${isSelected
-                                            ? "bg-primary text-white scale-105"
-                                            : "bg-card text-card-foreground hover:bg-muted"} 
-                                        h-[8rem] flex items-center justify-center`}
-                                    >
-                                        <CardTitle className="text-center break-words whitespace-normal leading-tight">
-                                            #{i + 1} - {subject.subject_name}
-                                        </CardTitle>
-                                    </div>
-                                </CarouselItem>
-                            );
-                        })}
-                    </CarouselContent>
-                    <CarouselPrevious className="absolute -left-8 top-1/2 -translate-y-1/2 z-20" />
-                    <CarouselNext className="absolute -right-8 top-1/2 -translate-y-1/2 z-20" />
-                </Carousel>
-            </div>
-
-            {/* Sección inferior: info de la tarjeta seleccionada */}
-            <div className="w-full p-6 rounded-2xl bg-card text-card-foreground shadow-md min-h-[250px] overflow-y-auto">
-                <div className="flex items-start justify-between w-full mb-2">
-                    <CardTitle className="text-xl font-semibold break-words whitespace-normal">
-                        #{currentIndex + 1}/{dummy_subject.length} - {selectedSubject.subject_name}
-                    </CardTitle>
-                    <Form
-                        method="post"
-                        onSubmit={() =>
-                            setLoadingIds((prev) => ({
-                                ...prev,
-                                [selectedSubject.subject_id]: true,
-                            }))
-                        }
+            {/* Grilla de tarjetas */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 px-4">
+                {dummy_subject.map((subject, i) => (
+                    <div
+                        key={subject.subject_id}
+                        onClick={() => openModal(subject)}
+                        className="cursor-pointer rounded-2xl shadow-md p-4 bg-card hover:bg-muted text-card-foreground flex items-center justify-center h-28 transition-all duration-300"
                     >
-                        <input
-                            type="hidden"
-                            name="subject_id"
-                            value={selectedSubject.subject_id}
-                        />
-                        <Button
-                            type="submit"
-                            disabled={loadingIds[selectedSubject.subject_id]}
-                            className="inline-flex items-center gap-2 rounded bg-primary text-white px-4 py-2 hover:bg-primary/90 transition-colors min-w-[180px]"
-                        >
-                            {loadingIds[selectedSubject.subject_id] ? (
-                                <span className="flex items-center gap-2 text-gray-100">
-                                    <Spinner size={14} className="text-gray-100" /> Generando...
-                                </span>
-                            ) : (
-                                <span>Generar nuevo examen</span>
-                            )}
-                        </Button>
-                    </Form>
-                </div>
-
-                <p className="text-sm text-muted-foreground break-words whitespace-normal mb-2">
-                    {selectedSubject.description}
-                </p>
-
-                {selectedSubject.exams.length > 0 && (
-                    <>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="flex items-center gap-2 mb-2"
-                            onClick={() => toggleExpand(selectedSubject.subject_id)}
-                        >
-                            <Eye className="w-4 h-4" />
-                            {expandedCards[selectedSubject.subject_id]
-                                ? "Ocultar exámenes"
-                                : "Ver exámenes"}
-                        </Button>
-
-                        {expandedCards[selectedSubject.subject_id] && (
-                            <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
-                                {selectedSubject.exams.map((exam) => (
-                                    <li
-                                        key={exam.id}
-                                        className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-700 pb-1"
-                                    >
-
-                                        <Clock className="text-yellow-500 w-4 h-4" />
-
-                                        <Link
-                                            to={`./exam/${exam.id}`}
-                                            className="text-[var(--text)] dark:text-white hover:underline"
-                                        >
-                                            Examen {exam.id}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </>
-                )}
-
-                {selectedSubject.exams.length > 0 && (
-                    <div className="mt-2">
-                        <CardHeader className="pb-1">
-                            <CardTitle className="text-base font-medium">
-                                Progreso
-                            </CardTitle>
-                        </CardHeader>
-                        <div className="flex items-center space-x-2 mb-2">
-                            <Progress.Root
-                                className="relative h-4 w-full max-w-[300px] overflow-hidden rounded-full bg-gray-200"
-                                value={selectedSubject.progress}
-                            >
-                                <Progress.Indicator
-                                    className="h-full bg-blue-500 transition-transform duration-300"
-                                    style={{
-                                        transform: `translateX(-${
-                                            100 - selectedSubject.progress
-                                        }%)`,
-                                    }}
-                                />
-                            </Progress.Root>
-                            {selectedSubject.progress}%
-                        </div>
-
-                        <Accordion type="single" collapsible className="w-full mt-2">
-                            <AccordionItem value="item-1">
-                                <AccordionTrigger>
-                                    Justificación del progreso
-                                </AccordionTrigger>
-                                <AccordionContent className="flex flex-col gap-4">
-                                    <p>{selectedSubject.justification}</p>
-                                </AccordionContent>
-                            </AccordionItem>
-                            <AccordionItem value="item-2">
-                                <AccordionTrigger>
-                                    Qué se necesita reforzar
-                                </AccordionTrigger>
-                                <AccordionContent className="flex flex-col gap-4">
-                                    <p>{selectedSubject.need_to_reforce}</p>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
+                        <CardTitle className="text-center break-words whitespace-normal leading-tight">
+                            #{i + 1} - {subject.subject_name}
+                        </CardTitle>
                     </div>
-                )}
+                ))}
             </div>
+
+            {/* Modal centrado absoluto en la ventana */}
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                <DialogPortal>
+                    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50">
+                        <DialogContent className="relative w-full max-w-[800px] max-h-[80vh] overflow-y-auto rounded-2xl p-6 bg-card shadow-lg">
+                            <DialogClose asChild>
+                                <button className="absolute right-4 top-4 text-gray-500 hover:text-gray-700">✕</button>
+                            </DialogClose>
+                            {selectedSubject && (
+                                <>
+                                    <div className="flex items-start justify-between w-full mb-2">
+                                        <CardTitle className="text-xl font-semibold break-words whitespace-normal">
+                                            {selectedSubject.subject_name}
+                                        </CardTitle>
+                                        <Form
+                                            method="post"
+                                            onSubmit={() =>
+                                                setLoadingIds((prev) => ({
+                                                    ...prev,
+                                                    [selectedSubject.subject_id]: true,
+                                                }))
+                                            }
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="subject_id"
+                                                value={selectedSubject.subject_id}
+                                            />
+                                            <Button
+                                                type="submit"
+                                                disabled={loadingIds[selectedSubject.subject_id]}
+                                                className="inline-flex items-center gap-2 rounded bg-primary text-white px-4 py-2 hover:bg-primary/90 transition-colors min-w-[180px]"
+                                            >
+                                                {loadingIds[selectedSubject.subject_id] ? (
+                                                    <span className="flex items-center gap-2 text-gray-100">
+                                                        <Spinner size={14} className="text-gray-100" /> Generando...
+                                                    </span>
+                                                ) : (
+                                                    <span>Generar nuevo examen</span>
+                                                )}
+                                            </Button>
+                                        </Form>
+                                    </div>
+
+                                    <p className="text-sm text-muted-foreground break-words whitespace-normal mb-2">
+                                        {selectedSubject.description}
+                                    </p>
+
+                                    {selectedSubject.exams.length > 0 && (
+                                        <>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="flex items-center gap-2 mb-2"
+                                                onClick={() => toggleExpand(selectedSubject.subject_id)}
+                                            >
+                                                <Eye className="w-4 h-4" />
+                                                {expandedCards[selectedSubject.subject_id]
+                                                    ? "Ocultar exámenes"
+                                                    : "Ver exámenes"}
+                                            </Button>
+
+                                            {expandedCards[selectedSubject.subject_id] && (
+                                                <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
+                                                    {selectedSubject.exams.map((exam) => (
+                                                        <li
+                                                            key={exam.id}
+                                                            className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-700 pb-1"
+                                                        >
+                                                            <Clock className="text-yellow-500 w-4 h-4" />
+                                                            <Link
+                                                                to={`./exam/${exam.id}`}
+                                                                className="text-[var(--text)] dark:text-white hover:underline"
+                                                            >
+                                                                Examen {exam.id}
+                                                            </Link>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </>
+                                    )}
+
+                                    {selectedSubject.exams.length > 0 && (
+                                        <div className="mt-2">
+                                            <CardHeader className="pb-1">
+                                                <CardTitle className="text-base font-medium">
+                                                    Progreso
+                                                </CardTitle>
+                                            </CardHeader>
+                                            <div className="flex items-center space-x-2 mb-2">
+                                                <Progress.Root
+                                                    className="relative h-4 w-full max-w-[300px] overflow-hidden rounded-full bg-gray-200"
+                                                    value={selectedSubject.progress}
+                                                >
+                                                    <Progress.Indicator
+                                                        className="h-full bg-blue-500 transition-transform duration-300"
+                                                        style={{
+                                                            transform: `translateX(-${
+                                                                100 - selectedSubject.progress
+                                                            }%)`,
+                                                        }}
+                                                    />
+                                                </Progress.Root>
+                                                {selectedSubject.progress}%
+                                            </div>
+
+                                            <Accordion type="single" collapsible className="w-full mt-2">
+                                                <AccordionItem value="item-1">
+                                                    <AccordionTrigger>
+                                                        Justificación del progreso
+                                                    </AccordionTrigger>
+                                                    <AccordionContent className="flex flex-col gap-4">
+                                                        <p>{selectedSubject.justification}</p>
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                                <AccordionItem value="item-2">
+                                                    <AccordionTrigger>
+                                                        Qué se necesita reforzar
+                                                    </AccordionTrigger>
+                                                    <AccordionContent className="flex flex-col gap-4">
+                                                        <p>{selectedSubject.need_to_reforce}</p>
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                            </Accordion>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </DialogContent>
+                    </div>
+                </DialogPortal>
+            </Dialog>
 
             <ChatPage roadmapId={roadmapId} />
         </div>
