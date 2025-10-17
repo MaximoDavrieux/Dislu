@@ -560,7 +560,7 @@ Respuestas del estudiante:
       base_user_prompt,
       params
     );
-
+    console.log(resp);
     return parse_evaluations(resp);
   }
 

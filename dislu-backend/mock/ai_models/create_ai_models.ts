@@ -20,16 +20,15 @@ function read_prompt(name: string): string {
   }
 }
 
-/*<<<<<<< HEAD
 async function create(name, model, description, temp, topP): Promise<void> {
-=======*/
-async function create(
-  name: string,
-  model: string,
-  description: string,
-  parameters: object
-): Promise<void> {
-  //>>>>>>> dev
+  /*
+  async function create(
+    name: string,
+    model: string,
+    description: string,
+    parameters: object
+  ): Promise<void> {
+    //>>>>>>> dev*/
   const create_model_dto: CreateModelDTO = {
     name: name,
     model: model,
@@ -55,15 +54,13 @@ async function create_generate_subjects(): Promise<void> {
 
   await create(
     "generate_subjects",
-    /*<<<<<<< HEAD
-        "gemini-2.5-pro",
-        "Promp que crea los temas",
-          0.3,
-          0.8
-    =======*/
-    "gemini-2.5-flash-lite",
+    "gemini-2.5-pro",
     "Promp que crea los temas",
-    params
+    0.3,
+    0.8
+    //"gemini-2.5-flash-lite",
+    //"Promp que crea los temas",
+    //params
     //>>>>>>> dev
   );
 }
@@ -73,15 +70,13 @@ async function create_generate_questions(): Promise<void> {
 
   await create(
     "generate_questions",
-    /*<<<<<<< HEAD
-        "gemini-2.5-pro",
-        "Promp que crea las preguntas",
-          0.5,
-          0.8
-    =======*/
-    "gemini-2.5-flash-lite",
+    "gemini-2.5-pro",
     "Promp que crea las preguntas",
-    params
+    0.5,
+    0.8
+    //"gemini-2.5-flash-lite",
+    //"Promp que crea las preguntas",
+    //params
     //>>>>>>> dev
   );
 }
@@ -94,15 +89,13 @@ async function create_generate_evaluation(): Promise<void> {
 
   await create(
     "generate_evaluation",
-    /*<<<<<<< HEAD
-        "gemini-2.5-pro",
-        "Promp que evalúa las respuestas",
-          0.3,
-          0.8
-    =======*/
-    "gemini-2.5-flash-lite",
+    "gemini-2.5-pro",
     "Promp que evalúa las respuestas",
-    params
+    0.3,
+    0.8
+    ///"gemini-2.5-flash-lite",
+    //"Promp que evalúa las respuestas",
+    //params
   );
 }
 
@@ -113,7 +106,9 @@ async function create_generate_learning_progress(): Promise<void> {
     "generate_learning_progress",
     "gemini-2.5-flash-lite",
     "Promp que evalúa el progreso del estudiante",
-    params
+    0.3,
+    0.8
+
     //>>>>>>> dev
   );
 }
@@ -121,7 +116,9 @@ async function create_generate_learning_progress(): Promise<void> {
 async function create_tutor(): Promise<void> {
   const params = {};
 
-  await create("tutor", "gemini-2.5-flash-lite", "tutor", params);
+  await create("tutor", "gemini-2.5-flash-lite", "tutor", 0.3,
+    0.8
+  );
 }
 
 async function main(): Promise<void> {
