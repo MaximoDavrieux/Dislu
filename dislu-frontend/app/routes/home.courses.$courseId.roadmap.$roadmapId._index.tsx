@@ -1,4 +1,4 @@
-import { RoadmapData, SubjectData, CourseData } from "./home.courses.$courseId";
+import {RoadmapData, SubjectData, CourseData} from "./home.courses.$courseId";
 import {
     Link,
     useRouteLoaderData,
@@ -7,25 +7,31 @@ import {
     useActionData,
     useRouteError,
 } from "@remix-run/react";
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { fetchUserRoadmapData } from "~/utils/roadmap.server";
-import { generateExam } from "~/utils/subject.server";
-import { Button } from "~/components/ui/button";
+import {ActionFunctionArgs, LoaderFunctionArgs} from "@remix-run/node";
+import {fetchUserRoadmapData} from "~/utils/roadmap.server";
+import {generateExam} from "~/utils/subject.server";
+import {Button} from "~/components/ui/button";
 import * as Progress from "@radix-ui/react-progress";
-import { CardHeader, CardTitle } from "~/components/ui/card";
-import { Spinner } from "~/components/ui/spinner";
-import { useEffect, useState, useRef } from "react";
-import { CheckCircle, Clock, Eye } from "lucide-react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/components/ui/accordion";
+import {CardHeader, CardTitle} from "~/components/ui/card";
+import {Spinner} from "~/components/ui/spinner";
+import {useEffect, useState, useRef} from "react";
+import {Clock, Eye} from "lucide-react";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "~/components/ui/accordion";
 import ChatPage from "~/components/chatbot";
-import { Dialog, DialogContent, DialogClose, DialogPortal } from "~/components/ui/dialog";
+import {Dialog, DialogClose, Portal} from "@radix-ui/react-dialog";
+import {AnimatePresence, motion} from "framer-motion";
 
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
     if (!data) return null;
 
-    const { subjectData, roadmapId } = useLoaderData<{ subjectData: SubjectData[]; roadmapId: string }>();
-    const { courseData } = data;
+    const {subjectData, roadmapId} = useLoaderData<{ subjectData: SubjectData[]; roadmapId: string }>();
+    const {courseData} = data;
     const roadmapData = courseData.roadmaps.find((r) => r.id === roadmapId);
     const dummy_subject: SubjectData[] = subjectData;
 
@@ -48,7 +54,7 @@ export default function Roadmap() {
             const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
             const currentCount = s.exams.length;
             if (currentCount > prevCount)
-                setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
+                setLoadingIds((prev) => ({...prev, [s.subject_id]: false}));
             prevExamsRef.current[s.subject_id] = currentCount;
         });
     }, [dummy_subject]);
@@ -60,7 +66,7 @@ export default function Roadmap() {
     }, [generateResponse]);
 
     const toggleExpand = (id: string) =>
-        setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
+        setExpandedCards((prev) => ({...prev, [id]: !prev[id]}));
 
     const openModal = (subject: SubjectData) => {
         setSelectedSubject(subject);
@@ -76,9 +82,10 @@ export default function Roadmap() {
         <div className="space-y-6">
             {/* Header */}
             <div className="flex space-x-2 items-baseline ml-4 mr-4">
-                <CardTitle className="text-xl">Roadmap:</CardTitle>
-                <CardTitle className="text-2xl">{roadmapData?.name}</CardTitle>
+                <CardTitle className="text-xl text-[hsl(var(--foreground))]">Roadmap:</CardTitle>
+                <CardTitle className="text-2xl text-[hsl(var(--foreground))]">{roadmapData?.name}</CardTitle>
             </div>
+
             <div className="flex gap-2 justify-end ml-4 mr-4">
                 <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
@@ -94,7 +101,13 @@ export default function Roadmap() {
                     <div
                         key={subject.subject_id}
                         onClick={() => openModal(subject)}
-                        className="cursor-pointer rounded-2xl shadow-md p-4 bg-card hover:bg-muted text-card-foreground flex items-center justify-center h-28 transition-all duration-300"
+                        className="
+                            cursor-pointer rounded-2xl shadow-md p-4
+                            bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+                            hover:bg-[hsl(var(--muted))]
+                            flex items-center justify-center h-28
+                            transition-all duration-300
+                        "
                     >
                         <CardTitle className="text-center break-words whitespace-normal leading-tight">
                             #{i + 1} - {subject.subject_name}
@@ -103,155 +116,208 @@ export default function Roadmap() {
                 ))}
             </div>
 
-            {/* Modal centrado absoluto en la ventana */}
+            {/* Modal centrado en pantalla completa */}
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-                <DialogPortal>
-                    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50">
-                        <DialogContent className="relative w-full max-w-[800px] max-h-[80vh] overflow-y-auto rounded-2xl p-6 bg-card shadow-lg">
-                            <DialogClose asChild>
-                                <button className="absolute right-4 top-4 text-gray-500 hover:text-gray-700">✕</button>
-                            </DialogClose>
-                            {selectedSubject && (
-                                <>
-                                    <div className="flex items-start justify-between w-full mb-2">
-                                        <CardTitle className="text-xl font-semibold break-words whitespace-normal">
-                                            {selectedSubject.subject_name}
-                                        </CardTitle>
-                                        <Form
-                                            method="post"
-                                            onSubmit={() =>
-                                                setLoadingIds((prev) => ({
-                                                    ...prev,
-                                                    [selectedSubject.subject_id]: true,
-                                                }))
-                                            }
+                <Portal>
+                    <AnimatePresence>
+                        {isModalOpen && (
+                            <motion.div
+                                className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50"
+                                initial={{opacity: 0}}
+                                animate={{opacity: 1}}
+                                exit={{opacity: 0}}
+                                transition={{duration: 0.2}}
+                                onClick={closeModal}
+                            >
+                                <motion.div
+                                    initial={{opacity: 0, scale: 0.9}}
+                                    animate={{opacity: 1, scale: 1}}
+                                    exit={{opacity: 0, scale: 0.9}}
+                                    transition={{duration: 0.25, ease: "easeOut"}}
+                                    className="
+                                        relative w-full max-w-[800px] max-h-[80vh] overflow-y-auto
+                                        rounded-2xl p-6 shadow-xl
+                                        bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+                                        border border-[hsl(var(--border))]
+                                        transition-colors duration-300
+                                    "
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <DialogClose asChild>
+                                        <button
+                                            onClick={closeModal}
+                                            className="
+                                                absolute right-4 top-4 text-[hsl(var(--muted-foreground))]
+                                                hover:text-[hsl(var(--foreground))] transition-colors
+                                            "
                                         >
-                                            <input
-                                                type="hidden"
-                                                name="subject_id"
-                                                value={selectedSubject.subject_id}
-                                            />
-                                            <Button
-                                                type="submit"
-                                                disabled={loadingIds[selectedSubject.subject_id]}
-                                                className="inline-flex items-center gap-2 rounded bg-primary text-white px-4 py-2 hover:bg-primary/90 transition-colors min-w-[180px]"
-                                            >
-                                                {loadingIds[selectedSubject.subject_id] ? (
-                                                    <span className="flex items-center gap-2 text-gray-100">
-                                                        <Spinner size={14} className="text-gray-100" /> Generando...
-                                                    </span>
-                                                ) : (
-                                                    <span>Generar nuevo examen</span>
-                                                )}
-                                            </Button>
-                                        </Form>
-                                    </div>
+                                            ✕
+                                        </button>
+                                    </DialogClose>
 
-                                    <p className="text-sm text-muted-foreground break-words whitespace-normal mb-2">
-                                        {selectedSubject.description}
-                                    </p>
-
-                                    {selectedSubject.exams.length > 0 && (
+                                    {selectedSubject && (
                                         <>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className="flex items-center gap-2 mb-2"
-                                                onClick={() => toggleExpand(selectedSubject.subject_id)}
-                                            >
-                                                <Eye className="w-4 h-4" />
-                                                {expandedCards[selectedSubject.subject_id]
-                                                    ? "Ocultar exámenes"
-                                                    : "Ver exámenes"}
-                                            </Button>
+                                            <div className="flex items-start justify-between w-full mb-4">
+                                                <CardTitle
+                                                    className="text-xl font-semibold break-words whitespace-normal text-[hsl(var(--foreground))]">
+                                                    {selectedSubject.subject_name}
+                                                </CardTitle>
 
-                                            {expandedCards[selectedSubject.subject_id] && (
-                                                <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
-                                                    {selectedSubject.exams.map((exam) => (
-                                                        <li
-                                                            key={exam.id}
-                                                            className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-700 pb-1"
+                                                <Form
+                                                    method="post"
+                                                    onSubmit={() =>
+                                                        setLoadingIds((prev) => ({
+                                                            ...prev,
+                                                            [selectedSubject.subject_id]: true,
+                                                        }))
+                                                    }
+                                                >
+                                                    <input
+                                                        type="hidden"
+                                                        name="subject_id"
+                                                        value={selectedSubject.subject_id}
+                                                    />
+                                                    <Button
+                                                        type="submit"
+                                                        disabled={loadingIds[selectedSubject.subject_id]}
+                                                        className="flex-1 max-w-[160px] rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2"
+                                                    >
+                                                        {loadingIds[selectedSubject.subject_id] ? (
+                                                            <span className="flex items-center gap-2">
+                                                                <Spinner size={14}/> Generando...
+                                                            </span>
+                                                        ) : (
+                                                            <span>Generar nuevo examen</span>
+                                                        )}
+                                                    </Button>
+                                                </Form>
+                                            </div>
+
+                                            <p className="text-sm text-[hsl(var(--muted-foreground))] break-words whitespace-normal mb-3">
+                                                {selectedSubject.description}
+                                            </p>
+
+                                            {selectedSubject.exams.length > 0 && (
+                                                <>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className="
+                                                            flex items-center gap-2 mb-2
+                                                            border border-[hsl(var(--border))]
+                                                            text-[hsl(var(--foreground))]
+                                                            hover:bg-[hsl(var(--accent))]/30
+                                                        "
+                                                        onClick={() => toggleExpand(selectedSubject.subject_id)}
+                                                    >
+                                                        <Eye className="w-4 h-4"/>
+                                                        {expandedCards[selectedSubject.subject_id]
+                                                            ? "Ocultar exámenes"
+                                                            : "Ver exámenes"}
+                                                    </Button>
+
+                                                    {expandedCards[selectedSubject.subject_id] && (
+                                                        <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
+                                                            {selectedSubject.exams.map((exam) => (
+                                                                <li
+                                                                    key={exam.id}
+                                                                    className="flex items-center gap-2 border-b border-[hsl(var(--border))] pb-1"
+                                                                >
+                                                                    <Clock className="text-yellow-500 w-4 h-4"/>
+                                                                    <Link
+                                                                        to={`./exam/${exam.id}`}
+                                                                        className="text-[hsl(var(--foreground))] hover:underline"
+                                                                    >
+                                                                        Examen {exam.id}
+                                                                    </Link>
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    )}
+                                                </>
+                                            )}
+
+                                            {selectedSubject.exams.length > 0 && (
+                                                <div className="mt-4">
+                                                    <CardHeader className="pb-1">
+                                                        <CardTitle
+                                                            className="text-base font-medium text-[hsl(var(--foreground))]">
+                                                            Progreso
+                                                        </CardTitle>
+                                                    </CardHeader>
+                                                    <div className="flex items-center space-x-2 mb-2">
+                                                        <Progress.Root
+                                                            className="
+                                                                relative h-4 w-full max-w-[300px]
+                                                                overflow-hidden rounded-full
+                                                                bg-[hsl(var(--muted))]
+                                                            "
+                                                            value={selectedSubject.progress}
                                                         >
-                                                            <Clock className="text-yellow-500 w-4 h-4" />
-                                                            <Link
-                                                                to={`./exam/${exam.id}`}
-                                                                className="text-[var(--text)] dark:text-white hover:underline"
-                                                            >
-                                                                Examen {exam.id}
-                                                            </Link>
-                                                        </li>
-                                                    ))}
-                                                </ul>
+                                                            <Progress.Indicator
+                                                                className="
+                                                                    h-full bg-[hsl(var(--primary))]
+                                                                    transition-transform duration-300
+                                                                "
+                                                                style={{
+                                                                    transform: `translateX(-${
+                                                                        100 - selectedSubject.progress
+                                                                    }%)`,
+                                                                }}
+                                                            />
+                                                        </Progress.Root>
+                                                        <span className="text-sm text-[hsl(var(--muted-foreground))]">
+                                                            {selectedSubject.progress}%
+                                                        </span>
+                                                    </div>
+
+                                                    <Accordion type="single" collapsible className="w-full mt-2">
+                                                        <AccordionItem value="item-1">
+                                                            <AccordionTrigger className="text-[hsl(var(--foreground))]">
+                                                                Justificación del progreso
+                                                            </AccordionTrigger>
+                                                            <AccordionContent
+                                                                className="text-[hsl(var(--muted-foreground))]">
+                                                                <p>{selectedSubject.justification}</p>
+                                                            </AccordionContent>
+                                                        </AccordionItem>
+
+                                                        <AccordionItem value="item-2">
+                                                            <AccordionTrigger className="text-[hsl(var(--foreground))]">
+                                                                Qué se necesita reforzar
+                                                            </AccordionTrigger>
+                                                            <AccordionContent
+                                                                className="text-[hsl(var(--muted-foreground))]">
+                                                                <p>{selectedSubject.need_to_reforce}</p>
+                                                            </AccordionContent>
+                                                        </AccordionItem>
+                                                    </Accordion>
+                                                </div>
                                             )}
                                         </>
                                     )}
-
-                                    {selectedSubject.exams.length > 0 && (
-                                        <div className="mt-2">
-                                            <CardHeader className="pb-1">
-                                                <CardTitle className="text-base font-medium">
-                                                    Progreso
-                                                </CardTitle>
-                                            </CardHeader>
-                                            <div className="flex items-center space-x-2 mb-2">
-                                                <Progress.Root
-                                                    className="relative h-4 w-full max-w-[300px] overflow-hidden rounded-full bg-gray-200"
-                                                    value={selectedSubject.progress}
-                                                >
-                                                    <Progress.Indicator
-                                                        className="h-full bg-blue-500 transition-transform duration-300"
-                                                        style={{
-                                                            transform: `translateX(-${
-                                                                100 - selectedSubject.progress
-                                                            }%)`,
-                                                        }}
-                                                    />
-                                                </Progress.Root>
-                                                {selectedSubject.progress}%
-                                            </div>
-
-                                            <Accordion type="single" collapsible className="w-full mt-2">
-                                                <AccordionItem value="item-1">
-                                                    <AccordionTrigger>
-                                                        Justificación del progreso
-                                                    </AccordionTrigger>
-                                                    <AccordionContent className="flex flex-col gap-4">
-                                                        <p>{selectedSubject.justification}</p>
-                                                    </AccordionContent>
-                                                </AccordionItem>
-                                                <AccordionItem value="item-2">
-                                                    <AccordionTrigger>
-                                                        Qué se necesita reforzar
-                                                    </AccordionTrigger>
-                                                    <AccordionContent className="flex flex-col gap-4">
-                                                        <p>{selectedSubject.need_to_reforce}</p>
-                                                    </AccordionContent>
-                                                </AccordionItem>
-                                            </Accordion>
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </DialogContent>
-                    </div>
-                </DialogPortal>
+                                </motion.div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </Portal>
             </Dialog>
 
-            <ChatPage roadmapId={roadmapId} />
+            <ChatPage roadmapId={roadmapId}/>
         </div>
     );
 }
 
-// Loader, ErrorBoundary y action idénticos a los originales
-export async function loader({ request, params }: LoaderFunctionArgs) {
+// Loader, ErrorBoundary y action (sin cambios)
+export async function loader({request, params}: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (
             await fetchUserRoadmapData(request, params.roadmapId)
         ).json();
         if (subjectData.length > 0)
-            return { subjectData, roadmapId: params.roadmapId };
-        else throw { message: "El roadmap no tiene materiales cargados" };
-    } else throw { message: "Este no es un roadmap existente" };
+            return {subjectData, roadmapId: params.roadmapId};
+        else throw {message: "El roadmap no tiene materiales cargados"};
+    } else throw {message: "Este no es un roadmap existente"};
 }
 
 export function ErrorBoundary() {
@@ -289,8 +355,8 @@ export function ErrorBoundary() {
     );
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({request}: ActionFunctionArgs) {
     const body = Object.fromEntries(await request.formData());
     const response = await generateExam(request, JSON.stringify(body));
-    return { ...(await response.json()), subject_id: body.subject_id };
+    return {...(await response.json()), subject_id: body.subject_id};
 }
