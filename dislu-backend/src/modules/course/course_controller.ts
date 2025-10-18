@@ -200,7 +200,10 @@ class CourseController {
     public async updateUsers(course_id: Id, updateCourseUsersdto: UpdateCourseUsersDTO)
         : Promise<courseUpdateResult> {
         const users = await this.getCourseUsers(course_id);
-        const usersMap = new Map(users.map(u => [u.user_id, u.role]));
+        const usersMap = new Map(users.map(u => [u.user_id,
+        { role: u.role, banned: u.banned }]
+        )
+        );
         const studentSet = new Set(updateCourseUsersdto.students);
         const profesorSet = new Set(updateCourseUsersdto.profesors);
 
@@ -229,12 +232,15 @@ class CourseController {
                 );
 
         const change_to_student: Id[] = updateCourseUsersdto.students.filter(
-            (student_id) => usersMap.get(student_id) == Role.PROFESSOR
+            (student_id) => usersMap.get(student_id)?.role == Role.PROFESSOR
         );
-        const change_to_profesor: Id[] = updateCourseUsersdto.students.filter(
-            (profesor_id) => usersMap.get(profesor_id) == Role.STUDENT
-        );
+        const change_to_profesor: Id[] = updateCourseUsersdto.profesors.filter(
+            (profesor_id) => usersMap.get(profesor_id)?.banned == Role.STUDENT
+        )
 
+        const re_add_student: Id[] =
+            (updateCourseUsersdto.students.concat(updateCourseUsersdto.profesors))
+                .filter((user_id) => usersMap.get(user_id)?.banned == true)
 
 
         const users_to_remove: Id[] = users.filter((user) =>
@@ -248,7 +254,9 @@ class CourseController {
             profesors_to_add,
             change_to_student,
             change_to_profesor,
-            users_to_remove);
+            users_to_remove,
+            re_add_student
+        );
 
         if (!result)
             throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,

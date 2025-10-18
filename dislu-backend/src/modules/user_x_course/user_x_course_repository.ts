@@ -22,7 +22,8 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
       .where(
         and(
           eq(this.table.user_id, user_id),
-          eq(this.table.course_id, course_id)
+          eq(this.table.course_id, course_id),
+          eq(this.table.banned, false)
         )
       )
       .limit(1);
@@ -35,7 +36,12 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
       const courses = (await this.db
         .select(userCoursesView_selector)
         .from(this.views.coursesData_x_user)
-        .where(eq(this.views.coursesData_x_user.user_id, user_id))
+        .where(
+          and(
+            eq(this.views.coursesData_x_user.user_id, user_id),
+            eq(this.views.coursesData_x_user.banned, false)
+          )
+        )
       );
 
       return courses
@@ -52,7 +58,8 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
     profesors_to_add: CreateUserXCourseDTO[],
     change_to_student: Id[],
     change_to_profesor: Id[],
-    to_remove: Id[]
+    to_remove: Id[],
+    re_add: Id[]
   ): Promise<courseUpdateResult | undefined> {
 
     try {
@@ -81,6 +88,11 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
             .update(this.table)
             .set({ role: Role.PROFESSOR })
             .where(inArray(this.table.user_id, change_to_profesor));
+
+          await tx
+            .update(this.table)
+            .set({ banned: false })
+            .where(inArray(this.table.user_id, re_add));
 
           return {
             added: students_to_add.length + profesors_to_add.length,

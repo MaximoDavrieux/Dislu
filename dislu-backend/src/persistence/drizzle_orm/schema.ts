@@ -310,6 +310,8 @@ export const student_profesor_view = pgView("student_profesor_view").as((qb) =>
       email: sql`${users_table.email} `.as("email"),
       course_name: sql`${courses_table.name} `.as("course_name"),
       role: sql`${user_x_course_table.role} `.as("role"),
+      banned: sql`${user_x_course_table.banned} `.as("banned"),
+
     })
     .from(users_table)
     .fullJoin(

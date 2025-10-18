@@ -1,6 +1,6 @@
 import { courses_table, student_profesor_view } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { CourseUser } from "./models/course.js";
 import { Id } from "../shared/utils/types.js";
 //import { home_courses_view, courses_user_x_course_view } from "../../persistence/drizzle_orm/views.js";
@@ -19,7 +19,13 @@ class CourseRepository extends Repository<typeof courses_table> {
       const users = (await this.db
         .select()
         .from(this.views.students_professors)
-        .where(eq(this.views.students_professors.course_id, course_id))
+        .where(
+          and(
+            eq(this.views.students_professors.course_id, course_id),
+            eq(this.views.students_professors.banned, false)
+          )
+
+        )
       )
 
       return users;
