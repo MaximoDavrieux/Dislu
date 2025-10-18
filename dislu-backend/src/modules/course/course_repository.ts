@@ -2,6 +2,7 @@ import { courses_table, student_profesor_view } from "../../persistence/drizzle_
 import Repository from "../shared/repository.js";
 import { eq } from "drizzle-orm";
 import { CourseUser } from "./models/course.js";
+import { Id } from "../shared/utils/types.js";
 //import { home_courses_view, courses_user_x_course_view } from "../../persistence/drizzle_orm/views.js";
 
 class CourseRepository extends Repository<typeof courses_table> {
