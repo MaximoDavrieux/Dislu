@@ -258,6 +258,8 @@ class CourseController {
             re_add_student
         );
 
+        console.log("REsultadoooo" + result?.added);
+
         if (!result)
             throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
                 "Course couldnt updated. Course ID: " + course_id);

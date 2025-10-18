@@ -63,7 +63,7 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
   ): Promise<courseUpdateResult | undefined> {
 
     try {
-      const result = (await this.db
+      (await this.db
         .transaction(async (tx) => {
           if (to_remove.length > 0) {
             await tx
@@ -94,14 +94,17 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
             .set({ banned: false })
             .where(inArray(this.table.user_id, re_add));
 
-          return {
-            added: students_to_add.length + profesors_to_add.length,
-            removed: to_remove.length,
-            updated: change_to_student.length + change_to_profesor.length,
-          };
+
         })
+
       )
-      return result
+      const summary: courseUpdateResult = {
+        added: students_to_add.length + profesors_to_add.length,
+        removed: to_remove.length,
+        updated: change_to_student.length + change_to_profesor.length,
+      };
+
+      return summary;
     }
     catch (error: unknown) {
       console.error("Failed to get users from course" + course_id);

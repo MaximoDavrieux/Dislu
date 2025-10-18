@@ -87,13 +87,11 @@ router.post("/:id/update_users",
             const course_id: Id = req.params.id;
             const users: UpdateCourseUsersDTO = req.body;
             //TODO: Agregar validacion que el usuario sea administrador de la institucion del curso
-
+            console.log(users);
             const result = await course_controller.updateUsers(course_id, users);
             res.status(StatusCodes.OK)
-                .json({
-                    message: "Course" + course_id + " updated succesfully\n "
-                        + result
-                });
+                .json(result
+                );
         } catch (error: unknown) {
             return_http_error(res, error);
         }
