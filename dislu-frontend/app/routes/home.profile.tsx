@@ -1,23 +1,23 @@
-import { LoaderFunctionArgs } from "@remix-run/node";
-import { fetchUserData } from "app/utils/user.server";
-import { UserData } from "app/utils/types.server";
-import { useLoaderData } from "@remix-run/react";
-import { Button } from "app/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "app/components/ui/card";
-import { Badge } from "app/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "app/components/ui/avatar";
-import { Camera, Calendar, Mail, MapPin, Upload } from "lucide-react";
-import { Label } from "app/components/ui/label";
-import { Input } from "app/components/ui/input";
+import {LoaderFunctionArgs} from "@remix-run/node";
+import {fetchUserData} from "app/utils/user.server";
+import {UserData} from "app/utils/types.server";
+import {useLoaderData} from "@remix-run/react";
+import {Button} from "app/components/ui/button";
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "app/components/ui/card";
+import {Badge} from "app/components/ui/badge";
+import {Avatar, AvatarFallback, AvatarImage} from "app/components/ui/avatar";
+import {Camera, Calendar, Mail, MapPin, Upload} from "lucide-react";
+import {Label} from "app/components/ui/label";
+import {Input} from "app/components/ui/input";
 import {
     Dialog,
     DialogHeader,
     DialogTitle,
     DialogDescription,
-    DialogFooter,
+    DialogFooter
 } from "~/components/ui/dialog";
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {useState} from "react";
+import {AnimatePresence, motion} from "framer-motion";
 
 export default function Profile() {
     const { userData } = useLoaderData<{ userData: UserData }>();
@@ -26,10 +26,8 @@ export default function Profile() {
     const [open, setOpen] = useState(false);
     const [preview, setPreview] = useState<string | null>(null);
 
-    // Estado de edición del perfil
+    // Estado de edición
     const [isEditing, setIsEditing] = useState(false);
-
-    // Estado local de los campos del formulario
     const [formData, setFormData] = useState({
         name: userData.name,
         surname: userData.surname,
@@ -41,7 +39,6 @@ export default function Profile() {
         location: "Buenos Aires, AR",
     });
 
-    // Manejo de cambio de archivos
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
@@ -50,24 +47,23 @@ export default function Profile() {
         }
     };
 
-    const handleSavePhoto = () => {
-        // TODO: enviar la imagen al backend
+    const handleSave = () => {
+        // TODO: enviar la imagen o los datos actualizados al backend
         setOpen(false);
     };
 
-    // Manejo de cambios en los inputs
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { id, value } = e.target;
-        setFormData((prev) => ({ ...prev, [id]: value }));
-    };
-
-    // Alternar entre edición y guardado
-    const handleToggleEdit = () => {
+    const handleEditClick = () => {
         if (isEditing) {
-            // TODO: guardar en backend
-            console.log("Datos guardados:", formData);
+            // Guardar datos
+            console.log("Saving profile data:", formData);
+            // Aquí podrías llamar a tu endpoint Remix Action
         }
         setIsEditing(!isEditing);
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setFormData(prev => ({ ...prev, [id]: value }));
     };
 
     return (
@@ -119,9 +115,9 @@ export default function Profile() {
                         </div>
 
                         <Button
-                            variant={isEditing ? "default" : "default"}
+                            variant={isEditing ? "default" : "outline"}
                             className="rounded"
-                            onClick={handleToggleEdit}
+                            onClick={handleEditClick}
                         >
                             {isEditing ? "Guardar" : "Edit Profile"}
                         </Button>
@@ -129,15 +125,10 @@ export default function Profile() {
                 </CardContent>
             </Card>
 
-            {/* Información personal */}
             <Card>
                 <CardHeader>
                     <CardTitle>Información personal</CardTitle>
-                    <CardDescription>
-                        {isEditing
-                            ? "Editá tu información y luego guardá los cambios."
-                            : "Actualizá tu información de perfil."}
-                    </CardDescription>
+                    <CardDescription>Actualizá tu información de perfil.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -146,7 +137,7 @@ export default function Profile() {
                             <Input
                                 id="name"
                                 value={formData.name}
-                                onChange={handleInputChange}
+                                onChange={handleChange}
                                 disabled={!isEditing}
                             />
                         </div>
@@ -155,7 +146,7 @@ export default function Profile() {
                             <Input
                                 id="surname"
                                 value={formData.surname}
-                                onChange={handleInputChange}
+                                onChange={handleChange}
                                 disabled={!isEditing}
                             />
                         </div>
@@ -165,7 +156,7 @@ export default function Profile() {
                                 id="email"
                                 type="email"
                                 value={formData.email}
-                                onChange={handleInputChange}
+                                onChange={handleChange}
                                 disabled={!isEditing}
                             />
                         </div>
@@ -174,7 +165,7 @@ export default function Profile() {
                             <Input
                                 id="phone"
                                 value={formData.phone}
-                                onChange={handleInputChange}
+                                onChange={handleChange}
                                 disabled={!isEditing}
                             />
                         </div>
@@ -183,7 +174,7 @@ export default function Profile() {
                             <Input
                                 id="jobTitle"
                                 value={formData.jobTitle}
-                                onChange={handleInputChange}
+                                onChange={handleChange}
                                 disabled={!isEditing}
                             />
                         </div>
@@ -192,7 +183,7 @@ export default function Profile() {
                             <Input
                                 id="company"
                                 value={formData.company}
-                                onChange={handleInputChange}
+                                onChange={handleChange}
                                 disabled={!isEditing}
                             />
                         </div>
@@ -203,7 +194,7 @@ export default function Profile() {
                             id="bio"
                             placeholder="Contanos sobre vos..."
                             value={formData.bio}
-                            onChange={handleInputChange}
+                            onChange={handleChange}
                             disabled={!isEditing}
                         />
                     </div>
@@ -212,14 +203,14 @@ export default function Profile() {
                         <Input
                             id="location"
                             value={formData.location}
-                            onChange={handleInputChange}
+                            onChange={handleChange}
                             disabled={!isEditing}
                         />
                     </div>
                 </CardContent>
             </Card>
 
-            {/* Modal para subir foto */}
+            {/* Dialog de foto de perfil */}
             <Dialog open={open} onOpenChange={setOpen}>
                 <AnimatePresence>
                     {open && (
@@ -236,18 +227,17 @@ export default function Profile() {
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.9 }}
                                 transition={{ duration: 0.25, ease: "easeOut" }}
-                                className="
-                                    relative w-full max-w-[480px] sm:max-w-[600px]
-                                    rounded-2xl p-6 shadow-xl
-                                    bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
-                                    border border-[hsl(var(--border))]
-                                    transition-colors duration-300
-                                "
+                                className="relative w-full max-w-[480px] sm:max-w-[600px]
+                                           rounded-2xl p-6 shadow-xl
+                                           bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+                                           border border-[hsl(var(--border))]
+                                           transition-colors duration-300"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <button
                                     onClick={() => setOpen(false)}
-                                    className="absolute right-4 top-4 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                                    className="absolute right-4 top-4 text-[hsl(var(--muted-foreground))]
+                                               hover:text-[hsl(var(--foreground))] transition-colors"
                                 >
                                     ✕
                                 </button>
@@ -270,7 +260,9 @@ export default function Profile() {
                                         />
                                     ) : (
                                         <div
-                                            className="h-32 w-32 flex items-center justify-center rounded-full border border-dashed border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]"
+                                            className="h-32 w-32 flex items-center justify-center rounded-full
+                                                       border border-dashed border-[hsl(var(--border))]
+                                                       text-[hsl(var(--muted-foreground))]"
                                         >
                                             <Upload className="h-6 w-6" />
                                         </div>
@@ -294,7 +286,7 @@ export default function Profile() {
                                         Cancelar
                                     </Button>
                                     <Button
-                                        onClick={handleSavePhoto}
+                                        onClick={handleSave}
                                         className="rounded bg-primary text-primary-foreground hover:bg-primary/90"
                                     >
                                         Guardar
