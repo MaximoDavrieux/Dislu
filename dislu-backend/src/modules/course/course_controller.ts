@@ -8,7 +8,7 @@ import UserXCourseRepository from "../user_x_course/user_x_course_repository.js"
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
 import { Id } from "../shared/utils/types.js";
-import { Course, CourseUser, CreateCourseDTO } from "./models/course.js";
+import { Course, courseUpdateResult, CourseUser, CreateCourseDTO, UpdateCourseUsersDTO } from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { validate_matriculation_key } from "./utils.js";
 
@@ -18,6 +18,7 @@ import RoadmapController from "../roadmap/roadmap_controller.js"
 import { User } from "../user/models/user.js";
 import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 import { eq } from "drizzle-orm";
+import StudentXSubjectController from "../student_x_subject/student_x_subject__controller.js";
 
 class CourseController {
     repository: CourseRepository;
@@ -193,6 +194,77 @@ class CourseController {
             'Error while getting users from course');
         return users;
 
+
+    }
+
+    public async updateUsers(course_id: Id, updateCourseUsersdto: UpdateCourseUsersDTO)
+        : Promise<courseUpdateResult> {
+        const users = await this.getCourseUsers(course_id);
+        const usersMap = new Map(users.map(u => [u.user_id,
+        { role: u.role, banned: u.banned }]
+        )
+        );
+        const studentSet = new Set(updateCourseUsersdto.students);
+        const profesorSet = new Set(updateCourseUsersdto.profesors);
+
+        const user_x_course_repository = new UserXCourseRepository();
+
+
+        const students_to_add: CreateUserXCourseDTO[] =
+            updateCourseUsersdto.students.filter(
+                (student_id) => !usersMap.has(student_id)
+            ).map((student_id) => ({
+                user_id: student_id,
+                course_id: course_id,
+                role: Role.STUDENT
+            })
+            );
+
+        const profesors_to_add: CreateUserXCourseDTO[] =
+            updateCourseUsersdto.profesors.filter(
+                (profesor_id) => !usersMap.has(profesor_id)
+            )
+                .map((profesor_id) => ({
+                    user_id: profesor_id,
+                    course_id: course_id,
+                    role: Role.PROFESSOR
+                })
+                );
+
+        const change_to_student: Id[] = updateCourseUsersdto.students.filter(
+            (student_id) => usersMap.get(student_id)?.role == Role.PROFESSOR
+        );
+        const change_to_profesor: Id[] = updateCourseUsersdto.profesors.filter(
+            (profesor_id) => usersMap.get(profesor_id)?.banned == Role.STUDENT
+        )
+
+        const re_add_student: Id[] =
+            (updateCourseUsersdto.students.concat(updateCourseUsersdto.profesors))
+                .filter((user_id) => usersMap.get(user_id)?.banned == true)
+
+
+        const users_to_remove: Id[] = users.filter((user) =>
+            !studentSet.has(user.user_id as Id) &&
+            !profesorSet.has(user.user_id as Id)
+        ).map(u => u.user_x_course_id) as Id[];
+
+        const result = await user_x_course_repository.updateUsers(
+            course_id,
+            students_to_add,
+            profesors_to_add,
+            change_to_student,
+            change_to_profesor,
+            users_to_remove,
+            re_add_student
+        );
+
+        console.log("REsultadoooo" + result?.added);
+
+        if (!result)
+            throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+                "Course couldnt updated. Course ID: " + course_id);
+
+        return result;
 
     }
 }

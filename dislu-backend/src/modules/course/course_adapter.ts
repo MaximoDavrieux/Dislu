@@ -2,7 +2,7 @@ import { Router, Response, Request } from "express";
 import CourseController from "./course_controller.js";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { Id } from "../shared/utils/types.js";
-import { CreateCourseDTO } from "./models/course.js";
+import { CreateCourseDTO, UpdateCourseUsersDTO } from "./models/course.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import Role from "../user_x_course/models/role.js";
@@ -81,5 +81,20 @@ router.get("/:id/users",
 );
 
 
-
+router.post("/:id/update_users",
+    async (req: TypedRequestBody<UpdateCourseUsersDTO>, res: Response) => {
+        try {
+            const course_id: Id = req.params.id;
+            const users: UpdateCourseUsersDTO = req.body;
+            //TODO: Agregar validacion que el usuario sea administrador de la institucion del curso
+            console.log(users);
+            const result = await course_controller.updateUsers(course_id, users);
+            res.status(StatusCodes.OK)
+                .json(result
+                );
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+)
 export default router;

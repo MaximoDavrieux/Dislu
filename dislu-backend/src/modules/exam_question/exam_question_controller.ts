@@ -65,6 +65,7 @@ class ExamQuestionController {
       exam_id,
       generated_evaluation.number
     );
+    console.log("Justificaciones pregunta: " + generated_evaluation.number + " " + generated_evaluation.justification)
     exam_question.devolution = generated_evaluation.justification;
     exam_question.score = generated_evaluation.score;
     //exam_question.student_answer = student_anwer.toString();

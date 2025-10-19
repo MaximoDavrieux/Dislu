@@ -1,11 +1,11 @@
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
-import { useNavigate, useLocation, Outlet, useLoaderData } from "@remix-run/react";
+import { useNavigate, useLocation, Outlet, useLoaderData, Form, useActionData, useFetcher } from "@remix-run/react";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Link } from "@remix-run/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LoaderFunction, LoaderFunctionArgs } from "@remix-run/node";
-import { fetchCourseUsers } from "~/utils/course.server";
+import { fetchCourseUsers, updateCourseUsers } from "~/utils/course.server";
 import { fetchInstitutionUsers } from "~/utils/institution.server";
 import { User } from "./home.institution.admin.users";
 import { UserData } from "~/utils/types.server";
@@ -25,6 +25,16 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
     return { course_users, institution_users };
 }
+
+export async function action({ request, params }: LoaderFunctionArgs) {
+    if (!params.courseId) throw new Response(
+        JSON.stringify({ message: "Course empty" }),
+        { status: 404 });
+    const courseUsers = await request.json();
+    const response = await updateCourseUsers(request, JSON.stringify(courseUsers), params.courseId);
+    const result = await response.json()
+    return result;
+}
 export type UserCourse = {
     user_id: string,
     name: string,
@@ -34,6 +44,12 @@ export type UserCourse = {
     institution_id: string
     avatar: string
 }
+
+type ActionResult = {
+    message?: string;
+    error?: string;
+    result?: string;
+};
 export default function AddUser() {
     const { course_users, institution_users } =
         useLoaderData<{ course_users: UserCourse[], institution_users: UserData[] }>();
@@ -45,6 +61,10 @@ export default function AddUser() {
     console.log(course_users);
 
     console.log(institution_user_filteredArr);
+
+
+
+
 
     const [teachers, setTeachers] = useState<UserCourse[]>(teachersArr);
 
@@ -151,6 +171,32 @@ export default function AddUser() {
     }
 
     const closeModal = () => navigate(-1);
+
+
+    const fetcher = useFetcher<ActionResult>();
+
+    function handleSave() {
+        const payload = {
+            students: students.map(s => s.user_id),
+            profesors: teachers.map(t => t.user_id),
+        };
+
+        fetcher.submit(payload, {
+            method: "post",
+            encType: "application/json",
+        });
+    }
+
+    useEffect(() => {
+
+        if (!fetcher.data) return;
+
+        console.log("Data de la actualizacion dataa", fetcher.data);
+        const msg = fetcher.data?.message ?? fetcher.data?.error;
+        console.log(msg);
+        if (msg) alert(msg);
+    }
+        , [fetcher.data]);
     return (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50">
             <Card className="relative w-full max-w-2xl  overflow-y-auto">
@@ -228,9 +274,9 @@ export default function AddUser() {
                         </h1>
                         )
                         }
-
                         <Button
                             className="ml-auto  "
+                            onClick={handleSave}
                         >
                             Actualizar
                         </Button>
