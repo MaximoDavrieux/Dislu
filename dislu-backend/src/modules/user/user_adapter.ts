@@ -11,9 +11,12 @@ import { UserDataRequestDTO } from "./models/user_data_dto.js"
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { verifyJWT } from "../../utils/jwt-utils.js";
+import multer from "multer";
+import {UpdateProfilePicture, UpdateProfilePictureResponse} from "./models/update_profile_picture_dto.js";
 
 const router = Router();
 const controller = new UserController();
+const upload = multer({ storage: multer.memoryStorage() });
 
 router.post(
   "/create",
@@ -165,8 +168,6 @@ router.get("/courses",
   }
 );
 
-
-
 router.get("/roadmap_data/:id",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
@@ -185,7 +186,40 @@ router.get("/roadmap_data/:id",
     }
 
   }
-)
+);
+
+router.post(
+    "/update_profile_picture",
+    upload.single("file"),
+    async (req: TypedRequestBody<UpdateProfilePicture>, res: Response) => {
+        try {
+            const update_profile_picture_dto = req.body;
+            const user = await controller.read_by_id(
+                update_profile_picture_dto.user_id
+            );
+
+            console.log(update_profile_picture_dto);
+
+            const user_id: Id = req.jwt_payload!.userId;
+
+            console.log("User id " + user_id);
+
+            if (!req.file) {
+                throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
+            }
+            console.log("File is okay")
+
+            const response: UpdateProfilePictureResponse = await controller.update_profile_picture(
+                req.body.user_id,
+                req.file
+            );
+
+            res.status(StatusCodes.OK).json(response);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
 
 
 

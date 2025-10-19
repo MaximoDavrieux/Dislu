@@ -38,6 +38,7 @@ const student: User = {
   modified_at: new Date(),
   is_admin: false,
   banned: false,
+  profile_picture: "",
 };
 
 const professor: User = {
@@ -51,6 +52,7 @@ const professor: User = {
   modified_at: new Date(),
   is_admin: true,
   banned: false,
+  profile_picture: "",
 };
 
 const course_controller = new CourseController();

@@ -29,7 +29,8 @@ const user1: User = {
     created_at: undefined,
     modified_at: undefined,
     is_admin: false,
-    banned: false
+    banned: false,
+    profile_picture: "",
 };
 export default user1;
 
