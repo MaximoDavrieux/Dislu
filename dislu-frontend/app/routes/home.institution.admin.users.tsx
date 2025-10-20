@@ -23,6 +23,7 @@ export type User = {
     name: string
     surname: string
     email: string
+    profile_picture: string
 }
 
 export const columns: ColumnDef<User>[] = [
@@ -63,8 +64,9 @@ export const columns: ColumnDef<User>[] = [
             )
         },
         cell: ({ row }) => <div className="flex lowercase  items-center ">
+
             <Avatar className="relative max-w-sm">
-                <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+                <AvatarImage src={row.original.profile_picture} alt="@shadcn" />
                 <AvatarFallback>CN</AvatarFallback>
             </Avatar>
 

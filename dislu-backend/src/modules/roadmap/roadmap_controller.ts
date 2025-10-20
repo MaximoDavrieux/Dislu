@@ -1,6 +1,6 @@
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
-import { Id } from "../shared/utils/types.js";
+import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import CourseController from "../course/course_controller.js";
 import RoadmapRepository from "./roadmap_repository.js";
 import { CreateRoadmapDTO, Roadmap } from "./models/roadmap.js";
@@ -117,7 +117,9 @@ class RoadmapController {
     const upload_file_response = await this.object_storage.upload_file(
       path,
       file.originalname,
-      file.buffer
+      file.buffer,
+      ContentType.PDF,
+      PublicFile.YES
     );
 
     const create_study_material_dto: CreateStudyMaterialDTO = {

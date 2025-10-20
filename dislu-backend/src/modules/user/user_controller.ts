@@ -3,7 +3,7 @@ import { CreateUserDTO, User } from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import CourseController from "../course/course_controller.js";
-import { Id } from "../shared/utils/types.js";
+import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import ModifyUserDTO from "./models/modify_user_dto.js";
@@ -19,12 +19,16 @@ import { Institution } from "../institution/models/institution.js";
 import InstitutionAllowedEmailController from "../institution_allowed_emails/institution_allowed_email_controller.js";
 import { hashPassword, checkPassword } from "../../utils/encryption.js";
 import { eq } from "drizzle-orm";
+import { UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
+import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 
 class UserController {
   repository: UserRepository;
+  object_storage: ObjectStorage;
 
   constructor() {
     this.repository = new UserRepository();
+    this.object_storage = new ObjectStorage();
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
@@ -171,14 +175,46 @@ class UserController {
   public async getInstitutionUsers(institution_id: Id): Promise<User[]> {
     //TODO: Agregar el selector para solo traer datos no sensibles
     const institution_users = await this.repository.read_all(user_data_selector, eq(this.repository.table.institution_id, institution_id));
-
     if (!institution_users)
       throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, 'Error while getting insitution users');
 
     return institution_users;
   }
 
+  public async update_profile_picture(user_id: Id, file: any): Promise<UpdateProfilePictureResponse> {
 
+    const user: User = await this.read_by_id(user_id);
+
+    const path = "profile_pictures";
+
+    if (user.profile_picture != null) {
+      await this.object_storage.delete_file(path, user.id);
+    }
+
+    const upload_file_response = await this.object_storage.upload_file(
+      path,
+      user.id,
+      file.buffer,
+      ContentType.IMAGE,
+      PublicFile.YES
+
+
+    );
+
+    const profile_picture: string = "https://storage.googleapis.com/dislu-bucket/" + path + "/" + upload_file_response.file_name;
+    console.log(profile_picture);
+
+    const modified_data: Partial<User> = { profile_picture: profile_picture };
+
+    await this.repository.modify_user(modified_data, user.id);
+
+    const response: UpdateProfilePictureResponse = {
+      user_id: user.id,
+      profile_picture: profile_picture
+    }
+
+    return response;
+  }
 }
 
 export default UserController;
