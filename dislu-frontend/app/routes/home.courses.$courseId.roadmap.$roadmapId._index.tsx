@@ -42,6 +42,11 @@ export default function Roadmap() {
     const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
+    // Hover modal
+    const [hoveredSubject, setHoveredSubject] = useState<SubjectData | null>(null);
+    const [hoveredPosition, setHoveredPosition] = useState<{ x: number; y: number } | null>(null);
+    const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
     useEffect(() => {
         dummy_subject.forEach((s) => {
             if (!(s.subject_id in prevExamsRef.current))
@@ -78,6 +83,26 @@ export default function Roadmap() {
         setSelectedSubject(null);
     };
 
+    // Hover handlers
+    const handleMouseEnter = (subject: SubjectData, event: React.MouseEvent<HTMLDivElement>) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+
+        // Calculamos el centro exacto de la tarjeta
+        const centerX = rect.left + rect.width / 2 + window.scrollX;
+        const centerY = rect.top + rect.height / 2 + window.scrollY;
+
+        if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+        setHoveredSubject(subject);
+        setHoveredPosition({ x: centerX, y: centerY });
+    };
+
+    const handleMouseLeave = () => {
+        hoverTimeoutRef.current = setTimeout(() => {
+            setHoveredSubject(null);
+            setHoveredPosition(null);
+        }, 150);
+    };
+
     return (
         <div className="space-y-6">
             {/* Header */}
@@ -101,13 +126,15 @@ export default function Roadmap() {
                     <div
                         key={subject.subject_id}
                         onClick={() => openModal(subject)}
+                        onMouseEnter={(e) => handleMouseEnter(subject, e)}
+                        onMouseLeave={handleMouseLeave}
                         className="
-                            cursor-pointer rounded-2xl shadow-md p-4
-                            bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
-                            hover:bg-[hsl(var(--muted))]
-                            flex items-center justify-center h-28
-                            transition-all duration-300
-                        "
+              cursor-pointer rounded-2xl shadow-md p-4
+              bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+              hover:bg-[hsl(var(--muted))]
+              flex items-center justify-center h-28
+              transition-all duration-300
+            "
                     >
                         <CardTitle className="text-center break-words whitespace-normal leading-tight">
                             #{i + 1} - {subject.subject_name}
@@ -116,40 +143,65 @@ export default function Roadmap() {
                 ))}
             </div>
 
-            {/* Modal centrado en pantalla completa */}
+            {/* Hover Modal centrado en la tarjeta */}
+            <AnimatePresence>
+                {hoveredSubject && hoveredPosition && (
+                    <motion.div
+                        key={hoveredSubject.subject_id}
+                        className="fixed z-50 pointer-events-none"
+                        style={{
+                            left: hoveredPosition.x,
+                            top: hoveredPosition.y,
+                            transform: "translate(-50%, -50%)",
+                        }}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                    >
+                        <div className="bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-lg rounded-xl p-4 w-[320px] max-w-sm">
+                            <p className="text-left text-sm leading-snug">
+                                {hoveredSubject.description}
+                            </p>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Modal clickeable centrado en pantalla */}
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <Portal>
                     <AnimatePresence>
                         {isModalOpen && (
                             <motion.div
                                 className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50"
-                                initial={{opacity: 0}}
-                                animate={{opacity: 1}}
-                                exit={{opacity: 0}}
-                                transition={{duration: 0.2}}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
                                 onClick={closeModal}
                             >
                                 <motion.div
-                                    initial={{opacity: 0, scale: 0.9}}
-                                    animate={{opacity: 1, scale: 1}}
-                                    exit={{opacity: 0, scale: 0.9}}
-                                    transition={{duration: 0.25, ease: "easeOut"}}
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.9 }}
+                                    transition={{ duration: 0.25, ease: "easeOut" }}
                                     className="
-                                        relative w-full max-w-[800px] max-h-[80vh] overflow-y-auto
-                                        rounded-2xl p-6 shadow-xl
-                                        bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
-                                        border border-[hsl(var(--border))]
-                                        transition-colors duration-300
-                                    "
+                    relative w-full max-w-[800px] max-h-[80vh] overflow-y-auto
+                    rounded-2xl p-6 shadow-xl
+                    bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+                    border border-[hsl(var(--border))]
+                    transition-colors duration-300
+                  "
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     <DialogClose asChild>
                                         <button
                                             onClick={closeModal}
                                             className="
-                                                absolute right-4 top-4 text-[hsl(var(--muted-foreground))]
-                                                hover:text-[hsl(var(--foreground))] transition-colors
-                                            "
+                        absolute right-4 top-4 text-[hsl(var(--muted-foreground))]
+                        hover:text-[hsl(var(--foreground))] transition-colors
+                      "
                                         >
                                             ✕
                                         </button>
@@ -158,8 +210,7 @@ export default function Roadmap() {
                                     {selectedSubject && (
                                         <>
                                             <div className="flex items-start justify-between w-full mb-4">
-                                                <CardTitle
-                                                    className="text-xl font-semibold break-words whitespace-normal text-[hsl(var(--foreground))]">
+                                                <CardTitle className="text-xl font-semibold break-words whitespace-normal text-[hsl(var(--foreground))]">
                                                     {selectedSubject.subject_name}
                                                 </CardTitle>
 
@@ -184,8 +235,8 @@ export default function Roadmap() {
                                                     >
                                                         {loadingIds[selectedSubject.subject_id] ? (
                                                             <span className="flex items-center gap-2">
-                                                                <Spinner size={14}/> Generando...
-                                                            </span>
+                                <Spinner size={14}/> Generando...
+                              </span>
                                                         ) : (
                                                             <span>Generar nuevo examen</span>
                                                         )}
@@ -203,11 +254,11 @@ export default function Roadmap() {
                                                         variant="outline"
                                                         size="sm"
                                                         className="
-                                                            flex items-center gap-2 mb-2
-                                                            border border-[hsl(var(--border))]
-                                                            text-[hsl(var(--foreground))]
-                                                            hover:bg-[hsl(var(--accent))]/30
-                                                        "
+                              flex items-center gap-2 mb-2
+                              border border-[hsl(var(--border))]
+                              text-[hsl(var(--foreground))]
+                              hover:bg-[hsl(var(--accent))]/30
+                            "
                                                         onClick={() => toggleExpand(selectedSubject.subject_id)}
                                                     >
                                                         <Eye className="w-4 h-4"/>
@@ -240,35 +291,32 @@ export default function Roadmap() {
                                             {selectedSubject.exams.length > 0 && (
                                                 <div className="mt-4">
                                                     <CardHeader className="pb-1">
-                                                        <CardTitle
-                                                            className="text-base font-medium text-[hsl(var(--foreground))]">
+                                                        <CardTitle className="text-base font-medium text-[hsl(var(--foreground))]">
                                                             Progreso
                                                         </CardTitle>
                                                     </CardHeader>
                                                     <div className="flex items-center space-x-2 mb-2">
                                                         <Progress.Root
                                                             className="
-                                                                relative h-4 w-full max-w-[300px]
-                                                                overflow-hidden rounded-full
-                                                                bg-[hsl(var(--muted))]
-                                                            "
+                                relative h-4 w-full max-w-[300px]
+                                overflow-hidden rounded-full
+                                bg-[hsl(var(--muted))]
+                              "
                                                             value={selectedSubject.progress}
                                                         >
                                                             <Progress.Indicator
                                                                 className="
-                                                                    h-full bg-[hsl(var(--primary))]
-                                                                    transition-transform duration-300
-                                                                "
+                                  h-full bg-[hsl(var(--primary))]
+                                  transition-transform duration-300
+                                "
                                                                 style={{
-                                                                    transform: `translateX(-${
-                                                                        100 - selectedSubject.progress
-                                                                    }%)`,
+                                                                    transform: `translateX(-${100 - selectedSubject.progress}%)`,
                                                                 }}
                                                             />
                                                         </Progress.Root>
                                                         <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                                                            {selectedSubject.progress}%
-                                                        </span>
+                              {selectedSubject.progress}%
+                            </span>
                                                     </div>
 
                                                     <Accordion type="single" collapsible className="w-full mt-2">
@@ -276,8 +324,7 @@ export default function Roadmap() {
                                                             <AccordionTrigger className="text-[hsl(var(--foreground))]">
                                                                 Justificación del progreso
                                                             </AccordionTrigger>
-                                                            <AccordionContent
-                                                                className="text-[hsl(var(--muted-foreground))]">
+                                                            <AccordionContent className="text-[hsl(var(--muted-foreground))]">
                                                                 <p>{selectedSubject.justification}</p>
                                                             </AccordionContent>
                                                         </AccordionItem>
@@ -286,8 +333,7 @@ export default function Roadmap() {
                                                             <AccordionTrigger className="text-[hsl(var(--foreground))]">
                                                                 Qué se necesita reforzar
                                                             </AccordionTrigger>
-                                                            <AccordionContent
-                                                                className="text-[hsl(var(--muted-foreground))]">
+                                                            <AccordionContent className="text-[hsl(var(--muted-foreground))]">
                                                                 <p>{selectedSubject.need_to_reforce}</p>
                                                             </AccordionContent>
                                                         </AccordionItem>
