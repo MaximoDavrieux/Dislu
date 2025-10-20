@@ -85,22 +85,49 @@ export default function Roadmap() {
 
     // Hover handlers
     const handleMouseEnter = (subject: SubjectData, event: React.MouseEvent<HTMLDivElement>) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-
-        // Calculamos el centro exacto de la tarjeta
-        const centerX = rect.left + rect.width / 2 + window.scrollX;
-        const centerY = rect.top + rect.height / 2 + window.scrollY;
+        const target = event.currentTarget;
+        const rect = target.getBoundingClientRect();
 
         if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-        setHoveredSubject(subject);
-        setHoveredPosition({ x: centerX, y: centerY });
+
+        hoverTimeoutRef.current = setTimeout(() => {
+            // Creamos un elemento temporal para medir el hoverModal
+            const temp = document.createElement("div");
+            temp.className =
+                "fixed opacity-0 pointer-events-none max-w-sm p-4 text-sm";
+            temp.innerText = subject.description || "";
+            document.body.appendChild(temp);
+
+            const modalRect = temp.getBoundingClientRect();
+            document.body.removeChild(temp);
+
+            const modalWidth = modalRect.width;
+            const modalHeight = modalRect.height;
+
+            // Coordenadas iniciales: centro del target
+            let left = rect.left + rect.width / 2 - modalWidth / 2;
+            let top = rect.top + rect.height / 2 - modalHeight / 2;
+
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const padding = 16;
+
+            // Mantener dentro del viewport
+            if (left < padding) left = padding;
+            if (left + modalWidth > viewportWidth - padding)
+                left = viewportWidth - modalWidth - padding;
+            if (top < padding) top = padding;
+            if (top + modalHeight > viewportHeight - padding)
+                top = viewportHeight - modalHeight - padding;
+
+            setHoveredSubject(subject);
+            setHoveredPosition({ x: left, y: top });
+        }, 1000);
     };
 
     const handleMouseLeave = () => {
-        hoverTimeoutRef.current = setTimeout(() => {
-            setHoveredSubject(null);
-            setHoveredPosition(null);
-        }, 150);
+        if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+        setHoveredSubject(null);
     };
 
     return (
@@ -143,7 +170,7 @@ export default function Roadmap() {
                 ))}
             </div>
 
-            {/* Hover Modal centrado en la tarjeta */}
+            {/* Hover Modal */}
             <AnimatePresence>
                 {hoveredSubject && hoveredPosition && (
                     <motion.div
@@ -152,14 +179,14 @@ export default function Roadmap() {
                         style={{
                             left: hoveredPosition.x,
                             top: hoveredPosition.y,
-                            transform: "translate(-50%, -50%)",
+                            transform: "translate(-50%, -50%)", // centrado exacto
                         }}
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
                     >
-                        <div className="bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-lg rounded-xl p-4 w-[320px] max-w-sm">
+                        <div className="bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-lg rounded-xl p-4 w-[340px] max-w-sm">
                             <p className="text-left text-sm leading-snug">
                                 {hoveredSubject.description}
                             </p>
