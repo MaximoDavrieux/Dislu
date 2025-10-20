@@ -9,7 +9,7 @@ export default function UserCard({ user_data }: { user_data: UserCourse | UserDa
     return (
         <Card className="relative flex items-center text-center space-x-4 w-full">
             <Avatar className="relative max-w-sm">
-                <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+                <AvatarImage src={user_data.profile_picture} alt="@shadcn" />
                 <AvatarFallback>CN</AvatarFallback>
             </Avatar>
             <CardTitle> {user_data.name} {user_data.surname} </CardTitle>

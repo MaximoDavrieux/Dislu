@@ -1,14 +1,14 @@
-import {LoaderFunctionArgs} from "@remix-run/node";
-import {fetchUserData} from "app/utils/user.server";
-import {UserData} from "app/utils/types.server";
-import {useLoaderData} from "@remix-run/react";
-import {Button} from "app/components/ui/button";
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "app/components/ui/card";
-import {Badge} from "app/components/ui/badge";
-import {Avatar, AvatarFallback, AvatarImage} from "app/components/ui/avatar";
-import {Camera, Calendar, Mail, MapPin, Upload} from "lucide-react";
-import {Label} from "app/components/ui/label";
-import {Input} from "app/components/ui/input";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { fetchUserData, updateProfilePic } from "app/utils/user.server";
+import { ActionResult, UserData } from "app/utils/types.server";
+import { useFetcher, useLoaderData } from "@remix-run/react";
+import { Button } from "app/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "app/components/ui/card";
+import { Badge } from "app/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "app/components/ui/avatar";
+import { Camera, Calendar, Mail, MapPin, Upload } from "lucide-react";
+import { Label } from "app/components/ui/label";
+import { Input } from "app/components/ui/input";
 import {
     Dialog,
     DialogHeader,
@@ -16,15 +16,25 @@ import {
     DialogDescription,
     DialogFooter
 } from "~/components/ui/dialog";
-import {useState} from "react";
-import {AnimatePresence, motion} from "framer-motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+
+export async function action({ request }: ActionFunctionArgs) {
+    const formData = await request.formData();
+    const response = await updateProfilePic(request, formData)
+    console.log(response);
+    return await response.json();
+}
+
 
 export default function Profile() {
     const { userData } = useLoaderData<{ userData: UserData }>();
-
+    console.log(userData);
     // Estado del dialog y de la imagen seleccionada
     const [open, setOpen] = useState(false);
-    const [preview, setPreview] = useState<string | null>(null);
+    const [preview, setPreview] = useState<string | null>(userData.profile_picture);
+    const [file, setFile] = useState<File | null>(null);
+
 
     // Estado de edición
     const [isEditing, setIsEditing] = useState(false);
@@ -40,17 +50,41 @@ export default function Profile() {
     });
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            const imageUrl = URL.createObjectURL(file);
+        const selectedFile = event.target.files?.[0];
+        if (selectedFile) {
+            const imageUrl = URL.createObjectURL(selectedFile);
             setPreview(imageUrl);
+            setFile(selectedFile);
         }
     };
 
+    const fetcher = useFetcher<ActionResult>();
     const handleSave = () => {
         // TODO: enviar la imagen o los datos actualizados al backend
+        if (!file) return alert("No file selected");
+
+        const formData = new FormData();
+        formData.append("file", file)
+
+        fetcher.submit(formData, {
+            method: "post",
+            encType: "multipart/form-data"
+        });
+
+
         setOpen(false);
     };
+
+    useEffect(() => {
+
+        if (!fetcher.data) return;
+
+        console.log("Data de la actualizacion dataa", fetcher.data);
+        const msg = fetcher.data?.message ?? fetcher.data?.error;
+        console.log(msg);
+        if (msg) alert(msg);
+    }
+        , [fetcher.data]);
 
     const handleEditClick = () => {
         if (isEditing) {

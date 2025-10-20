@@ -30,9 +30,9 @@ export const users_table = pgTable("users", {
   email: varchar({ length: 100 }).unique().notNull(),
   password: varchar({ length: 100 }).notNull(),
   banned: boolean().default(false),
-    created_at: timestamp().notNull().defaultNow(),
-    modified_at: timestamp().notNull().defaultNow(),
-    profile_picture: varchar({ length: 200 }),
+  created_at: timestamp().notNull().defaultNow(),
+  modified_at: timestamp().notNull().defaultNow(),
+  profile_picture: varchar({ length: 200 }),
 });
 
 export const user_x_course_table = pgTable("user_x_course", {
@@ -312,6 +312,8 @@ export const student_profesor_view = pgView("student_profesor_view").as((qb) =>
       course_name: sql`${courses_table.name} `.as("course_name"),
       role: sql`${user_x_course_table.role} `.as("role"),
       banned: sql`${user_x_course_table.banned} `.as("banned"),
+      profile_picture: sql`${users_table.profile_picture} `.as("profile_picture"),
+
 
     })
     .from(users_table)

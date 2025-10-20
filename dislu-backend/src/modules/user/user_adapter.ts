@@ -12,7 +12,7 @@ import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 import multer from "multer";
-import {UpdateProfilePicture, UpdateProfilePictureResponse} from "./models/update_profile_picture_dto.js";
+import { UpdateProfilePicture, UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
 
 const router = Router();
 const controller = new UserController();
@@ -189,36 +189,39 @@ router.get("/roadmap_data/:id",
 );
 
 router.post(
-    "/update_profile_picture",
-    upload.single("file"),
-    async (req: TypedRequestBody<UpdateProfilePicture>, res: Response) => {
-        try {
-            const update_profile_picture_dto = req.body;
-            const user = await controller.read_by_id(
-                update_profile_picture_dto.user_id
-            );
+  "/update_profile_picture",
+  upload.single("file"),
+  async (req: TypedRequestBody<UpdateProfilePicture>, res: Response) => {
+    try {
+      //NOTE: El usuer id lo sacamos del jwt no hace falta mandarlo en el body
+      //
+      //            const update_profile_picture_dto = req.body;
 
-            console.log(update_profile_picture_dto);
 
-            const user_id: Id = req.jwt_payload!.userId;
+      //console.log(update_profile_picture_dto);
 
-            console.log("User id " + user_id);
+      const user_id: Id = req.jwt_payload!.userId;
 
-            if (!req.file) {
-                throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
-            }
-            console.log("File is okay")
+      const user = await controller.read_by_id(
+        user_id
+      );
+      console.log("User id " + user_id);
 
-            const response: UpdateProfilePictureResponse = await controller.update_profile_picture(
-                req.body.user_id,
-                req.file
-            );
+      if (!req.file) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
+      }
+      console.log("File is okay")
 
-            res.status(StatusCodes.OK).json(response);
-        } catch (error: unknown) {
-            return_http_error(res, error);
-        }
+      const response: UpdateProfilePictureResponse = await controller.update_profile_picture(
+        user_id,
+        req.file
+      );
+
+      res.status(StatusCodes.OK).json({ result: response, message: "Profile pic updated succesfully" });
+    } catch (error: unknown) {
+      return_http_error(res, error);
     }
+  }
 );
 
 

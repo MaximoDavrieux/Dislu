@@ -4,13 +4,18 @@ export type UserData = {
 	name: string,
 	surname: string,
 	email: string,
-	avatar: string,
+	profile_picture: string,
 }
 
 export type InstitutionData = {
 	id: string,
 	name: string,
 }
+export type ActionResult = {
+	message?: string;
+	error?: string;
+	result?: string;
+};
 
 export type Course = {
 	id: string,

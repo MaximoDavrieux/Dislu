@@ -8,7 +8,7 @@ import { LoaderFunction, LoaderFunctionArgs } from "@remix-run/node";
 import { fetchCourseUsers, updateCourseUsers } from "~/utils/course.server";
 import { fetchInstitutionUsers } from "~/utils/institution.server";
 import { User } from "./home.institution.admin.users";
-import { UserData } from "~/utils/types.server";
+import { ActionResult, UserData } from "~/utils/types.server";
 import { Tabs, TabsList, TabsContent, TabsTrigger } from "~/components/ui/tabs";
 import UserCard from "~/components/user-card";
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -42,14 +42,10 @@ export type UserCourse = {
     email: string,
     role: string,
     institution_id: string
-    avatar: string
+    profile_picture: string
 }
 
-type ActionResult = {
-    message?: string;
-    error?: string;
-    result?: string;
-};
+
 export default function AddUser() {
     const { course_users, institution_users } =
         useLoaderData<{ course_users: UserCourse[], institution_users: UserData[] }>();
