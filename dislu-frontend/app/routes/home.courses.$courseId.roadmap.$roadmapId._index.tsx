@@ -156,16 +156,27 @@ export default function Roadmap() {
                         onMouseEnter={(e) => handleMouseEnter(subject, e)}
                         onMouseLeave={handleMouseLeave}
                         className="
-              cursor-pointer rounded-2xl shadow-md p-4
-              bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
-              hover:bg-[hsl(var(--muted))]
-              flex items-center justify-center h-28
-              transition-all duration-300
-            "
+    cursor-pointer rounded-2xl shadow-md p-4
+    bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+    hover:bg-[hsl(var(--muted))]
+    flex flex-col justify-between h-28
+    transition-all duration-300
+  "
                     >
-                        <CardTitle className="text-center break-words whitespace-normal leading-tight">
-                            #{i + 1} - {subject.subject_name}
-                        </CardTitle>
+                        <div className="flex-1 flex items-center justify-center text-center">
+                            <CardTitle className="break-words whitespace-normal leading-tight">
+                                #{i + 1} - {subject.subject_name}
+                            </CardTitle>
+                        </div>
+
+                        {/* Línea de texto motivadora */}
+                        <p
+                            className={`text-sm text-center ${
+                                subject.exams.length > 0 ? "text-green-500" : "text-amber-500"
+                            }`}
+                        >
+                            {subject.exams.length > 0 ? "Seguí practicando!" : "Comenzá a practicar!"}
+                        </p>
                     </div>
                 ))}
             </div>
