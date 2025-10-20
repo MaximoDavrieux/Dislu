@@ -234,15 +234,7 @@ export default function Roadmap() {
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     <DialogClose asChild>
-                                        <button
-                                            onClick={closeModal}
-                                            className="
-                        absolute right-4 top-4 text-[hsl(var(--muted-foreground))]
-                        hover:text-[hsl(var(--foreground))] transition-colors
-                      "
-                                        >
-                                            ✕
-                                        </button>
+                                        {/* boton de close */}
                                     </DialogClose>
 
                                     {selectedSubject && (
