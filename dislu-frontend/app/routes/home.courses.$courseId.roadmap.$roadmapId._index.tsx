@@ -159,25 +159,28 @@ export default function Roadmap() {
     cursor-pointer rounded-2xl shadow-md p-4
     bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
     hover:bg-[hsl(var(--muted))]
-    flex flex-col justify-between h-28
+    flex flex-col justify-between min-h-[112px]
     transition-all duration-300
   "
                     >
+                        {/* Contenedor del título */}
                         <div className="flex-1 flex items-center justify-center text-center">
                             <CardTitle className="break-words whitespace-normal leading-tight">
                                 #{i + 1} - {subject.subject_name}
                             </CardTitle>
                         </div>
 
-                        {/* Línea de texto motivadora */}
+                        {/* frase */}
                         <p
-                            className={`text-sm text-center ${
+                            className={`text-sm text-center mt-2 ${
                                 subject.exams.length > 0 ? "text-green-500" : "text-amber-500"
                             }`}
                         >
                             {subject.exams.length > 0 ? "Seguí practicando!" : "Comenzá a practicar!"}
                         </p>
                     </div>
+
+
                 ))}
             </div>
 
@@ -384,7 +387,7 @@ export default function Roadmap() {
     );
 }
 
-// Loader, ErrorBoundary y action (sin cambios)
+// Loader, ErrorBoundary y action
 export async function loader({request, params}: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (
