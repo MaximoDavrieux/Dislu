@@ -1,5 +1,5 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Form, useActionData, useLoaderData, Link } from "@remix-run/react";
+import { Form, useActionData, useLoaderData, Link, useNavigation } from "@remix-run/react";
 import { useState, useEffect } from "react";
 import { createCourse } from "~/utils/course.server";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
@@ -19,9 +19,9 @@ import {
     SelectLabel
 } from "~/components/ui/select";
 import { refreshCourses } from "./home.courses.search";
-import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "~/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { Portal } from "@radix-ui/react-portal";
+import { Spinner } from "~/components/ui/spinner";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
@@ -38,6 +38,9 @@ export async function action({ request }: ActionFunctionArgs) {
 export default function Create() {
     const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
     const data = useActionData<typeof action>();
+    const navigation = useNavigation();
+    const isSubmitting = navigation.state === "submitting"; // Solo para el botón Crear
+
     const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
 
     const [showDialog, setShowDialog] = useState(false);
@@ -47,7 +50,6 @@ export default function Create() {
         variant: "success" | "error";
     } | null>(null);
 
-    // Mostrar modal cuando hay respuesta del servidor
     useEffect(() => {
         if (!data) return;
         const message = data?.message ?? data?.error;
@@ -69,6 +71,7 @@ export default function Create() {
             {/* Controles superiores alineados al borde derecho de la pantalla */}
             <div className="flex justify-end w-full mb-4">
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
+                    {/* Volver siempre activo */}
                     <Button
                         asChild
                         variant="ghost"
@@ -77,13 +80,22 @@ export default function Create() {
                         <Link to="..">Volver</Link>
                     </Button>
 
+                    {/* Crear con spinner y deshabilitado mientras se envía */}
                     <Form method="post">
                         <input type="hidden" name="institution_id" value={institution} />
                         <Button
                             type="submit"
                             className="text-base px-4 py-2 rounded flex items-center justify-center gap-2 bg-blue-500 text-white"
+                            disabled={isSubmitting}
                         >
-                            Crear
+                            {isSubmitting ? (
+                                <>
+                                    <Spinner size={20} variant="circle-filled" />
+                                    Creando...
+                                </>
+                            ) : (
+                                "Crear"
+                            )}
                         </Button>
                     </Form>
                 </div>
@@ -138,7 +150,6 @@ export default function Create() {
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
-                                <input type="hidden" name="institution_id" value={institution} />
                             </div>
 
                             <div className="flex items-start gap-3">
