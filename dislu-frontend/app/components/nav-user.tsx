@@ -93,17 +93,7 @@ export function NavUser({
                                     Account
                                 </DropdownMenuItem>
                             </Link>
-
-                            <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 text-text-light dark:text-text-dark hover:bg-muted/50 dark:hover:bg-muted/30 rounded-lg">
-                                <CreditCardIcon />
-                                Billing
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 text-text-light dark:text-text-dark hover:bg-muted/50 dark:hover:bg-muted/30 rounded-lg">
-                                <BellIcon />
-                                Notifications
-                            </DropdownMenuItem>
-                        </DropdownMenuGroup>
+                       </DropdownMenuGroup>
 
                         <DropdownMenuSeparator />
 
