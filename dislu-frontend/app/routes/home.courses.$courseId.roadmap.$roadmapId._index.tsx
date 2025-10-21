@@ -142,9 +142,9 @@ export default function Roadmap() {
                 <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
                 </Button>
-                <Button asChild className="flex-1 max-w-[160px] rounded">
+                {/*<Button asChild className="flex-1 max-w-[160px] rounded">
                     <Link to="./chatbot">Chatbot</Link>
-                </Button>
+                </Button>*/}
             </div>
 
             {/* Grilla de tarjetas */}
