@@ -23,15 +23,16 @@ export default function CourseUsers() {
     const { course_users } = useLoaderData<{ course_users: UserCourse[] }>();
     return (
         <div>
-            <div className="@container/main flex gap-2 justify-end mr-5 mb-2">
-
+            <div className="flex justify-end items-center mr-5 mb-4">
+                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
                 <Button
                     asChild
-                    variant="secondary"
-                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base "
+                    variant="ghost"
+                    className="text-base px-5 py-3 rounded"
                 >
                     <Link to="..">Volver</Link>
                 </Button>
+                </div>
             </div>
             <div className="flex justify-center items-center space-x-2 w-lg">
 
