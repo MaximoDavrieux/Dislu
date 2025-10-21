@@ -138,15 +138,20 @@ export default function Roadmap() {
                 <CardTitle className="text-2xl text-[hsl(var(--foreground))]">{roadmapData?.name}</CardTitle>
             </div>
 
-            <div className="flex gap-2 justify-end ml-4 mr-4">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
-                    <Link to="..">Volver</Link>
-                </Button>
+            <div className="flex justify-end items-center mr-5 mb-4">
+                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
                 {/*<Button asChild className="flex-1 max-w-[160px] rounded">
                     <Link to="./chatbot">Chatbot</Link>
                 </Button>*/}
             </div>
-
+            </div>
             {/* Grilla de tarjetas */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 px-4">
                 {dummy_subject.map((subject, i) => (
