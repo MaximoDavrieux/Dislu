@@ -216,6 +216,10 @@ export default function Roadmap() {
                         {isModalOpen && (
                             <motion.div
                                 className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50"
+                                style={{
+                                    left: "var(--sidebar-width, 16rem)", // ancho del sidebar
+                                    width: "calc(100% - var(--sidebar-width, 16rem))",
+                                }}
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
