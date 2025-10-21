@@ -135,7 +135,7 @@ export default function Roadmap() {
             {/* Header */}
             <div className="flex space-x-2 items-baseline ml-4 mr-4">
                 <CardTitle className="text-xl text-[hsl(var(--foreground))]">Roadmap:</CardTitle>
-                <CardTitle className="text-2xl text-[hsl(var(--foreground))]">{roadmapData?.name}</CardTitle>
+                <CardTitle className="text-xl text-[hsl(var(--foreground))]">{roadmapData?.name}</CardTitle>
             </div>
 
             <div className="flex justify-end items-center mr-5 mb-4">
