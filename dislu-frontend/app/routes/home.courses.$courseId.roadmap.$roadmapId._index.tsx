@@ -1,4 +1,4 @@
-import {RoadmapData, SubjectData, CourseData} from "./home.courses.$courseId";
+import {SubjectData, CourseData} from "./home.courses.$courseId";
 import {
     Link,
     useRouteLoaderData,
