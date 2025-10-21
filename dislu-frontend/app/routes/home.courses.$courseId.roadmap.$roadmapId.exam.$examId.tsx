@@ -1,5 +1,12 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { useActionData, useLoaderData, Form, Link } from "@remix-run/react";
+import {
+    useActionData,
+    useLoaderData,
+    Form,
+    Link,
+    useNavigation,
+    useNavigate,
+} from "@remix-run/react";
 import {
     Question,
     QuestionMultiple,
@@ -13,6 +20,11 @@ import { fetchExamQuestions, submitExam } from "~/utils/exam.server";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Carousel, CarouselContent, CarouselItem } from "~/components/ui/carousel";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Spinner } from "~/components/ui/spinner";
+import { motion, AnimatePresence } from "framer-motion";
+import {Dialog, DialogDescription, DialogTitle, Portal} from "@radix-ui/react-dialog";
+import {createPortal} from "react-dom";
+import {DialogHeader} from "~/components/ui/dialog";
 
 export default function Exam() {
     const { questions, examId, initialAnswers } =
@@ -24,22 +36,44 @@ export default function Exam() {
 
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [answers, setAnswers] = useState<Record<number, string>>(initialAnswers);
-
-    // ref al contenedor DOM donde están los slides
     const slidesContainerRef = useRef<HTMLDivElement | null>(null);
+    const navigate = useNavigate();
 
     const selectedQuestion = questions[selectedIndex];
-
-    const handleAnswerChange = (question_number: number, answer: string) => {
-        setAnswers((prev) => ({ ...prev, [question_number]: answer }));
-    };
+    const navigation = useNavigation();
+    const isLoading =
+        navigation.state === "loading" || navigation.state === "submitting";
 
     const response = useActionData<typeof action>();
+    const [showDialog, setShowDialog] = useState(false);
+    const [dialogInfo, setDialogInfo] = useState<{
+        title: string;
+        message: string;
+        variant: "success" | "error";
+    } | null>(null);
+
+    // Mostrar modal cuando haya respuesta del servidor
     useEffect(() => {
         if (!response) return;
-        const msg = response?.message ?? response?.error;
-        if (msg) alert(msg);
-    }, [response]);
+        const message = response?.message ?? response?.error;
+        if (!message) return;
+
+        setDialogInfo({
+            title: response?.message ? "Examen enviado" : "Error",
+            message,
+            variant: response?.message ? "success" : "error",
+        });
+        setShowDialog(true);
+
+        // Si fue exitoso, volver atrás tras 2.5s
+        if (response?.message) {
+            const timer = setTimeout(() => {
+                setShowDialog(false);
+                navigate(-1);
+            }, 2500);
+            return () => clearTimeout(timer);
+        }
+    }, [response, navigate]);
 
     // Scroll al slide visible al actualizar selectedIndex
     useEffect(() => {
@@ -50,6 +84,10 @@ export default function Exam() {
         if (!slide) return;
         slide.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
     }, [selectedIndex]);
+
+    const handleAnswerChange = (question_number: number, answer: string) => {
+        setAnswers((prev) => ({ ...prev, [question_number]: answer }));
+    };
 
     const handleTabChange = (val: string) => {
         const idx = questions.findIndex((q) => q.id === val);
@@ -65,29 +103,75 @@ export default function Exam() {
 
     return (
         <div className="@container/main space-y-6">
-            {/* 🔹 Tabs de navegación */}
+            {/* Controles superiores */}
+            <div className="flex justify-end items-center mr-5 mb-4">
+                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
+
+                    <Form method="post">
+                        <input
+                            type="hidden"
+                            name="answers"
+                            value={JSON.stringify({
+                                answers_record: answers,
+                                questionsNumber: questions.length,
+                                exam_id: examId,
+                            })}
+                        />
+                        <Button
+                            type="submit"
+                            className="text-base px-5 py-3 rounded flex items-center justify-center gap-2"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? (
+                                <>
+                                    <Spinner variant="circle-filled" size={20} />
+                                    Enviando...
+                                </>
+                            ) : (
+                                "Enviar examen"
+                            )}
+                        </Button>
+                    </Form>
+                </div>
+            </div>
+
+            {/* Tabs de navegación */}
             <div className="flex justify-center">
                 <Tabs
                     value={questions[selectedIndex]?.id ?? ""}
                     onValueChange={handleTabChange}
                     className="w-fit"
                 >
-                    <TabsList className="inline-flex flex-wrap items-center justify-center rounded-full bg-muted/30 p-1 gap-2 transition-all duration-200">
+                    <TabsList className="inline-flex flex-wrap items-center justify-center rounded-full bg-muted/30 p-1 gap-2">
                         {questions.map((question, id) => {
-                            const isAnswered = Boolean(answers[question.number]) && String(answers[question.number]).trim() !== "";
+                            const isAnswered =
+                                Boolean(answers[question.number]) &&
+                                String(answers[question.number]).trim() !== "";
                             const isSelected = id === selectedIndex;
 
                             let tabClass = "";
-                            if (isSelected) tabClass = "bg-primary text-primary-foreground shadow-sm scale-105";
-                            else if (isAnswered) tabClass = "bg-green-500 text-white hover:bg-green-600 transition-colors";
-                            else tabClass = "bg-muted/50 text-foreground hover:bg-muted transition-colors";
+                            if (isSelected)
+                                tabClass = "bg-primary text-primary-foreground shadow-sm scale-105";
+                            else if (isAnswered)
+                                tabClass =
+                                    "bg-green-500 text-white hover:bg-green-600 transition-colors";
+                            else
+                                tabClass =
+                                    "bg-muted/50 text-foreground hover:bg-muted transition-colors";
 
                             return (
                                 <TabsTrigger
                                     key={question.id}
                                     value={question.id}
                                     onClick={() => setSelectedIndex(id)}
-                                    className={`rounded-full px-4 py-1.5 text-sm font-medium flex items-center justify-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 transform ${tabClass}`}
+                                    className={`rounded-full px-4 py-1.5 text-sm font-medium flex items-center justify-center transition-all duration-200 ${tabClass}`}
                                 >
                                     {id + 1}
                                 </TabsTrigger>
@@ -97,9 +181,8 @@ export default function Exam() {
                 </Tabs>
             </div>
 
-            {/* 🔹 Contenedor de preguntas con Carousel */}
+            {/* Contenedor de preguntas con Carousel */}
             <div className="relative w-full max-w-3xl mx-auto">
-                {/* Flecha previa */}
                 <button
                     onClick={handlePrevious}
                     aria-label="Pregunta anterior"
@@ -112,27 +195,36 @@ export default function Exam() {
                 <Carousel className="w-full" opts={{ align: "start", loop: false }}>
                     <CarouselContent ref={slidesContainerRef as any} className="flex gap-4">
                         {questions.map((question) => (
-                            <CarouselItem key={question.id} className="w-full max-w-3xl flex-shrink-0">
+                            <CarouselItem
+                                key={question.id}
+                                className="w-full max-w-3xl flex-shrink-0"
+                            >
                                 <div className="p-4 min-h-[160px]">
                                     {question.question_type === "MULTIPLE_CHOICE" && (
                                         <QuestionMultiple
                                             question={question}
                                             selectedValue={answers[question.number]}
-                                            onChange={(val) => handleAnswerChange(question.number, val)}
+                                            onChange={(val) =>
+                                                handleAnswerChange(question.number, val)
+                                            }
                                         />
                                     )}
                                     {question.question_type === "TRUE_OR_FALSE" && (
                                         <QuestionTF
                                             question={question}
                                             selectedValue={answers[question.number]}
-                                            onChange={(val) => handleAnswerChange(question.number, val)}
+                                            onChange={(val) =>
+                                                handleAnswerChange(question.number, val)
+                                            }
                                         />
                                     )}
                                     {question.question_type === "WRITTEN" && (
                                         <QuestionWritten
                                             question={question}
                                             selectedValue={answers[question.number]}
-                                            onChange={(val) => handleAnswerChange(question.number, val)}
+                                            onChange={(val) =>
+                                                handleAnswerChange(question.number, val)
+                                            }
                                         />
                                     )}
                                 </div>
@@ -141,7 +233,6 @@ export default function Exam() {
                     </CarouselContent>
                 </Carousel>
 
-                {/* Flecha siguiente */}
                 <button
                     onClick={handleNext}
                     aria-label="Siguiente pregunta"
@@ -152,27 +243,87 @@ export default function Exam() {
                 </button>
             </div>
 
-            {/* 🔹 Controles */}
-            <div className="grid place-items-center gap-2">
-                <Form method="post">
-                    <input
-                        type="hidden"
-                        name="answers"
-                        value={JSON.stringify({
-                            answers_record: answers,
-                            questionsNumber: questions.length,
-                            exam_id: examId,
-                        })}
-                    />
-                    <Button type="submit" className="w-full max-w-[160px]">
-                        Enviar examen
-                    </Button>
-                </Form>
+            {/* Overlay animado global */}
+            <AnimatePresence>
+                {showDialog &&
+                    createPortal(
+                        <motion.div
+                            key="dialog-overlay"
+                            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            onClick={() => setShowDialog(false)} // cerrar al hacer clic fuera
+                        >
+                            <motion.div
+                                key="dialog-content"
+                                initial={{ scale: 0.9, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.9, opacity: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
+                                onClick={(e) => e.stopPropagation()} // evita cerrar al hacer clic dentro
+                            >
+                                <h2
+                                    className={`text-xl font-semibold mb-2 ${
+                                        dialogInfo?.variant === "success"
+                                            ? "text-green-600"
+                                            : "text-red-600"
+                                    }`}
+                                >
+                                    {dialogInfo?.title}
+                                </h2>
+                                <p className="text-base">{dialogInfo?.message}</p>
+                            </motion.div>
+                        </motion.div>,
+                        document.body
+                    )}
+            </AnimatePresence>
 
-                <Button asChild variant="secondary" className="w-full max-w-[160px]">
-                    <Link to="..">Volver</Link>
-                </Button>
-            </div>
+            {/* Modal con mismo estilo del Roadmap */}
+            {/* 🔹 Modal de confirmación */}
+            <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                <Portal>
+                    <AnimatePresence>
+                        {showDialog && (
+                            <motion.div
+                                key="overlay"
+                                className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                onClick={() => setShowDialog(false)} // cerrar al click fuera
+                            >
+                                <motion.div
+                                    className="max-w-sm w-full rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-6 shadow-xl"
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.9 }}
+                                    transition={{ duration: 0.25, ease: "easeOut" }}
+                                    onClick={(e) => e.stopPropagation()} // evitar cerrar al click dentro
+                                >
+                                    <DialogHeader>
+                                        <DialogTitle
+                                            className={
+                                                dialogInfo?.variant === "success"
+                                                    ? "text-green-600"
+                                                    : "text-red-600"
+                                            }
+                                        >
+                                            {dialogInfo?.title}
+                                        </DialogTitle>
+                                        <DialogDescription className="text-base mt-2">
+                                            {dialogInfo?.message}
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                </motion.div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </Portal>
+            </Dialog>
         </div>
     );
 }
@@ -191,12 +342,21 @@ export async function action({ request }: ActionFunctionArgs) {
     const raw = formData.get("answers");
     if (typeof raw !== "string") throw new Error("Missing answers payload");
 
-    const { answers_record, questionsNumber, exam_id }: { answers_record: Record<number, string>; questionsNumber: number; exam_id: string } = JSON.parse(raw);
+    const {
+        answers_record,
+        questionsNumber,
+        exam_id,
+    }: {
+        answers_record: Record<number, string>;
+        questionsNumber: number;
+        exam_id: string;
+    } = JSON.parse(raw);
 
     if (!answers_record) return { error: "No se recibieron las respuestas" };
 
     const answer_object = Object.entries(answers_record);
-    if (answer_object.length < questionsNumber) return { error: "Faltan preguntas por responder" };
+    if (answer_object.length < questionsNumber)
+        return { error: "Faltan preguntas por responder" };
 
     const answers: Answer[] = answer_object.map(([question_number, answer]) => ({
         number: Number(question_number),
@@ -210,10 +370,13 @@ export async function action({ request }: ActionFunctionArgs) {
 export async function loader({ request, params }: LoaderFunctionArgs) {
     const initialAnswers: Record<number, string> = {};
     if (params.examId) {
-        const questions: Question[] = await (await fetchExamQuestions(request, params.examId)).json();
+        const questions: Question[] = await (
+            await fetchExamQuestions(request, params.examId)
+        ).json();
 
         for (const question of questions) {
-            if (question.devolution) initialAnswers[question.number] = question.student_answer;
+            if (question.devolution)
+                initialAnswers[question.number] = question.student_answer;
         }
 
         return {
