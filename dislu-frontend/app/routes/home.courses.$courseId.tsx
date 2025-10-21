@@ -18,7 +18,7 @@ export default function Course() {
 
             <div className="flex space-x-2 items-baseline ml-4 mt-4">
 
-                <CardTitle className="text-xl">Curso:</CardTitle>
+                {/*<CardTitle className="text-xl">Curso:</CardTitle>*/}
                 <CardTitle className="text-2xl font-bold">{courseData.name}</CardTitle>
                 {/*<CardDescription>{courseData.description}</CardDescription>*/}
             </div>
