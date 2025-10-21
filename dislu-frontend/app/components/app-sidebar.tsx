@@ -158,8 +158,10 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                                     className="h-5 w-5 hidden dark:block" />
 
                                 <span className="text-base font-semibold">Dislu</span>
+
                             </a>
                         </SidebarMenuButton>
+
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
@@ -168,7 +170,7 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                 {/* <NavDocuments items={data.documents}/>
                 <NavSecondary items={data.navSecondary} className="mt-auto"/>*/}
             </SidebarContent>
-            <SidebarFooter>
+            <SidebarFooter className="px-2 flex flex-col items-start gap-2">
                 <ThemeToggleButton />
                 <NavUser user={userData} />
             </SidebarFooter>
