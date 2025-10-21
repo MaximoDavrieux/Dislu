@@ -1,5 +1,5 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Form, useActionData, useLoaderData } from "@remix-run/react";
+import { Form, useActionData, useLoaderData, Link } from "@remix-run/react";
 import { useState, useEffect } from "react";
 import { createCourse } from "~/utils/course.server";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
@@ -60,18 +60,39 @@ export default function Create() {
         });
         setShowDialog(true);
 
-        // Cerrar automáticamente después de 2.5s
         const timer = setTimeout(() => setShowDialog(false), 2500);
         return () => clearTimeout(timer);
     }, [data]);
 
     return (
-        <div className="flex min-h-svh w-full p-6 md:p-10">
+        <div className="flex flex-col min-h-svh w-full p-6 md:p-10">
+            {/* Controles superiores alineados al borde derecho de la pantalla */}
+            <div className="flex justify-end w-full mb-4">
+                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-4 py-2 rounded"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
+
+                    <Form method="post">
+                        <input type="hidden" name="institution_id" value={institution} />
+                        <Button
+                            type="submit"
+                            className="text-base px-4 py-2 rounded flex items-center justify-center gap-2 bg-blue-500 text-white"
+                        >
+                            Crear
+                        </Button>
+                    </Form>
+                </div>
+            </div>
+
+            {/* Card con formulario */}
             <div className="w-full max-w-sm">
                 <CardHeader>
-                    <div>
-                        <CardTitle className="text-2xl">Crear curso</CardTitle>
-                    </div>
+                    <CardTitle className="text-2xl">Crear curso</CardTitle>
                     <CardDescription>Completá todos los datos de tu curso</CardDescription>
                 </CardHeader>
 
@@ -103,11 +124,7 @@ export default function Create() {
                             <div className="grid gap-2">
                                 <Label htmlFor="institution_id">Institución:</Label>
                                 <Select value={institution} onValueChange={setInstitution} required>
-                                    <SelectTrigger
-                                        id="institution"
-                                        name="institution_id"
-                                        className="border p-1 rounded"
-                                    >
+                                    <SelectTrigger id="institution" name="institution_id" className="border p-1 rounded">
                                         <SelectValue placeholder="Seleccionar institución" />
                                     </SelectTrigger>
                                     <SelectContent className="bg-white dark:bg-gray-900 border rounded shadow-md">
@@ -125,74 +142,51 @@ export default function Create() {
                             </div>
 
                             <div className="flex items-start gap-3">
-                                <Checkbox
-                                    id="is_self_enrollment_allowed"
-                                    name="is_self_enrollment_allowed"
-                                    defaultChecked
-                                />
+                                <Checkbox id="is_self_enrollment_allowed" name="is_self_enrollment_allowed" defaultChecked />
                                 <div className="grid gap-2">
-                                    <Label htmlFor="is_self_enrollment_allowed">
-                                        Auto-matriculación
-                                    </Label>
+                                    <Label htmlFor="is_self_enrollment_allowed">Auto-matriculación</Label>
                                 </div>
-                            </div>
-
-                            <div className="grid gap-6">
-                                <Button
-                                    type="submit"
-                                    variant="outline"
-                                    className="bg-blue-500 text-white px-3 py-1 rounded"
-                                >
-                                    Crear
-                                </Button>
                             </div>
                         </div>
                     </Form>
                 </CardContent>
             </div>
 
-            {/* 🔹 Dialog con overlay animado */}
-            <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                <Portal>
-                    <AnimatePresence>
-                        {showDialog && (
+            {/* Overlay animado global */}
+            <AnimatePresence>
+                {showDialog && (
+                    <Portal>
+                        <motion.div
+                            key="dialog-overlay"
+                            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            onClick={() => setShowDialog(false)}
+                        >
                             <motion.div
-                                key="overlay"
-                                className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.2 }}
-                                onClick={() => setShowDialog(false)}
+                                key="dialog-content"
+                                initial={{ scale: 0.9, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.9, opacity: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
+                                onClick={(e) => e.stopPropagation()}
                             >
-                                <motion.div
-                                    className="max-w-sm w-full rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-6 shadow-xl"
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.9 }}
-                                    transition={{ duration: 0.25, ease: 'easeOut' }}
-                                    onClick={(e) => e.stopPropagation()}
+                                <h2
+                                    className={`text-xl font-semibold mb-2 ${
+                                        dialogInfo?.variant === "success" ? "text-green-600" : "text-red-600"
+                                    }`}
                                 >
-                                    <DialogHeader>
-                                        <DialogTitle
-                                            className={
-                                                dialogInfo?.variant === 'success'
-                                                    ? 'text-green-600'
-                                                    : 'text-red-600'
-                                            }
-                                        >
-                                            {dialogInfo?.title}
-                                        </DialogTitle>
-                                        <DialogDescription className="text-base mt-2">
-                                            {dialogInfo?.message}
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                </motion.div>
+                                    {dialogInfo?.title}
+                                </h2>
+                                <p className="text-base">{dialogInfo?.message}</p>
                             </motion.div>
-                        )}
-                    </AnimatePresence>
-                </Portal>
-            </Dialog>
+                        </motion.div>
+                    </Portal>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
