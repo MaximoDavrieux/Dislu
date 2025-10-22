@@ -64,11 +64,41 @@ export default function Roadmap() {
         });
     }, [dummy_subject]);
 
+    const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
+
     useEffect(() => {
         if (!generateResponse) return;
+
         const msg = generateResponse?.message ?? generateResponse?.error;
-        if (msg) alert(msg);
+        const subjectId = generateResponse?.subject_id;
+
+        // Si hubo un error, mostrar el alert
+        if (generateResponse?.error) {
+            alert(msg);
+            return;
+        }
+
+        // Si fue exitoso, resaltar el botón de exámenes
+        if (generateResponse?.message && subjectId) {
+            setHighlightExamButton(subjectId);
+
+            // Desactivar el highlight luego de unos segundos
+            setTimeout(() => setHighlightExamButton(null), 700);
+        }
     }, [generateResponse]);
+
+    // Cuando cambia subjectData (por un nuevo examen), actualizar el subject seleccionado si sigue abierto
+    useEffect(() => {
+        if (!selectedSubject) return;
+
+        const updated = dummy_subject.find(
+            (s) => s.subject_id === selectedSubject.subject_id
+        );
+
+        if (updated) {
+            setSelectedSubject(updated);
+        }
+    }, [dummy_subject]);
 
     const toggleExpand = (id: string) =>
         setExpandedCards((prev) => ({...prev, [id]: !prev[id]}));
@@ -295,12 +325,16 @@ export default function Roadmap() {
                                                     <Button
                                                         variant="outline"
                                                         size="sm"
-                                                        className="
-                              flex items-center gap-2 mb-2
-                              border border-[hsl(var(--border))]
-                              text-[hsl(var(--foreground))]
-                              hover:bg-[hsl(var(--accent))]/30
-                            "
+                                                        className={`
+    flex items-center gap-2 mb-2 border border-[hsl(var(--border))]
+    text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))]/30
+    transition-all duration-500 relative
+    ${
+                                                            highlightExamButton === selectedSubject.subject_id
+                                                                ? "ring-4 ring-green-500/60 shadow-lg shadow-green-500/40 scale-[1.03]"
+                                                                : ""
+                                                        }
+`}
                                                         onClick={() => toggleExpand(selectedSubject.subject_id)}
                                                     >
                                                         <Eye className="w-4 h-4"/>
