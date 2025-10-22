@@ -35,23 +35,28 @@ class UserController {
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
+    const user_institution: Institution | undefined = await new InstitutionController().read_by_domain(create_user_dto.email.split("@")[1]);
 
-    const user_institution: Institution = await new InstitutionController().read_by_id(
-      create_user_dto.institution_id
-    );
+    //const user_institution: Institution = await new InstitutionController().read_by_id(
+    //create_user_dto.institution_id
+    //);
 
     if (await this.repository.read_by_email(create_user_dto.email)) {
       throw new HTTPError(StatusCodes.CONFLICT, "This email address is already registered");
     }
 
-    if (user_institution.domain != null) {
+    if (user_institution) {
       if (user_institution.domain != create_user_dto.email.split("@")[1]) {
         throw new HTTPError(
           403,
           "Inserted email domain does not belong to the institution"
         );
       }
+
+      create_user_dto.institution_id = user_institution?.id;
     } else {
+      //NOTE: Esto esta medio rarongo entiendo que es para que se pueda registar 
+      //sin institucion pero no me esta cerrando
       await new InstitutionAllowedEmailController().read_by_email(
         create_user_dto.email
       );
@@ -238,10 +243,9 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, 'The user email couldnt be retrieved');
     console.log("Autenticando usuario con google" + email);
     const user = await this.repository.read_by_email(email)
-    const user_institution: Institution = await new InstitutionController().read_by_name("UTN");
+    //const user_institution: Institution = await new InstitutionController().read_by_name("UTN");
     if (!user) return await this.create(
       {
-        institution_id: user_institution.id,
         name: given_name ? given_name : "Missing user name",
         surname: family_name ? family_name : "Missing user surname",
         email: email,

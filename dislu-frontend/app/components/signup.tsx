@@ -24,7 +24,7 @@ interface SignupProps {
         alt: string;
         title?: string;
     };
-    institutionsData: InstitutionData[],
+    //institutionsData: InstitutionData[],
     buttonText?: string;
     googleText?: string;
     signupText?: string;
@@ -33,10 +33,10 @@ interface SignupProps {
 
 const SignupForm = ({
     buttonText = "Crear cuenta",
-    institutionsData
+    //institutionsData
 }: SignupProps) => {
 
-    const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
+    //const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
     return (
         <div className={"flex flex-col gap-6"}>
             <Card>
@@ -108,6 +108,7 @@ const SignupForm = ({
                             </div>
 
                             <div className="grid gap-2">
+                                {/*
                                 <Label htmlFor="institution_id">
                                     Institución:</Label>
                                 <Select value={institution} onValueChange={setInstitution} required>
@@ -126,8 +127,8 @@ const SignupForm = ({
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
-                                {/* este input es lo que viaja al backend */}
                                 <input type="hidden" name="institution_id" value={institution} required />
+*/}
                             </div>
 
 
