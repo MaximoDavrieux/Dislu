@@ -83,80 +83,87 @@ export default function CourseIndex() {
 
         <div className="@container/main  ">
             {/* 🔹 Botones superiores */}
-            <div className="@container/main flex gap-2 justify-end mr-5 mb-2">
+            <div className="flex justify-end items-center mr-5 mb-4">
+                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
+                    {/* Botón Volver (izquierda, sin fondo propio) */}
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
 
-                <Button
-                    asChild
-                    variant="secondary"
-                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                >
-                    <Link to="./users">Usuarios del curso</Link>
-                </Button>
+                    {/* Botón Usuarios */}
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="./users">Usuarios del curso</Link>
+                    </Button>
 
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <div className="flex-1 max-w-[220px] group">
-                                <Button
-                                    asChild
-                                    disabled={hasReachedLimit}
-                                    className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
-                                        ? "bg-gray-400 text-white cursor-not-allowed"
-                                        : "hover:shadow-md hover:scale-105"
+                    {/* Botón Crear roadmap */}
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <div className="flex-1 max-w-[220px] group">
+                                    <Button
+                                        asChild
+                                        disabled={hasReachedLimit}
+                                        className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${
+                                            hasReachedLimit
+                                                ? "bg-gray-400 text-white cursor-not-allowed"
+                                                : "hover:shadow-md hover:scale-105"
                                         }`}
-                                >
-                                    <Link
-                                        to={hasReachedLimit ? "#" : "./roadmap/create"}
-                                        onClick={(e) => {
-                                            if (hasReachedLimit) e.preventDefault();
-                                        }}
                                     >
-                                        <span className="inline-flex items-center gap-2">
-                                            {hasReachedLimit && (
-                                                <motion.span
-                                                    key="alert"
-                                                    initial={{ scale: 0.9, opacity: 0 }}
-                                                    whileHover={{
-                                                        scale: [0.9, 1, 0.9],
-                                                        opacity: 1,
-                                                    }}
-                                                    transition={{
-                                                        duration: 1,
-                                                        repeat: Infinity,
-                                                    }}
-                                                    className="flex items-center"
-                                                >
-                                                    <AlertTriangle
-                                                        size={18}
-                                                        className="text-yellow-400"
-                                                    />
-                                                </motion.span>
-                                            )}
-                                            Crear nuevo roadmap +
-                                        </span>
-                                    </Link>
-                                </Button>
-                            </div>
-                        </TooltipTrigger>
+                                        <Link
+                                            to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                            onClick={(e) => {
+                                                if (hasReachedLimit) e.preventDefault();
+                                            }}
+                                        >
+                <span className="inline-flex items-center gap-2">
+                  {hasReachedLimit && (
+                      <motion.span
+                          key="alert"
+                          initial={{ scale: 0.9, opacity: 0 }}
+                          whileHover={{
+                              scale: [0.9, 1, 0.9],
+                              opacity: 1,
+                          }}
+                          transition={{
+                              duration: 1,
+                              repeat: Infinity,
+                          }}
+                          className="flex items-center"
+                      >
+                          <AlertTriangle
+                              size={18}
+                              className="text-yellow-400"
+                          />
+                      </motion.span>
+                  )}
+                    Crear nuevo roadmap +
+                </span>
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </TooltipTrigger>
 
-                        {hasReachedLimit && (
-                            <TooltipContent side="top">
-                                <p className="text-sm">
-                                    Límite de {MAX_ROADMAPS} roadmaps alcanzado
-                                </p>
-                            </TooltipContent>
-                        )}
-                    </Tooltip>
-                </TooltipProvider>
-                <Button
-                    asChild
-                    variant="secondary"
-                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                >
-                    <Link to="..">Volver</Link>
-                </Button>
-
+                            {hasReachedLimit && (
+                                <TooltipContent side="top">
+                                    <p className="text-sm">
+                                        Límite de {MAX_ROADMAPS} roadmaps alcanzado
+                                    </p>
+                                </TooltipContent>
+                            )}
+                        </Tooltip>
+                    </TooltipProvider>
+                </div>
             </div>
+
+
 
             {/* 🔹 Tarjetas */}
             <div className="flex flex-col gap-4 md:gap-6">
