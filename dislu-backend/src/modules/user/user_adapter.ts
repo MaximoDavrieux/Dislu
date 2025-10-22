@@ -13,6 +13,8 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 import multer from "multer";
 import { UpdateProfilePicture, UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
+import { GoogleAuthDTO } from "./models/google_auth_dto.js"
+
 
 const router = Router();
 const controller = new UserController();
@@ -39,6 +41,7 @@ router.post("/login", async (req: Request, res: Response) => {
     const { email, password } = req.body;
     const user_id = await controller.login(email, password);
 
+    //TODO: Meter esto en una funcion
     const six_hours: number = 60 * 60 * 1000 * 6;
 
     const payload = { userId: user_id };
@@ -224,6 +227,42 @@ router.post(
   }
 );
 
+router.post(
+  "/auth/google",
+  async (req: TypedRequestBody<GoogleAuthDTO>, res: Response) => {
 
+    const google_auth_dto = req.body;
+    const googleToken = google_auth_dto.token;
+
+    try {
+      const user_id = await controller.google_auth(googleToken);
+      console.log("User id del usuario autenticado" + user_id);
+      const six_hours: number = 60 * 60 * 1000 * 6;
+
+      const payload = { userId: user_id };
+      const private_key = process.env.JWT!;
+      const jwt_options = {
+        expiresIn: six_hours,
+      };
+      const token = jwt.sign(payload, private_key, jwt_options);
+
+      const cookie_options: CookieOptions = {
+        //TODO: Setear solo para produccion
+        //domain: ".adaptardislu.com",
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: six_hours,
+      };
+
+      res.cookie("token", token, cookie_options);
+      res.status(StatusCodes.ACCEPTED).send("User logged with google auth succesfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+
+  }
+);
 
 export default router;
