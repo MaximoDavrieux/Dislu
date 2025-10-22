@@ -1,6 +1,7 @@
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import * as fs from "fs";
 import * as path from "path";
+import { ContentType } from "../../modules/shared/utils/types.js";
 
 async function main(): Promise<void> {
   const object_storage = new ObjectStorage();
@@ -15,7 +16,9 @@ async function main(): Promise<void> {
     const result = await object_storage.upload_file(
       gpath,
       file_name,
-      pdfBuffer
+      pdfBuffer,
+      ContentType.PDF
+
     );
     console.log("File uploaded successfully:", result);
   } catch (error) {

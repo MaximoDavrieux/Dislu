@@ -28,10 +28,11 @@ export const users_table = pgTable("users", {
   name: varchar({ length: 100 }).notNull(),
   surname: varchar({ length: 100 }).notNull(),
   email: varchar({ length: 100 }).unique().notNull(),
-  password: varchar({ length: 100 }).notNull(),
+  password: varchar({ length: 100 }),
   banned: boolean().default(false),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
+  profile_picture: varchar({ length: 200 }),
 });
 
 export const user_x_course_table = pgTable("user_x_course", {
@@ -49,6 +50,7 @@ export const user_x_course_table = pgTable("user_x_course", {
 export const courses_table = pgTable("courses", {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 100 }).notNull(),
+  description: varchar({ length: 255 }),
   institution_id: uuid()
     .references(() => institution_table.id)
     .notNull(),
@@ -310,6 +312,10 @@ export const student_profesor_view = pgView("student_profesor_view").as((qb) =>
       email: sql`${users_table.email} `.as("email"),
       course_name: sql`${courses_table.name} `.as("course_name"),
       role: sql`${user_x_course_table.role} `.as("role"),
+      banned: sql`${user_x_course_table.banned} `.as("banned"),
+      profile_picture: sql`${users_table.profile_picture} `.as("profile_picture"),
+
+
     })
     .from(users_table)
     .fullJoin(

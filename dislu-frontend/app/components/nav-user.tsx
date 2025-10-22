@@ -27,13 +27,13 @@ import {
 } from "~/components/ui/sidebar"
 
 export function NavUser({
-                            user,
-                            collapsed = false, // recibe estado del sidebar
-                        }: {
+    user,
+    collapsed = false, // recibe estado del sidebar
+}: {
     user: {
         name: string
         email: string
-        avatar: string
+        profile_picture: string;
     }
     collapsed?: boolean
 }) {
@@ -48,15 +48,15 @@ export function NavUser({
                             tooltip={collapsed ? user.name : undefined} // tooltip solo en mini
                         >
                             <Avatar className="h-8 w-8 rounded-lg grayscale">
-                                <AvatarImage src={user.avatar} alt={user.name} />
+                                <AvatarImage src={user.profile_picture} alt={user.name} />
                                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                             </Avatar>
                             {!collapsed && (
                                 <div className="ml-2 grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-medium">{user.name}</span>
                                     <span className="truncate text-xs text-muted-foreground">
-                    {user.email}
-                  </span>
+                                        {user.email}
+                                    </span>
                                 </div>
                             )}
                             {!collapsed && <MoreVerticalIcon className="ml-auto size-4" />}
@@ -72,14 +72,14 @@ export function NavUser({
                         <DropdownMenuLabel className="p-0 font-normal">
                             <div className="flex items-center gap-2 px-3 py-2 text-left text-sm">
                                 <Avatar className="h-8 w-8 rounded-lg">
-                                    <AvatarImage src={user.avatar} alt={user.name} />
+                                    <AvatarImage src={user.profile_picture} alt={user.name} />
                                     <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                                 </Avatar>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-medium">{user.name}</span>
                                     <span className="truncate text-xs text-muted-foreground">
-                    {user.email}
-                  </span>
+                                        {user.email}
+                                    </span>
                                 </div>
                             </div>
                         </DropdownMenuLabel>

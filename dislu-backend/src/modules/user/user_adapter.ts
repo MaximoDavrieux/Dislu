@@ -11,9 +11,14 @@ import { UserDataRequestDTO } from "./models/user_data_dto.js"
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { verifyJWT } from "../../utils/jwt-utils.js";
+import multer from "multer";
+import { UpdateProfilePicture, UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
+import { GoogleAuthDTO } from "./models/google_auth_dto.js"
+
 
 const router = Router();
 const controller = new UserController();
+const upload = multer({ storage: multer.memoryStorage() });
 
 router.post(
   "/create",
@@ -36,6 +41,7 @@ router.post("/login", async (req: Request, res: Response) => {
     const { email, password } = req.body;
     const user_id = await controller.login(email, password);
 
+    //TODO: Meter esto en una funcion
     const six_hours: number = 60 * 60 * 1000 * 6;
 
     const payload = { userId: user_id };
@@ -165,8 +171,6 @@ router.get("/courses",
   }
 );
 
-
-
 router.get("/roadmap_data/:id",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
@@ -185,8 +189,80 @@ router.get("/roadmap_data/:id",
     }
 
   }
-)
+);
+
+router.post(
+  "/update_profile_picture",
+  upload.single("file"),
+  async (req: TypedRequestBody<UpdateProfilePicture>, res: Response) => {
+    try {
+      //NOTE: El usuer id lo sacamos del jwt no hace falta mandarlo en el body
+      //
+      //            const update_profile_picture_dto = req.body;
 
 
+      //console.log(update_profile_picture_dto);
+
+      const user_id: Id = req.jwt_payload!.userId;
+
+      const user = await controller.read_by_id(
+        user_id
+      );
+      console.log("User id " + user_id);
+
+      if (!req.file) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
+      }
+      console.log("File is okay")
+
+      const response: UpdateProfilePictureResponse = await controller.update_profile_picture(
+        user_id,
+        req.file
+      );
+
+      res.status(StatusCodes.OK).json({ result: response, message: "Profile pic updated succesfully" });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/auth/google",
+  async (req: TypedRequestBody<GoogleAuthDTO>, res: Response) => {
+
+    const google_auth_dto = req.body;
+    const googleToken = google_auth_dto.token;
+
+    try {
+      const user_id = await controller.google_auth(googleToken);
+      console.log("User id del usuario autenticado" + user_id);
+      const six_hours: number = 60 * 60 * 1000 * 6;
+
+      const payload = { userId: user_id };
+      const private_key = process.env.JWT!;
+      const jwt_options = {
+        expiresIn: six_hours,
+      };
+      const token = jwt.sign(payload, private_key, jwt_options);
+
+      const cookie_options: CookieOptions = {
+        //TODO: Setear solo para produccion
+        //domain: ".adaptardislu.com",
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: six_hours,
+      };
+
+      res.cookie("token", token, cookie_options);
+      res.status(StatusCodes.ACCEPTED).send("User logged with google auth succesfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+
+  }
+);
 
 export default router;

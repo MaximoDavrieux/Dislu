@@ -20,6 +20,20 @@ export async function dummy_register(request: Request, body: string) {
 	return checkedRes;
 }
 
+
+export async function google_authentication(request: Request, body: string) {
+	const res = await protectedFetch(request, 'api/users/auth/google', 'POST', body);
+	/*	const checkedRes = await checkErrorOnFetch(res,
+			{
+				500: "Ocurrio un error al auntenticarse con google",
+				202: "Te has registrado con exito con google",
+				200: "Auntenticacion con google exitosa"
+			})*/
+	return res;
+
+
+}
+
 //export async function logout(request: Request) {
 //	console.log('Loggin out');
 //	return await protectedFetch(request, 'api/auth/logout', 'POST');

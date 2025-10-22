@@ -7,6 +7,7 @@ import UserController from "./../user/user_controller.js"
 import CourseController from "../course/course_controller.js";
 import { Course } from "../course/models/course.js";
 import { User } from "../user/models/user.js";
+import { eq } from "drizzle-orm";
 
 class InstitutionController {
   repository: InstitutionRepository;
@@ -46,6 +47,14 @@ class InstitutionController {
     }
 
     return institution;
+  }
+
+  public async read_by_domain(domain_name: string): Promise<Institution | undefined> {
+
+    const institution = await this.repository.read_by_one(eq(this.repository.table.domain, domain_name));
+    //if (!institution) throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "There is not an institution associated with the domain of the user");
+    return institution
+
   }
 
   public async data() {
