@@ -8,6 +8,7 @@ import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import Role from "../user_x_course/models/role.js";
 import UserController from "../user/user_controller.js";
 import { verifyJWT } from "../../utils/jwt-utils.js";
+import InstitutionController from "../institution/institution_controller.js";
 
 const router = Router();
 const course_controller = new CourseController();
@@ -21,8 +22,10 @@ router.post(
             const user_controller = new UserController();
             const create_course_dto = req.body;
             const user_id: Id = req.jwt_payload!.userId;
+            const user = await user_controller.read_by_id(user_id);
+            create_course_dto.institution_id = user.institution_id;
             //const user_id: Id = verifyJWT(req as Request, res)
-            console.log("\n\n\n\nUser id" + user_id);
+            //console.log("\n\n\n\nUser id" + user_id);
 
             if (!(await user_controller.is_admin(user_id))) {
                 throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");

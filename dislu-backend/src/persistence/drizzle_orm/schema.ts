@@ -50,6 +50,7 @@ export const user_x_course_table = pgTable("user_x_course", {
 export const courses_table = pgTable("courses", {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 100 }).notNull(),
+  description: varchar({ length: 255 }),
   institution_id: uuid()
     .references(() => institution_table.id)
     .notNull(),
