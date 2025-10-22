@@ -217,9 +217,19 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
             {!isOpen && (
                 <button
                     onClick={() => setIsOpen(true)}
-                    className="fixed bottom-4 right-4 z-50 p-4 rounded-full bg-primary text-white shadow-lg hover:scale-105 transition-transform"
+                    className="fixed bottom-4 right-4 z-50 p-2 rounded-full bg-primary shadow-lg hover:scale-105 transition-transform"
                 >
-                    <MessageCircle className="w-6 h-6" />
+                    {/* Logo según modo claro/oscuro */}
+                    <img
+                        src="/logo-light.png"
+                        alt="Logo"
+                        className="w-8 h-8 block dark:hidden"
+                    />
+                    <img
+                        src="/logo-light.png"
+                        alt="Logo"
+                        className="w-8 h-8 hidden dark:block"
+                    />
                 </button>
             )}
             {isOpen && (
