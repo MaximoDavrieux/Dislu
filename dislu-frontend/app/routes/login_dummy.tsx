@@ -1,5 +1,5 @@
 import { Form, redirect, useActionData, useNavigation } from "@remix-run/react"
-import { dummy_authenticate } from "~/utils/auth.server";
+import { dummy_authenticate, google_authentication } from "~/utils/auth.server";
 
 import { ifLoggedIn } from "~/utils/commons.server";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
@@ -8,12 +8,84 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/com
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
+import { useEffect } from "react";
+
+
 
 export default function Login() {
     const data = useActionData<typeof action>();
     const navigation = useNavigation();
     console.log(data);
 
+
+
+    useEffect(() => {
+
+        const googleWindow = window as any;
+        if (googleWindow.googleRendered) return;
+        const script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.defer = true;
+
+        script.onload = () => {
+            if (!googleWindow.google) {
+                console.error("Google script did not load correctly");
+                return;
+            }
+            googleWindow.google.accounts.id.initialize({
+                client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID!,
+                callback: handleGoogleCredential,
+            });
+
+            // Render the Google button into the div below
+            googleWindow.google.accounts.id.renderButton(
+                document.getElementById("googleSignInDiv"),
+                { theme: "outline", size: "large", width: 300 }
+
+            );
+        };
+
+        googleWindow.googleRendered = true;
+        document.body.appendChild(script);
+
+        return () => {
+            //document.body.removeChild(script);
+        };
+    }, []);
+
+    async function handleGoogleCredential(response: any) {
+        const idToken = response.credential;
+
+
+        console.log("Token google:" + idToken);
+        const res: Response = await fetch("/auth/google", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: idToken }),
+        });
+        if (!res.ok) {
+            const errorText = await res.text();
+            alert("Google login failed: " + errorText);
+            return;
+        }
+        window.location.href = "/home";
+
+        // Send token to your backend route (Remix action)
+        /*  const res = await fetch("/api/auth/google", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: idToken }),
+          });
+      
+          if (res.ok) {
+            window.location.href = "/home";
+          } else {
+            alert("Google login failed");
+          }
+      
+              */
+    }
 
     return (
         <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
@@ -65,9 +137,11 @@ export default function Login() {
                                         {data.error}
                                     </div>
                                 )}
-                                <Button variant="outline" className="w-full">
-                                    Ingresar con Google
-                                </Button>
+
+
+
+                                <div id="googleSignInDiv" className="flex justify-center mt-2" >
+                                </div>
                             </div>
                             <div className="mt-4 text-center text-sm">
                                 No tenes una cuenta?{" "}

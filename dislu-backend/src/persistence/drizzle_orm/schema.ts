@@ -28,7 +28,7 @@ export const users_table = pgTable("users", {
   name: varchar({ length: 100 }).notNull(),
   surname: varchar({ length: 100 }).notNull(),
   email: varchar({ length: 100 }).unique().notNull(),
-  password: varchar({ length: 100 }).notNull(),
+  password: varchar({ length: 100 }),
   banned: boolean().default(false),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),

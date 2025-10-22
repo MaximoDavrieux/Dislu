@@ -21,14 +21,17 @@ import { hashPassword, checkPassword } from "../../utils/encryption.js";
 import { eq } from "drizzle-orm";
 import { UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
+import { OAuth2Client } from "google-auth-library";
 
 class UserController {
   repository: UserRepository;
   object_storage: ObjectStorage;
+  googleClient: OAuth2Client
 
   constructor() {
     this.repository = new UserRepository();
     this.object_storage = new ObjectStorage();
+    this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
@@ -53,8 +56,10 @@ class UserController {
         create_user_dto.email
       );
     }
-    create_user_dto.password = await hashPassword(create_user_dto.password);
-
+    //NOTE: Habria que diferenciar de un usuario que se crea por Oauth a cuando se crea normal
+    if (create_user_dto.password) { //throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "There was an error creating the account");
+      create_user_dto.password = await hashPassword(create_user_dto.password);
+    }
 
     const created_user_id = await this.repository.create(create_user_dto);
 
@@ -81,6 +86,7 @@ class UserController {
     if (!user || !user.id) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
     }
+    if (!user.password) throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
 
     const result = await checkPassword(plain_password, user.password);
     if (!result) {
@@ -214,6 +220,38 @@ class UserController {
     }
 
     return response;
+  }
+
+  public async google_auth(token: string) {
+    if (!token) throw new HTTPError(StatusCodes.NOT_FOUND, 'Missing google token');
+
+    const ticket = await this.googleClient.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    if (!payload)
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, 'Invalid token');
+    const { email, name, given_name, family_name, picture, sub: googleId } = payload;
+    if (!email)
+      throw new HTTPError(StatusCodes.NOT_FOUND, 'The user email couldnt be retrieved');
+    console.log("Autenticando usuario con google" + email);
+    const user = await this.repository.read_by_email(email)
+    const user_institution: Institution = await new InstitutionController().read_by_name("UTN");
+    if (!user) return await this.create(
+      {
+        institution_id: user_institution.id,
+        name: given_name ? given_name : "Missing user name",
+        surname: family_name ? family_name : "Missing user surname",
+        email: email,
+        profile_picture: picture
+      } as CreateUserDTO
+    );
+    else return user.id;
+
+
+
   }
 }
 
