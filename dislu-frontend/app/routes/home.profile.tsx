@@ -19,6 +19,12 @@ import {
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
+export async function loader({ request }: LoaderFunctionArgs) {
+    let userData = await fetchUserData(request);
+    userData = await userData.json();
+    return { userData };
+}
+
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const response = await updateProfilePic(request, formData)
@@ -335,8 +341,3 @@ export default function Profile() {
     );
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-    let userData = await fetchUserData(request);
-    userData = await userData.json();
-    return { userData };
-}

@@ -156,8 +156,10 @@ class UserController {
   public async data(user_data_dto: UserDataRequestDTO): Promise<UserDataResponseDTO> {
     console.log(user_data_dto);
 
-    const user = await this.repository.read_by_id(
-      user_data_dto.user_id)
+    const user =
+      await this.repository.read_by_one(
+        eq(this.repository.table.id, user_data_dto.user_id),
+        user_data_selector);
     console.log(user);
     if (!user) {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
