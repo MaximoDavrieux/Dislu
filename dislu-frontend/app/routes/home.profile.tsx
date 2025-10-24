@@ -19,6 +19,12 @@ import {
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
+export async function loader({ request }: LoaderFunctionArgs) {
+    let userData = await fetchUserData(request);
+    userData = await userData.json();
+    return { userData };
+}
+
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const response = await updateProfilePic(request, formData)
@@ -143,7 +149,7 @@ export default function Profile() {
                                 </div>
                                 <div className="flex items-center gap-1">
                                     <Calendar className="size-4" />
-                                    Joined March 2025
+                                    Joined {userData.signup_date}
                                 </div>
                             </div>
                         </div>
@@ -335,8 +341,3 @@ export default function Profile() {
     );
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-    let userData = await fetchUserData(request);
-    userData = await userData.json();
-    return { userData };
-}

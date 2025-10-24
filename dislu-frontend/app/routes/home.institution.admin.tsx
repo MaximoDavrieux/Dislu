@@ -9,6 +9,7 @@ import {
 import { checkInstitutionAdmin } from "~/utils/institution.server";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
+import { ErrorScreen } from "~/components/error-screen";
 
 type Institution = {
     id: string;
@@ -98,21 +99,5 @@ export default function InstitutionAdmin() {
 
 export function ErrorBoundary() {
     const caught = useRouteError();
-
-    if ((caught as any)?.response_data) {
-        return (
-            <div className="text-center mt-10">
-                <h1 className="text-2xl font-bold text-red-500">
-                    {(caught as any).response_data?.error}
-                </h1>
-            </div>
-        );
-    }
-
-    return (
-        <div className="text-center mt-10">
-            <h1 className="text-2xl font-bold text-red-500">Unexpected Error</h1>
-            <p>{(caught as Error)?.message}</p>
-        </div>
-    );
+    return ErrorScreen({ caught });
 }

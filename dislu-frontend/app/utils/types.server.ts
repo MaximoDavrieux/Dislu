@@ -5,6 +5,7 @@ export type UserData = {
 	surname: string,
 	email: string,
 	profile_picture: string,
+	signup_date?: string
 }
 
 export type InstitutionData = {
@@ -34,3 +35,5 @@ export type UserCourses = {
 	role: string,
 	registration_date: string
 }
+
+
