@@ -3,11 +3,12 @@ import { Form, Link, useRouteLoaderData } from "@remix-run/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { CourseData } from "./home.courses.$courseId";
-import { ActionFunctionArgs, UploadHandler } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs, UploadHandler } from "@remix-run/node";
 import { createRoadmap } from "~/utils/roadmap.server";
 import { Label } from "~/components/ui/label";
 import { useActionData } from "@remix-run/react";
-import {CardHeader, CardTitle} from "~/components/ui/card";
+import { CardHeader, CardTitle } from "~/components/ui/card";
+import { Role } from "./types";
 
 export default function createRoadmapView() {
 
@@ -16,6 +17,12 @@ export default function createRoadmapView() {
 
     const formData = useActionData<typeof action>();
     const { courseData } = data;
+    if (courseData.student.role != Role.PROFESSOR)
+        return (<div className="text-center mt-10">
+            <h1 className="text-2xl font-bold text-red-500">
+                Eres un estudiante no tienes permitido crear un roadmap
+            </h1>
+        </div>)
 
     return (
 
@@ -60,6 +67,9 @@ export default function createRoadmapView() {
         </div>
     )
 }
+
+
+
 
 export async function action({ request, params }: ActionFunctionArgs) {
 

@@ -49,17 +49,13 @@ export type UserCourse = {
 export default function AddUser() {
     const { course_users, institution_users } =
         useLoaderData<{ course_users: UserCourse[], institution_users: UserData[] }>();
+
     const courseUserIds = new Set(course_users.map((u) => u.user_id));
+
     const institution_user_filteredArr = institution_users.filter((user) =>
         !courseUserIds.has(user.id));
     const studentsArr = course_users.filter((user) => user.role == "STUDENT")
     const teachersArr = course_users.filter((user) => user.role == "PROFESSOR")
-    console.log(course_users);
-
-    console.log(institution_user_filteredArr);
-
-
-
 
 
     const [teachers, setTeachers] = useState<UserCourse[]>(teachersArr);
@@ -83,7 +79,7 @@ export default function AddUser() {
                 email: user.email,
                 role: "PROFESSOR",
                 institution_id: user.institution_id,
-                avatar: user.avatar
+                profile_picture: user.profile_picture
             }
             setTeachers(prev => [...prev, newTeacher]);
 
@@ -96,7 +92,7 @@ export default function AddUser() {
                 email: user.email,
                 role: "STUDENT",
                 institution_id: user.institution_id,
-                avatar: user.avatar
+                profile_picture: user.profile_picture
             }
 
 
@@ -118,7 +114,7 @@ export default function AddUser() {
             surname: user.surname,
             email: user.email,
             institution_id: user.institution_id,
-            avatar: user.avatar
+            profile_picture: user.profile_picture,
         }
 
 
@@ -144,7 +140,7 @@ export default function AddUser() {
                 email: user.email,
                 role: "STUDENT",
                 institution_id: user.institution_id,
-                avatar: user.avatar
+                profile_picture: user.profile_picture
             }
 
 
@@ -159,7 +155,7 @@ export default function AddUser() {
                 email: user.email,
                 role: "PROFESSOR",
                 institution_id: user.institution_id,
-                avatar: user.avatar
+                profile_picture: user.profile_picture
             }
             setTeachers(prev => [...prev, user_aux]);
         }

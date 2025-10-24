@@ -1,10 +1,11 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
-import { Outlet, useLocation } from "@remix-run/react";
+import { Outlet, useLocation, useRouteError } from "@remix-run/react";
 import { useLoaderData } from "@remix-run/react";
 import { fetchCourseData } from "~/utils/course.server";
 import { CardHeader, CardTitle, CardDescription } from "~/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { Link } from "@remix-run/react";
+import { ErrorScreen } from "~/components/error-screen";
 
 export default function Course() {
 
@@ -42,11 +43,17 @@ export default function Course() {
 
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
-    const courseData: CourseData = await (await fetchCourseData(request, params.courseId)).json();
-    console.log(courseData);
+    const res = await fetchCourseData(request, params.courseId);
+    const response_data: CourseData = await res.json();
+    if (!res.ok) throw { response_data, status: res.status };
+    const courseData = response_data;
     return { courseData };
 }
 
+export function ErrorBoundary() {
+    const caught = useRouteError();
+    return ErrorScreen({ caught });
+}
 export type CourseData = {
 
     id: string,
@@ -54,6 +61,12 @@ export type CourseData = {
     description: string,
     institution_name: string,
     roadmaps: RoadmapData[]
+    student: Student
+}
+
+export type Student = {
+    id: string
+    role: string
 }
 
 export type RoadmapData = {

@@ -30,7 +30,7 @@ const data = {
     },
     navMain: [
         { title: "Inicio", url: "/home", icon: HouseIcon },
-        { title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
+        //{ title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
         { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
         { title: "Administrar institucion", url: "/home/institution/admin", icon: UniversityIcon },
     ],
@@ -86,9 +86,8 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
     return (
         <Sidebar
             collapsible="icon" // modo mini sidebar
-            className={`flex flex-col transition-all duration-300 ${
-                collapsed ? "w-20" : "w-64"
-            }`}
+            className={`flex flex-col transition-all duration-300 ${collapsed ? "w-20" : "w-64"
+                }`}
             {...props}
         >
             {/* --- Header con logo --- */}

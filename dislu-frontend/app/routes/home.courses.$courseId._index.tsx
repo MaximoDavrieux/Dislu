@@ -22,6 +22,7 @@ import {
     TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { AlertTriangle } from "lucide-react";
+import { Role } from "./types";
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -104,62 +105,65 @@ export default function CourseIndex() {
                     </Button>
 
                     {/* Botón Crear roadmap */}
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <div className="flex-1 max-w-[220px] group">
-                                    <Button
-                                        asChild
-                                        disabled={hasReachedLimit}
-                                        className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${
-                                            hasReachedLimit
+
+                    {courseData.student.role == Role.PROFESSOR ? (
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+
+                                    <div className="flex-1 max-w-[220px] group">
+                                        <Button
+                                            asChild
+                                            disabled={hasReachedLimit}
+                                            className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
                                                 ? "bg-gray-400 text-white cursor-not-allowed"
                                                 : "hover:shadow-md hover:scale-105"
-                                        }`}
-                                    >
-                                        <Link
-                                            to={hasReachedLimit ? "#" : "./roadmap/create"}
-                                            onClick={(e) => {
-                                                if (hasReachedLimit) e.preventDefault();
-                                            }}
+                                                }`}
                                         >
-                <span className="inline-flex items-center gap-2">
-                  {hasReachedLimit && (
-                      <motion.span
-                          key="alert"
-                          initial={{ scale: 0.9, opacity: 0 }}
-                          whileHover={{
-                              scale: [0.9, 1, 0.9],
-                              opacity: 1,
-                          }}
-                          transition={{
-                              duration: 1,
-                              repeat: Infinity,
-                          }}
-                          className="flex items-center"
-                      >
-                          <AlertTriangle
-                              size={18}
-                              className="text-yellow-400"
-                          />
-                      </motion.span>
-                  )}
-                    Crear nuevo roadmap +
-                </span>
-                                        </Link>
-                                    </Button>
-                                </div>
-                            </TooltipTrigger>
+                                            <Link
+                                                to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                                onClick={(e) => {
+                                                    if (hasReachedLimit) e.preventDefault();
+                                                }}
+                                            >
+                                                <span className="inline-flex items-center gap-2">
+                                                    {hasReachedLimit && (
+                                                        <motion.span
+                                                            key="alert"
+                                                            initial={{ scale: 0.9, opacity: 0 }}
+                                                            whileHover={{
+                                                                scale: [0.9, 1, 0.9],
+                                                                opacity: 1,
+                                                            }}
+                                                            transition={{
+                                                                duration: 1,
+                                                                repeat: Infinity,
+                                                            }}
+                                                            className="flex items-center"
+                                                        >
+                                                            <AlertTriangle
+                                                                size={18}
+                                                                className="text-yellow-400"
+                                                            />
+                                                        </motion.span>
+                                                    )}
+                                                    Crear nuevo roadmap +
+                                                </span>
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </TooltipTrigger>
 
-                            {hasReachedLimit && (
-                                <TooltipContent side="top">
-                                    <p className="text-sm">
-                                        Límite de {MAX_ROADMAPS} roadmaps alcanzado
-                                    </p>
-                                </TooltipContent>
-                            )}
-                        </Tooltip>
-                    </TooltipProvider>
+                                {hasReachedLimit && (
+                                    <TooltipContent side="top">
+                                        <p className="text-sm">
+                                            Límite de {MAX_ROADMAPS} roadmaps alcanzado
+                                        </p>
+                                    </TooltipContent>
+                                )}
+                            </Tooltip>
+                        </TooltipProvider>
+                    ) : (<></>)}
                 </div>
             </div>
 

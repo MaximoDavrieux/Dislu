@@ -149,7 +149,7 @@ export default function Profile() {
                                 </div>
                                 <div className="flex items-center gap-1">
                                     <Calendar className="size-4" />
-                                    Joined March 2025
+                                    Joined {userData.signup_date}
                                 </div>
                             </div>
                         </div>
