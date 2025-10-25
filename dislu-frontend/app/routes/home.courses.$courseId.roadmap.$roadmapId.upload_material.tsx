@@ -84,7 +84,7 @@ export default function Upload() {
                 <div className="max-w-xl mx-auto w-full">
                     <Dropzone
                         accept={{ "application/pdf": [] }}
-                        maxFiles={1}
+                        maxFiles={5}
                         maxSize={1024 * 1024 * 10}
                         minSize={1024}
                         onDrop={handleDrop}
