@@ -12,6 +12,7 @@ import UserXCourseController from "../user_x_course/user_x_course_controller.js"
 import Role from "../user_x_course/models/role.js";
 import { verify } from "crypto";
 import { verifyJWT } from "../../utils/jwt-utils.js";
+import { StudyMaterial } from "../study_material/models/study_material.js";
 
 const router = Router();
 const roadmap_controller = new RoadmapController();
@@ -101,4 +102,22 @@ router.post(
     }
   }
 );
+
+
+router.get(
+
+  "/:id/materials",
+  async (req: TypedRequestBody<any>, res: Response) => {
+
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      const roadmap_id: Id = req.params.id;
+      const materials: StudyMaterial[] = await roadmap_controller.getMaterials(roadmap_id);
+      res.status(StatusCodes.CREATED).json(materials);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+  }
+)
 export default router;

@@ -83,12 +83,14 @@ export const roadmap_table = pgTable("roadmap", {
   modified_at: timestamp().notNull().defaultNow(),
 });
 
+
 export const study_material_table = pgTable("study_material", {
   id: uuid().primaryKey().defaultRandom(),
   roadmap_id: uuid()
     .references(() => roadmap_table.id)
     .notNull(),
   name: varchar({ length: 100 }).notNull(),
+  link: varchar({ length: 200 }),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });

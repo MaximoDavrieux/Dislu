@@ -36,4 +36,7 @@ export type UserCourses = {
 	registration_date: string
 }
 
-
+export type RoadmapMaterial = {
+	name: string,
+	link: string
+}
