@@ -530,10 +530,23 @@ class SubjectController {
     corpus_id: string,
     params?: GenerateLearningProgressParams
   ): Promise<GeneratedLearningProgress> {
+
+    const base_user_prompt = `Datos del último examen del estudiante:
+
+Tema: {{tema}}
+
+learning_progress previo:
+{{last_learning_progress}}
+
+Preguntas y respuestas del examen:
+{{exam_questions}}
+
+Por favor, analiza el desempeño y actualiza el learning progress del estudiante en base a su rendimiento.`;
+
     const resp = await this.generate(
       corpus_id,
       "generate_learning_progress",
-      "Generate learning progress",
+      base_user_prompt,
       params
     );
 
