@@ -47,7 +47,7 @@ export function NavUser({
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                             tooltip={collapsed ? user.name : undefined} // tooltip solo en mini
                         >
-                            <Avatar className="h-8 w-8 rounded-lg grayscale">
+                            <Avatar className="h-8 w-8 rounded-lg">
                                 <AvatarImage src={user.profile_picture} alt={user.name} />
                                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                             </Avatar>
@@ -69,6 +69,7 @@ export function NavUser({
                         align="end"
                         sideOffset={4}
                     >
+                        {/*
                         <DropdownMenuLabel className="p-0 font-normal">
                             <div className="flex items-center gap-2 px-3 py-2 text-left text-sm">
                                 <Avatar className="h-8 w-8 rounded-lg">
@@ -86,6 +87,7 @@ export function NavUser({
 
                         <DropdownMenuSeparator />
 
+                        */}
                         <DropdownMenuGroup>
                             <Link to="/home/profile">
                                 <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30">

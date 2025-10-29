@@ -83,12 +83,14 @@ export const roadmap_table = pgTable("roadmap", {
   modified_at: timestamp().notNull().defaultNow(),
 });
 
+
 export const study_material_table = pgTable("study_material", {
   id: uuid().primaryKey().defaultRandom(),
   roadmap_id: uuid()
     .references(() => roadmap_table.id)
     .notNull(),
   name: varchar({ length: 100 }).notNull(),
+  link: varchar({ length: 200 }),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -327,3 +329,24 @@ export const student_profesor_view = pgView("student_profesor_view").as((qb) =>
       eq(user_x_course_table.course_id, courses_table.id)
     )
 );
+
+
+export const user_data_view = pgView("user_data_view").as((qb) =>
+  qb
+    .select({
+      user_id: sql`${users_table.id}`.as("user_id"),
+      institution_id: sql`${users_table.institution_id}`.as("institution_id"),
+      name: sql`${users_table.name}`.as("name"),
+      surname: sql`${users_table.surname}`.as("surname"),
+      email: sql`${users_table.email}`.as("email"),
+      profile_picture: sql`${users_table.profile_picture}`.as("profile_picture"),
+      signup_date: sql`${users_table.created_at}`.as("signup_date"),
+      institution_name: sql`${institution_table.name}`.as("institution_name"),
+    })
+    .from(users_table)
+    .fullJoin(
+      institution_table,
+      eq(users_table.institution_id, institution_table.id)
+    )
+)
+

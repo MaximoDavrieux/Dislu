@@ -1,4 +1,4 @@
-import {SubjectData, CourseData} from "./home.courses.$courseId";
+import { SubjectData, CourseData } from "./home.courses.$courseId";
 import {
     Link,
     useRouteLoaderData,
@@ -7,15 +7,15 @@ import {
     useActionData,
     useRouteError,
 } from "@remix-run/react";
-import {ActionFunctionArgs, LoaderFunctionArgs} from "@remix-run/node";
-import {fetchUserRoadmapData} from "~/utils/roadmap.server";
-import {generateExam} from "~/utils/subject.server";
-import {Button} from "~/components/ui/button";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { fetchUserRoadmapData } from "~/utils/roadmap.server";
+import { generateExam } from "~/utils/subject.server";
+import { Button } from "~/components/ui/button";
 import * as Progress from "@radix-ui/react-progress";
-import {CardHeader, CardTitle} from "~/components/ui/card";
-import {Spinner} from "~/components/ui/spinner";
-import {useEffect, useState, useRef} from "react";
-import {Clock, Eye} from "lucide-react";
+import { CardHeader, CardTitle } from "~/components/ui/card";
+import { Spinner } from "~/components/ui/spinner";
+import { useEffect, useState, useRef } from "react";
+import { Clock, Eye } from "lucide-react";
 import {
     Accordion,
     AccordionContent,
@@ -23,15 +23,15 @@ import {
     AccordionTrigger,
 } from "~/components/ui/accordion";
 import ChatPage from "~/components/chatbot";
-import {Dialog, DialogClose, Portal} from "@radix-ui/react-dialog";
-import {AnimatePresence, motion} from "framer-motion";
+import { Dialog, DialogClose, Portal } from "@radix-ui/react-dialog";
+import { AnimatePresence, motion } from "framer-motion";
 
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
     if (!data) return null;
 
-    const {subjectData, roadmapId} = useLoaderData<{ subjectData: SubjectData[]; roadmapId: string }>();
-    const {courseData} = data;
+    const { subjectData, roadmapId } = useLoaderData<{ subjectData: SubjectData[]; roadmapId: string }>();
+    const { courseData } = data;
     const roadmapData = courseData.roadmaps.find((r) => r.id === roadmapId);
     const dummy_subject: SubjectData[] = subjectData;
 
@@ -59,7 +59,7 @@ export default function Roadmap() {
             const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
             const currentCount = s.exams.length;
             if (currentCount > prevCount)
-                setLoadingIds((prev) => ({...prev, [s.subject_id]: false}));
+                setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
             prevExamsRef.current[s.subject_id] = currentCount;
         });
     }, [dummy_subject]);
@@ -101,7 +101,7 @@ export default function Roadmap() {
     }, [dummy_subject]);
 
     const toggleExpand = (id: string) =>
-        setExpandedCards((prev) => ({...prev, [id]: !prev[id]}));
+        setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
 
     const openModal = (subject: SubjectData) => {
         setSelectedSubject(subject);
@@ -177,10 +177,17 @@ export default function Roadmap() {
                     >
                         <Link to="..">Volver</Link>
                     </Button>
-                {/*<Button asChild className="flex-1 max-w-[160px] rounded">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="./materials">Ver materiales</Link>
+                    </Button>
+                    {/*<Button asChild className="flex-1 max-w-[160px] rounded">
                     <Link to="./chatbot">Chatbot</Link>
                 </Button>*/}
-            </div>
+                </div>
             </div>
             {/* Grilla de tarjetas */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 px-4">
@@ -207,9 +214,8 @@ export default function Roadmap() {
 
                         {/* frase */}
                         <p
-                            className={`text-sm text-center mt-2 ${
-                                subject.exams.length > 0 ? "text-green-500" : "text-amber-500"
-                            }`}
+                            className={`text-sm text-center mt-2 ${subject.exams.length > 0 ? "text-green-500" : "text-amber-500"
+                                }`}
                         >
                             {subject.exams.length > 0 ? "Seguí practicando!" : "Comenzá a practicar!"}
                         </p>
@@ -307,8 +313,8 @@ export default function Roadmap() {
                                                     >
                                                         {loadingIds[selectedSubject.subject_id] ? (
                                                             <span className="flex items-center gap-2">
-                                <Spinner size={14}/> Generando...
-                              </span>
+                                                                <Spinner size={14} /> Generando...
+                                                            </span>
                                                         ) : (
                                                             <span>Generar nuevo examen</span>
                                                         )}
@@ -329,15 +335,14 @@ export default function Roadmap() {
     flex items-center gap-2 mb-2 border border-[hsl(var(--border))]
     text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))]/30
     transition-all duration-500 relative
-    ${
-                                                            highlightExamButton === selectedSubject.subject_id
+    ${highlightExamButton === selectedSubject.subject_id
                                                                 ? "ring-4 ring-green-500/60 shadow-lg shadow-green-500/40 scale-[1.03]"
                                                                 : ""
-                                                        }
+                                                            }
 `}
                                                         onClick={() => toggleExpand(selectedSubject.subject_id)}
                                                     >
-                                                        <Eye className="w-4 h-4"/>
+                                                        <Eye className="w-4 h-4" />
                                                         {expandedCards[selectedSubject.subject_id]
                                                             ? "Ocultar exámenes"
                                                             : "Ver exámenes"}
@@ -350,7 +355,7 @@ export default function Roadmap() {
                                                                     key={exam.id}
                                                                     className="flex items-center gap-2 border-b border-[hsl(var(--border))] pb-1"
                                                                 >
-                                                                    <Clock className="text-yellow-500 w-4 h-4"/>
+                                                                    <Clock className="text-yellow-500 w-4 h-4" />
                                                                     <Link
                                                                         to={`./exam/${exam.id}`}
                                                                         className="text-[hsl(var(--foreground))] hover:underline"
@@ -391,8 +396,8 @@ export default function Roadmap() {
                                                             />
                                                         </Progress.Root>
                                                         <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                              {selectedSubject.progress}%
-                            </span>
+                                                            {selectedSubject.progress}%
+                                                        </span>
                                                     </div>
 
                                                     <Accordion type="single" collapsible className="w-full mt-2">
@@ -425,21 +430,21 @@ export default function Roadmap() {
                 </Portal>
             </Dialog>
 
-            <ChatPage roadmapId={roadmapId}/>
+            <ChatPage roadmapId={roadmapId} />
         </div>
     );
 }
 
 // Loader, ErrorBoundary y action
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (
             await fetchUserRoadmapData(request, params.roadmapId)
         ).json();
         if (subjectData.length > 0)
-            return {subjectData, roadmapId: params.roadmapId};
-        else throw {message: "El roadmap no tiene materiales cargados"};
-    } else throw {message: "Este no es un roadmap existente"};
+            return { subjectData, roadmapId: params.roadmapId };
+        else throw { message: "No se han generado los temas para este roadmap" };
+    } else throw { message: "Este no es un roadmap existente" };
 }
 
 export function ErrorBoundary() {
@@ -477,8 +482,8 @@ export function ErrorBoundary() {
     );
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
     const body = Object.fromEntries(await request.formData());
     const response = await generateExam(request, JSON.stringify(body));
-    return {...(await response.json()), subject_id: body.subject_id};
+    return { ...(await response.json()), subject_id: body.subject_id };
 }
