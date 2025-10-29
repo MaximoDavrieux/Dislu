@@ -21,6 +21,7 @@ export type GeneratedLearningProgress = Omit<
 >;
 
 export interface GenerateLearningProgressParams extends PromptParams {
+  subject: string;
   exam_questions: Array<LearningProgressExamQuestionPrompt>;
   last_learnign_progress?: LastLearnignProgress;
 }
