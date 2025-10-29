@@ -5,7 +5,7 @@ import {
     UserCircleIcon,
     MoreVerticalIcon,
 } from "lucide-react"
-import { Link, Form } from "@remix-run/react"
+import { Link, Form, useSubmit } from "@remix-run/react"
 import {
     Avatar,
     AvatarFallback,
@@ -25,6 +25,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "~/components/ui/sidebar"
+import { Button } from "./ui/button"
 
 export function NavUser({
     user,
@@ -36,7 +37,9 @@ export function NavUser({
         profile_picture: string;
     }
     collapsed?: boolean
+
 }) {
+    const submit = useSubmit();
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -90,7 +93,7 @@ export function NavUser({
                         */}
                         <DropdownMenuGroup>
                             <Link to="/home/profile">
-                                <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30">
+                                <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30 cursor-pointer">
                                     <UserCircleIcon />
                                     Account
                                 </DropdownMenuItem>
@@ -100,9 +103,10 @@ export function NavUser({
                         <DropdownMenuSeparator />
 
                         <Form method="post" action="/logout">
-                            <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30">
+                            <DropdownMenuItem onClick={() => submit(null, { method: "post", action: "/logout" })}
+                                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30 cursor-pointer">
                                 <LogOutIcon />
-                                <button type="submit">Log out</button>
+                                Log out
                             </DropdownMenuItem>
                         </Form>
                     </DropdownMenuContent>
