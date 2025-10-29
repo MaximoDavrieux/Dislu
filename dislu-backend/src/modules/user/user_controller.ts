@@ -214,8 +214,10 @@ class UserController {
 
 
     );
-
-    const profile_picture: string = "https://storage.googleapis.com/dislu-bucket/" + path + "/" + upload_file_response.file_name;
+    const cacheBuster = `?v=${Date.now()}`;
+    const profile_picture: string = "https://storage.googleapis.com/dislu-bucket/" +
+      path + "/" +
+      upload_file_response.file_name + cacheBuster;
     console.log(profile_picture);
 
     const modified_data: Partial<User> = { profile_picture: profile_picture };

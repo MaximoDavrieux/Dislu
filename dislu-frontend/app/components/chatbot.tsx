@@ -5,6 +5,7 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
+    DropdownMenuGroup,
 } from "app/components/ui/dropdown-menu"
 import { Avatar, AvatarImage, AvatarFallback } from "app/components/ui/avatar"
 import { Textarea } from "app/components/ui/textarea"
@@ -136,18 +137,23 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
     }, []);
     async function getConversationMessages(conversation_id: string, index: number) {
 
+        console.log(conversation_id);
+        console.log(index);
         const res = await fetch(`/chat/conversation/messages/${conversation_id}`);
         const data = await res.json();
+
+        setActualConv(conversations[index]);
         if (data.messages.messages) {
             const messages: Message[] = data.messages.messages
 
             console.log("Se recibio estos mensajes" + messages);
             if (messages.length > 0)
                 setMessages(messages);
+            else setMessages([]);
+
             return
         }
         setMessages([]);
-        setActualConv(conversations[index]);
 
     }
 
@@ -218,7 +224,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                         className="w-8 h-8 block dark:hidden"
                     />
                     <img
-                        src="/logo-light.png"
+                        src="/logo-dark.png"
                         alt="Logo"
                         className="w-8 h-8 hidden dark:block"
                     />
@@ -228,18 +234,26 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                 <Card className="absolute bottom-4 right-4 z-50 grid  min-h-md max-w-sm  bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
                     <h1> {actual_conversation?.id} </h1>
                     <div className="flex flex-col">
-                        <div className="flex justify-end ">
+                        <div className="flex justify-end mt-2 ml-2 mr-2 ">
                             <Button className=" w-2xs rounded-xl justify-end"
                                 onClick={createConversation}>
                                 Crear conversacion
                             </Button>
-                            {conversations?.map((conversation, index) => (
-                                <Button className=" w-2xs rounded-xl justify-end"
-                                    onClick={() =>
-                                        getConversationMessages(conversation.id, index)}>
-                                    Conversacion {conversation.title + " " + index}
-                                </Button>
-                            ))}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline">Conversaciones</Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-56" align="start">
+                                    <DropdownMenuGroup>
+                                        {conversations?.map((conversation, index) => (
+                                            <DropdownMenuItem onClick={() =>
+                                                getConversationMessages(conversation.id, index)}>
+                                                Conversacion {conversation.title + " " + index}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                             <Button className="bg-transparent w-2xs rounded-xl justify-end" onClick={() => setIsOpen(false)}>-</Button>
 
 
