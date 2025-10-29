@@ -125,7 +125,7 @@ class SubjectController {
 
     return generated_subjects;
   }
-
+/*
   public replace_params(
     prompt: string,
     model: Model,
@@ -165,15 +165,15 @@ class SubjectController {
       res_prompt = res_prompt.replace(`{{${key}}}`, string_replacement);
     }
     return res_prompt;
-  }
-  /*
+  }*/
+
     public replace_params(
       prompt: string,
-      model_name: string,
+      model: Model,
       params?: PromptParams
     ): string {
       let res_prompt: string = prompt;
-  
+      const model_name = model.name;
       switch (model_name) {
         case `generate_questions`: {
           const genParams = params as GenerateExamParams;
@@ -198,14 +198,30 @@ class SubjectController {
           )
           break;
         }
+        case 'generate_learning_progress': {
+          const genParams = params as GenerateLearningProgressParams;
+
+          res_prompt = res_prompt.replace(
+            "{{tema}}",
+            genParams.subject
+          )
+          res_prompt = res_prompt.replace(
+            "{{last_learning_progress}}",
+            JSON.stringify(genParams.last_learnign_progress, null, 2)
+          )
+          res_prompt = res_prompt.replace(
+            "{{exam_questions}}",
+            JSON.stringify(genParams.exam_questions, null, 2)
+          )
+          break;
+        }
         default: {
           break;
         }
       }
-  
       return res_prompt;
     }
-    */
+
 
   public questionsToJSONString(questions: Array<ExamQuestionPrompt>): string {
     const transformed = {
@@ -503,6 +519,7 @@ class SubjectController {
     }
 
     const generate_learning_progress_params: GenerateLearningProgressParams = {
+      subject: subject.name,
       exam_questions: exam_question_learning_progress,
       last_learnign_progress: target_learning_progress,
     };
