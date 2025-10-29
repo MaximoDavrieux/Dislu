@@ -40,3 +40,15 @@ export async function updateProfilePic(request: Request, forwardData: FormData) 
 	return checkedRes;
 
 }
+
+
+export async function updateUserProfile(request: Request, body: string) {
+	const res = await protectedFetch(request, 'api/users/update_profile', 'POST', body);
+	const checkedRes = await checkErrorOnFetch(res,
+		{
+			500: "Ocurrio un error al actualizar el perfil",
+			200: "Perfil actualizado con exito"
+		})
+	return checkedRes;
+
+}

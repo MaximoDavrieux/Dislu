@@ -443,7 +443,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         ).json();
         if (subjectData.length > 0)
             return { subjectData, roadmapId: params.roadmapId };
-        else throw { message: "El roadmap no tiene materiales cargados" };
+        else throw { message: "No se han generado los temas para este roadmap" };
     } else throw { message: "Este no es un roadmap existente" };
 }
 
