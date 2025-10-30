@@ -2,7 +2,7 @@ import { LoaderFunctionArgs } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
 import { fetchRoadmapMaterials } from "~/utils/roadmap.server";
 import { RoadmapMaterial } from "~/utils/types.server";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import { Button } from "~/components/ui/button";
 import {
     Select,
@@ -13,6 +13,9 @@ import {
 } from "~/components/ui/select";
 import { Loader2 } from "lucide-react";
 import ChatPage from "~/components/chatbot";
+
+// import react-pdf dinamicamente (solo en client)
+const PDFViewer = lazy(() => import("~/components/PDFViewer.client"));
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
@@ -35,11 +38,11 @@ export default function Materials() {
     const [iframeHeight, setIframeHeight] = useState("600px");
     const topBarRef = useRef<HTMLDivElement>(null);
 
-    // altura dinámica del iframe en base al alto real de la barra superior
+    // altura dinamica del visor
     useEffect(() => {
         const updateHeight = () => {
             const topBarHeight = topBarRef.current?.offsetHeight ?? 0;
-            const available = window.innerHeight - topBarHeight - 24; // margen inferior pequeño
+            const available = window.innerHeight - topBarHeight - 24;
             setIframeHeight(`${available}px`);
         };
         updateHeight();
@@ -47,7 +50,7 @@ export default function Materials() {
         return () => window.removeEventListener("resize", updateHeight);
     }, []);
 
-    // Cargar selección previa desde localStorage
+    // selección previa
     useEffect(() => {
         if (typeof window === "undefined") return;
         const saved = localStorage.getItem("selectedMaterialLink");
@@ -68,8 +71,6 @@ export default function Materials() {
         }
     }, [selected]);
 
-    const handleLoad = () => setIsLoading(false);
-
     const handleSelectByName = (name: string) => {
         const mat = materials.find((m) => m.name === name);
         if (mat) {
@@ -85,6 +86,8 @@ export default function Materials() {
             </div>
         );
     }
+
+    console.log("📄 PDF link:", selected.link);
 
     return (
         <div className="flex flex-col h-screen overflow-hidden relative">
@@ -120,8 +123,11 @@ export default function Materials() {
                 </div>
             </div>
 
-            {/* Contenedor del visor */}
-            <div className="relative flex-1 flex justify-center items-start overflow-hidden">
+            {/* Contenedor PDF */}
+            <div
+                className="relative flex-1 flex flex-col items-center overflow-auto"
+                style={{ height: iframeHeight }}
+            >
                 {isLoading && (
                     <div className="absolute inset-0 flex flex-col justify-center items-center bg-background/70 backdrop-blur-sm z-10">
                         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-2" />
@@ -130,17 +136,26 @@ export default function Materials() {
                         </span>
                     </div>
                 )}
-                <iframe
-                    key={selected.link}
-                    src={selected.link}
-                    width="100%"
-                    height={iframeHeight}
-                    className="border rounded shadow-sm"
-                    onLoad={handleLoad}
-                ></iframe>
+
+                {/* Se monta solo en cliente */}
+                <Suspense
+                    fallback={
+                        <div className="text-muted-foreground mt-8">
+                            Cargando visor...
+                        </div>
+                    }
+                >
+
+                    {typeof window !== "undefined" && (
+                        <PDFViewer
+                            file={selected.link}
+                            onLoadFinish={() => setIsLoading(false)}
+                        />
+                    )}
+                </Suspense>
             </div>
 
-            {/* chatbot */}
+            {/* Chatbot */}
             <div className="absolute bottom-4 right-4 z-[1000]">
                 <ChatPage roadmapId={roadmapId} />
             </div>
