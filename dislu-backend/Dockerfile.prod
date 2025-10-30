@@ -1,0 +1,28 @@
+FROM node:18-alpine as builder
+
+WORKDIR /app
+
+# Install dependencies separately (cached if nothing changes)
+COPY package*.json ./
+RUN npm ci 
+
+COPY . .
+RUN npm run build
+
+# === Runtime Stage ===
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Copy compiled code
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/google-cloud-key.json ./google-cloud-key.json
+COPY --from=builder /app/drizzle.config.ts ./
+
+ENV PORT=8081
+EXPOSE 8081
+
+CMD ["npm", "run", "start"]
