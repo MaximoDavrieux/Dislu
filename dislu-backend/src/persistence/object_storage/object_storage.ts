@@ -12,14 +12,17 @@ class ObjectStorage {
   bucket: Bucket;
 
   constructor() {
-    const options: any = {
-      projectId: process.env.OBJECT_STORAGE_PROJECT_ID!,
-      //keyFilename: "google-cloud-key.json",
-    };
+    let options: any = {};
 
     if (process.env.NODE_ENV !== "production") {
-      console.log("setting key throug file");
-      options.keyFilename = "google-cloud-key.json";
+      console.log("Using local credentials from google-cloud-key.json");
+      options = {
+        projectId: process.env.OBJECT_STORAGE_PROJECT_ID!,
+        keyFilename: "google-cloud-key.json",
+      };
+    } else {
+      console.log("Using Application Default Credentials");
+      // leave options empty so Cloud Run uses its service account identity
     }
 
     this.storage = this.initialize_storage(options);
