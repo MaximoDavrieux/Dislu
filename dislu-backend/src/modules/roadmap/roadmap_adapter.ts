@@ -1,0 +1,123 @@
+import { Router, Response, Request } from "express";
+import { TypedRequestBody } from "../shared/models/typed_request.js";
+import { HTTPError, return_http_error } from "../shared/error/http_error.js";
+import RoadmapController from "./roadmap_controller.js";
+import { Id } from "../shared/utils/types.js";
+import { CreateRoadmapDTO, GenerateRoadmapDTO } from "./models/roadmap.js";
+import { StatusCodes } from "http-status-codes";
+import multer from "multer";
+import ObjectStorage from "../../persistence/object_storage/object_storage.js";
+import { UploadStudyMaterial } from "./models/upload_study_material.js";
+import UserXCourseController from "../user_x_course/user_x_course_controller.js";
+import Role from "../user_x_course/models/role.js";
+import { verify } from "crypto";
+import { verifyJWT } from "../../utils/jwt-utils.js";
+import { StudyMaterial } from "../study_material/models/study_material.js";
+
+const router = Router();
+const roadmap_controller = new RoadmapController();
+const user_x_course_controller = new UserXCourseController();
+const upload = multer({ storage: multer.memoryStorage() });
+const storage = new ObjectStorage();
+
+router.post(
+  "/create",
+  async (req: TypedRequestBody<CreateRoadmapDTO>, res: Response) => {
+    try {
+      const create_roadmap_dto = req.body;
+
+      console.log("Roadmap body" + req.body);
+      const user_id: Id = req.jwt_payload!.userId;
+
+      //const user_id: Id = verifyJWT(req as Request, res);
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        create_roadmap_dto.course_id,
+        Role.PROFESSOR
+      );
+      const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
+
+      res.status(StatusCodes.CREATED).json({ id: roadmap_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/upload_study_material",
+  upload.single("file"),
+  async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
+    try {
+      const create_roadmap_dto = req.body;
+      const roadmap = await roadmap_controller.read_by_id(
+        create_roadmap_dto.roadmap_id
+      );
+
+      console.log(create_roadmap_dto);
+      const user_id: Id = req.jwt_payload!.userId;
+      //const user_id: Id = verifyJWT(req as Request, res);
+
+      console.log("User id " + user_id);
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        roadmap.course_id,
+        Role.PROFESSOR
+      );
+      if (!req.file) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
+      }
+      console.log("File is okey")
+      const response = await roadmap_controller.upload_study_material(
+        req.body.roadmap_id,
+        req.file
+      );
+
+      res.status(StatusCodes.OK).json(response);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/generate",
+  async (req: TypedRequestBody<GenerateRoadmapDTO>, res: Response) => {
+    try {
+      const generate_roadmap_dto = req.body;
+
+      const user_id: Id = req.jwt_payload!.userId;
+      //const user_id: Id = verifyJWT(req as Request, res);
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        generate_roadmap_dto.course_id,
+        Role.PROFESSOR
+      );
+      console.log("Generando roadmap " + generate_roadmap_dto);
+      const roadmap_id = await roadmap_controller.generate_roadmap(generate_roadmap_dto.roadmap_id);
+
+      res.status(StatusCodes.CREATED).json({ id: roadmap_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+
+router.get(
+
+  "/:id/materials",
+  async (req: TypedRequestBody<any>, res: Response) => {
+
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      const roadmap_id: Id = req.params.id;
+      const materials: StudyMaterial[] = await roadmap_controller.getMaterials(roadmap_id);
+      res.status(StatusCodes.CREATED).json(materials);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+  }
+)
+export default router;
