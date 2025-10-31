@@ -19,7 +19,7 @@ RUN npm ci --omit=dev
 
 # Copy compiled code
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/google-cloud-key.json ./
+#COPY --from=builder /app/google-cloud-key.json ./
 COPY --from=builder /app/drizzle.config.ts ./dist/
 
 ENV PORT=8080
