@@ -15,15 +15,14 @@ FROM node:18-alpine
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm ci 
 
 # Copy compiled code
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/google-cloud-key.json ./google-cloud-key.json
-COPY --from=builder /app/drizzle.config.ts ./
-COPY --from=builder /app/mock ./mock
+COPY --from=builder /app/google-cloud-key.json ./dist/google-cloud-key.json
+COPY --from=builder /app/drizzle.config.ts ./dist/
 
 ENV PORT=8080
 EXPOSE 8080
 
-CMD ["npm", "run", "start"]
+CMD ["node", "dist/src/app.js"]
