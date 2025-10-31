@@ -18,6 +18,7 @@ class ObjectStorage {
     };
 
     if (process.env.NODE_ENV !== "production") {
+      console.log("setting key throug file");
       options.keyFilename = "google-cloud-key.json";
     }
 
