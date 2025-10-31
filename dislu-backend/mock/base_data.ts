@@ -1,13 +1,13 @@
 
-import InstitutionController from "../src/modules/institution/institution_controller";
-import CourseController from "../src/modules/course/course_controller";
-import UserController from "../src/modules/user/user_controller";
-import { CreateInstitutionDTO } from "../src/modules/institution/models/institution";
-import { CreateCourseDTO } from "../src/modules/course/models/course";
-import { User } from "../src/modules/user/models/user";
-import { CreateUserDTO } from "../src/modules/user/models/user";
-import AssignProfessorDTO from "../src/modules/user/models/assign_professor_dto";
-import UserXCourseController from "../src/modules/user_x_course/user_x_course_controller";
+import InstitutionController from "../src/modules/institution/institution_controller.js";
+import CourseController from "../src/modules/course/course_controller.js";
+import UserController from "../src/modules/user/user_controller.js";
+import { CreateInstitutionDTO } from "../src/modules/institution/models/institution.js";
+import { CreateCourseDTO } from "../src/modules/course/models/course.js";
+import { User } from "../src/modules/user/models/user.js";
+import { CreateUserDTO } from "../src/modules/user/models/user.js";
+import AssignProfessorDTO from "../src/modules/user/models/assign_professor_dto.js";
+import UserXCourseController from "../src/modules/user_x_course/user_x_course_controller.js";
 
 const institution_controller = new InstitutionController();
 const course_controller = new CourseController();
@@ -26,7 +26,7 @@ export default async function inititate_base_data() {
 
   const create_course_dto: CreateCourseDTO = {
     institution_id: institution.id!,
-    name: "curso",
+    name: "Redes",
     is_self_enrollment_allowed: true,
     matriculation_key: "a",
   };
@@ -38,9 +38,9 @@ export default async function inititate_base_data() {
 
 
   const professor: User = {
-    name: "Gabriela",
-    surname: "Salem",
-    email: "gsalem@frba.utn.edu.ar",
+    name: "Pepe",
+    surname: "Gonzales",
+    email: "pepe@frba.utn.edu.ar",
     institution_id: institution_id,
     password: "qwerty",
     id: "",
@@ -48,6 +48,7 @@ export default async function inititate_base_data() {
     modified_at: new Date(),
     is_admin: true,
     banned: false,
+    profile_picture: "",
   };
 
   const create_course_dto2: CreateCourseDTO = {

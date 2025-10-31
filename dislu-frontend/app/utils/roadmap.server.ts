@@ -13,6 +13,8 @@ export async function createRoadmap(request: Request, body: string) {
 	return checkedRes;
 }
 
+
+
 export async function uploadMaterial(request: Request, forwardData: FormData) {
 	console.log("Uploading material\n" + forwardData);
 	const cookie = request.headers.get('cookie');
@@ -42,6 +44,13 @@ export async function fetchUserRoadmapData(request: Request, roadmap_id: string)
 	return res;
 }
 
+
+export async function fetchRoadmapMaterials(request: Request, roadmap_id: string) {
+	const res = await protectedFetch(request,
+		'api/roadmaps/' + roadmap_id + '/materials', 'GET');
+	return res;
+
+}
 
 export async function generateRoadmap(request: Request, body: string) {
 	console.log("Generating roadmap");

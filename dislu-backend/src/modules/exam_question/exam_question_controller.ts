@@ -3,7 +3,7 @@ import { CreateExamQuestionDTO, ExamQuestion } from "./models/exam_question.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import { StatusCodes } from "http-status-codes";
 import ExamQuestionRepository from "./exam_question_repository.js";
-import { GeneratedEvaluation } from "../subject/models/generate_evaluation.js";
+import { GeneratedEvaluation, StudentAnswer } from "../subject/models/generate_evaluation.js";
 
 class ExamQuestionController {
   repository: ExamQuestionRepository;
@@ -58,14 +58,17 @@ class ExamQuestionController {
 
   public async update_by_generated_evaluation(
     exam_id: Id,
-    generated_evaluation: GeneratedEvaluation
+    generated_evaluation: GeneratedEvaluation,
+    //student_anwer: number | string
   ) {
     const exam_question = await this.read_by_exam_id_and_number(
       exam_id,
       generated_evaluation.number
     );
+    console.log("Justificaciones pregunta: " + generated_evaluation.number + " " + generated_evaluation.justification)
     exam_question.devolution = generated_evaluation.justification;
     exam_question.score = generated_evaluation.score;
+    //exam_question.student_answer = student_anwer.toString();
     return await this.repository.update(exam_question);
   }
 
@@ -82,6 +85,19 @@ class ExamQuestionController {
     }
 
     return exam_question;
+  }
+
+  public async update_answer(
+    exam_id: Id,
+    number: number,
+    student_answer: string
+  ): Promise<ExamQuestion | undefined> {
+    const exam_question = await this.read_by_exam_id_and_number(
+      exam_id,
+      number
+    );
+    exam_question.student_answer = student_answer;
+    return await this.repository.update(exam_question);
   }
 }
 

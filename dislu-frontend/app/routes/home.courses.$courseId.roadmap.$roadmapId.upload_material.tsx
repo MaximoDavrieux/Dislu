@@ -1,4 +1,12 @@
-import { Form, Link, useRouteLoaderData, useLoaderData } from "@remix-run/react";
+'use client';
+import {
+    Form,
+    Link,
+    useRouteLoaderData,
+    useLoaderData,
+    useActionData,
+    useNavigation,
+} from "@remix-run/react";
 
 import { Label } from "~/components/ui/label";
 import { Button } from "~/components/ui/button";
@@ -7,46 +15,50 @@ import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import {
     Dropzone,
     DropzoneContent,
-    DropzoneEmptyState
-}
-    from '~/components/ui/dropzone/file-upload';
+    DropzoneEmptyState,
+} from "~/components/ui/dropzone/file-upload";
+
+import { Spinner } from "~/components/ui/spinner";
+
 import { X, FileText } from "lucide-react";
 import { useState, useRef } from "react";
 import { uploadMaterial } from "~/utils/roadmap.server";
-import { useActionData } from "@remix-run/react";
+import { motion, AnimatePresence } from "framer-motion";
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({ params }: LoaderFunctionArgs) {
     return params.roadmapId;
 }
 
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const response = await uploadMaterial(request, formData);
-
     console.log(response);
     return await response.json();
 }
 
-
-export default function upload() {
-    const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
+export default function Upload() {
+    const data = useRouteLoaderData<{ courseData: CourseData }>(
+        "routes/home.courses.$courseId"
+    );
     if (!data) return null;
     const roadmapId = useLoaderData<string>();
     const { courseData } = data;
 
-    const roadmapData = courseData.roadmaps.find(roadmap => roadmap.id == roadmapId);
+    const roadmapData = courseData.roadmaps.find(
+        (roadmap) => roadmap.id == roadmapId
+    );
     const [files, setFiles] = useState<File[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+
     const syncInputFiles = (updatedFiles: File[]) => {
         if (fileInputRef.current) {
             const dt = new DataTransfer();
-            updatedFiles.forEach(f => dt.items.add(f));
+            updatedFiles.forEach((f) => dt.items.add(f));
             fileInputRef.current.files = dt.files;
         }
     };
 
     const handleDrop = (newFiles: File[]) => {
-        // siempre reemplaza por un solo archivo
         const updatedFiles = [newFiles[0]];
         setFiles(updatedFiles);
         syncInputFiles(updatedFiles);
@@ -57,19 +69,22 @@ export default function upload() {
         syncInputFiles([]);
     };
 
-
     const result = useActionData<typeof action>();
+    const navigation = useNavigation();
+    const isLoading =
+        navigation.state === "loading" || navigation.state === "submitting";
 
     return (
-
         <div className="@container/main w-96 mx-auto">
-            <h1> Subir material para generar el roadmap: {roadmapData?.name}</h1>
+            <h1>
+                Subir material para generar el roadmap: {roadmapData?.name}
+            </h1>
             <Form method="post" encType="multipart/form-data">
                 <Label htmlFor="material">Archivo pdf del material</Label>
                 <div className="max-w-xl mx-auto w-full">
                     <Dropzone
                         accept={{ "application/pdf": [] }}
-                        maxFiles={1}          // solo un archivo
+                        maxFiles={1}
                         maxSize={1024 * 1024 * 10}
                         minSize={1024}
                         onDrop={handleDrop}
@@ -89,10 +104,17 @@ export default function upload() {
                     hidden
                     ref={fileInputRef}
                 />
-                <input type="hidden" name="roadmap_id" value={roadmapData?.id} />
+                <input
+                    type="hidden"
+                    name="roadmap_id"
+                    value={roadmapData?.id}
+                />
+
                 {files.length > 0 && (
                     <div className="mt-4 max-w-xl mx-auto w-full">
-                        <h3 className="text-lg font-semibold mb-2">Archivo seleccionado:</h3>
+                        <h3 className="text-lg font-semibold mb-2">
+                            Archivo seleccionado:
+                        </h3>
                         <ul>
                             {files.map((file, idx) => {
                                 const previewUrl = URL.createObjectURL(file);
@@ -113,7 +135,8 @@ export default function upload() {
                                                     {file.name}
                                                 </a>
                                                 <p className="text-gray-500">
-                                                    {(file.size / 1024 / 1024).toFixed(2)} MB — {file.type}
+                                                    {(file.size / 1024 / 1024).toFixed(2)} MB —{" "}
+                                                    {file.type}
                                                 </p>
                                             </div>
                                         </div>
@@ -133,16 +156,31 @@ export default function upload() {
 
                 <div className="flex justify-center m-8">
                     {files.length > 0 ? (
-                        <Button name="intent" type="submit" value="upload" className="flex-1 max-w-[160px]">Subir</Button>
+                        <Button
+                            name="intent"
+                            type="submit"
+                            value="upload"
+                            className="flex-1 max-w-[160px] rounded"
+                        >
+                            Subir
+                        </Button>
                     ) : (
-                        <Button name="intent" disabled type="submit" value="upload" className="flex-1 max-w-[160px]">Subir</Button>
+                        <Button
+                            name="intent"
+                            disabled
+                            type="submit"
+                            value="upload"
+                            className="flex-1 max-w-[160px] rounded"
+                        >
+                            Subir
+                        </Button>
                     )}
                 </div>
             </Form>
+
             {result?.error ? (
                 <div style={{ color: "red", marginBottom: "1rem" }}>
                     {result.error}
-
                 </div>
             ) : result?.message ? (
                 <div style={{ color: "green", marginBottom: "1rem" }}>
@@ -151,16 +189,47 @@ export default function upload() {
             ) : null}
 
             <div className="flex justify-center m-8 ">
-                <div className="flex justify-center m-8 ">
-                    <Button asChild variant="secondary" className="flex-1 max-w-[160px]">
-                        <Link to="../..">Volver</Link>
-                    </Button>
-                </div>
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded"
+                >
+                    <Link to="../..">Volver</Link>
+                </Button>
             </div>
 
+            {/* Overlay animado */}
+            <AnimatePresence>
+                {isLoading && (
+                    <motion.div
+                        key="overlay"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <motion.div
+                            className="flex flex-col items-center gap-4"
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                        >
+                            <Spinner
+                                variant="circle-filled"
+                                size={48}
+                                className="text-white"
+                            />
+                            <p className="text-white font-semibold">
+                                {navigation.state === "submitting"
+                                    ? "Subiendo archivo..."
+                                    : "Cargando..."}
+                            </p>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
-
 }
-
-

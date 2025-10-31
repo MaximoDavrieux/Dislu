@@ -37,14 +37,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
 function convertCourseToCard(courses: UserCourses[]) {
   //TODO: Agregar la descripcion del curso. 
   //Hace falta la institucion?
-  const cards: CardData[] = courses.map((item) => ({
-    title: item.course_name,
-    description: item.course_description,
-    value: "",
-    footerTitle: item.role,
-    footerSubtitle: "",
-    link: `/home/courses/${item.course_id}`,
-  }))
 
-  return cards;
+  if (courses.length > 0) {
+    const cards: CardData[] = courses.map((item) => ({
+      title: item.course_name,
+      description: item.course_description,
+      value: "",
+      footerTitle: item.role,
+      footerSubtitle: "",
+      link: `/home/courses/${item.course_id}`,
+    }))
+
+    return cards;
+  }
+  else return [];
 }

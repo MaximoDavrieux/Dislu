@@ -1,0 +1,35 @@
+# Dockerfile.prod
+
+# ===========================
+# 1. Build stage
+# ===========================
+FROM node:18-alpine as builder
+
+WORKDIR /app
+
+# Install dependencies separately (cached if nothing changes)
+COPY package*.json ./
+RUN npm ci 
+# Copy app code
+
+COPY . .
+RUN npm run build
+
+
+# ===========================
+# 2. Runtime stage
+# ===========================
+FROM node:18-alpine AS runner
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=builder /app/build ./build
+COPY --from=builder /app/public ./public
+#COPY --from=builder /app/server.js ./server.js
+
+ENV PORT=8080
+EXPOSE 8080 
+
+CMD ["npm", "run", "start"]

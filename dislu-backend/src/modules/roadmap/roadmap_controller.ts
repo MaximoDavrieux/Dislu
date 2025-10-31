@@ -1,6 +1,6 @@
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
-import { Id } from "../shared/utils/types.js";
+import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import CourseController from "../course/course_controller.js";
 import RoadmapRepository from "./roadmap_repository.js";
 import { CreateRoadmapDTO, Roadmap } from "./models/roadmap.js";
@@ -10,7 +10,7 @@ import SubjectController from "../subject/subject_controller.js";
 import RagClient from "../../generative/rag.js";
 import { bytesToMb } from "./utils.js";
 import StudyMaterialController from "../study_material/study_material_controller.js";
-import { CreateStudyMaterialDTO } from "../study_material/models/study_material.js";
+import { CreateStudyMaterialDTO, StudyMaterial } from "../study_material/models/study_material.js";
 import { ImportCorpusRequest } from "../../generative/models/rag_request.js";
 
 class RoadmapController {
@@ -117,12 +117,17 @@ class RoadmapController {
     const upload_file_response = await this.object_storage.upload_file(
       path,
       file.originalname,
-      file.buffer
+      file.buffer,
+      ContentType.PDF,
+      PublicFile.YES
     );
+    const link: string = "https://storage.googleapis.com/dislu-bucket/"
+      + path + "/" + encodeURIComponent(file.originalname);
 
     const create_study_material_dto: CreateStudyMaterialDTO = {
       name: file.originalname,
       roadmap_id: roadmap_id,
+      link
     };
     await new StudyMaterialController().create(create_study_material_dto);
 
@@ -171,6 +176,14 @@ class RoadmapController {
     roadmap.corpus_name = corpus_id;
     this.repository.update(roadmap);
     return roadmap_id;
+  }
+
+  public async getMaterials(roadmap_id: Id): Promise<StudyMaterial[]> {
+    const study_material_controller = new StudyMaterialController();
+    const materials: StudyMaterial[] = await study_material_controller.getRoadmapMaterial(roadmap_id)
+    if (!materials)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "Couldn retrieve the study materials");
+    return materials;
   }
 }
 

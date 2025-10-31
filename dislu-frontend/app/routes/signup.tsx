@@ -30,7 +30,7 @@ export default function _Signup() {
                     src: "",
                     alt: "",
                     title: undefined,
-                }} institutionsData={institutionsData}
+                }}
                 />
                 {data?.error ? (
                     <div style={{ color: "red", marginBottom: "1rem" }}>

@@ -55,7 +55,9 @@ class ObjectStorage {
   public async upload_file(
     path: string,
     file_name: string,
-    data: Buffer
+    data: Buffer,
+    contentType: string,
+    publicFile: boolean
   ): Promise<UploadedFileResponse> {
     try {
       const base_path = path;
@@ -65,8 +67,12 @@ class ObjectStorage {
 
       await file.save(data, {
         resumable: false,
-        contentType: "application/pdf",
+        contentType: contentType,
+        //public: publicFile
       });
+
+      console.log(base_path);
+      console.log(file_name);
 
       const response: UploadedFileResponse = {
         path: base_path,

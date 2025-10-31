@@ -13,6 +13,7 @@ services:
     environment:
       - PORT=${FRONTEND_PORT}
       - API_URL=http://backend:${BACKEND_PORT}/
+      - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
 
     networks:
       - app-network
@@ -44,6 +45,7 @@ services:
       - GOOGLE_CLOUD_LOCATION=${GOOGLE_CLOUD_LOCATION}
       - GOOGLE_CLOUD_API_KEY=${GOOGLE_CLOUD_API_KEY}
       - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
 
     networks:
       - app-network

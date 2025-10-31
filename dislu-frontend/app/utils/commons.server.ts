@@ -68,6 +68,7 @@ export async function checkErrorOnFetch(response: Response, customMessages: Mess
 			{ status: response.status, });
 	} else {
 		const data = await response.json();
+		console.log("Json recibido  " + data.added);
 		const withMessage = {
 			...data,
 			message: message,

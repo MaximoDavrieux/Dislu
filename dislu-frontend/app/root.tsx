@@ -20,7 +20,12 @@ export const links: LinksFunction = () => [
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
     },
+    { rel: "preconnect", href: "https://accounts.google.com" },
+    { rel: "preconnect", href: "https://apis.google.com" },
+
 ];
+
+export const meta = () => [{ name: "google-signin-client_id", content: import.meta.env.VITE_GOOGLE_CLIENT_ID }];
 
 // 🔹 Script inline para aplicar el tema ANTES del primer render
 function ThemeScript() {
@@ -44,32 +49,33 @@ function ThemeScript() {
 export function Layout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en">
-        <head>
-            <meta charSet="utf-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <Meta />
-            <Links />
-        </head>
-        <body className="relative">
-        {children}
+            <head>
+                <meta charSet="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <Meta />
+                <Links />
 
-        {/* Toaster */}
-        <Toaster
-            position="top-center"
-            richColors
-            closeButton
-            toastOptions={{
-                className:
-                    "fixed left-1/2 transform -translate-x-1/2 top-6 z-[9999] max-w-md " +
-                    "bg-white dark:bg-gray-900 text-black dark:text-white " +
-                    "border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 shadow-md",
-            }}
-        />
+            </head>
+            <body className="relative">
+                {children}
 
-        <ScrollRestoration />
-        <Scripts />
-        <ThemeScript />
-        </body>
+                {/* Toaster */}
+                <Toaster
+                    position="top-center"
+                    richColors
+                    closeButton
+                    toastOptions={{
+                        className:
+                            "fixed left-1/2 transform -translate-x-1/2 top-6 z-[9999] max-w-md " +
+                            "bg-white dark:bg-gray-900 text-black dark:text-white " +
+                            "border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 shadow-md",
+                    }}
+                />
+
+                <ScrollRestoration />
+                <Scripts />
+                <ThemeScript />
+            </body>
         </html>
     );
 }

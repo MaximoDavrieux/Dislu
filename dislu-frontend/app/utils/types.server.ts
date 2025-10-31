@@ -4,13 +4,20 @@ export type UserData = {
 	name: string,
 	surname: string,
 	email: string,
-	avatar: string,
+	profile_picture: string,
+	signup_date?: string,
+	institution_name: string
 }
 
 export type InstitutionData = {
 	id: string,
 	name: string,
 }
+export type ActionResult = {
+	message?: string;
+	error?: string;
+	result?: string;
+};
 
 export type Course = {
 	id: string,
@@ -28,4 +35,9 @@ export type UserCourses = {
 	banned: boolean,
 	role: string,
 	registration_date: string
+}
+
+export type RoadmapMaterial = {
+	name: string,
+	link: string
 }

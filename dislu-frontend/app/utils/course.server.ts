@@ -38,3 +38,24 @@ export async function fetchUserCourses(request: Request): Promise<Response> {
 	return res;
 }
 
+export async function fetchCourseUsers(request: Request, course_id: string): Promise<Response> {
+	const res = await protectedFetch(request, 'api/courses/' + course_id + '/users/'
+		, 'GET');
+	console.log(res);
+	return res;
+}
+
+
+
+export async function updateCourseUsers(request: Request, body: string, course_id: string): Promise<Response> {
+	const res = await protectedFetch(request, 'api/courses/' + course_id + '/update_users', "POST", body);
+	const checkedRes = await checkErrorOnFetch(res,
+		{
+			//NOTE: Esto es un 403 en realidad
+			401: "No estas autorizado para actualizar este curso",
+			500: "Ocurrio un error al actualizar los usuarios del curso",
+			200: "Los usuarios se actualizaron con exito"
+		})
+	return checkedRes;
+
+}

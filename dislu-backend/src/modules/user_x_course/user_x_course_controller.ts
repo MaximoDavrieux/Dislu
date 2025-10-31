@@ -2,11 +2,11 @@ import { StatusCodes } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import UserXCourseRepository from "./user_x_course_repository.js";
-import { CourseDataXUser, UserXCourse } from "./models/user_x_course.js";
+import { CourseDataXUser, CreateUserXCourseDTO, UserXCourse } from "./models/user_x_course.js";
 import Role from "./models/role.js";
 import UserController from "../user/user_controller.js";
 import { Course } from "../course/models/course.js";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 class UserXCourseController {
   repository: UserXCourseRepository;
 
@@ -88,6 +88,18 @@ class UserXCourseController {
       throw new HTTPError(StatusCodes.NOT_FOUND, "No se encontraron cursos");
     }
     return userCourses
+  }
+
+  public async getStudent(course_id: Id, user_id: Id): Promise<UserXCourse> {
+    const student = await this.repository.read_by_one(
+      and(
+        eq(this.repository.table.course_id, course_id),
+        eq(this.repository.table.user_id, user_id)
+      )!
+    )
+    if (!student)
+      throw new HTTPError(StatusCodes.FORBIDDEN, "The user is not part of this course");
+    return student;
   }
 }
 

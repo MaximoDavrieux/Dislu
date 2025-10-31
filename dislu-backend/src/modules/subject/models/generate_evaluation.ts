@@ -3,12 +3,13 @@ import {
   CreateExamQuestionDTO,
   ExamQuestionPrompt,
 } from "../../exam_question/models/exam_question.js";
+import { LearningProgress } from "../../learning_progress/models/learning_progress.js";
 import { PromptParams } from "../../shared/utils/prompt_params.js";
 import { Id } from "../../shared/utils/types.js";
 
-interface StudentAnswer {
+export interface StudentAnswer {
   number: number;
-  student_answer: string | number;
+  student_answer: string;
 }
 
 export interface GenerateEvaluationDTO {
@@ -25,6 +26,7 @@ export type GenerateEvaluationRequest = Omit<
 export interface GenerateEvaluationParams extends PromptParams {
   exam_questions: Array<ExamQuestionPrompt>;
   student_answers: Array<StudentAnswer>;
+  target_learning_progress?: TargetLearningProgress;
 }
 
 export interface GeneratedEvaluation {
@@ -32,3 +34,8 @@ export interface GeneratedEvaluation {
   score: number;
   justification: string;
 }
+
+export type TargetLearningProgress = Pick<
+  LearningProgress,
+  "completition_level" | "justification" | "need_to_reforce"
+>;

@@ -4,13 +4,13 @@ import {
     LogOutIcon,
     UserCircleIcon,
     MoreVerticalIcon,
-} from "lucide-react";
-import { Link, Form } from "@remix-run/react";
+} from "lucide-react"
+import { Link, Form, useSubmit } from "@remix-run/react"
 import {
     Avatar,
     AvatarFallback,
     AvatarImage,
-} from "~/components/ui/avatar";
+} from "~/components/ui/avatar"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -19,25 +19,27 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+} from "~/components/ui/dropdown-menu"
 import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-    useSidebar,
-} from "~/components/ui/sidebar";
+} from "~/components/ui/sidebar"
+import { Button } from "./ui/button"
 
 export function NavUser({
-                            user,
-                        }: {
+    user,
+    collapsed = false, // recibe estado del sidebar
+}: {
     user: {
-        name: string;
-        email: string;
-        avatar: string;
-    };
-}) {
-    const { isMobile } = useSidebar();
+        name: string
+        email: string
+        profile_picture: string;
+    }
+    collapsed?: boolean
 
+}) {
+    const submit = useSubmit();
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -46,76 +48,70 @@ export function NavUser({
                         <SidebarMenuButton
                             size="lg"
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                            tooltip={collapsed ? user.name : undefined} // tooltip solo en mini
                         >
-                            <Avatar className="h-8 w-8 rounded-lg grayscale">
-                                <AvatarImage src={user.avatar} alt={user.name} />
+                            <Avatar className="h-8 w-8 rounded-lg">
+                                <AvatarImage src={user.profile_picture} alt={user.name} />
                                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                             </Avatar>
-                            <div className="grid flex-1 text-left text-sm leading-tight">
-                                <span className="truncate font-medium">{user.name}</span>
-                                <span className="truncate text-xs text-muted-foreground">
-                  {user.email}
-                </span>
-                            </div>
-                            <MoreVerticalIcon className="ml-auto size-4" />
+                            {!collapsed && (
+                                <div className="ml-2 grid flex-1 text-left text-sm leading-tight">
+                                    <span className="truncate font-medium">{user.name}</span>
+                                    <span className="truncate text-xs text-muted-foreground">
+                                        {user.email}
+                                    </span>
+                                </div>
+                            )}
+                            {!collapsed && <MoreVerticalIcon className="ml-auto size-4" />}
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent
                         className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg bg-background-light dark:bg-background-dark shadow-lg"
-                        side={isMobile ? "bottom" : "right"}
+                        side="right"
                         align="end"
                         sideOffset={4}
                     >
+                        {/*
                         <DropdownMenuLabel className="p-0 font-normal">
                             <div className="flex items-center gap-2 px-3 py-2 text-left text-sm">
                                 <Avatar className="h-8 w-8 rounded-lg">
-                                    <AvatarImage src={user.avatar} alt={user.name} />
+                                    <AvatarImage src={user.profile_picture} alt={user.name} />
                                     <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                                 </Avatar>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium text-text-light dark:text-text-dark">
-                    {user.name}
-                  </span>
+                                    <span className="truncate font-medium">{user.name}</span>
                                     <span className="truncate text-xs text-muted-foreground">
-                    {user.email}
-                  </span>
+                                        {user.email}
+                                    </span>
                                 </div>
                             </div>
                         </DropdownMenuLabel>
 
                         <DropdownMenuSeparator />
 
+                        */}
                         <DropdownMenuGroup>
                             <Link to="/home/profile">
-                                <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 text-text-light dark:text-text-dark hover:bg-muted/50 dark:hover:bg-muted/30 rounded-lg">
+                                <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30 cursor-pointer">
                                     <UserCircleIcon />
                                     Account
                                 </DropdownMenuItem>
                             </Link>
-
-                            <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 text-text-light dark:text-text-dark hover:bg-muted/50 dark:hover:bg-muted/30 rounded-lg">
-                                <CreditCardIcon />
-                                Billing
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 text-text-light dark:text-text-dark hover:bg-muted/50 dark:hover:bg-muted/30 rounded-lg">
-                                <BellIcon />
-                                Notifications
-                            </DropdownMenuItem>
                         </DropdownMenuGroup>
 
                         <DropdownMenuSeparator />
 
                         <Form method="post" action="/logout">
-                            <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 text-text-light dark:text-text-dark hover:bg-muted/50 dark:hover:bg-muted/30 rounded-lg">
+                            <DropdownMenuItem onClick={() => submit(null, { method: "post", action: "/logout" })}
+                                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30 cursor-pointer">
                                 <LogOutIcon />
-                                <button type="submit">Log out</button>
+                                Log out
                             </DropdownMenuItem>
                         </Form>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </SidebarMenuItem>
         </SidebarMenu>
-    );
+    )
 }

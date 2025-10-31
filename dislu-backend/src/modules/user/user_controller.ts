@@ -3,7 +3,7 @@ import { CreateUserDTO, User } from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import CourseController from "../course/course_controller.js";
-import { Id } from "../shared/utils/types.js";
+import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import ModifyUserDTO from "./models/modify_user_dto.js";
@@ -17,35 +17,53 @@ import StudentXSubjectController from "../student_x_subject/student_x_subject__c
 import { SubjectDataXUser } from "../student_x_subject/models/student_x_subject.js";
 import { Institution } from "../institution/models/institution.js";
 import InstitutionAllowedEmailController from "../institution_allowed_emails/institution_allowed_email_controller.js";
+import { hashPassword, checkPassword } from "../../utils/encryption.js";
+import { eq } from "drizzle-orm";
+import { UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
+import ObjectStorage from "../../persistence/object_storage/object_storage.js";
+import { OAuth2Client } from "google-auth-library";
 
 class UserController {
   repository: UserRepository;
+  object_storage: ObjectStorage;
+  googleClient: OAuth2Client
 
   constructor() {
     this.repository = new UserRepository();
+    this.object_storage = new ObjectStorage();
+    this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
+    const user_institution: Institution | undefined = await new InstitutionController().read_by_domain(create_user_dto.email.split("@")[1]);
 
-    const user_institution: Institution = await new InstitutionController().read_by_id(
-      create_user_dto.institution_id
-    );
+    //const user_institution: Institution = await new InstitutionController().read_by_id(
+    //create_user_dto.institution_id
+    //);
 
     if (await this.repository.read_by_email(create_user_dto.email)) {
       throw new HTTPError(StatusCodes.CONFLICT, "This email address is already registered");
     }
 
-    if (user_institution.domain != null) {
+    if (user_institution) {
       if (user_institution.domain != create_user_dto.email.split("@")[1]) {
         throw new HTTPError(
           403,
           "Inserted email domain does not belong to the institution"
         );
       }
+
+      create_user_dto.institution_id = user_institution?.id;
     } else {
+      //NOTE: Esto esta medio rarongo entiendo que es para que se pueda registar 
+      //sin institucion pero no me esta cerrando
       await new InstitutionAllowedEmailController().read_by_email(
         create_user_dto.email
       );
+    }
+    //NOTE: Habria que diferenciar de un usuario que se crea por Oauth a cuando se crea normal
+    if (create_user_dto.password) { //throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "There was an error creating the account");
+      create_user_dto.password = await hashPassword(create_user_dto.password);
     }
 
     const created_user_id = await this.repository.create(create_user_dto);
@@ -66,13 +84,19 @@ class UserController {
     return user;
   }
 
-  public async login(email: string, password: string): Promise<Id> {
-    const user = await this.repository.login(email, password);
+  public async login(email: string, plain_password: string): Promise<Id> {
+    //const user = await this.repository.login(email, password);
+    const user = await this.repository.read_by_email(email);
 
     if (!user || !user.id) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
     }
+    if (!user.password) throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
 
+    const result = await checkPassword(plain_password, user.password);
+    if (!result) {
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
+    }
     return user.id;
   }
 
@@ -131,10 +155,13 @@ class UserController {
 
   public async data(user_data_dto: UserDataRequestDTO): Promise<UserDataResponseDTO> {
     console.log(user_data_dto);
-
-    const user = await this.repository.read_by_id(
-      user_data_dto.user_id)
-    console.log(user);
+    /*
+        const user =
+          await this.repository.read_by_one(
+            eq(this.repository.table.id, user_data_dto.user_id),
+            user_data_selector);
+        console.log(user);*/
+    const user = await this.repository.data(user_data_dto.user_id);
     if (!user) {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
@@ -156,6 +183,84 @@ class UserController {
     const user_x_subject_controller = new StudentXSubjectController();
     const subjects = await user_x_subject_controller.getStudentRoadmapSubjects(user_id, roadmap_id);
     return subjects;
+  }
+
+
+  public async getInstitutionUsers(institution_id: Id): Promise<User[]> {
+    //TODO: Agregar el selector para solo traer datos no sensibles
+    const institution_users = await this.repository.read_all(user_data_selector, eq(this.repository.table.institution_id, institution_id));
+    if (!institution_users)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, 'Error while getting insitution users');
+
+    return institution_users;
+  }
+
+  public async update_profile_picture(user_id: Id, file: any): Promise<UpdateProfilePictureResponse> {
+
+    const user: User = await this.read_by_id(user_id);
+
+    const path = "profile_pictures";
+
+    if (user.profile_picture != null) {
+      await this.object_storage.delete_file(path, user.id);
+    }
+
+    const upload_file_response = await this.object_storage.upload_file(
+      path,
+      user.id,
+      file.buffer,
+      ContentType.IMAGE,
+      PublicFile.YES
+
+
+    );
+    const cacheBuster = `?v=${Date.now()}`;
+    const profile_picture: string = "https://storage.googleapis.com/dislu-bucket/" +
+      path + "/" +
+      upload_file_response.file_name + cacheBuster;
+    console.log(profile_picture);
+
+    const modified_data: Partial<User> = { profile_picture: profile_picture };
+
+    await this.repository.modify_user(modified_data, user.id);
+
+    const response: UpdateProfilePictureResponse = {
+      user_id: user.id,
+      profile_picture: profile_picture
+    }
+
+    return response;
+  }
+
+  public async google_auth(token: string) {
+    if (!token) throw new HTTPError(StatusCodes.NOT_FOUND, 'Missing google token');
+
+    const ticket = await this.googleClient.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    if (!payload)
+      throw new HTTPError(StatusCodes.UNAUTHORIZED, 'Invalid token');
+    const { email, name, given_name, family_name, picture, sub: googleId } = payload;
+    if (!email)
+      throw new HTTPError(StatusCodes.NOT_FOUND, 'The user email couldnt be retrieved');
+    console.log("Autenticando usuario con google" + email);
+    const user = await this.repository.read_by_email(email)
+    //const user_institution: Institution = await new InstitutionController().read_by_name("UTN");
+    if (!user) return await this.create(
+      {
+        name: given_name ? given_name : "Missing user name",
+        surname: family_name ? family_name : "Missing user surname",
+        email: email,
+        profile_picture: picture
+      } as CreateUserDTO
+    );
+    else return user.id;
+
+
+
   }
 }
 
