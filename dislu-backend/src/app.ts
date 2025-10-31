@@ -31,6 +31,7 @@ app.use(
   })
 );
 
+console.log(process.env.NODE_ENV);
 app.listen(PORT, () => {
   console.log(`Backend listening on http://localhost:${PORT}/`);
 });
