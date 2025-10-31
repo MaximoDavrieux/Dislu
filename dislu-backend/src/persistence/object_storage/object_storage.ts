@@ -12,10 +12,14 @@ class ObjectStorage {
   bucket: Bucket;
 
   constructor() {
-    const options = {
+    const options: any = {
       projectId: process.env.OBJECT_STORAGE_PROJECT_ID!,
-      keyFilename: "google-cloud-key.json",
+      //keyFilename: "google-cloud-key.json",
     };
+
+    if (process.env.NODE_ENV !== "production") {
+      options.keyFilename = "google-cloud-key.json";
+    }
 
     this.storage = this.initialize_storage(options);
     this.control_client = this.initialize_control_client(options);
