@@ -80,20 +80,27 @@ class ObjectStorage {
         });
 
       } else {
-        const writeStream = file.createWriteStream({
-          resumable: true,
-          contentType,
+        await new Promise<void>((resolve, reject) => {
+
+          console.log("Uploading in production");
+          const writeStream = file.createWriteStream({
+            resumable: true,
+            contentType,
+          });
+
+          writeStream.on('error', (err) => {
+            console.error('Upload failed:', err);
+            reject(err);
+          });
+
+          writeStream.on('finish', () => {
+            console.log('Upload finished!');
+            resolve();
+          });
+
+          writeStream.end(data);
         });
 
-        writeStream.on('error', (err) => {
-          console.error('Upload failed:', err);
-        });
-
-        writeStream.on('finish', () => {
-          console.log('Upload finished!');
-        });
-
-        writeStream.end(data); // or pipe from a Readable stream
       }
       console.log(base_path);
       console.log(file_name);
