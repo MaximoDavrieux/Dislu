@@ -47,6 +47,7 @@ services:
       - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - JWT=${JWT}
+      - NODE_ENV=${ENV}
 
     networks:
       - app-network
