@@ -81,6 +81,8 @@ class ObjectStorage {
 
       } else {
         await new Promise<void>((resolve, reject) => {
+
+          console.log("Uploading in production");
           const writeStream = file.createWriteStream({
             resumable: true,
             contentType,
