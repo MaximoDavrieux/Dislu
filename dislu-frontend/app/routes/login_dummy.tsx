@@ -33,6 +33,9 @@ export default function Login() {
                 console.error("Google script did not load correctly");
                 return;
             }
+
+            console.log('VITE_GOOGLE_CLIENT_ID from process.env:', process.env.VITE_GOOGLE_CLIENT_ID);
+            console.log('VITE_GOOGLE_CLIENT_ID from process.env:', import.meta.env.VITE_GOOGLE_CLIENT_ID!);
             googleWindow.google.accounts.id.initialize({
                 client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID!,
                 callback: handleGoogleCredential,
