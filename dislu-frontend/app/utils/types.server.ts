@@ -7,6 +7,7 @@ export type UserData = {
 	profile_picture: string,
 	signup_date?: string,
 	institution_name: string
+	is_admin: boolean
 }
 
 export type InstitutionData = {

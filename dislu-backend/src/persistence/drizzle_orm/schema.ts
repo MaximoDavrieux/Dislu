@@ -342,6 +342,8 @@ export const user_data_view = pgView("user_data_view").as((qb) =>
       profile_picture: sql`${users_table.profile_picture}`.as("profile_picture"),
       signup_date: sql`${users_table.created_at}`.as("signup_date"),
       institution_name: sql`${institution_table.name}`.as("institution_name"),
+      is_admin: sql`${users_table.is_admin}`.as("is_admin"),
+
     })
     .from(users_table)
     .fullJoin(

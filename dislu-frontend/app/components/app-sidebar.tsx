@@ -36,11 +36,7 @@ const data = {
             url: "/home/courses/search",
             icon: ListIcon,
         },
-        {
-            title: "Administrar institucion",
-            url: "/home/institution/admin",
-            icon: UniversityIcon,
-        },
+        ,
     ],
 }
 
@@ -51,7 +47,13 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 export function AppSidebar({ userData, ...props }: AppSidebarProps) {
     const { state } = useSidebar()
     const collapsed = state === "collapsed"
-
+    console.log(userData.is_admin)
+    if (userData.is_admin)
+        data.navMain.push({
+            title: "Administrar institucion",
+            url: "/home/institution/admin",
+            icon: UniversityIcon,
+        })
     return (
         <Sidebar
             collapsible="icon"
@@ -81,9 +83,8 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                                     className="h-14 w-auto hidden dark:block"
                                 />
                                 <span
-                                    className={`text-5xl font-bold transition-opacity duration-300 ${
-                                        collapsed ? "hidden" : "inline"
-                                    }`}
+                                    className={`text-5xl font-bold transition-opacity duration-300 ${collapsed ? "hidden" : "inline"
+                                        }`}
                                 >
                                     Dislu
                                 </span>
@@ -100,10 +101,11 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                     collapsed={collapsed}
                     renderIcon={(Icon) => (
                         <span className="flex items-center justify-center w-12 h-12 flex-shrink-0">
-        <Icon className="w-7 h-7 flex-shrink-0 transition-all duration-300" />
-      </span>
+                            <Icon className="w-7 h-7 flex-shrink-0 transition-all duration-300" />
+                        </span>
                     )}
                 />
+
             </SidebarContent>
 
 
