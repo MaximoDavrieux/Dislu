@@ -46,6 +46,7 @@ services:
       - GOOGLE_CLOUD_API_KEY=${GOOGLE_CLOUD_API_KEY}
       - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - JWT=${JWT}
 
     networks:
       - app-network

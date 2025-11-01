@@ -72,13 +72,29 @@ class ObjectStorage {
       const file_path = `${base_path}/${file_name}`;
 
       const file = this.bucket.file(file_path);
+      if (process.env.NODE_ENV !== "production") {
+        await file.save(data, {
+          resumable: false,
+          contentType: contentType,
+          //public: publicFile
+        });
 
-      await file.save(data, {
-        resumable: false,
-        contentType: contentType,
-        //public: publicFile
-      });
+      } else {
+        const writeStream = file.createWriteStream({
+          resumable: true,
+          contentType,
+        });
 
+        writeStream.on('error', (err) => {
+          console.error('Upload failed:', err);
+        });
+
+        writeStream.on('finish', () => {
+          console.log('Upload finished!');
+        });
+
+        writeStream.end(data); // or pipe from a Readable stream
+      }
       console.log(base_path);
       console.log(file_name);
 
