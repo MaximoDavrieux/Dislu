@@ -144,7 +144,7 @@ class UserController {
     await this.connector.sync(
       "student",
       enroll_student_dto.user_id + "/" + enroll_student_dto.course_id,
-      "create"
+      "update"
     );
 
     return response;
@@ -166,10 +166,11 @@ class UserController {
     const response = await course_controller.assign_professor(
       assign_professor_dto
     );
+
     await this.connector.sync(
       "professor",
       assign_professor_dto.user_id + "/" + assign_professor_dto.course_id,
-      "create"
+      "update"
     );
 
     return response;
@@ -198,7 +199,8 @@ class UserController {
       updated_data.email = modify_user_dto.email;
     }
 
-    await this.repository.modify_user(updated_data, user.id);
+    const response = await this.repository.modify_user(updated_data, user.id);
+    return response;
   }
 
   public async data(
@@ -291,6 +293,8 @@ class UserController {
       user_id: user.id,
       profile_picture: profile_picture,
     };
+
+    await this.connector.sync("user", user.id, "udpate");
 
     return response;
   }
