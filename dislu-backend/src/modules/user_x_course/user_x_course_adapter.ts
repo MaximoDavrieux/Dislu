@@ -1,4 +1,3 @@
-/**
 import { Router, Request, Response, CookieOptions } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 
@@ -14,23 +13,22 @@ import { CreateUserXCourseDTO } from "./models/user_x_course.js";
 const router = Router();
 const controller = new UserXCourseController();
 const upload = multer({ storage: multer.memoryStorage() });
-
- 
+/*
 router.post(
   "/create",
   async (req: TypedRequestBody<CreateUserXCourseDTO>, res: Response) => {
     try {
       const create_user_dto = req.body;
-      
+
       const user_id: Id = await controller.create(create_user_dto);
-      
+
       res.status(StatusCodes.CREATED).json({ id: user_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }
   }
 );
-
+*/
 router.get("/get_professor_by_external_id/:id", async (req, res: Response) => {
   try {
     const user_id: Id = req.params.id;
@@ -42,4 +40,3 @@ router.get("/get_professor_by_external_id/:id", async (req, res: Response) => {
 });
 
 export default router;
-*/

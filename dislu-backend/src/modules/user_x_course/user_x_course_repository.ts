@@ -42,13 +42,12 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
     return user_x_course;
   }
 
-  /*
   public async get_professor_by_external_id(
     external_reference: Id
   ): Promise<Array<UserXCourse>> {
     const user_x_courses = await this.db
-    .select({
-      id: this.table.id,
+      .select({
+        id: this.table.id,
         user_id: this.table.user_id,
         course_id: this.table.course_id,
         role: this.table.role,
@@ -64,10 +63,9 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
           eq(users_table.external_reference, external_reference)
         )
       );
-      return user_x_courses;
-    }
-    
-  */
+    return user_x_courses;
+  }
+
   public async read_user_courses(
     user_id: Id
   ): Promise<CourseDataXUser[] | undefined> {
