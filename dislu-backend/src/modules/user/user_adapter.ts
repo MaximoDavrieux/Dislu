@@ -17,6 +17,7 @@ import {
   UpdateProfilePictureResponse,
 } from "./models/update_profile_picture_dto.js";
 import { GoogleAuthDTO } from "./models/google_auth_dto.js";
+import { connector_sync } from "../connector/connector_sync.js";
 
 const router = Router();
 const controller = new UserController();
@@ -29,6 +30,8 @@ router.post(
       const create_user_dto = req.body;
 
       const user_id: Id = await controller.create(create_user_dto);
+
+      connector_sync("user", create_user_dto.id!, "create");
 
       res.status(StatusCodes.CREATED).json({ id: user_id });
     } catch (error: unknown) {
@@ -108,6 +111,12 @@ router.post(
 
       const enrollment_id: Id = await controller.enroll(enroll_student_dto);
 
+      connector_sync(
+        "student",
+        enroll_student_dto.user_id + "/" + enroll_student_dto.course_id,
+        "update"
+      );
+
       res.status(StatusCodes.ACCEPTED).json({ id: enrollment_id });
     } catch (error: unknown) {
       return_http_error(res, error);
@@ -127,6 +136,12 @@ router.post(
       }
       const assignment_id: Id = await controller.assign_professor(
         assign_professor_dto
+      );
+
+      connector_sync(
+        "professor",
+        assign_professor_dto.user_id + "/" + assign_professor_dto.course_id,
+        "update"
       );
 
       res.status(StatusCodes.ACCEPTED).json({ id: assignment_id });
@@ -149,6 +164,8 @@ router.post(
       }
 
       await controller.modify_user(modify_user_dto, user_req.is_admin!);
+
+      connector_sync("user", modify_user_dto.id!, "udpate");
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {
@@ -237,6 +254,7 @@ router.post(
       const response: UpdateProfilePictureResponse =
         await controller.update_profile_picture(user_id, req.file);
 
+      connector_sync("user", user.id, "udpate");
       res
         .status(StatusCodes.OK)
         .json({ result: response, message: "Profile pic updated succesfully" });

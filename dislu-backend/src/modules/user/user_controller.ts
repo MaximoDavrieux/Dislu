@@ -25,19 +25,16 @@ import { eq } from "drizzle-orm";
 import { UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { OAuth2Client } from "google-auth-library";
-import Connector from "../../utils/connector_sync.js";
 
 class UserController {
   repository: UserRepository;
   object_storage: ObjectStorage;
   googleClient: OAuth2Client;
-  connector: Connector;
 
-  constructor(self_triggered: boolean = false) {
+  constructor() {
     this.repository = new UserRepository();
     this.object_storage = new ObjectStorage();
     this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-    this.connector = new Connector(self_triggered);
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
@@ -85,7 +82,6 @@ class UserController {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
-    await this.connector.sync("student", create_user_dto.id!, "create");
     return created_user_id;
   }
 
@@ -141,12 +137,6 @@ class UserController {
 
     const response = await course_controller.enroll_student(enroll_student_dto);
 
-    await this.connector.sync(
-      "student",
-      enroll_student_dto.user_id + "/" + enroll_student_dto.course_id,
-      "update"
-    );
-
     return response;
   }
 
@@ -165,12 +155,6 @@ class UserController {
 
     const response = await course_controller.assign_professor(
       assign_professor_dto
-    );
-
-    await this.connector.sync(
-      "professor",
-      assign_professor_dto.user_id + "/" + assign_professor_dto.course_id,
-      "update"
     );
 
     return response;
@@ -293,8 +277,6 @@ class UserController {
       user_id: user.id,
       profile_picture: profile_picture,
     };
-
-    await this.connector.sync("user", user.id, "udpate");
 
     return response;
   }
