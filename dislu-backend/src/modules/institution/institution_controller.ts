@@ -58,7 +58,7 @@ class InstitutionController {
     //if (!institution) throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "There is not an institution associated with the domain of the user");
     return institution;
   }
-  /*
+
   public async get_external(id: Id): Promise<Institution> {
     const institution = await this.repository.read_by_one(
       eq(this.repository.table.external_reference, id)
@@ -69,7 +69,7 @@ class InstitutionController {
 
     return institution;
   }
-  */
+
   public async data() {
     const institutions = await this.repository.read_all();
     console.log(institutions);

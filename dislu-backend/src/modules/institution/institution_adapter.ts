@@ -24,7 +24,7 @@ router.post(
     }
   }
 );
-/*
+
 router.get("/get_external/:id", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
@@ -36,7 +36,6 @@ router.get("/get_external/:id", async (req, res: Response) => {
     return_http_error(res, error);
   }
 });
-*/
 
 router.get("/data", async (req, res: Response) => {
   try {
