@@ -7,14 +7,16 @@ import { Id } from "../shared/utils/types.js";
 import { CreateUserDTO, User } from "./models/user.js";
 import ModifyUserDTO from "./models/modify_user_dto.js";
 import AssignProfessorDTO from "./models/assign_professor_dto.js";
-import { UserDataRequestDTO } from "./models/user_data_dto.js"
+import { UserDataRequestDTO } from "./models/user_data_dto.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 import multer from "multer";
-import { UpdateProfilePicture, UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
-import { GoogleAuthDTO } from "./models/google_auth_dto.js"
-
+import {
+  UpdateProfilePicture,
+  UpdateProfilePictureResponse,
+} from "./models/update_profile_picture_dto.js";
+import { GoogleAuthDTO } from "./models/google_auth_dto.js";
 
 const router = Router();
 const controller = new UserController();
@@ -24,10 +26,9 @@ router.post(
   "/create",
   async (req: TypedRequestBody<CreateUserDTO>, res: Response) => {
     try {
-      const user_controller = new UserController();
       const create_user_dto = req.body;
 
-      const user_id: Id = await user_controller.create(create_user_dto);
+      const user_id: Id = await controller.create(create_user_dto);
 
       res.status(StatusCodes.CREATED).json({ id: user_id });
     } catch (error: unknown) {
@@ -35,6 +36,16 @@ router.post(
     }
   }
 );
+
+router.get("/get_external/:id", async (req, res: Response) => {
+  try {
+    const user_id: Id = req.params.id;
+    const user_data = await controller.get_external(user_id);
+    res.status(StatusCodes.OK).json(user_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
 router.post("/login", async (req: Request, res: Response) => {
   try {
@@ -77,15 +88,13 @@ router.post(
   "/enroll",
   async (req: TypedRequestBody<EnrollStudentDTO>, res: Response) => {
     try {
-
-
       const user_id: Id = req.jwt_payload!.userId;
       //const userId = verifyJWT(req, res);
 
       if (!user_id) return res.sendStatus(401);
       req.body.user_id = user_id;
       const enroll_student_dto: EnrollStudentDTO = req.body;
-      console.log("Body request enroll" + req.body)
+      console.log("Body request enroll" + req.body);
 
       const enrollment_id: Id = await controller.enroll(enroll_student_dto);
 
@@ -106,7 +115,9 @@ router.post(
       if (!(await controller.is_admin(user_id))) {
         throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
       }
-      const assignment_id: Id = await controller.assign_professor(assign_professor_dto);
+      const assignment_id: Id = await controller.assign_professor(
+        assign_professor_dto
+      );
 
       res.status(StatusCodes.ACCEPTED).json({ id: assignment_id });
     } catch (error: unknown) {
@@ -131,8 +142,8 @@ router.post(
     }
   }
 );
-router.get('/session', async (req, res) => {
-  console.log('Verificando sesion');
+router.get("/session", async (req, res) => {
+  console.log("Verificando sesion");
   //console.log(req);
   const userId = verifyJWT(req, res);
   if (!userId) return res.sendStatus(401);
@@ -140,10 +151,8 @@ router.get('/session', async (req, res) => {
 });
 
 //NOTE: Esto se reemplaza por el id que lo tiene que sacar del middleware
-router.get('/data', async (req: TypedRequestBody<Request>, res: Response) => {
+router.get("/data", async (req: TypedRequestBody<Request>, res: Response) => {
   try {
-
-
     //const userId = verifyJWT(req, res);
     const user_id: Id = req.jwt_payload!.userId;
     if (!user_id) return res.sendStatus(401);
@@ -155,12 +164,10 @@ router.get('/data', async (req: TypedRequestBody<Request>, res: Response) => {
   }
 });
 
-
-
-router.get("/courses",
+router.get(
+  "/courses",
   async (req: TypedRequestBody<Request>, res: Response) => {
     try {
-
       //const userId: Id = verifyJWT(req, res);
       const user_id: Id = req.jwt_payload!.userId;
       const courses_data = await controller.getUserCourses(user_id);
@@ -171,23 +178,23 @@ router.get("/courses",
   }
 );
 
-router.get("/roadmap_data/:id",
+router.get(
+  "/roadmap_data/:id",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
       const user_id: Id = req.jwt_payload!.userId;
       const roadmap_id: Id = req.params.id;
       console.log(roadmap_id);
 
-      const roadmap_data = await controller.getUserRoadmapData(user_id, roadmap_id);
-
+      const roadmap_data = await controller.getUserRoadmapData(
+        user_id,
+        roadmap_id
+      );
 
       res.status(StatusCodes.OK).json(roadmap_data);
-
-    }
-    catch (error: unknown) {
+    } catch (error: unknown) {
       return_http_error(res, error);
     }
-
   }
 );
 
@@ -200,27 +207,24 @@ router.post(
       //
       //            const update_profile_picture_dto = req.body;
 
-
       //console.log(update_profile_picture_dto);
 
       const user_id: Id = req.jwt_payload!.userId;
 
-      const user = await controller.read_by_id(
-        user_id
-      );
+      const user = await controller.read_by_id(user_id);
       console.log("User id " + user_id);
 
       if (!req.file) {
         throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
       }
-      console.log("File is okay")
+      console.log("File is okay");
 
-      const response: UpdateProfilePictureResponse = await controller.update_profile_picture(
-        user_id,
-        req.file
-      );
+      const response: UpdateProfilePictureResponse =
+        await controller.update_profile_picture(user_id, req.file);
 
-      res.status(StatusCodes.OK).json({ result: response, message: "Profile pic updated succesfully" });
+      res
+        .status(StatusCodes.OK)
+        .json({ result: response, message: "Profile pic updated succesfully" });
     } catch (error: unknown) {
       return_http_error(res, error);
     }
@@ -230,7 +234,6 @@ router.post(
 router.post(
   "/auth/google",
   async (req: TypedRequestBody<GoogleAuthDTO>, res: Response) => {
-
     const google_auth_dto = req.body;
     const googleToken = google_auth_dto.token;
 
@@ -256,12 +259,12 @@ router.post(
       };
 
       res.cookie("token", token, cookie_options);
-      res.status(StatusCodes.ACCEPTED).send("User logged with google auth succesfully");
+      res
+        .status(StatusCodes.ACCEPTED)
+        .send("User logged with google auth succesfully");
     } catch (error: unknown) {
       return_http_error(res, error);
     }
-
-
   }
 );
 

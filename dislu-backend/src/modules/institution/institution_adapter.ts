@@ -25,77 +25,87 @@ router.post(
   }
 );
 
-router.get("/data",
-  async (req, res: Response) => {
-    try {
-
-      const institution_data = await institution_controller.data();
-
-      res.status(StatusCodes.OK).json(institution_data);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-  })
-router.get("/admin",
-  async (req: TypedRequestBody<any>, res: Response) => {
-    try {
-      const user_id: Id = req.jwt_payload!.userId;
-      const institution_data = await institution_controller.checkInstitutionAdmin(user_id);
-      res.status(StatusCodes.OK).json(institution_data);
-    }
-
-    catch (error: unknown) {
-      return_http_error(res, error);
-    }
-
+router.get("/get_external/:id", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const institution_data = await institution_controller.get_external(
+      institution_id
+    );
+    res.status(StatusCodes.OK).json(institution_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
   }
-)
+});
 
-//NOTE: Aca no agregue la validacion de admin porque es data que no pasa nada 
+router.get("/data", async (req, res: Response) => {
+  try {
+    const institution_data = await institution_controller.data();
+
+    res.status(StatusCodes.OK).json(institution_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+router.get("/admin", async (req: TypedRequestBody<any>, res: Response) => {
+  try {
+    const user_id: Id = req.jwt_payload!.userId;
+    const institution_data = await institution_controller.checkInstitutionAdmin(
+      user_id
+    );
+    res.status(StatusCodes.OK).json(institution_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+//NOTE: Aca no agregue la validacion de admin porque es data que no pasa nada
 //si acceden usuarios no administradores
 //Las validaciones quedan solo del lado de modificar datos
-router.get("/info",
-  async (req: TypedRequestBody<any>, res: Response) => {
-    try {
-      const institution_id = req.params.id;
+router.get("/info", async (req: TypedRequestBody<any>, res: Response) => {
+  try {
+    const institution_id = req.params.id;
 
-      const user_id: Id = req.jwt_payload!.userId;
-      const institution_data = await institution_controller.read_by_id(institution_id);
+    const user_id: Id = req.jwt_payload!.userId;
+    const institution_data = await institution_controller.read_by_id(
+      institution_id
+    );
 
-      res.status(StatusCodes.OK).json(institution_data);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-  })
+    res.status(StatusCodes.OK).json(institution_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
-router.get("/users",
-  async (req: TypedRequestBody<any>, res: Response) => {
-    try {
+router.get("/users", async (req: TypedRequestBody<any>, res: Response) => {
+  try {
+    const user_id: Id = req.jwt_payload!.userId;
+    const institution_data = await institution_controller.checkInstitutionAdmin(
+      user_id
+    );
 
-      const user_id: Id = req.jwt_payload!.userId;
-      const institution_data = await institution_controller.checkInstitutionAdmin(user_id);
+    const institution_users = await institution_controller.getInstitutionUsers(
+      institution_data.id
+    );
+    res.status(StatusCodes.OK).json(institution_users);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
-      const institution_users = await institution_controller.getInstitutionUsers(institution_data.id);
-      res.status(StatusCodes.OK).json(institution_users);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-  })
+router.get("/courses", async (req: TypedRequestBody<any>, res: Response) => {
+  try {
+    const user_id: Id = req.jwt_payload!.userId;
+    const institution_data = await institution_controller.checkInstitutionAdmin(
+      user_id
+    );
 
-router.get("/courses",
-  async (req: TypedRequestBody<any>, res: Response) => {
-    try {
-      const user_id: Id = req.jwt_payload!.userId;
-      const institution_data = await institution_controller.checkInstitutionAdmin(user_id);
+    const institution_courses =
+      await institution_controller.getInstitutionCourses(institution_data.id);
 
-      const institution_courses = await institution_controller.getInstitutionCourses(institution_data.id);
-
-      res.status(StatusCodes.OK).json(institution_courses);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-  })
-
-
+    res.status(StatusCodes.OK).json(institution_courses);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
 export default router;

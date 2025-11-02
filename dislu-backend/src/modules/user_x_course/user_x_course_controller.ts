@@ -2,7 +2,11 @@ import { StatusCodes } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import UserXCourseRepository from "./user_x_course_repository.js";
-import { CourseDataXUser, CreateUserXCourseDTO, UserXCourse } from "./models/user_x_course.js";
+import {
+  CourseDataXUser,
+  CreateUserXCourseDTO,
+  UserXCourse,
+} from "./models/user_x_course.js";
 import Role from "./models/role.js";
 import UserController from "../user/user_controller.js";
 import { Course } from "../course/models/course.js";
@@ -24,14 +28,14 @@ class UserXCourseController {
   }
 
   public async read_by_user_id(id: Id): Promise<UserXCourse> {
-    const user_x_course = await this.repository
-      .read_by_one(eq(this.repository.table.user_id, id));
+    const user_x_course = await this.repository.read_by_one(
+      eq(this.repository.table.user_id, id)
+    );
     if (!user_x_course) {
       throw new HTTPError(StatusCodes.FORBIDDEN, "Invalid user id");
     }
 
     return user_x_course;
-
   }
 
   public async read_by_user_and_course(
@@ -87,7 +91,7 @@ class UserXCourseController {
     if (!userCourses) {
       throw new HTTPError(StatusCodes.NOT_FOUND, "No se encontraron cursos");
     }
-    return userCourses
+    return userCourses;
   }
 
   public async getStudent(course_id: Id, user_id: Id): Promise<UserXCourse> {
@@ -96,10 +100,24 @@ class UserXCourseController {
         eq(this.repository.table.course_id, course_id),
         eq(this.repository.table.user_id, user_id)
       )!
-    )
+    );
     if (!student)
-      throw new HTTPError(StatusCodes.FORBIDDEN, "The user is not part of this course");
+      throw new HTTPError(
+        StatusCodes.FORBIDDEN,
+        "The user is not part of this course"
+      );
     return student;
+  }
+
+  public async get_professor_by_external_id(
+    id: Id
+  ): Promise<Array<UserXCourse>> {
+    const user = await this.repository.get_professor_by_external_id(id);
+    if (!user) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "The user wasnt found");
+    }
+
+    return user;
   }
 }
 
