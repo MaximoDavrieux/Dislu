@@ -154,7 +154,6 @@ export default function Materials() {
                         <PDFViewer
                             file={selected.link}
                             onLoadFinish={() => setIsLoading(false)}
-                            width={viewerWidth}
                         />
                     )}
                 </Suspense>
