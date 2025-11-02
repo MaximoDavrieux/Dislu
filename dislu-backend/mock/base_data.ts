@@ -50,6 +50,7 @@ export default async function inititate_base_data() {
     is_admin: true,
     banned: false,
     profile_picture: "",
+    external_reference: null,
   };
 
   const create_course_dto2: CreateCourseDTO = {

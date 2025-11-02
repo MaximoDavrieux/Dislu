@@ -2,7 +2,10 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import InstitutionController from "./modules/institution/institution_controller.js";
 import CourseController from "./modules/course/course_controller.js";
-import { courses_table, users_table } from "./persistence/drizzle_orm/schema.js";
+import {
+  courses_table,
+  users_table,
+} from "./persistence/drizzle_orm/schema.js";
 import { Course, CreateCourseDTO } from "./modules/course/models/course.js";
 import {
   Institution,
@@ -25,7 +28,10 @@ const user_controller = new UserController();
 const db = drizzle(process.env.DB_URL!);
 async function main() {
   const object_storage = new ObjectStorage();
-  const create_institution_dto: CreateInstitutionDTO = { name: "UTN", domain: "frba.utn.edu.ar" };
+  const create_institution_dto: CreateInstitutionDTO = {
+    name: "UTN",
+    domain: "frba.utn.edu.ar",
+  };
   const institution_id = await institution_controller.create(
     create_institution_dto
   );
@@ -45,7 +51,6 @@ async function main() {
 
   const course = await course_controller.read_by_id(course_id);
   console.log(course);
-
 
   /*
   
@@ -83,6 +88,7 @@ async function main() {
     is_admin: true,
     banned: false,
     profile_picture: "",
+    external_reference: null,
   };
 
   const create_course_dto2: CreateCourseDTO = {
@@ -129,7 +135,7 @@ async function main() {
     model: "gemini-2.5-flash-lite",
     description: "description",
     system_prompt:
-      "Tu tarea es identificar los temas principales tratados en el corpus.\n\nPara cada tema:\n\nProporciona un nombre claro y representativo.\n\nRedacta una descripción breve y concisa basada exclusivamente en el contenido del corpus, explicando el tema, su relevancia o aplicación en el contexto del curso.\n\nDevuelve únicamente un JSON con el siguiente formato:\n\n[\n  {\n    \"name\": \"Nombre del tema 1\",\n    \"description\": \"Descripción clara y concisa del tema 1.\"\n  },\n  {\n    \"name\": \"Nombre del tema 2\",\n    \"description\": \"Descripción clara y concisa del tema 2.\"\n  }\n  // etc.\n]\n\nNo incluyas ningún texto adicional antes o después del JSON.\nUsa únicamente información del corpus. No inventes ni incluyas contenido que no esté presente en el material proporcionado.\nSi un tema está presente en múltiples secciones del corpus, agrúpalo bajo un solo nombre y haz una descripción general.",
+      'Tu tarea es identificar los temas principales tratados en el corpus.\n\nPara cada tema:\n\nProporciona un nombre claro y representativo.\n\nRedacta una descripción breve y concisa basada exclusivamente en el contenido del corpus, explicando el tema, su relevancia o aplicación en el contexto del curso.\n\nDevuelve únicamente un JSON con el siguiente formato:\n\n[\n  {\n    "name": "Nombre del tema 1",\n    "description": "Descripción clara y concisa del tema 1."\n  },\n  {\n    "name": "Nombre del tema 2",\n    "description": "Descripción clara y concisa del tema 2."\n  }\n  // etc.\n]\n\nNo incluyas ningún texto adicional antes o después del JSON.\nUsa únicamente información del corpus. No inventes ni incluyas contenido que no esté presente en el material proporcionado.\nSi un tema está presente en múltiples secciones del corpus, agrúpalo bajo un solo nombre y haz una descripción general.',
     system_prompt_agg:
       "Vas a seguir las siguientes instrucciones del profesor: ",
   };
@@ -229,8 +235,6 @@ IMPORTANTE:
   );
   console.log("evaluations model created");
   console.log(evaluations_model);
-
 }
 
 //main();
-
