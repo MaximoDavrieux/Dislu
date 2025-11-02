@@ -25,17 +25,19 @@ import { eq } from "drizzle-orm";
 import { UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { OAuth2Client } from "google-auth-library";
-//import { connector_sync } from "../../utils/connector_sync.js";
+import Connector from "../../utils/connector_sync.js";
 
 class UserController {
   repository: UserRepository;
   object_storage: ObjectStorage;
   googleClient: OAuth2Client;
+  connector: Connector;
 
-  constructor() {
+  constructor(self_triggered: boolean = false) {
     this.repository = new UserRepository();
     this.object_storage = new ObjectStorage();
     this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+    this.connector = new Connector(self_triggered);
   }
 
   public async create(create_user_dto: CreateUserDTO): Promise<Id> {
@@ -83,7 +85,7 @@ class UserController {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
-    //connector_sync("user");
+    await this.connector.sync("student", create_user_dto.id!, "create");
     return created_user_id;
   }
 
@@ -137,7 +139,15 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    return await course_controller.enroll_student(enroll_student_dto);
+    const response = await course_controller.enroll_student(enroll_student_dto);
+
+    await this.connector.sync(
+      "student",
+      enroll_student_dto.user_id + "/" + enroll_student_dto.course_id,
+      "create"
+    );
+
+    return response;
   }
 
   public async assign_professor(
@@ -153,7 +163,16 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    return await course_controller.assign_professor(assign_professor_dto);
+    const response = await course_controller.assign_professor(
+      assign_professor_dto
+    );
+    await this.connector.sync(
+      "professor",
+      assign_professor_dto.user_id + "/" + assign_professor_dto.course_id,
+      "create"
+    );
+
+    return response;
   }
 
   public async is_admin(id: Id): Promise<boolean> {
