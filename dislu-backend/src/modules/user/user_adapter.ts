@@ -37,7 +37,6 @@ router.post(
   }
 );
 
-/*
 router.get("/:id", async (req, res: Response) => {
   try {
     const user_id: Id = req.params.id;
@@ -57,7 +56,7 @@ router.get("/get_external/:id", async (req, res: Response) => {
     return_http_error(res, error);
   }
 });
-*/
+
 router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
@@ -136,7 +135,7 @@ router.post(
     }
   }
 );
-/*
+
 router.post(
   "/modify_user",
   async (req: TypedRequestBody<UpdateUserDTO>, res: Response) => {
@@ -157,7 +156,7 @@ router.post(
     }
   }
 );
-*/
+
 router.get("/session", async (req, res) => {
   console.log("Verificando sesion");
   //console.log(req);

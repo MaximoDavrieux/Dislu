@@ -87,7 +87,6 @@ class UserController {
     return created_user_id;
   }
 
-  /*
   public async get_external(id: Id): Promise<User> {
     const user = await this.repository.read_by_one(
       eq(this.repository.table.external_reference, id)
@@ -98,7 +97,6 @@ class UserController {
 
     return user;
   }
-    */
 
   public async read_by_id(id: Id): Promise<User> {
     const user = await this.repository.read_by_id(id);
@@ -164,7 +162,6 @@ class UserController {
     return user.is_admin!;
   }
 
-  /*
   public async modify_user(
     modify_user_dto: UpdateUserDTO,
     admin_req: boolean = false
@@ -184,7 +181,7 @@ class UserController {
 
     await this.repository.modify_user(updated_data, user.id);
   }
- */
+
   public async data(
     user_data_dto: UserDataRequestDTO
   ): Promise<UserDataResponseDTO> {
