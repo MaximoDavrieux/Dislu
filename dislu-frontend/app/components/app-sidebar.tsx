@@ -141,7 +141,7 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
 
             <SidebarTrigger
                 onClick={() => setCollapsed((collapsed) => !collapsed)}
-                className="absolute right-[-14px] top-1/2 -translate-y-1/2 z-10 rounded-full bg-primary text-primary-foreground shadow-md hover:bg-primary/90 transition-transform duration-300"
+                className="absolute right-[-14px] top-1/2 -translate-y-1/2 z-10 rounded-full bg-primary text-primary-foreground hover:text-primary-foreground shadow-md hover:bg-primary/90 transition-transform duration-300"
                 icon={
                     <ChevronLeftIcon
                         className={`h-4 w-4 transform transition-transform duration-300 ease-in-out
