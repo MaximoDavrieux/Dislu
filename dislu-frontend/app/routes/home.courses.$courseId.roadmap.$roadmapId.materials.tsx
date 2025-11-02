@@ -2,7 +2,7 @@ import { LoaderFunctionArgs } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
 import { fetchRoadmapMaterials } from "~/utils/roadmap.server";
 import { RoadmapMaterial } from "~/utils/types.server";
-import { useEffect, useRef, useState, Suspense, lazy } from "react";
+import React, { useEffect, useRef, useState, Suspense } from "react";
 import { Button } from "~/components/ui/button";
 import {
     Select,
@@ -15,7 +15,7 @@ import { Loader2 } from "lucide-react";
 import ChatPage from "~/components/chatbot";
 
 // import react-pdf dinamicamente (solo en client)
-const PDFViewer = lazy(() => import("~/components/PDFViewer.client"));
+const PDFViewer = React.lazy(() => import("~/components/PDFViewer/PDFViewer.client"));
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
@@ -35,19 +35,23 @@ export default function Materials() {
     }>();
     const [selected, setSelected] = useState<RoadmapMaterial | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [iframeHeight, setIframeHeight] = useState("600px");
+    const [viewerWidth, setViewerWidth] = useState(0);
+    const [viewerHeight, setViewerHeight] = useState(600);
     const topBarRef = useRef<HTMLDivElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
 
-    // altura dinamica del visor
+    // altura dinámica del visor
     useEffect(() => {
-        const updateHeight = () => {
+        const updateSize = () => {
             const topBarHeight = topBarRef.current?.offsetHeight ?? 0;
-            const available = window.innerHeight - topBarHeight - 24;
-            setIframeHeight(`${available}px`);
+            const availableHeight = window.innerHeight - topBarHeight - 24;
+            const availableWidth = containerRef.current?.offsetWidth ?? 600;
+            setViewerHeight(availableHeight);
+            setViewerWidth(availableWidth);
         };
-        updateHeight();
-        window.addEventListener("resize", updateHeight);
-        return () => window.removeEventListener("resize", updateHeight);
+        updateSize();
+        window.addEventListener("resize", updateSize);
+        return () => window.removeEventListener("resize", updateSize);
     }, []);
 
     // selección previa
@@ -125,8 +129,9 @@ export default function Materials() {
 
             {/* Contenedor PDF */}
             <div
+                ref={containerRef}
                 className="relative flex-1 flex flex-col items-center overflow-auto"
-                style={{ height: iframeHeight }}
+                style={{ height: viewerHeight }}
             >
                 {isLoading && (
                     <div className="absolute inset-0 flex flex-col justify-center items-center bg-background/70 backdrop-blur-sm z-10">
@@ -145,11 +150,11 @@ export default function Materials() {
                         </div>
                     }
                 >
-
                     {typeof window !== "undefined" && (
                         <PDFViewer
                             file={selected.link}
                             onLoadFinish={() => setIsLoading(false)}
+                            width={viewerWidth}
                         />
                     )}
                 </Suspense>
