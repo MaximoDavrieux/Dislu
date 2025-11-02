@@ -50,7 +50,6 @@ router.get("/:id", async (req, res: Response) => {
   }
 });
 
-/*
 router.get("/get_external/:id", async (req, res: Response) => {
   try {
     const course_id: Id = req.params.id;
@@ -61,7 +60,6 @@ router.get("/get_external/:id", async (req, res: Response) => {
   }
 });
 
-*/
 // Buscar cursos por query param ?q=texto
 router.get("/fetch", async (req: Request, res: Response) => {
   try {
