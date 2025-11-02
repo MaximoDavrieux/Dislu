@@ -3,7 +3,7 @@ import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionRepository from "./institution_repository.js";
 import { CreateInstitutionDTO, Institution } from "./models/institution.js";
-import UserController from "./../user/user_controller.js";
+import UserController from "../user/user_controller.js";
 import CourseController from "../course/course_controller.js";
 import { Course } from "../course/models/course.js";
 import { User } from "../user/models/user.js";
@@ -58,7 +58,7 @@ class InstitutionController {
     //if (!institution) throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "There is not an institution associated with the domain of the user");
     return institution;
   }
-
+  /*
   public async get_external(id: Id): Promise<Institution> {
     const institution = await this.repository.read_by_one(
       eq(this.repository.table.external_reference, id)
@@ -69,7 +69,7 @@ class InstitutionController {
 
     return institution;
   }
-
+  */
   public async data() {
     const institutions = await this.repository.read_all();
     console.log(institutions);
@@ -92,7 +92,7 @@ class InstitutionController {
     const user_data = await user_controller.read_by_id(user_id);
     if (!user_data.is_admin)
       throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
-    const institution_data = this.read_by_id(user_data.institution_id);
+    const institution_data = await this.read_by_id(user_data.institution_id);
     return institution_data;
   }
 

@@ -4,7 +4,7 @@ import UserController from "./user_controller.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
-import { CreateUserDTO, User } from "./models/user.js";
+import { CreateUserDTO, UpdateUserDTO, User } from "./models/user.js";
 import ModifyUserDTO from "./models/modify_user_dto.js";
 import AssignProfessorDTO from "./models/assign_professor_dto.js";
 import { UserDataRequestDTO } from "./models/user_data_dto.js";
@@ -37,6 +37,17 @@ router.post(
   }
 );
 
+/*
+router.get("/:id", async (req, res: Response) => {
+  try {
+    const user_id: Id = req.params.id;
+    const user_data = await controller.read_by_id(user_id);
+    res.status(StatusCodes.OK).json(user_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
 router.get("/get_external/:id", async (req, res: Response) => {
   try {
     const user_id: Id = req.params.id;
@@ -46,7 +57,7 @@ router.get("/get_external/:id", async (req, res: Response) => {
     return_http_error(res, error);
   }
 });
-
+*/
 router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
@@ -125,16 +136,20 @@ router.post(
     }
   }
 );
-
+/*
 router.post(
   "/modify_user",
-  async (req: TypedRequestBody<ModifyUserDTO>, res: Response) => {
+  async (req: TypedRequestBody<UpdateUserDTO>, res: Response) => {
     try {
       const modify_user_dto = req.body;
-
       const user_req_id: Id = req.jwt_payload!.userId;
+      const user_req = await controller.read_by_id(user_req_id);
 
-      await controller.modify_user(modify_user_dto, user_req_id);
+      if (user_req_id !== modify_user_dto.id && !user_req.is_admin) {
+        throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
+      }
+
+      await controller.modify_user(modify_user_dto, user_req.is_admin!);
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {
@@ -142,6 +157,7 @@ router.post(
     }
   }
 );
+*/
 router.get("/session", async (req, res) => {
   console.log("Verificando sesion");
   //console.log(req);

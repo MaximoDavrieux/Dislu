@@ -1,5 +1,5 @@
 import UserRepository from "./user_repository.js";
-import { CreateUserDTO, User } from "./models/user.js";
+import { CreateUserDTO, UpdateUserDTO, User } from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError } from "../shared/error/http_error.js";
 import CourseController from "../course/course_controller.js";
@@ -25,6 +25,7 @@ import { eq } from "drizzle-orm";
 import { UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { OAuth2Client } from "google-auth-library";
+//import { connector_sync } from "../../utils/connector_sync.js";
 
 class UserController {
   repository: UserRepository;
@@ -82,9 +83,11 @@ class UserController {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
+    //connector_sync("user");
     return created_user_id;
   }
 
+  /*
   public async get_external(id: Id): Promise<User> {
     const user = await this.repository.read_by_one(
       eq(this.repository.table.external_reference, id)
@@ -95,6 +98,7 @@ class UserController {
 
     return user;
   }
+    */
 
   public async read_by_id(id: Id): Promise<User> {
     const user = await this.repository.read_by_id(id);
@@ -160,26 +164,27 @@ class UserController {
     return user.is_admin!;
   }
 
-  public async modify_user(modify_user_dto: ModifyUserDTO, user_req_id: Id) {
-    const user = await this.read_by_id(modify_user_dto.user_id);
-    const user_req = await this.read_by_id(user_req_id);
-
-    if (user_req_id !== user.id && !user_req.is_admin) {
-      throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
-    }
+  /*
+  public async modify_user(
+    modify_user_dto: UpdateUserDTO,
+    admin_req: boolean = false
+  ) {
+    const user = await this.read_by_id(modify_user_dto.id!);
 
     const updated_data: Partial<User> = {
       name: modify_user_dto.name,
       surname: modify_user_dto.surname,
+      external_reference: modify_user_dto.external_reference,
+      profile_picture: modify_user_dto.profile_picture,
     };
 
-    if (user_req.is_admin) {
+    if (admin_req) {
       updated_data.email = modify_user_dto.email;
     }
 
     await this.repository.modify_user(updated_data, user.id);
   }
-
+ */
   public async data(
     user_data_dto: UserDataRequestDTO
   ): Promise<UserDataResponseDTO> {

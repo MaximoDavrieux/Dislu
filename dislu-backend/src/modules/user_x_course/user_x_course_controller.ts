@@ -108,7 +108,7 @@ class UserXCourseController {
       );
     return student;
   }
-
+  /*
   public async get_professor_by_external_id(
     id: Id
   ): Promise<Array<UserXCourse>> {
@@ -119,6 +119,6 @@ class UserXCourseController {
 
     return user;
   }
+  */
 }
-
 export default UserXCourseController;

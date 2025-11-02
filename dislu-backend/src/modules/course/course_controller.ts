@@ -54,18 +54,19 @@ class CourseController {
     }
     return course;
   }
-
-  public async get_external(id: Id): Promise<Course> {
-    const course = await this.repository.read_by_one(
-      eq(this.repository.table.external_reference, id)
-    );
-    if (!course) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, "The course wasnt found");
-    }
-
-    return course;
+  /*
+public async get_external(id: Id): Promise<Course> {
+  const course = await this.repository.read_by_one(
+    eq(this.repository.table.external_reference, id)
+  );
+  if (!course) {
+    throw new HTTPError(StatusCodes.NOT_FOUND, "The course wasnt found");
   }
+  
+  return course;
+}
 
+*/
   public async enroll_student(
     enroll_student_dto: EnrollStudentDTO
   ): Promise<Id> {

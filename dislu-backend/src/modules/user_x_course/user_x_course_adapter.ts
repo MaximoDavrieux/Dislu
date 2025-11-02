@@ -1,3 +1,4 @@
+/**
 import { Router, Request, Response, CookieOptions } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 
@@ -14,7 +15,6 @@ const router = Router();
 const controller = new UserXCourseController();
 const upload = multer({ storage: multer.memoryStorage() });
 
-/**
  
 router.post(
   "/create",
@@ -31,7 +31,6 @@ router.post(
   }
 );
 
-*/
 router.get("/get_professor_by_external_id/:id", async (req, res: Response) => {
   try {
     const user_id: Id = req.params.id;
@@ -43,3 +42,4 @@ router.get("/get_professor_by_external_id/:id", async (req, res: Response) => {
 });
 
 export default router;
+*/

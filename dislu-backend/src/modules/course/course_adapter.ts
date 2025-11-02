@@ -40,6 +40,17 @@ router.post(
   }
 );
 
+router.get("/:id", async (req, res: Response) => {
+  try {
+    const course_id: Id = req.params.id;
+    const course_data = await course_controller.read_by_id(course_id);
+    res.status(StatusCodes.OK).json(course_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+/*
 router.get("/get_external/:id", async (req, res: Response) => {
   try {
     const course_id: Id = req.params.id;
@@ -50,6 +61,7 @@ router.get("/get_external/:id", async (req, res: Response) => {
   }
 });
 
+*/
 // Buscar cursos por query param ?q=texto
 router.get("/fetch", async (req: Request, res: Response) => {
   try {
