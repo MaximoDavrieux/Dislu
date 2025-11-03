@@ -42,6 +42,8 @@ router.post(
       );
       const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
 
+      connector_sync("roadmap", roadmap_id, "create");
+
       res.status(StatusCodes.CREATED).json({ id: roadmap_id });
     } catch (error: unknown) {
       return_http_error(res, error);
@@ -66,7 +68,7 @@ router.post(
 
       await roadmap_controller.update(update_dto);
 
-      //connector_sync("course", update_dto.id!, "udpate");
+      connector_sync("roadmap", update_dto.id!, "udpate");
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {
@@ -75,6 +77,15 @@ router.post(
   }
 );
 
+router.get("/:id", async (req, res: Response) => {
+  try {
+    const id: Id = req.params.id;
+    const data = await roadmap_controller.read_by_id(id);
+    res.status(StatusCodes.OK).json(data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 router.get("/get_external/:id", async (req, res: Response) => {
   try {
     const id: Id = req.params.id;
