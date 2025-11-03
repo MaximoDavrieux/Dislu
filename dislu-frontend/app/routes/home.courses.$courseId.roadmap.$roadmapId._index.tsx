@@ -35,6 +35,36 @@ type ExamData = {
     // ... otros campos de examen
 }
 
+// -----------------------------------------------------------------
+// --- FUNCIÓN DE COLOR POR TRAMOS DEL 10% (GRADIENTE HARDCODEADO) ---
+// -----------------------------------------------------------------
+/**
+ * Define un color HSL fijo y notable para cada fragmento de 10% de progreso.
+ * (Verde Claro -> Verde Intenso y Saturado)
+ */
+const getProgressColor = (progress: number): string => {
+
+    // Rango 0%
+    if (progress === 0) return `hsl(0 2% 69%)`; // Verde muy muy claro
+
+    // Rango (0; 10] - Verde pálido
+    if (progress <= 20) return `hsl(59 99% 50%)`;
+
+    // Rango (30; 40]
+    if (progress <= 40) return `hsl(71 98% 50%)`;
+
+    // Rango (50; 60]
+    if (progress <= 60) return `hsl(88 100% 49%)`;
+
+    // Rango (70; 80]
+    if (progress <= 80) return `hsl(106 99% 49%)`;// Verde oscuro e intenso
+
+    // Rango (90; 100)
+    if (progress <= 100) return `hsl(120 100% 46%)`;
+};
+// -----------------------------------------------------------------
+
+
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
     if (!data) return null;
@@ -51,7 +81,7 @@ export default function Roadmap() {
     const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    // --- Lógica de Manejo de Estados ---
+    // --- Lógica de Manejo de Estados (sin cambios) ---
     useEffect(() => {
         dummy_subject.forEach((s) => {
             if (!(s.subject_id in prevExamsRef.current))
@@ -115,29 +145,39 @@ export default function Roadmap() {
         setExpandedCards({}); // Reiniciar la expansión de exámenes al cerrar
     };
 
-    // Helper para determinar el estado visual de la tarjeta
+    // Helper para determinar el estado visual de la tarjeta (ACTUALIZADO para colores de texto dinámicos)
     const getSubjectStatus = (subject: SubjectData) => {
-        if (subject.progress >= 100) {
-            return {
-                icon: <CheckCircle className="w-5 h-5 text-green-500" />,
-                text: "Completado",
-                style: "text-green-500",
-                buttonText: "Repasar",
-            };
+        const progress = subject.progress;
+        let style = "text-[hsl(var(--muted-foreground))]"; // Color por defecto si no hay exámenes o progreso
+        let icon;
+
+        // Utilizamos los mismos rangos que en getProgressColor para que el texto coincida con la barra
+        if (progress >= 80) {
+            style = "text-[hsl(120,100%,46%)]"; // Verde muy oscuro/brillante
+            icon = <CheckCircle className="w-5 h-5 text-green-600" />; // Ícono verde más oscuro
+        }else if (progress > 60) {
+            style = "text-[hsl(106,99%,49%)]"; // Verde oscuro
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else if (progress > 40) {
+            style = "text-[hsl(88,100%,49%)]"; // Verde oscuro
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else if (progress > 20) {
+            style = "text-[hsl(71,98%,50%)]"; // Verde medio
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else if (progress > 0) {
+            style = "text-[hsl(59,99%,50%)]"; // Verde claro
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else {
+            // progress === 0
+            style = "text-[hsl(var(--muted-foreground))]"; // Gris para 0%
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
         }
-        if (subject.exams.length > 0 && subject.progress < 100) {
-            return {
-                icon: <AlertTriangle className="w-5 h-5 text-amber-500" />,
-                text: "Continuar Práctica",
-                style: "text-amber-500",
-                buttonText: "Continuar",
-            };
-        }
+
         return {
-            icon: <Clock className="w-5 h-5 text-blue-500" />,
-            text: "Comenzar Práctica",
-            style: "text-blue-500",
-            buttonText: "Comenzar",
+            icon: icon,
+            text: progress >= 100 ? "Completado" : progress > 0 ? "Continuar Práctica" : "Comenzar Práctica",
+            style: style,
+            buttonText: progress >= 100 ? "Repasar" : progress > 0 ? "Continuar Practicando" : "Comenzar a Practicar",
         };
     };
 
@@ -162,11 +202,12 @@ export default function Roadmap() {
                 </div>
             </div>
 
-            {/* Grilla de TARJETAS DE TEMAS (Diseño Propuesto) */}
+            {/* Grilla de TARJETAS DE TEMAS (Diseño Mejorado y Dinámico) */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 px-4">
                 {dummy_subject.map((subject, i) => {
                     const status = getSubjectStatus(subject);
-                    const isCompleted = subject.progress >= 100;
+                    // Obtiene el color HSL fijo por tramos para la barra
+                    const progressColor = getProgressColor(subject.progress);
 
                     return (
                         <Card
@@ -174,52 +215,65 @@ export default function Roadmap() {
                             onClick={() => openModal(subject)}
                             className={`
                                 cursor-pointer rounded-xl p-4 shadow-lg
-                                bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
-                                hover:border-[hsl(var(--primary))] hover:shadow-xl
-                                transition-all duration-300 border border-[hsl(var(--border))]
-                                flex flex-col justify-between
+                                bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] 
+                                hover:ring-2 hover:shadow-2xl
+                                transition-all duration-300 border border-[hsl(var(--border))] 
+                                flex flex-col justify-between min-h-[160px]
                             `}
+                            // APLICADO: Borde dinámico al hacer hover
+                            style={{
+                                // Inyectamos el color de progreso en la variable CSS que usa `ring-2`
+                                '--tw-ring-color': progressColor,
+                                // Opcional: Para que la sombra también coincida con el color
+                                '--tw-shadow-color': progressColor,
+                            }}
                         >
-                            {/* TOP: Título y Status */}
-                            <CardHeader className="p-0 mb-3">
-                                <CardTitle className="text-lg break-words whitespace-normal font-bold leading-snug">
-                                    {subject.subject_name}
-                                </CardTitle>
-                                <div className="flex items-center text-sm mt-1">
-                                    {status.icon}
-                                    <span className={`ml-2 font-medium ${status.style}`}>
-                                        {status.text}
-                                    </span>
+                            {/* --- TOP: Título e Ícono de Estado --- */}
+                            <CardHeader className="p-0 mb-3 flex-grow">
+                                <div className="flex items-start justify-between gap-2">
+                                    <CardTitle className="text-lg break-words whitespace-normal font-bold leading-snug">
+                                        {subject.subject_name}
+                                    </CardTitle>
+
+                                    {/* Ícono de Estado (Pequeño y Compacto) */}
+                                    <div className="flex-shrink-0 pt-1">
+                                        {status.icon}
+                                    </div>
                                 </div>
                             </CardHeader>
 
-                            {/* MIDDLE: Progreso */}
-                            <CardContent className="p-0 mb-4">
-                                <div className="text-sm text-muted-foreground mb-1">
-                                    Progreso: <b className={`font-extrabold ${status.style}`}>{subject.progress}</b>
-                                    <b className={`${subject.exams.length == 0 ? "font-extrabold" : "hidden"} ${status.style}`}>0</b>
-                                    <b className={`font-extrabold ${status.style}`}>%</b>
-                                </div>
-                                <Progress.Root
-                                    className={`relative h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]`}
-                                    value={subject.progress}
-                                >
-                                    <Progress.Indicator
-                                        className={`h-full transition-transform duration-300`}
-                                        style={{
-                                            transform: `translateX(-${100 - subject.progress}%)`,
-                                            backgroundColor: isCompleted ? "hsl(var(--success))" : "hsl(var(--primary))"
-                                        }}
-                                    />
-                                </Progress.Root>
-                            </CardContent>
+                            {/* --- MIDDLE: Métrica de Progreso Unificada y Dinámica --- */}
+                            <div className="space-y-3 mb-4">
 
-                            {/* BOTTOM: Cosas a Reforzar y Botón de Acción */}
-                            <div className="flex justify-between items-center mt-auto pt-2 border-t border-[hsl(var(--border))]/50">
+                                {/* Métrica principal: Porcentaje y Barra */}
+                                <div className="flex items-center gap-3">
+                                    <b className={`text-2xl font-extrabold ${status.style}`}>
+                                        {subject.exams.length === 0 ? 0 : subject.progress}%
+                                    </b>
+                                    <div className="flex-1">
+                                        <Progress.Root
+                                            className="relative h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]"
+                                            value={subject.progress}
+                                        >
+                                            <Progress.Indicator
+                                                className="h-full transition-all duration-500 ease-out"
+                                                style={{
+                                                    transform: `translateX(-${100 - subject.progress}%)`,
+                                                    // Usamos el color HSL fijo por rango para la barra
+                                                    backgroundColor: progressColor,
+                                                }}
+                                            />
+                                        </Progress.Root>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* --- BOTTOM: Botón de Acción Principal --- */}
+                            <div className="mt-auto pt-3 border-t border-[hsl(var(--border))]/50">
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="p-1 h-auto text-sm flex items-center gap-1 text-primary hover:text-primary/80"
+                                    className={`w-full justify-center text-sm flex items-center gap-1 p-1 h-auto font-semibold ${status.style} hover:bg-[hsl(var(--primary))]/10`}
                                 >
                                     {status.buttonText} <ArrowRight className="w-4 h-4 ml-1" />
                                 </Button>
@@ -322,7 +376,8 @@ export default function Roadmap() {
                                                                 className="h-full transition-transform duration-300"
                                                                 style={{
                                                                     transform: `translateX(-${100 - selectedSubject.progress}%)`,
-                                                                    backgroundColor: selectedSubject.progress >= 100 ? "hsl(var(--success))" : "hsl(var(--primary))"
+                                                                    // APLICADO: La barra del modal ahora usa getProgressColor
+                                                                    backgroundColor: getProgressColor(selectedSubject.progress),
                                                                 }}
                                                             />
                                                         </Progress.Root>
