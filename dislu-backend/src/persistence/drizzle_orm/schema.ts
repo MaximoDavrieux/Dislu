@@ -82,6 +82,7 @@ export const roadmap_table = pgTable("roadmap", {
   generated: boolean().default(false),
   enabled: boolean().default(true),
   corpus_name: varchar({ length: 100 }),
+  external_reference: uuid(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });

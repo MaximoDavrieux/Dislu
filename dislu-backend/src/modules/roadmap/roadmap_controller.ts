@@ -3,15 +3,23 @@ import { HTTPError } from "../shared/error/http_error.js";
 import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import CourseController from "../course/course_controller.js";
 import RoadmapRepository from "./roadmap_repository.js";
-import { CreateRoadmapDTO, Roadmap } from "./models/roadmap.js";
+import {
+  CreateRoadmapDTO,
+  Roadmap,
+  UpdateRoadmapDTO,
+} from "./models/roadmap.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { UploadStudyMaterialResponse } from "./models/upload_study_material.js";
 import SubjectController from "../subject/subject_controller.js";
 import RagClient from "../../generative/rag.js";
 import { bytesToMb } from "./utils.js";
 import StudyMaterialController from "../study_material/study_material_controller.js";
-import { CreateStudyMaterialDTO, StudyMaterial } from "../study_material/models/study_material.js";
+import {
+  CreateStudyMaterialDTO,
+  StudyMaterial,
+} from "../study_material/models/study_material.js";
 import { ImportCorpusRequest } from "../../generative/models/rag_request.js";
+import { eq } from "drizzle-orm";
 
 class RoadmapController {
   repository: RoadmapRepository;
@@ -28,20 +36,50 @@ class RoadmapController {
     this.course_controller = new CourseController();
   }
 
-  public async getCourseRoadmaps(course_id: Id): Promise<Roadmap[]> {
+  public async update(
+    update_model_dto: UpdateRoadmapDTO
+  ): Promise<Roadmap | undefined> {
+    const roadmap = await this.read_by_id(update_model_dto.id!);
 
+    roadmap.name = update_model_dto.name ?? roadmap.name;
+    roadmap.description = update_model_dto.description ?? roadmap.description;
+    roadmap.external_reference =
+      update_model_dto.external_reference ?? roadmap.external_reference;
+
+    const new_model = await this.repository.update(roadmap);
+
+    return new_model;
+  }
+
+  public async get_external(id: Id): Promise<Roadmap> {
+    const course = await this.repository.read_by_one(
+      eq(this.repository.table.external_reference, id)
+    );
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "The roadmap wasnt found");
+    }
+
+    return course;
+  }
+
+  public async getCourseRoadmaps(course_id: Id): Promise<Roadmap[]> {
     await this.course_controller.read_by_id(course_id);
     const course_roadmaps = await this.repository.list_by_course(course_id);
     //NOTE: Si lo meto en el constructor crashea ????
     const study_material_controller = new StudyMaterialController();
-    const roadmap_x_material = await Promise.all(course_roadmaps.map(async roadmap => ({
-      ...roadmap,
-      materials: await study_material_controller.getRoadmapMaterial(roadmap.id),
-      subjects: await this.subject_controller.get_subjects_in_roadmap(roadmap.id)
-    }))
+    const roadmap_x_material = await Promise.all(
+      course_roadmaps.map(async (roadmap) => ({
+        ...roadmap,
+        materials: await study_material_controller.getRoadmapMaterial(
+          roadmap.id
+        ),
+        subjects: await this.subject_controller.get_subjects_in_roadmap(
+          roadmap.id
+        ),
+      }))
     );
     console.log(roadmap_x_material);
-    return roadmap_x_material
+    return roadmap_x_material;
   }
 
   public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
@@ -121,13 +159,16 @@ class RoadmapController {
       ContentType.PDF,
       PublicFile.YES
     );
-    const link: string = "https://storage.googleapis.com/dislu-bucket/"
-      + path + "/" + encodeURIComponent(file.originalname);
+    const link: string =
+      "https://storage.googleapis.com/dislu-bucket/" +
+      path +
+      "/" +
+      encodeURIComponent(file.originalname);
 
     const create_study_material_dto: CreateStudyMaterialDTO = {
       name: file.originalname,
       roadmap_id: roadmap_id,
-      link
+      link,
     };
     await new StudyMaterialController().create(create_study_material_dto);
 
@@ -161,7 +202,6 @@ class RoadmapController {
       corpus_id: corpus_full_id,
     };
 
-
     await this.rag_client.import_documents(import_corpus_req);
 
     const corpus_id = corpus_full_id.split("/").pop()!;
@@ -180,9 +220,13 @@ class RoadmapController {
 
   public async getMaterials(roadmap_id: Id): Promise<StudyMaterial[]> {
     const study_material_controller = new StudyMaterialController();
-    const materials: StudyMaterial[] = await study_material_controller.getRoadmapMaterial(roadmap_id)
+    const materials: StudyMaterial[] =
+      await study_material_controller.getRoadmapMaterial(roadmap_id);
     if (!materials)
-      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "Couldn retrieve the study materials");
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Couldn retrieve the study materials"
+      );
     return materials;
   }
 }

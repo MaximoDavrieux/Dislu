@@ -13,11 +13,18 @@ import { CreateCourseDTO, UpdateCourseDTO } from "../course/models/course.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
 import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
+import {
+  CreateRoadmapDTO,
+  UpdateRoadmapDTO,
+} from "../roadmap/models/roadmap.js";
+import RoadmapController from "../roadmap/roadmap_controller.js";
 
 const router = Router();
 
 const user_controller = new UserController();
 const course_controller = new CourseController();
+const user_x_course_controller = new UserXCourseController();
+const roadmap_controller = new RoadmapController();
 
 async function is_admin(req: TypedRequestBody<any>) {
   const user_req_id: Id = req.jwt_payload!.userId;
@@ -155,4 +162,35 @@ router.post(
     }
   }
 );
+
+router.post(
+  "/roadmaps/create",
+  async (req: TypedRequestBody<CreateRoadmapDTO>, res: Response) => {
+    try {
+      is_admin(req);
+      const create_roadmap_dto = req.body;
+      const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
+
+      res.status(StatusCodes.CREATED).json({ id: roadmap_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/roadmaps/update",
+  async (req: TypedRequestBody<UpdateRoadmapDTO>, res: Response) => {
+    try {
+      is_admin(req);
+      const update_dto = req.body;
+      await roadmap_controller.update(update_dto);
+
+      res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 export default router;

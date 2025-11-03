@@ -3,7 +3,11 @@ import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import RoadmapController from "./roadmap_controller.js";
 import { Id } from "../shared/utils/types.js";
-import { CreateRoadmapDTO, GenerateRoadmapDTO } from "./models/roadmap.js";
+import {
+  CreateRoadmapDTO,
+  GenerateRoadmapDTO,
+  UpdateRoadmapDTO,
+} from "./models/roadmap.js";
 import { StatusCodes } from "http-status-codes";
 import multer from "multer";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
@@ -13,6 +17,7 @@ import Role from "../user_x_course/models/role.js";
 import { verify } from "crypto";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 import { StudyMaterial } from "../study_material/models/study_material.js";
+import { connector_sync } from "../connector/connector_sync.js";
 
 const router = Router();
 const roadmap_controller = new RoadmapController();
@@ -45,6 +50,42 @@ router.post(
 );
 
 router.post(
+  "/update",
+  async (req: TypedRequestBody<UpdateRoadmapDTO>, res: Response) => {
+    try {
+      const update_dto = req.body;
+      const user_id: Id = req.jwt_payload!.userId;
+
+      const old_version = await roadmap_controller.read_by_id(update_dto.id!);
+      //const user_id: Id = verifyJWT(req as Request, res);
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        old_version.course_id!,
+        Role.PROFESSOR
+      );
+
+      await roadmap_controller.update(update_dto);
+
+      //connector_sync("course", update_dto.id!, "udpate");
+
+      res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get("/get_external/:id", async (req, res: Response) => {
+  try {
+    const id: Id = req.params.id;
+    const data = await roadmap_controller.get_external(id);
+    res.status(StatusCodes.OK).json(data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.post(
   "/upload_study_material",
   upload.single("file"),
   async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
@@ -67,7 +108,7 @@ router.post(
       if (!req.file) {
         throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
       }
-      console.log("File is okey")
+      console.log("File is okey");
       const response = await roadmap_controller.upload_study_material(
         req.body.roadmap_id,
         req.file
@@ -94,7 +135,9 @@ router.post(
         Role.PROFESSOR
       );
       console.log("Generando roadmap " + generate_roadmap_dto);
-      const roadmap_id = await roadmap_controller.generate_roadmap(generate_roadmap_dto.roadmap_id);
+      const roadmap_id = await roadmap_controller.generate_roadmap(
+        generate_roadmap_dto.roadmap_id
+      );
 
       res.status(StatusCodes.CREATED).json({ id: roadmap_id });
     } catch (error: unknown) {
@@ -103,21 +146,19 @@ router.post(
   }
 );
 
-
 router.get(
-
   "/:id/materials",
   async (req: TypedRequestBody<any>, res: Response) => {
-
     try {
       const user_id: Id = req.jwt_payload!.userId;
       const roadmap_id: Id = req.params.id;
-      const materials: StudyMaterial[] = await roadmap_controller.getMaterials(roadmap_id);
+      const materials: StudyMaterial[] = await roadmap_controller.getMaterials(
+        roadmap_id
+      );
       res.status(StatusCodes.CREATED).json(materials);
     } catch (error: unknown) {
       return_http_error(res, error);
     }
-
   }
-)
+);
 export default router;
