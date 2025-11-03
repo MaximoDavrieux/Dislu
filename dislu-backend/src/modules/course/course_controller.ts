@@ -13,6 +13,7 @@ import {
   courseUpdateResult,
   CourseUser,
   CreateCourseDTO,
+  UpdateCourseDTO,
   UpdateCourseUsersDTO,
 } from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
@@ -45,6 +46,21 @@ class CourseController {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
     return created_course_id;
+  }
+
+  public async update(
+    update_model_dto: UpdateCourseDTO
+  ): Promise<Course | undefined> {
+    const course = await this.read_by_id(update_model_dto.id!);
+
+    course.name = update_model_dto.name ?? course.name;
+    course.description = update_model_dto.description ?? course.description;
+    course.external_reference =
+      update_model_dto.external_reference ?? course.external_reference;
+
+    const new_model = await this.repository.update(course);
+
+    return new_model;
   }
 
   public async read_by_id(id: Id): Promise<Course> {

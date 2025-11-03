@@ -9,6 +9,8 @@ import { verifyJWT } from "../../utils/jwt-utils.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { CreateUserDTO, UpdateUserDTO } from "../user/models/user.js";
 import CourseController from "../course/course_controller.js";
+import { UpdateCourseDTO } from "../course/models/course.js";
+import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 
 const router = Router();
 
@@ -77,6 +79,22 @@ router.post(
       const modify_user_dto = req.body;
 
       await user_controller.modify_user(modify_user_dto, true);
+
+      res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/update",
+  async (req: TypedRequestBody<UpdateCourseDTO>, res: Response) => {
+    try {
+      is_admin(req);
+      const course_controller = new CourseController();
+      const update_dto = req.body;
+      await course_controller.update(update_dto);
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {
