@@ -42,13 +42,9 @@ export default function Roadmap() {
 
     const generateResponse = useActionData<typeof action>();
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
-    const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>(
-        {}
-    );
+    const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>({});
     const prevExamsRef = useRef<{ [key: string]: number }>({});
-    const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(
-        null
-    );
+    const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Hover modal
@@ -61,6 +57,11 @@ export default function Roadmap() {
     } | null>(null);
     const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const gridRef = useRef<HTMLDivElement | null>(null);
+
+    // Filtro y búsqueda
+    const [selectedFilter, setSelectedFilter] = useState<string>("Todos");
+    const [searchTerm, setSearchTerm] = useState<string>("");
+    const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
 
     useEffect(() => {
         dummy_subject.forEach((s) => {
@@ -79,9 +80,7 @@ export default function Roadmap() {
         });
     }, [dummy_subject]);
 
-    const [highlightExamButton, setHighlightExamButton] = useState<string | null>(
-        null
-    );
+    const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
 
     useEffect(() => {
         if (!generateResponse) return;
@@ -148,6 +147,15 @@ export default function Roadmap() {
         setHoveredSubject(null);
     };
 
+    // Aplicar filtro y búsqueda
+    const filteredSubjects = dummy_subject.filter((subject) => {
+        if (selectedFilter === "Iniciados" && subject.exams.length === 0) return false;
+        if (selectedFilter === "Sin iniciar" && subject.exams.length > 0) return false;
+        if (!subject.subject_name.toLowerCase().includes(searchTerm.toLowerCase()))
+            return false;
+        return true;
+    });
+
     return (
         <div className="space-y-6">
             {/* Header */}
@@ -156,9 +164,82 @@ export default function Roadmap() {
                 <CardTitle className="text-xl">{roadmapData?.name}</CardTitle>
             </div>
 
-            {/* Botón Volver */}
-            <div className="flex justify-end items-center mr-5 mb-4">
-                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
+            {/* Controles de filtro, búsqueda y botón volver */}
+            <div className="flex justify-between items-center mb-4 px-4 flex-wrap gap-2">
+                {/* Filtro Dropdown */}
+                <div className="relative inline-block text-left">
+                    <button
+                        type="button"
+                        className="inline-flex justify-center rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
+                        onClick={() => setDropdownOpen((prev) => !prev)}
+                    >
+                        {selectedFilter}
+                        <svg
+                            className="-mr-1 ml-2 h-5 w-5"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                        >
+                            <path
+                                fillRule="evenodd"
+                                d="M5.23 7.21a.75.75 0 011.06.02L10 11.584l3.71-4.353a.75.75 0 111.14.976l-4.25 5a.75.75 0 01-1.14 0l-4.25-5a.75.75 0 01.02-1.06z"
+                                clipRule="evenodd"
+                            />
+                        </svg>
+                    </button>
+
+                    <AnimatePresence>
+                        {dropdownOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, y: -5 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -5 }}
+                                transition={{ duration: 0.2 }}
+                                className="absolute mt-2 w-40 origin-top-left rounded-md bg-[hsl(var(--card))] shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
+                            >
+                                <div className="py-1">
+                                    {["Todos", "Iniciados", "Sin iniciar"].map((option) => (
+                                        <button
+                                            key={option}
+                                            onClick={() => {
+                                                setSelectedFilter(option);
+                                                setDropdownOpen(false);
+                                            }}
+                                            className="block w-full text-left px-4 py-2 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
+                                        >
+                                            {option}
+                                        </button>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+
+                {/* Buscador */}
+                <div className="flex-1 max-w-sm">
+                    <div className="input-group relative">
+                        <input
+                            type="text"
+                            className="w-full rounded-md border border-[hsl(var(--border))] px-3 py-2 text-sm text-[hsl(var(--foreground))] bg-[hsl(var(--card))] placeholder:text-[hsl(var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary))]"
+                            placeholder="Buscar..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        {searchTerm && (
+                            <button
+                                type="button"
+                                className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]"
+                                onClick={() => setSearchTerm("")}
+                            >
+                                ✕
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Botón volver */}
+                <div className="ms-auto">
                     <Button asChild variant="ghost" className="text-base px-5 py-3 rounded">
                         <Link to="..">Volver</Link>
                     </Button>
@@ -166,11 +247,8 @@ export default function Roadmap() {
             </div>
 
             {/* Grilla de tarjetas */}
-            <div
-                ref={gridRef}
-                className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4"
-            >
-                {dummy_subject.map((subject) => {
+            <div ref={gridRef} className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4">
+                {filteredSubjects.map((subject) => {
                     const hasExams = subject.exams.length > 0;
                     return (
                         <motion.div
@@ -179,6 +257,9 @@ export default function Roadmap() {
                             onMouseEnter={(e) => handleMouseEnter(subject, e)}
                             onMouseLeave={handleMouseLeave}
                             className="cursor-pointer rounded-lg shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
                         >
                             {/* Imagen */}
                             <div
@@ -186,7 +267,7 @@ export default function Roadmap() {
                                 style={{
                                     backgroundImage: `url(${subject.image_url || "https://via.placeholder.com/300x120"})`,
                                 }}
-                            ></div>
+                            />
 
                             {/* Contenido */}
                             <div className="p-3 flex-1 flex flex-col justify-between">
@@ -201,33 +282,22 @@ export default function Roadmap() {
 
                                 </div>
 
-                                {/* Estado */}
-                                <div className="mt-2">
-                                    <span
-                                        className={`text-sm ${hasExams ? "text-green-500" : "text-amber-500"}`}
-                                    >
-                                        {hasExams ? "Seguí practicando!" : "Comenzá a practicar!"}
-                                    </span>
-                                </div>
+
                             </div>
 
                             {/* Footer */}
                             <div className="card-footer border-t px-3 py-1 flex justify-end">
-                                <button
-                                    className="btn btn-link btn-sm text-gray-500 hover:text-gray-700"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleExpand(subject.subject_id);
-                                    }}
-                                >
-                                    {expandedCards[subject.subject_id] ? "Ocultar" : "Ver exámenes"}
-                                </button>
+                                <div className="mt-2">
+                                    <span className={`text-sm ${hasExams ? "text-green-500" : "text-amber-500"}`}>
+                                      {hasExams ? "Seguí practicando!" : "Comenzá a practicar!"}
+                                    </span>
+                                </div>
                             </div>
                         </motion.div>
                     );
                 })}
 
-                {/* Hover modal (ajustado exactamente sobre la tarjeta) */}
+                {/* Hover modal */}
                 <AnimatePresence>
                     {hoveredSubject && hoveredPosition && (
                         <motion.div
@@ -244,15 +314,14 @@ export default function Roadmap() {
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
                         >
-                            <p className="text-sm overflow-hidden text-ellipsis">
-                                {hoveredSubject.description}
-                            </p>
+                            <p className="font-semibold mb-1 text-[1rem]">{hoveredSubject.subject_name}</p>
+                            <p className="text-sm overflow-hidden text-ellipsis">{hoveredSubject.description}</p>
                         </motion.div>
                     )}
                 </AnimatePresence>
             </div>
 
-            {/* Modal clickeable centrado */}
+            {/* Modal clickeable */}
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <Portal>
                     <AnimatePresence>
@@ -306,8 +375,8 @@ export default function Roadmap() {
                                                     >
                                                         {loadingIds[selectedSubject.subject_id] ? (
                                                             <span className="flex items-center gap-2">
-                                                                <Spinner size={14} /> Generando...
-                                                            </span>
+                                <Spinner size={14} /> Generando...
+                              </span>
                                                         ) : (
                                                             <span>Generar nuevo examen</span>
                                                         )}
@@ -324,13 +393,12 @@ export default function Roadmap() {
                                                     <Button
                                                         variant="outline"
                                                         size="sm"
-                                                        className={`flex items-center gap-2 mb-2 border border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))]/30 transition-all duration-500 relative ${highlightExamButton === selectedSubject.subject_id
-                                                            ? "ring-4 ring-green-500/60 shadow-lg shadow-green-500/40 scale-[1.03]"
-                                                            : ""
+                                                        className={`flex items-center gap-2 mb-2 border border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))]/30 transition-all duration-500 relative ${
+                                                            highlightExamButton === selectedSubject.subject_id
+                                                                ? "ring-4 ring-green-500/60 shadow-lg shadow-green-500/40 scale-[1.03]"
+                                                                : ""
                                                         }`}
-                                                        onClick={() =>
-                                                            toggleExpand(selectedSubject.subject_id)
-                                                        }
+                                                        onClick={() => toggleExpand(selectedSubject.subject_id)}
                                                     >
                                                         <Eye className="w-4 h-4" />
                                                         {expandedCards[selectedSubject.subject_id]
@@ -374,21 +442,18 @@ export default function Roadmap() {
                                                             <Progress.Indicator
                                                                 className="h-full bg-[hsl(var(--primary))] transition-transform duration-300"
                                                                 style={{
-                                                                    transform: `translateX(-${100 - selectedSubject.progress
+                                                                    transform: `translateX(-${
+                                                                        100 - selectedSubject.progress
                                                                     }%)`,
                                                                 }}
                                                             />
                                                         </Progress.Root>
                                                         <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                                                            {selectedSubject.progress}%
-                                                        </span>
+                              {selectedSubject.progress}%
+                            </span>
                                                     </div>
 
-                                                    <Accordion
-                                                        type="single"
-                                                        collapsible
-                                                        className="w-full mt-2"
-                                                    >
+                                                    <Accordion type="single" collapsible className="w-full mt-2">
                                                         <AccordionItem value="item-1">
                                                             <AccordionTrigger className="text-[hsl(var(--foreground))]">
                                                                 Justificación del progreso
@@ -441,22 +506,12 @@ export function ErrorBoundary() {
     if ((caught as any)?.message) {
         return (
             <div className="text-center mt-10">
-                <h1 className="text-2xl font-bold text-red-500">
-                    {(caught as any).message}
-                </h1>
+                <h1 className="text-2xl font-bold text-red-500">{(caught as any).message}</h1>
                 <div className="flex justify-center gap-4 mt-4">
-                    <Button
-                        asChild
-                        variant="secondary"
-                        className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                    >
+                    <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded px-5 py-3 text-base">
                         <Link to={`./upload_material`}>Subir material</Link>
                     </Button>
-                    <Button
-                        asChild
-                        variant="secondary"
-                        className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                    >
+                    <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded px-5 py-3 text-base">
                         <Link to="..">Volver</Link>
                     </Button>
                 </div>
