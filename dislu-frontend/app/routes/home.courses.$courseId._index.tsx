@@ -21,14 +21,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { AlertTriangle, Search } from "lucide-react";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "~/components/ui/select";
+import { AlertTriangle, Search, ChevronDown } from "lucide-react";
 import { Input } from "~/components/ui/input";
 
 export default function CourseIndex() {
@@ -42,7 +35,6 @@ export default function CourseIndex() {
     const generateResponse = useActionData<typeof action>();
     const navigation = useNavigation();
 
-    // Estados locales
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
     const [generatedIds, setGeneratedIds] = useState<{ [key: string]: boolean }>(
         () =>
@@ -51,13 +43,14 @@ export default function CourseIndex() {
             )
     );
 
-    // Filtro y búsqueda
+    // 🔹 Estados del filtro y buscador
+    const [searchTerm, setSearchTerm] = useState("");
     const [filter, setFilter] = useState<"todos" | "generados" | "no-generados">(
         "todos"
     );
-    const [searchTerm, setSearchTerm] = useState("");
+    const [filterOpen, setFilterOpen] = useState(false);
 
-    // Procesamos respuesta de generación
+    // 🔹 Procesamos respuesta de generación
     useEffect(() => {
         if (!generateResponse) return;
 
@@ -79,25 +72,23 @@ export default function CourseIndex() {
         if (msg) alert(msg);
     }, [generateResponse]);
 
-    // Filtrado y búsqueda
+    // 🔹 Filtramos roadmaps
     const filteredRoadmaps = useMemo(() => {
         return courseData.roadmaps.filter((r) => {
             const matchesSearch = r.name
                 .toLowerCase()
                 .includes(searchTerm.toLowerCase());
-            const isGenerated = generatedIds[r.id] ?? r.generated;
 
             const matchesFilter =
                 filter === "todos"
                     ? true
                     : filter === "generados"
-                        ? isGenerated
-                        : !isGenerated;
+                        ? generatedIds[r.id]
+                        : !generatedIds[r.id];
 
             return matchesSearch && matchesFilter;
         });
     }, [courseData.roadmaps, searchTerm, filter, generatedIds]);
-
 
     const cardsData = convertRoadmapToCard(
         filteredRoadmaps,
@@ -108,47 +99,98 @@ export default function CourseIndex() {
         generatedIds
     );
 
-    // Límite de roadmaps
     const MAX_ROADMAPS = 5;
     const hasReachedLimit = courseData.roadmaps.length >= MAX_ROADMAPS;
 
     return (
         <div className="@container/main">
-            {/* Controles superiores: filtro + buscador + botones */}
-            <div className="flex justify-between items-center mb-6 px-5">
-                {/* Sección izquierda: filtro y buscador */}
-                <div className="flex items-center gap-3">
-                    {/* Filtro */}
-                    <Select
-                        value={filter}
-                        onValueChange={(val: "todos" | "generados" | "no-generados") =>
-                            setFilter(val)
-                        }
-                    >
-                        <SelectTrigger className="w-[160px] shadow-sm focus:ring-2 focus:ring-primary/30 transition-all">
-                            <SelectValue placeholder="Filtrar" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="todos">Todos</SelectItem>
-                            <SelectItem value="generados">Generados</SelectItem>
-                            <SelectItem value="no-generados">No generados</SelectItem>
-                        </SelectContent>
-                    </Select>
-
-                    {/* Buscador con icono y efecto */}
+            {/* 🔹 Barra superior con buscador y filtro */}
+            <div className="flex flex-wrap justify-between items-center mr-5 mb-6 px-6">
+                <div className="flex items-center gap-3 relative">
+                    {/* 🔹 Filtro con animación */}
                     <div className="relative">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                        <Button
+                            variant="outline"
+                            className="border-border bg-card flex items-center gap-2"
+                            onClick={() => setFilterOpen(!filterOpen)}
+                        >
+                            {filter === "todos"
+                                ? "Todos"
+                                : filter === "generados"
+                                    ? "Generados"
+                                    : "No generados"}
+                            <ChevronDown className="w-4 h-4 opacity-70" />
+                        </Button>
+
+                        <AnimatePresence>
+                            {filterOpen && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: -5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -5 }}
+                                    transition={{ duration: 0.15 }}
+                                    className="absolute left-0 mt-2 w-40 bg-card border border-border rounded-md shadow-lg z-50"
+                                >
+                                    <div className="flex flex-col">
+                                        <button
+                                            className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${
+                                                filter === "todos"
+                                                    ? "font-semibold text-primary"
+                                                    : ""
+                                            }`}
+                                            onClick={() => {
+                                                setFilter("todos");
+                                                setFilterOpen(false);
+                                            }}
+                                        >
+                                            Todos
+                                        </button>
+                                        <button
+                                            className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${
+                                                filter === "generados"
+                                                    ? "font-semibold text-primary"
+                                                    : ""
+                                            }`}
+                                            onClick={() => {
+                                                setFilter("generados");
+                                                setFilterOpen(false);
+                                            }}
+                                        >
+                                            Generados
+                                        </button>
+                                        <button
+                                            className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${
+                                                filter === "no-generados"
+                                                    ? "font-semibold text-primary"
+                                                    : ""
+                                            }`}
+                                            onClick={() => {
+                                                setFilter("no-generados");
+                                                setFilterOpen(false);
+                                            }}
+                                        >
+                                            No generados
+                                        </button>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* 🔹 Buscador */}
+                    <div className="relative">
+                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input
                             type="text"
                             placeholder="Buscar roadmap..."
+                            className="pl-10 border-border bg-card"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-[260px] pl-9 pr-3 py-2 rounded-md shadow-sm border border-gray-300 focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
                         />
                     </div>
                 </div>
 
-                {/* Sección derecha: botones */}
+                {/* 🔹 Botones de navegación */}
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
                     <Button
                         asChild
@@ -234,8 +276,8 @@ export default function CourseIndex() {
                 </div>
             </div>
 
-
-            <div className="flex flex-col gap-4 md:gap-6 px-5">
+            {/* 🔹 Tarjetas */}
+            <div className="flex flex-col gap-4 md:gap-6 px-6">
                 <SectionCards cards={cardsData} />
             </div>
         </div>
@@ -255,7 +297,9 @@ export async function action({ request }: ActionFunctionArgs) {
     return { ...jsonResponse, roadmap_id: body.roadmap_id };
 }
 
-
+/* ------------------------------
+   Convertimos los roadmaps a CardData
+--------------------------------- */
 function convertRoadmapToCard(
     sections: RoadmapData[],
     url: string,
