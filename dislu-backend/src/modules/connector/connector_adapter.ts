@@ -7,26 +7,76 @@ import Role from "../user_x_course/models/role.js";
 import UserController from "../user/user_controller.js";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 import InstitutionController from "../institution/institution_controller.js";
-import { UpdateUserDTO } from "../user/models/user.js";
+import { CreateUserDTO, UpdateUserDTO } from "../user/models/user.js";
 import CourseController from "../course/course_controller.js";
 
 const router = Router();
 
 const user_controller = new UserController();
 
+async function is_admin(req: TypedRequestBody<any>) {
+  const user_req_id: Id = req.jwt_payload!.userId;
+  const user_req = await user_controller.read_by_id(user_req_id);
+  if (!user_req.is_admin) {
+    throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
+  }
+  return;
+}
+
+router.post(
+  "/users/create",
+  async (req: TypedRequestBody<CreateUserDTO>, res: Response) => {
+    try {
+      is_admin(req);
+      const create_user_dto = req.body;
+
+      const user_id: Id = await user_controller.create(create_user_dto, true);
+
+      res.status(StatusCodes.CREATED).json({ id: user_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/users/update",
+  async (req: TypedRequestBody<UpdateUserDTO>, res: Response) => {
+    try {
+      is_admin(req);
+      const update_dto = req.body;
+
+      await user_controller.modify_user(update_dto, true);
+
+      res.status(StatusCodes.CREATED).json({ id: update_dto.id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/users/get_hashed_password/:id",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      is_admin(req);
+
+      const user_id: Id = req.params.id;
+      const password = await user_controller.get_hashed_password(user_id);
+      res.status(StatusCodes.OK).json({ password: password });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
 router.post(
   "/users/modify_user",
   async (req: TypedRequestBody<UpdateUserDTO>, res: Response) => {
     try {
+      is_admin(req);
       const modify_user_dto = req.body;
-      const user_req_id: Id = req.jwt_payload!.userId;
-      const user_req = await user_controller.read_by_id(user_req_id);
 
-      if (!user_req.is_admin) {
-        throw new HTTPError(StatusCodes.FORBIDDEN, ReasonPhrases.FORBIDDEN);
-      }
-
-      await user_controller.modify_user(modify_user_dto, user_req.is_admin!);
+      await user_controller.modify_user(modify_user_dto, true);
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {

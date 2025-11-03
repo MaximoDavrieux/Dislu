@@ -37,7 +37,10 @@ class UserController {
     this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
   }
 
-  public async create(create_user_dto: CreateUserDTO): Promise<Id> {
+  public async create(
+    create_user_dto: CreateUserDTO,
+    connector: boolean = false
+  ): Promise<Id> {
     const user_institution: Institution | undefined =
       await new InstitutionController().read_by_domain(
         create_user_dto.email.split("@")[1]
@@ -71,7 +74,7 @@ class UserController {
       );
     }
     //NOTE: Habria que diferenciar de un usuario que se crea por Oauth a cuando se crea normal
-    if (create_user_dto.password) {
+    if (create_user_dto.password && !connector) {
       //throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "There was an error creating the account");
       create_user_dto.password = await hashPassword(create_user_dto.password);
     }
@@ -102,7 +105,19 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    return user;
+    const { password, ...userWithoutPassword } = user;
+    return userWithoutPassword as User;
+  }
+
+  public async get_hashed_password(id: Id): Promise<string | undefined | null> {
+    const user = await this.repository.read_by_id(id);
+    if (!user) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+    if (!user.password) {
+      return undefined;
+    }
+    return user.password;
   }
 
   public async login(email: string, plain_password: string): Promise<Id> {
@@ -180,7 +195,12 @@ class UserController {
     };
 
     if (admin_req) {
-      updated_data.email = modify_user_dto.email;
+      if (modify_user_dto.email) {
+        updated_data.email = modify_user_dto.email;
+      }
+      if (modify_user_dto.password) {
+        updated_data.password = modify_user_dto.password;
+      }
     }
 
     const response = await this.repository.modify_user(updated_data, user.id);
