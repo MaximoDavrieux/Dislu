@@ -9,12 +9,15 @@ import { verifyJWT } from "../../utils/jwt-utils.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { CreateUserDTO, UpdateUserDTO } from "../user/models/user.js";
 import CourseController from "../course/course_controller.js";
-import { UpdateCourseDTO } from "../course/models/course.js";
+import { CreateCourseDTO, UpdateCourseDTO } from "../course/models/course.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
+import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
+import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 
 const router = Router();
 
 const user_controller = new UserController();
+const course_controller = new CourseController();
 
 async function is_admin(req: TypedRequestBody<any>) {
   const user_req_id: Id = req.jwt_payload!.userId;
@@ -71,6 +74,42 @@ router.get(
     }
   }
 );
+
+router.post(
+  "/users/enroll",
+  async (req: TypedRequestBody<EnrollStudentDTO>, res: Response) => {
+    try {
+      is_admin(req);
+
+      const enroll_student_dto: EnrollStudentDTO = req.body;
+      const enrollment_id: Id = await user_controller.enroll(
+        enroll_student_dto
+      );
+
+      res.status(StatusCodes.ACCEPTED).json({ id: enrollment_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/users/assign_professor",
+  async (req: TypedRequestBody<AssignProfessorDTO>, res: Response) => {
+    try {
+      is_admin(req);
+      const assign_professor_dto = req.body;
+      const assignment_id: Id = await user_controller.assign_professor(
+        assign_professor_dto
+      );
+
+      res.status(StatusCodes.ACCEPTED).json({ id: assignment_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 router.post(
   "/users/modify_user",
   async (req: TypedRequestBody<UpdateUserDTO>, res: Response) => {
@@ -88,11 +127,25 @@ router.post(
 );
 
 router.post(
-  "/update",
+  "/courses/create",
+  async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
+    try {
+      is_admin(req);
+      const create_course_dto = req.body;
+      const course_id: Id = await course_controller.create(create_course_dto);
+
+      res.status(StatusCodes.CREATED).json({ id: course_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.post(
+  "/courses/update",
   async (req: TypedRequestBody<UpdateCourseDTO>, res: Response) => {
     try {
       is_admin(req);
-      const course_controller = new CourseController();
       const update_dto = req.body;
       await course_controller.update(update_dto);
 
