@@ -1,87 +1,77 @@
-
-import { Form, Link, useRouteLoaderData } from "@remix-run/react";
+import { Form, Link, useRouteLoaderData, useActionData, redirect } from "@remix-run/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { CourseData } from "./home.courses.$courseId";
-import { ActionFunctionArgs, UploadHandler } from "@remix-run/node";
+import { ActionFunctionArgs } from "@remix-run/node";
 import { createRoadmap } from "~/utils/roadmap.server";
 import { Label } from "~/components/ui/label";
-import { useActionData } from "@remix-run/react";
-import {CardHeader, CardTitle} from "~/components/ui/card";
+import { CardHeader, CardTitle } from "~/components/ui/card";
 
-export default function createRoadmapView() {
-
+export default function CreateRoadmapView() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
-    if (!data) return null; // in case route didn't load yet
+    if (!data) return null;
 
-    const formData = useActionData<typeof action>();
     const { courseData } = data;
+    const formData = useActionData<typeof action>();
 
     return (
-
         <div className="@container/main w-96 mx-auto">
             <CardHeader>
                 <CardTitle className="text-2xl">Crear nuevo Roadmap</CardTitle>
             </CardHeader>
 
-            <Form method="post" >
-
+            <Form method="post">
                 <Label htmlFor="name">Nombre del roadmap</Label>
-                <Input name="name" type="text" />
+                <Input name="name" type="text" required />
 
-                <Label htmlFor="description">Descripcion</Label>
-                <Input name="description" type="text" />
+                <Label htmlFor="description">Descripción</Label>
+                <Input name="description" type="text" required />
 
-                <Label htmlFor="promt">Promt para crear el roadmap</Label>
+                <Label htmlFor="professor_prompt">Prompt para crear el roadmap</Label>
                 <Input name="professor_prompt" type="text" />
 
                 <div className="flex justify-center m-8">
-                    <Button type="submit" name="intent" value="create" className="flex-1 max-w-[160px] rounded" >Crear</Button>
+                    <Button type="submit" name="intent" value="create" className="flex-1 max-w-[160px] rounded">
+                        Crear
+                    </Button>
                 </div>
-                <input type="hidden" name="course_id" value={data.courseData.id} />
+
+                <input type="hidden" name="course_id" value={courseData.id} />
             </Form>
-            {formData?.error ? (
-                <div style={{ color: "red", marginBottom: "1rem" }}>
-                    {formData.error}
 
-                </div>
-            ) : formData?.message ? (
-                <div style={{ color: "green", marginBottom: "1rem" }}>
-                    {formData.message}
-                </div>
-            ) : null}
-
-            <div className="flex justify-center m-8 ">
+            <div className="flex justify-center m-8">
                 <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
                     <Link to="..">Volver</Link>
                 </Button>
             </div>
-
         </div>
-    )
+    );
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
-
-    //const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
-    //if (!data) return null; // in case route didn't load yet
     const roadmapData = Object.fromEntries(await request.formData());
     const response = await createRoadmap(request, JSON.stringify(roadmapData));
-    console.log("response status:", response.status);
-    return await response.json();
+    const json = await response.json();
+
+    if (response.ok) {
+        // Redirigimos al índice del curso con mensaje de éxito
+        return redirect(`../?success=${encodeURIComponent("Roadmap creado con éxito")}`);
+    }
+
+    return json;
 
 
-    /*
-        console.log("Empezo");
-        if (intent === "create") {
-    
-            console.log("Entrooo");
-    
-            formData.append('course_id', "2");
-            const roadmapData = Object.fromEntries(await request.formData());
-            res = await createRoadmap(request, JSON.stringify(roadmapData));
-        }
-    */
+/*
+    console.log("Empezo");
+    if (intent === "create") {
+
+        console.log("Entrooo");
+
+        formData.append('course_id', "2");
+        const roadmapData = Object.fromEntries(await request.formData());
+        res = await createRoadmap(request, JSON.stringify(roadmapData));
+    }
+*/
     /*const file = formData.get("file") as File;
 
     const forwardData = new FormData(); // <-- type is FormData

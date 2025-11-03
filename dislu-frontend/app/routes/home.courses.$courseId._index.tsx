@@ -12,9 +12,8 @@ import { SectionCards } from "~/components/section-cards";
 import type { CardData } from "~/components/section-cards";
 import { generateRoadmap } from "~/utils/roadmap.server";
 import type { CourseData, RoadmapData } from "./home.courses.$courseId";
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Spinner } from "~/components/ui/spinner";
-import { motion, AnimatePresence } from "framer-motion";
 import {
     Tooltip,
     TooltipContent,
@@ -23,6 +22,9 @@ import {
 } from "~/components/ui/tooltip";
 import { AlertTriangle, Search, ChevronDown } from "lucide-react";
 import { Input } from "~/components/ui/input";
+import { useSearchParams } from "@remix-run/react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -72,7 +74,7 @@ export default function CourseIndex() {
         if (msg) alert(msg);
     }, [generateResponse]);
 
-    // 🔹 Filtramos roadmaps
+    // Filtramos roadmaps
     const filteredRoadmaps = useMemo(() => {
         return courseData.roadmaps.filter((r) => {
             const matchesSearch = r.name
@@ -102,12 +104,40 @@ export default function CourseIndex() {
     const MAX_ROADMAPS = 5;
     const hasReachedLimit = courseData.roadmaps.length >= MAX_ROADMAPS;
 
+    const [searchParams] = useSearchParams();
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+    useEffect(() => {
+        const msg = searchParams.get("success");
+        if (msg) {
+            setSuccessMessage(msg);
+            const timer = setTimeout(() => setSuccessMessage(null), 4000);
+            return () => clearTimeout(timer);
+        }
+    }, [searchParams]);
+
     return (
         <div className="@container/main">
-            {/* 🔹 Barra superior con buscador y filtro */}
+
+            {/* Modal de éxito flotante */}
+            <AnimatePresence>
+                {successMessage && (
+                    <motion.div
+                        initial={{ opacity: 0, x: 50, y: -10 }}
+                        animate={{ opacity: 1, x: 0, y: 0 }}
+                        exit={{ opacity: 0, x: 50, y: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
+                    >
+                        {successMessage}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Barra superior con buscador y filtro */}
             <div className="flex flex-wrap justify-between items-center mr-5 mb-6 px-6">
                 <div className="flex items-center gap-3 relative">
-                    {/* 🔹 Filtro con animación */}
+                    {/* Filtro con animación */}
                     <div className="relative">
                         <Button
                             variant="outline"
@@ -177,7 +207,7 @@ export default function CourseIndex() {
                         </AnimatePresence>
                     </div>
 
-                    {/* 🔹 Buscador */}
+                    {/* Buscador */}
                     <div className="relative">
                         <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -190,7 +220,7 @@ export default function CourseIndex() {
                     </div>
                 </div>
 
-                {/* 🔹 Botones de navegación */}
+                {/* Botones de navegación */}
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
                     <Button
                         asChild
@@ -276,7 +306,7 @@ export default function CourseIndex() {
                 </div>
             </div>
 
-            {/* 🔹 Tarjetas */}
+            {/* Tarjetas */}
             <div className="flex flex-col gap-4 md:gap-6 px-6">
                 <SectionCards cards={cardsData} />
             </div>
