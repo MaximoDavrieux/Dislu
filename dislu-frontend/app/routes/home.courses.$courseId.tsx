@@ -77,7 +77,8 @@ export type SubjectData = {
     progress: number
     justification: string,
     need_to_reforce: string,
-    exams: ExamData[]
+    exams: ExamData[],
+    image_url: string
 }
 
 export type ExamData = {
