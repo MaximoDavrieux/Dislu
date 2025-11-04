@@ -13,6 +13,7 @@ import { Input } from "~/components/ui/input";
    --------------------------- */
 export async function loader({ request }: LoaderFunctionArgs) {
     const courses: UserCourses[] = await (await fetchUserCourses(request)).json();
+    console.log("courses:", courses);
     return { courses };
 }
 
@@ -22,9 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function Index() {
     const { courses } = useLoaderData<{ courses: UserCourses[] }>();
 
-    // Buscador en tiempo real
     const [searchTerm, setSearchTerm] = useState("");
-    // Hover modal
     const [hoveredCourse, setHoveredCourse] = useState<UserCourses | null>(null);
     const [hoveredPosition, setHoveredPosition] = useState<{
         top: number;
@@ -32,10 +31,11 @@ export default function Index() {
         width: number;
         height: number;
     } | null>(null);
+
     const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const gridRef = useRef<HTMLDivElement | null>(null);
 
-    // Filtrado
+    // Filtrado de cursos
     const filteredCourses = (courses ?? []).filter((c) => {
         if (!searchTerm) return true;
         const q = searchTerm.toLowerCase();
@@ -45,14 +45,18 @@ export default function Index() {
         );
     });
 
-    // Hover
-    const handleMouseEnter = (course: UserCourses, e: React.MouseEvent<HTMLDivElement>) => {
+    // Hover con delay y posicionamiento
+    const handleMouseEnter = (
+        course: UserCourses,
+        e: React.MouseEvent<HTMLDivElement>
+    ) => {
         const target = e.currentTarget;
         const rect = target.getBoundingClientRect();
         const gridRect = gridRef.current?.getBoundingClientRect();
 
         if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
 
+        // 🔹 Delay de 700 ms antes de mostrar el modal
         hoverTimeoutRef.current = setTimeout(() => {
             setHoveredCourse(course);
             if (gridRect) {
@@ -70,7 +74,7 @@ export default function Index() {
                     height: rect.height,
                 });
             }
-        }, 200);
+        }, 700);
     };
 
     const handleMouseLeave = () => {
@@ -85,7 +89,7 @@ export default function Index() {
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
             {/* Header */}
             <div className="flex justify-start items-center px-4 md:px-6">
-                <div className="relative w-full max-w-[280px]"> {/* ancho igual a la tarjeta */}
+                <div className="relative w-full max-w-[280px]">
                     <Input
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -104,7 +108,7 @@ export default function Index() {
                 </div>
             </div>
 
-            {/* Grid de tarjetas */}
+            {/* Grid */}
             <div
                 ref={gridRef}
                 className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4 md:px-6"
@@ -119,9 +123,10 @@ export default function Index() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                     >
-                        {/* Todo el card clickeable */}
-                        <Link to={`/home/courses/${course.course_id}`} className="flex flex-col flex-1">
-                            {/* Imagen */}
+                        <Link
+                            to={`/home/courses/${course.course_id}`}
+                            className="flex flex-col flex-1"
+                        >
                             <div
                                 className="card-img-top h-32 bg-cover bg-center"
                                 style={{
@@ -132,7 +137,6 @@ export default function Index() {
                                 }}
                             />
 
-                            {/* Contenido */}
                             <div className="p-3 flex-1 flex flex-col justify-between">
                                 <div>
                                     <p
@@ -149,11 +153,10 @@ export default function Index() {
                                     )}
                                 </div>
 
-                                {/* Footer */}
                                 <div className="card-footer border-t px-3 py-1 flex items-center justify-between">
-                                  <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                                    {course.role ?? ""}
-                                  </span>
+                  <span className="text-xs text-[hsl(var(--muted-foreground))]">
+                    {course.role ?? ""}
+                  </span>
                                 </div>
                             </div>
                         </Link>
@@ -177,12 +180,18 @@ export default function Index() {
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.12 }}
                         >
-                            <p className="font-semibold mb-1 text-[1rem] line-clamp-2">
+                            <p className="font-semibold mb-2 text-[1rem] text-left">
                                 {hoveredCourse.course_name}
                             </p>
-                            <p className="text-sm overflow-hidden text-ellipsis line-clamp-4">
-                                {hoveredCourse.course_description}
-                            </p>
+
+                            {hoveredCourse.course_description && (
+                                <p
+                                    className="text-sm text-left whitespace-pre-line text-[hsl(var(--muted-foreground))]"
+                                    style={{ textAlign: "left" }}
+                                >
+                                    {hoveredCourse.course_description}
+                                </p>
+                            )}
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -191,10 +200,13 @@ export default function Index() {
     );
 }
 
+/* ---------------------------
+   Helper
+   --------------------------- */
 export function convertCourseToCard(courses: UserCourses[]): CardData[] {
     if (!courses || courses.length === 0) return [];
 
-    const cards: CardData[] = courses.map((item) => ({
+    return courses.map((item) => ({
         title: item.course_name,
         description: item.course_description,
         value: "",
@@ -202,6 +214,4 @@ export function convertCourseToCard(courses: UserCourses[]): CardData[] {
         footerSubtitle: "",
         link: `/home/courses/${item.course_id}`,
     }));
-
-    return cards;
 }

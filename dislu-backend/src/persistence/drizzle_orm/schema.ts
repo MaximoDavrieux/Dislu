@@ -249,6 +249,7 @@ export const courses_user_x_course_view = pgView(
       user_id: user_x_course_table.user_id,
       course_id: courses_table.id,
       course_name: courses_table.name,
+      course_description: sql`${courses_table.description}`.as("course_description"),
       //instituion: courses_table.institution_id,
       banned: sql`${user_x_course_table.banned}`.as("banned"),
       role: sql`${user_x_course_table.role}`.as("role"),
