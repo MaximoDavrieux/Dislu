@@ -18,6 +18,8 @@ import {
   UpdateRoadmapDTO,
 } from "../roadmap/models/roadmap.js";
 import RoadmapController from "../roadmap/roadmap_controller.js";
+import multer from "multer";
+import { UploadStudyMaterial } from "../roadmap/models/upload_study_material.js";
 
 const router = Router();
 
@@ -187,6 +189,30 @@ router.post(
       await roadmap_controller.update(update_dto);
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+const upload = multer({ storage: multer.memoryStorage() });
+router.post(
+  "/upload_study_material",
+  upload.single("file"),
+  async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
+    try {
+      is_admin(req);
+
+      if (!req.file) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
+      }
+
+      const response = await roadmap_controller.upload_study_material(
+        req.body.roadmap_id,
+        req.file
+      );
+
+      res.status(StatusCodes.OK).json(response);
     } catch (error: unknown) {
       return_http_error(res, error);
     }
