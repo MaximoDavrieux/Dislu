@@ -16,9 +16,8 @@ import {
     SelectTrigger,
     SelectValue,
     SelectGroup,
-    SelectLabel
+    SelectLabel,
 } from "~/components/ui/select";
-import { refreshCourses } from "./home.courses.search";
 import { motion, AnimatePresence } from "framer-motion";
 import { Portal } from "@radix-ui/react-portal";
 import { Spinner } from "~/components/ui/spinner";
@@ -28,18 +27,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return { institutionsData };
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-    const courseData = Object.fromEntries(await request.formData());
-    const response = await createCourse(request, JSON.stringify(courseData));
-    refreshCourses();
-    return await response.json();
-}
+export const action = async ({ request }: ActionFunctionArgs) => {
+    const formData = await request.formData();
+    const body = JSON.stringify(Object.fromEntries(formData));
+    const result = await createCourse(request, body);
+    console.log("Returning from action:", result);
+    return result;
+};
 
 export default function Create() {
     const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
     const data = useActionData<typeof action>();
     const navigation = useNavigation();
-    const isSubmitting = navigation.state === "submitting"; // Solo para el botón Crear
+    const isSubmitting = navigation.state === "submitting";
 
     const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
 
@@ -66,23 +66,96 @@ export default function Create() {
         return () => clearTimeout(timer);
     }, [data]);
 
+    console.log("----------------------------------------------------");
+    console.log("data: ", data);
+
     return (
         <div className="flex flex-col min-h-svh w-full p-6 md:p-10">
             {/* Controles superiores alineados al borde derecho de la pantalla */}
             <div className="flex justify-end w-full mb-4">
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    {/* Volver siempre activo */}
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-4 py-2 rounded"
-                    >
+                    {/* Volver */}
+                    <Button asChild variant="ghost" className="text-base px-4 py-2 rounded">
                         <Link to="..">Volver</Link>
                     </Button>
+                </div>
+            </div>
 
-                    {/* Crear con spinner y deshabilitado mientras se envía */}
-                    <Form method="post">
-                        <input type="hidden" name="institution_id" value={institution} />
+            {/* Formulario principal */}
+            <div className="w-full max-w-sm">
+                <CardHeader>
+                    <CardTitle className="text-2xl">Crear curso</CardTitle>
+                    <CardDescription>Completá todos los datos de tu curso</CardDescription>
+                </CardHeader>
+
+                <CardContent>
+                    <Form method="post" className="flex flex-col gap-6">
+                        {/* Nombre */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="name">Nombre del curso:</Label>
+                            <Input
+                                name="name"
+                                type="text"
+                                className="border p-1 rounded"
+                                placeholder="Introducción a ..."
+                                required
+                            />
+                        </div>
+
+                        {/* Descripción */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="description">Descripción:</Label>
+                            <Input
+                                name="description"
+                                type="text"
+                                className="border p-1 rounded"
+                                placeholder="Breve descripción del curso..."
+                                required
+                            />
+                        </div>
+
+                        {/* Clave */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="matriculation_key">Clave:</Label>
+                            <Input
+                                name="matriculation_key"
+                                type="password"
+                                className="border p-1 rounded"
+                                placeholder="12345..."
+                                required
+                            />
+                        </div>
+
+                        {/* Institución */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="institution_id">Institución:</Label>
+                            <Select value={institution} onValueChange={setInstitution} required>
+                                <SelectTrigger id="institution" name="institution_id" className="border p-1 rounded">
+                                    <SelectValue placeholder="Seleccionar institución" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-white dark:bg-gray-900 border rounded shadow-md">
+                                    <SelectGroup>
+                                        <SelectLabel>Institutos</SelectLabel>
+                                        {institutionsData.map((inst) => (
+                                            <SelectItem key={inst.id} value={inst.id}>
+                                                {inst.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectGroup>
+                                </SelectContent>
+                            </Select>
+                            <input type="hidden" name="institution_id" value={institution} />
+                        </div>
+
+                        {/* Auto-matriculación */}
+                        <div className="flex items-start gap-3">
+                            <Checkbox id="is_self_enrollment_allowed" name="is_self_enrollment_allowed" defaultChecked />
+                            <div className="grid gap-2">
+                                <Label htmlFor="is_self_enrollment_allowed">Auto-matriculación</Label>
+                            </div>
+                        </div>
+
+                        {/* Botón Crear */}
                         <Button
                             type="submit"
                             className="text-base px-4 py-2 rounded flex items-center justify-center gap-2 bg-blue-500 text-white"
@@ -97,68 +170,6 @@ export default function Create() {
                                 "Crear"
                             )}
                         </Button>
-                    </Form>
-                </div>
-            </div>
-
-            {/* Card con formulario */}
-            <div className="w-full max-w-sm">
-                <CardHeader>
-                    <CardTitle className="text-2xl">Crear curso</CardTitle>
-                    <CardDescription>Completá todos los datos de tu curso</CardDescription>
-                </CardHeader>
-
-                <CardContent>
-                    <Form method="post">
-                        <div className="flex flex-col gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Nombre del curso:</Label>
-                                <Input
-                                    name="name"
-                                    type="text"
-                                    className="border p-1 rounded"
-                                    placeholder="Introducción a ..."
-                                    required
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="matriculation_key">Clave:</Label>
-                                <Input
-                                    name="matriculation_key"
-                                    type="password"
-                                    className="border p-1 rounded"
-                                    placeholder="12345..."
-                                    required
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="institution_id">Institución:</Label>
-                                <Select value={institution} onValueChange={setInstitution} required>
-                                    <SelectTrigger id="institution" name="institution_id" className="border p-1 rounded">
-                                        <SelectValue placeholder="Seleccionar institución" />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white dark:bg-gray-900 border rounded shadow-md">
-                                        <SelectGroup>
-                                            <SelectLabel>Institutos</SelectLabel>
-                                            {institutionsData.map((inst) => (
-                                                <SelectItem key={inst.id} value={inst.id}>
-                                                    {inst.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="flex items-start gap-3">
-                                <Checkbox id="is_self_enrollment_allowed" name="is_self_enrollment_allowed" defaultChecked />
-                                <div className="grid gap-2">
-                                    <Label htmlFor="is_self_enrollment_allowed">Auto-matriculación</Label>
-                                </div>
-                            </div>
-                        </div>
                     </Form>
                 </CardContent>
             </div>

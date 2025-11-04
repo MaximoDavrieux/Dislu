@@ -1,16 +1,20 @@
 import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 
-export async function createCourse(request: Request, body: string): Promise<Response> {
-	console.log("Creating course " + body);
-	const res = await protectedFetch(request, 'api/courses/create', "POST", body);
-	const checkedRes = await checkErrorOnFetch(res,
-		{
-			//NOTE: Esto es un 403 en realidad
-			401: "No estas autorizado para crear un curso",
-			500: "Ocurrio un error al crear el curso",
-			201: "Curso creado con exito"
-		})
-	return checkedRes;
+// course.server.ts
+export async function createCourse(request: Request, body: string) {
+    console.log("Creating course " + body);
+    console.log("BODY ENVIADO A API:", body);
+    const res = await protectedFetch(request, "api/courses/create", "POST", body);
+
+    const checkedRes = await checkErrorOnFetch(res, {
+        401: "No estas autorizado para crear un curso",
+        500: "Ocurrio un error al crear el curso",
+        201: "Curso creado con exito",
+    });
+
+    const data = await checkedRes.json(); // 👈 consumimos el body
+    console.log("Parsed data from createCourse:", data);
+    return data;
 }
 
 export async function fetchCourseData(request: Request, course_id?: string): Promise<Response> {

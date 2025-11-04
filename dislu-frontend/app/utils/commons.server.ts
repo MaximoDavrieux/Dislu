@@ -47,38 +47,43 @@ export async function getSession(request: Request) {
 }
 
 export async function checkErrorOnFetch(response: Response, customMessages: MessagesMap = {}) {
-	const message =
-		customMessages[response.status] ||
-		defaultMessages[response.status] ||
-		`Unexpected error (status ${response.status})`;
+    const message =
+        customMessages[response.status] ||
+        defaultMessages[response.status] ||
+        `Unexpected error (status ${response.status})`;
 
-	if (!response.ok) {
+    if (!response.ok) {
+        let errorDetail = "";
+        try {
+            const data = await response.json();
+            if (data?.error) {
+                errorDetail = `: ${data.error}`;
+            }
+        } catch {
+            console.log(response + " Doesn't have a body");
+        }
 
-		let errorDetail = "";
-		try {
-			const data = await response.json();
-			if (data?.error) {
-				errorDetail = `: ${data.error}`;
-			}
-		} catch {
-			console.log(response + " Doesn't have a body");
-		}
+        return new Response(
+            JSON.stringify({error: message + errorDetail}),
+            {
+                status: response.status,
+                headers: {"Content-Type": "application/json"},
+            }
+        );
+    } else {
+        const data = await response.json();
+        console.log("Json recibido", data);
+        const withMessage = {
+            ...data,
+            message,
+        };
 
-		return new Response(JSON.stringify({ error: message + errorDetail }),
-			{ status: response.status, });
-	} else {
-		const data = await response.json();
-		console.log("Json recibido  " + data.added);
-		const withMessage = {
-			...data,
-			message: message,
-		};
-		return new Response(JSON.stringify(withMessage), { status: response.status });
-
-	}
-
+        return new Response(JSON.stringify(withMessage), {
+            status: response.status,
+            headers: {"Content-Type": "application/json"},
+        });
+    }
 }
-
 
 export function convertDataToCard(title?: string,
 	description?: string,
