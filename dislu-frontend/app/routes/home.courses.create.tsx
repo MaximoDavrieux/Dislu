@@ -89,23 +89,22 @@ export default function Create() {
                         <Link to="..">Volver</Link>
                     </Button>
 
-                    <Form method="post">
-                        <input type="hidden" name="institution_id" value={institution} />
-                        <Button
-                            type="submit"
-                            className="text-base px-4 py-2 rounded flex items-center justify-center gap-2 bg-blue-500 text-white"
-                            disabled={isSubmitting}
-                        >
-                            {isSubmitting ? (
-                                <>
-                                    <Spinner size={20} variant="circle-filled" />
-                                    Creando...
-                                </>
-                            ) : (
-                                "Crear"
-                            )}
-                        </Button>
-                    </Form>
+                    {/* 🔹 Botón de submit vinculado al formulario principal */}
+                    <Button
+                        type="submit"
+                        form="create-course-form"
+                        className="text-base px-4 py-2 rounded flex items-center justify-center gap-2 bg-blue-500 text-white"
+                        disabled={isSubmitting}
+                    >
+                        {isSubmitting ? (
+                            <>
+                                <Spinner size={20} variant="circle-filled" />
+                                Creando...
+                            </>
+                        ) : (
+                            "Crear"
+                        )}
+                    </Button>
                 </div>
             </div>
 
@@ -117,7 +116,8 @@ export default function Create() {
                 </CardHeader>
 
                 <CardContent>
-                    <Form method="post">
+                    {/* 🔹 Form principal con todos los campos */}
+                    <Form id="create-course-form" method="post">
                         <div className="flex flex-col gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nombre del curso:</Label>
@@ -154,8 +154,16 @@ export default function Create() {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="institution_id">Institución:</Label>
-                                <Select value={institution} onValueChange={setInstitution} required>
-                                    <SelectTrigger id="institution" name="institution_id" className="border p-1 rounded">
+                                <Select
+                                    value={institution}
+                                    onValueChange={setInstitution}
+                                    required
+                                >
+                                    <SelectTrigger
+                                        id="institution"
+                                        name="institution_id"
+                                        className="border p-1 rounded"
+                                    >
                                         <SelectValue placeholder="Seleccionar institución" />
                                     </SelectTrigger>
                                     <SelectContent className="bg-white dark:bg-gray-900 border rounded shadow-md">
@@ -172,9 +180,15 @@ export default function Create() {
                             </div>
 
                             <div className="flex items-start gap-3">
-                                <Checkbox id="is_self_enrollment_allowed" name="is_self_enrollment_allowed" defaultChecked />
+                                <Checkbox
+                                    id="is_self_enrollment_allowed"
+                                    name="is_self_enrollment_allowed"
+                                    defaultChecked
+                                />
                                 <div className="grid gap-2">
-                                    <Label htmlFor="is_self_enrollment_allowed">Auto-matriculación</Label>
+                                    <Label htmlFor="is_self_enrollment_allowed">
+                                        Auto-matriculación
+                                    </Label>
                                 </div>
                             </div>
                         </div>
