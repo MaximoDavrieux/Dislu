@@ -6,61 +6,44 @@ import {
     Form,
     useActionData,
     useRouteError,
+    useNavigation,
 } from "@remix-run/react";
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs, redirect } from "@remix-run/node";
 import { fetchUserRoadmapData } from "~/utils/roadmap.server";
 import { generateExam } from "~/utils/subject.server";
 import { Button } from "~/components/ui/button";
 import * as Progress from "@radix-ui/react-progress";
-// Asegúrate de que estos componentes existan en tu librería (Shadcn/Radix):
 import { Card, CardHeader, CardTitle, CardContent } from "~/components/ui/card";
 import { Spinner } from "~/components/ui/spinner";
 import { useEffect, useState, useRef } from "react";
-import { Clock, Eye, CheckCircle, AlertTriangle, ArrowRight, X } from "lucide-react"; // Añadido X para el botón de cerrar
+import { Clock, Eye, CheckCircle, AlertTriangle, ArrowRight, X } from "lucide-react";
 import {
     Accordion,
     AccordionContent,
     AccordionItem,
     AccordionTrigger,
 } from "~/components/ui/accordion";
-// import ChatPage from "~/components/chatbot"; // Comentado si no lo tienes ahora
-import { Dialog, DialogClose, Portal } from "@radix-ui/react-dialog";
+import { Dialog, Portal } from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 
 // Asegúrate de que ExamData esté definido en tus tipos
 type ExamData = {
     id: string;
-    score: number; // Suponemos que es un porcentaje (0-100)
+    score: number;
     date: string;
-    // ... otros campos de examen
 }
 
 // -----------------------------------------------------------------
 // --- FUNCIÓN DE COLOR POR TRAMOS DEL 10% (GRADIENTE HARDCODEADO) ---
 // -----------------------------------------------------------------
-/**
- * Define un color HSL fijo y notable para cada fragmento de 10% de progreso.
- * (Verde Claro -> Verde Intenso y Saturado)
- */
 const getProgressColor = (progress: number): string => {
-
-    // Rango 0%
-    if (progress === 0) return `hsl(0 2% 69%)`; // Verde muy muy claro
-
-    // Rango (0; 10] - Verde pálido
+    if (progress === 0) return `hsl(0 2% 69%)`;
     if (progress <= 20) return `hsl(59 99% 50%)`;
-
-    // Rango (30; 40]
     if (progress <= 40) return `hsl(71 98% 50%)`;
-
-    // Rango (50; 60]
     if (progress <= 60) return `hsl(88 100% 49%)`;
-
-    // Rango (70; 80]
-    if (progress <= 80) return `hsl(106 99% 49%)`;// Verde oscuro e intenso
-
-    // Rango (90; 100)
+    if (progress <= 80) return `hsl(106 99% 49%)`;
     if (progress <= 100) return `hsl(120 100% 46%)`;
+    return '';
 };
 // -----------------------------------------------------------------
 
@@ -75,13 +58,20 @@ export default function Roadmap() {
     const dummy_subject: SubjectData[] = subjectData;
 
     const generateResponse = useActionData<typeof action>();
-    const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
+
+    const navigation = useNavigation();
+
+    const isGeneratingExam =
+        (navigation.state === "submitting" || navigation.state === "loading") &&
+        navigation.formData?.has('subject_id');
+
     const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>({});
     const prevExamsRef = useRef<{ [key: string]: number }>({});
     const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
 
-    // --- Lógica de Manejo de Estados (sin cambios) ---
+    // --- Lógica de Manejo de Errores (Ajustada) ---
     useEffect(() => {
         dummy_subject.forEach((s) => {
             if (!(s.subject_id in prevExamsRef.current))
@@ -90,46 +80,18 @@ export default function Roadmap() {
     }, [dummy_subject]);
 
     useEffect(() => {
-        dummy_subject.forEach((s) => {
-            const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
-            const currentCount = s.exams.length;
-            // Solo desactivar si un examen fue generado exitosamente (currentCount > prevCount)
-            if (currentCount > prevCount)
-                setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
-            prevExamsRef.current[s.subject_id] = currentCount;
-        });
-    }, [dummy_subject]);
-
-    const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!generateResponse) return;
-
-        const subjectId = generateResponse?.subject_id;
-
         if (generateResponse?.error) {
-            alert(generateResponse?.error);
-            setLoadingIds((prev) => ({ ...prev, [subjectId]: false })); // Asegura que el spinner se apague en error
-            return;
-        }
-
-        if (generateResponse?.message && subjectId) {
-            setHighlightExamButton(subjectId);
-            setTimeout(() => setHighlightExamButton(null), 700);
+            setActionError(generateResponse.error);
         }
     }, [generateResponse]);
 
     useEffect(() => {
-        if (!selectedSubject) return;
-
-        const updated = dummy_subject.find(
-            (s) => s.subject_id === selectedSubject.subject_id
-        );
-
-        if (updated) {
-            setSelectedSubject(updated);
+        if (actionError) {
+            const timer = setTimeout(() => setActionError(null), 5000);
+            return () => clearTimeout(timer);
         }
-    }, [dummy_subject]);
+    }, [actionError]);
+
 
     const toggleExpand = (id: string) =>
         setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -142,34 +104,31 @@ export default function Roadmap() {
     const closeModal = () => {
         setIsModalOpen(false);
         setSelectedSubject(null);
-        setExpandedCards({}); // Reiniciar la expansión de exámenes al cerrar
+        setExpandedCards({});
     };
 
-    // Helper para determinar el estado visual de la tarjeta (ACTUALIZADO para colores de texto dinámicos)
     const getSubjectStatus = (subject: SubjectData) => {
         const progress = subject.progress;
-        let style = "text-[hsl(var(--muted-foreground))]"; // Color por defecto si no hay exámenes o progreso
+        let style = "text-[hsl(var(--muted-foreground))]";
         let icon;
 
-        // Utilizamos los mismos rangos que en getProgressColor para que el texto coincida con la barra
         if (progress >= 80) {
-            style = "text-[hsl(120,100%,46%)]"; // Verde muy oscuro/brillante
-            icon = <CheckCircle className="w-5 h-5 text-green-600" />; // Ícono verde más oscuro
+            style = "text-[hsl(120,100%,46%)]";
+            icon = <CheckCircle className="w-5 h-5 text-green-600" />;
         }else if (progress > 60) {
-            style = "text-[hsl(106,99%,49%)]"; // Verde oscuro
+            style = "text-[hsl(106,99%,49%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else if (progress > 40) {
-            style = "text-[hsl(88,100%,49%)]"; // Verde oscuro
+            style = "text-[hsl(88,100%,49%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else if (progress > 20) {
-            style = "text-[hsl(71,98%,50%)]"; // Verde medio
+            style = "text-[hsl(71,98%,50%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else if (progress > 0) {
-            style = "text-[hsl(59,99%,50%)]"; // Verde claro
+            style = "text-[hsl(59,99%,50%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else {
-            // progress === 0
-            style = "text-[hsl(var(--muted-foreground))]"; // Gris para 0%
+            style = "text-[hsl(var(--muted-foreground))]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         }
 
@@ -181,16 +140,35 @@ export default function Roadmap() {
         };
     };
 
+
+    const isSubjectSubmitting = (subjectId: string) =>
+        navigation.state === "submitting" &&
+        navigation.formData?.get('subject_id') === subjectId;
+
+
     // --- Renderizado Principal ---
     return (
-        <div className="space-y-6">
-            {/* Header del Roadmap */}
+        <div className={`${isGeneratingExam ? "space-x-0 space-y-0" : "space-y-6"}`}>
+            {/* Notificación de Error */}
+            <AnimatePresence>
+                {actionError && (
+                    <motion.div
+                        className="fixed top-4 left-1/2 -translate-x-1/2 z-[4000] p-4 rounded-lg shadow-2xl bg-red-600 text-white flex items-center gap-3"
+                        initial={{ y: -50, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -50, opacity: 0 }}
+                    >
+                        <AlertTriangle className="w-5 h-5" />
+                        <p className="font-semibold text-sm">{actionError}</p>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <div className="flex space-x-2 items-baseline ml-4 mr-4">
                 <CardTitle className="text-xl text-[hsl(var(--foreground))]">Roadmap:</CardTitle>
                 <CardTitle className="text-xl text-[hsl(var(--foreground))]">{roadmapData?.name}</CardTitle>
             </div>
 
-            {/* Botones de Navegación */}
             <div className="flex justify-end items-center mr-5 mb-4">
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
                     <Button asChild variant="ghost" className="text-base px-5 py-3 rounded">
@@ -202,12 +180,12 @@ export default function Roadmap() {
                 </div>
             </div>
 
-            {/* Grilla de TARJETAS DE TEMAS (Diseño Mejorado y Dinámico) */}
+            {/* Grilla de TARJETAS DE TEMAS */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 px-4">
                 {dummy_subject.map((subject, i) => {
                     const status = getSubjectStatus(subject);
-                    // Obtiene el color HSL fijo por tramos para la barra
                     const progressColor = getProgressColor(subject.progress);
+                    const submitting = isSubjectSubmitting(subject.subject_id);
 
                     return (
                         <Card
@@ -220,32 +198,23 @@ export default function Roadmap() {
                                 transition-all duration-300 border border-[hsl(var(--border))] 
                                 flex flex-col justify-between min-h-[160px]
                             `}
-                            // APLICADO: Borde dinámico al hacer hover
                             style={{
-                                // Inyectamos el color de progreso en la variable CSS que usa `ring-2`
                                 '--tw-ring-color': progressColor,
-                                // Opcional: Para que la sombra también coincida con el color
                                 '--tw-shadow-color': progressColor,
                             }}
                         >
-                            {/* --- TOP: Título e Ícono de Estado --- */}
                             <CardHeader className="p-0 mb-3 flex-grow">
                                 <div className="flex items-start justify-between gap-2">
                                     <CardTitle className="text-lg break-words whitespace-normal font-bold leading-snug">
                                         {subject.subject_name}
                                     </CardTitle>
-
-                                    {/* Ícono de Estado (Pequeño y Compacto) */}
                                     <div className="flex-shrink-0 pt-1">
                                         {status.icon}
                                     </div>
                                 </div>
                             </CardHeader>
 
-                            {/* --- MIDDLE: Métrica de Progreso Unificada y Dinámica --- */}
                             <div className="space-y-3 mb-4">
-
-                                {/* Métrica principal: Porcentaje y Barra */}
                                 <div className="flex items-center gap-3">
                                     <b className={`text-2xl font-extrabold ${status.style}`}>
                                         {subject.exams.length === 0 ? 0 : subject.progress}%
@@ -259,7 +228,6 @@ export default function Roadmap() {
                                                 className="h-full transition-all duration-500 ease-out"
                                                 style={{
                                                     transform: `translateX(-${100 - subject.progress}%)`,
-                                                    // Usamos el color HSL fijo por rango para la barra
                                                     backgroundColor: progressColor,
                                                 }}
                                             />
@@ -268,15 +236,34 @@ export default function Roadmap() {
                                 </div>
                             </div>
 
-                            {/* --- BOTTOM: Botón de Acción Principal --- */}
                             <div className="mt-auto pt-3 border-t border-[hsl(var(--border))]/50">
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className={`w-full justify-center text-sm flex items-center gap-1 p-1 h-auto font-semibold ${status.style} hover:bg-[hsl(var(--primary))]/10`}
+                                <Form
+                                    method="post"
+                                    onClick={(e) => e.stopPropagation()}
                                 >
-                                    {status.buttonText} <ArrowRight className="w-4 h-4 ml-1" />
-                                </Button>
+                                    <input
+                                        type="hidden"
+                                        name="subject_id"
+                                        value={subject.subject_id}
+                                    />
+                                    <Button
+                                        type="submit"
+                                        disabled={submitting}
+                                        variant="ghost"
+                                        size="sm"
+                                        className={`w-full justify-center text-sm flex items-center gap-1 p-1 h-auto font-semibold ${status.style} hover:bg-[hsl(var(--primary))]/10`}
+                                    >
+                                        {submitting ? (
+                                            <span className="flex items-center gap-2 text-[hsl(var(--primary))]">
+                                            <Spinner size={14} /> Generando...
+                                        </span>
+                                        ) : (
+                                            <>
+                                                {status.buttonText} <ArrowRight className="w-4 h-4 ml-1" />
+                                            </>
+                                        )}
+                                    </Button>
+                                </Form>
                             </div>
                         </Card>
                     );
@@ -330,12 +317,7 @@ export default function Roadmap() {
 
                                                 <Form
                                                     method="post"
-                                                    onSubmit={() =>
-                                                        setLoadingIds((prev) => ({
-                                                            ...prev,
-                                                            [selectedSubject.subject_id]: true,
-                                                        }))
-                                                    }
+                                                    onClick={(e) => e.stopPropagation()}
                                                 >
                                                     <input
                                                         type="hidden"
@@ -344,21 +326,20 @@ export default function Roadmap() {
                                                     />
                                                     <Button
                                                         type="submit"
-                                                        disabled={loadingIds[selectedSubject.subject_id]}
+                                                        disabled={isSubjectSubmitting(selectedSubject.subject_id)}
                                                         className="min-w-[180px] rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center justify-center gap-2 px-4 py-2"
                                                     >
-                                                        {loadingIds[selectedSubject.subject_id] ? (
+                                                        {isSubjectSubmitting(selectedSubject.subject_id) ? (
                                                             <span className="flex items-center gap-2">
                                                                 <Spinner size={14} /> Generando...
                                                             </span>
                                                         ) : (
-                                                            <span>Generar Nuevo Examen</span>
+                                                            <span>{getSubjectStatus(selectedSubject).buttonText}</span>
                                                         )}
                                                     </Button>
                                                 </Form>
                                             </div>
-
-                                            {/* Descripción y Progreso */}
+                                            {/* ... (Resto del contenido del modal sin cambios) ... */}
                                             <div className="space-y-4">
                                                 <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">Descripción</h3>
                                                 <p className="text-sm text-[hsl(var(--muted-foreground))] break-words whitespace-normal">
@@ -367,73 +348,49 @@ export default function Roadmap() {
 
                                                 <div className="mt-4">
                                                     <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">Progreso del Tema</h3>
-                                                    <div className="flex items-center space-x-3">
-                                                        <Progress.Root
-                                                            className="relative h-3 w-full max-w-sm overflow-hidden rounded-full bg-[hsl(var(--muted))]"
-                                                            value={selectedSubject.progress}
-                                                        >
-                                                            <Progress.Indicator
-                                                                className="h-full transition-transform duration-300"
-                                                                style={{
-                                                                    transform: `translateX(-${100 - selectedSubject.progress}%)`,
-                                                                    // APLICADO: La barra del modal ahora usa getProgressColor
-                                                                    backgroundColor: getProgressColor(selectedSubject.progress),
-                                                                }}
-                                                            />
-                                                        </Progress.Root>
-                                                        <span className="text-base font-medium text-[hsl(var(--foreground))]">
-                                                            {selectedSubject.progress}%
-                                                        </span>
+                                                    <div className="flex items-center gap-3">
+                                                        <b className={`text-2xl font-extrabold ${getSubjectStatus(selectedSubject).style}`}>
+                                                            {selectedSubject.exams.length === 0 ? 0 : selectedSubject.progress}%
+                                                        </b>
+                                                        <div className="flex-1">
+                                                            <Progress.Root
+                                                                className="relative h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]"
+                                                                value={selectedSubject.progress}
+                                                            >
+                                                                <Progress.Indicator
+                                                                    className="h-full transition-all duration-500 ease-out"
+                                                                    style={{
+                                                                        transform: `translateX(-${100 - selectedSubject.progress}%)`,
+                                                                        backgroundColor: getProgressColor(selectedSubject.progress),
+                                                                    }}
+                                                                />
+                                                            </Progress.Root>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            {/* Historial de Exámenes */}
                                             {selectedSubject.exams.length > 0 && (
                                                 <div className="border rounded-lg p-4 bg-[hsl(var(--muted))]/30">
                                                     <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-3 flex items-center gap-2">
                                                         <Eye className="w-5 h-5" /> Historial de Exámenes ({selectedSubject.exams.length})
                                                     </h3>
-
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className={`
-    flex items-center gap-2 mb-2 border border-[hsl(var(--border))]
-    text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))]/30
-    transition-all duration-500 relative
-    ${highlightExamButton === selectedSubject.subject_id
-                                                            ? "ring-4 ring-green-500/60 shadow-lg shadow-green-500/40 scale-[1.03]"
-                                                            : ""
-                                                        }
-`}
-                                                        onClick={() => toggleExpand(selectedSubject.subject_id)}
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                        {expandedCards[selectedSubject.subject_id]
-                                                            ? "Ocultar exámenes"
-                                                            : "Ver exámenes"}
-                                                    </Button>
-
-                                                    {expandedCards[selectedSubject.subject_id] && (
-                                                        <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
-                                                            {selectedSubject.exams.map((exam) => (
-                                                                <li
-                                                                    key={exam.id}
-                                                                    className="flex items-center gap-2 border-b border-[hsl(var(--border))] pb-1"
+                                                    <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
+                                                        {selectedSubject.exams.map((exam) => (
+                                                            <li
+                                                                key={exam.id}
+                                                                className="flex items-center gap-2 border-b border-[hsl(var(--border))] pb-1"
+                                                            >
+                                                                <Clock className="text-yellow-500 w-4 h-4" />
+                                                                <Link
+                                                                    to={`./exam/${exam.id}`}
+                                                                    className="text-[hsl(var(--foreground))] hover:underline"
                                                                 >
-                                                                    <Clock className="text-yellow-500 w-4 h-4" />
-                                                                    <Link
-                                                                        to={`./exam/${exam.id}`}
-                                                                        className="text-[hsl(var(--foreground))] hover:underline"
-                                                                    >
-                                                                        Examen {exam.id}
-                                                                    </Link>
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    )}
-
+                                                                    Examen {exam.id}
+                                                                </Link>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
                                                     {selectedSubject.exams.length > 3 && (
                                                         <Button
                                                             variant="link"
@@ -447,7 +404,6 @@ export default function Roadmap() {
                                                 </div>
                                             )}
 
-                                            {/* Cosas a Reforzar (Destacado) */}
                                             {selectedSubject.need_to_reforce && (
                                                 <div className="border border-red-400 rounded-lg p-4 bg-red-100/30 dark:bg-red-900/30 space-y-3">
                                                     <h3 className="text-lg font-semibold text-red-600 dark:text-red-400 flex items-center gap-2">
@@ -456,23 +412,21 @@ export default function Roadmap() {
                                                     <p className="text-sm text-foreground">
                                                         {selectedSubject.need_to_reforce}
                                                     </p>
-                                                    <Button className="mt-2 bg-red-600 hover:bg-red-700 text-white">
-                                                        Practicar Solo lo a Reforzar
-                                                    </Button>
                                                 </div>
                                             )}
 
-                                            {/* Justificación (Acordeón) */}
-                                            <Accordion type="single" collapsible className="w-full">
-                                                <AccordionItem value="item-1">
-                                                    <AccordionTrigger className="text-[hsl(var(--foreground))] font-semibold">
-                                                        Justificación Detallada del Progreso
-                                                    </AccordionTrigger>
-                                                    <AccordionContent className="text-[hsl(var(--muted-foreground))]">
-                                                        <p>{selectedSubject.justification}</p>
-                                                    </AccordionContent>
-                                                </AccordionItem>
-                                            </Accordion>
+                                            {selectedSubject.need_to_reforce && (
+                                                <Accordion type="single" collapsible className="w-full">
+                                                    <AccordionItem value="item-1">
+                                                        <AccordionTrigger className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
+                                                            Justificación Detallada del Progreso
+                                                        </AccordionTrigger>
+                                                        <AccordionContent className="text-[hsl(var(--muted-foreground))]">
+                                                            <p>{selectedSubject.justification}</p>
+                                                        </AccordionContent>
+                                                    </AccordionItem>
+                                                </Accordion>
+                                            )}
                                         </div>
                                     )}
                                 </motion.div>
@@ -482,12 +436,48 @@ export default function Roadmap() {
                 </Portal>
             </Dialog>
 
-            {/* <ChatPage roadmapId={roadmapId} /> */}
+            {/* 3. OVERLAY ANIMADO GLOBAL DE PANTALLA COMPLETA */}
+            <AnimatePresence>
+                {isGeneratingExam && (
+                    <motion.div
+                        key="overlay"
+                        // 🚀 CLASE CORREGIDA: Uso de top-0, bottom-0, h-screen para asegurar cobertura total del viewport
+                        className="fixed top-0 left-0 right-0 bottom-0 z-[3000] h-screen w-screen flex items-center justify-center bg-black bg-opacity-50"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <motion.div
+                            className="flex flex-col items-center gap-4"
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                        >
+                            <Spinner
+                                variant="circle-filled"
+                                size={48}
+                                className="text-white"
+                            />
+                            <p className="text-white font-semibold text-lg">
+                                {navigation.state === "submitting"
+                                    ? "Generando examen, por favor espera..."
+                                    : "Cargando examen..."}
+                            </p>
+                            <p className="text-white text-sm opacity-80">
+                                Esto puede tardar unos segundos.
+                            </p>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
 
-// --- Loader, ErrorBoundary y Action (Mantienen la lógica original) ---
+// --- Loader, ErrorBoundary y Action (Sin cambios, ya son correctos) ---
+
 export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (
@@ -528,7 +518,23 @@ export function ErrorBoundary() {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
-    const body = Object.fromEntries(await request.formData());
+    const formData = await request.formData();
+    const body = Object.fromEntries(formData);
+
+    if (!body.subject_id) {
+        return new Response(JSON.stringify({ error: "Falta el ID del tema.", subject_id: body.subject_id }), { status: 400 });
+    }
+
     const response = await generateExam(request, JSON.stringify(body));
-    return { ...(await response.json()), subject_id: body.subject_id };
+
+    const responseData = await response.json();
+
+    if (response.ok && responseData.id) {
+        return redirect(`./exam/${responseData.id}`);
+    }
+
+    return {
+        error: responseData.error || "Fallo al generar el examen.",
+        subject_id: body.subject_id
+    };
 }
