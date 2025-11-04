@@ -1,6 +1,6 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Form, useActionData, useLoaderData, Link, useNavigation } from "@remix-run/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createCourse } from "~/utils/course.server";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
@@ -16,12 +16,18 @@ import {
     SelectTrigger,
     SelectValue,
     SelectGroup,
-    SelectLabel
+    SelectLabel,
 } from "~/components/ui/select";
-import { refreshCourses } from "./home.courses.search"; // ✅ Import necesario
+import { refreshCourses } from "./home.courses.search";
 import { motion, AnimatePresence } from "framer-motion";
 import { Portal } from "@radix-ui/react-portal";
 import { Spinner } from "~/components/ui/spinner";
+import {
+    Dropzone,
+    DropzoneContent,
+    DropzoneEmptyState,
+} from "~/components/ui/dropzone/file-upload";
+import { X, Image as ImageIcon } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
@@ -30,10 +36,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export const action = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
-    const body = JSON.stringify(Object.fromEntries(formData));
-
-    const result = await createCourse(request, body);
-    console.log("Returning from action:", result);
+    const result = await createCourse(request, formData); //agregado de imagen
     return result;
 };
 
@@ -51,7 +54,9 @@ export default function Create() {
         variant: "success" | "error";
     } | null>(null);
 
-    // ✅ Refresca la caché del buscador si se crea un curso correctamente
+    const [file, setFile] = useState<File | null>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
     useEffect(() => {
         if (!data) return;
         const message = data?.message ?? data?.error;
@@ -64,32 +69,36 @@ export default function Create() {
         });
         setShowDialog(true);
 
-        // 🔹 Si el curso se creó correctamente, limpiar cache
-        if (data?.message) {
-            refreshCourses();
-        }
+        if (data?.message) refreshCourses();
 
         const timer = setTimeout(() => setShowDialog(false), 2500);
         return () => clearTimeout(timer);
     }, [data]);
 
-    console.log("----------------------------------------------------");
-    console.log("data: ", data);
+    const handleDrop = (newFiles: File[]) => {
+        const img = newFiles[0];
+        setFile(img);
+
+        if (fileInputRef.current) {
+            const dt = new DataTransfer();
+            dt.items.add(img);
+            fileInputRef.current.files = dt.files;
+        }
+    };
+
+    const handleRemove = () => {
+        setFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+    };
 
     return (
         <div className="flex flex-col min-h-svh w-full p-6 md:p-10">
             {/* Controles superiores */}
             <div className="flex justify-end w-full mb-4">
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-4 py-2 rounded"
-                    >
+                    <Button asChild variant="ghost" className="text-base px-4 py-2 rounded">
                         <Link to="..">Volver</Link>
                     </Button>
-
-                    {/* 🔹 Botón de submit vinculado al formulario principal */}
                     <Button
                         type="submit"
                         form="create-course-form"
@@ -108,92 +117,120 @@ export default function Create() {
                 </div>
             </div>
 
-            {/* Card con formulario */}
-            <div className="w-full max-w-sm">
-                <CardHeader>
-                    <CardTitle className="text-2xl">Crear curso</CardTitle>
-                    <CardDescription>Completá todos los datos de tu curso</CardDescription>
-                </CardHeader>
+            {/* Layout en 2 columnas */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 w-full max-w-5xl">
+                {/* Columna izquierda: formulario */}
+                <div className="w-full max-w-sm">
+                    <CardHeader>
+                        <CardTitle className="text-2xl">Crear curso</CardTitle>
+                        <CardDescription>Completá todos los datos de tu curso</CardDescription>
+                    </CardHeader>
 
-                <CardContent>
-                    {/* 🔹 Form principal con todos los campos */}
-                    <Form id="create-course-form" method="post">
-                        <div className="flex flex-col gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Nombre del curso:</Label>
-                                <Input
-                                    name="name"
-                                    type="text"
-                                    className="border p-1 rounded"
-                                    placeholder="Introducción a ..."
-                                    required
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="description">Descripción:</Label>
-                                <Input
-                                    name="description"
-                                    type="text"
-                                    className="border p-1 rounded"
-                                    placeholder="Breve descripción del curso..."
-                                    required
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="matriculation_key">Clave:</Label>
-                                <Input
-                                    name="matriculation_key"
-                                    type="password"
-                                    className="border p-1 rounded"
-                                    placeholder="12345..."
-                                    required
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="institution_id">Institución:</Label>
-                                <Select
-                                    value={institution}
-                                    onValueChange={setInstitution}
-                                    required
-                                >
-                                    <SelectTrigger
-                                        id="institution"
-                                        name="institution_id"
-                                        className="border p-1 rounded"
-                                    >
-                                        <SelectValue placeholder="Seleccionar institución" />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white dark:bg-gray-900 border rounded shadow-md">
-                                        <SelectGroup>
-                                            <SelectLabel>Institutos</SelectLabel>
-                                            {institutionsData.map((inst) => (
-                                                <SelectItem key={inst.id} value={inst.id}>
-                                                    {inst.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="flex items-start gap-3">
-                                <Checkbox
-                                    id="is_self_enrollment_allowed"
-                                    name="is_self_enrollment_allowed"
-                                    defaultChecked
-                                />
+                    <CardContent>
+                        <Form id="create-course-form" method="post" encType="multipart/form-data">
+                            <div className="flex flex-col gap-6">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="is_self_enrollment_allowed">
-                                        Auto-matriculación
-                                    </Label>
+                                    <Label htmlFor="name">Nombre del curso:</Label>
+                                    <Input name="name" type="text" placeholder="Introducción a ..." required />
                                 </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="description">Descripción:</Label>
+                                    <Input
+                                        name="description"
+                                        type="text"
+                                        placeholder="Breve descripción del curso..."
+                                        required
+                                    />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="matriculation_key">Clave:</Label>
+                                    <Input
+                                        name="matriculation_key"
+                                        type="password"
+                                        placeholder="12345..."
+                                        required
+                                    />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="institution_id">Institución:</Label>
+                                    <Select value={institution} onValueChange={setInstitution} required>
+                                        <SelectTrigger name="institution_id">
+                                            <SelectValue placeholder="Seleccionar institución" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectLabel>Institutos</SelectLabel>
+                                                {institutionsData.map((inst) => (
+                                                    <SelectItem key={inst.id} value={inst.id}>
+                                                        {inst.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="flex items-start gap-3">
+                                    <Checkbox
+                                        id="is_self_enrollment_allowed"
+                                        name="is_self_enrollment_allowed"
+                                        defaultChecked
+                                    />
+                                    <Label htmlFor="is_self_enrollment_allowed">Auto-matriculación</Label>
+                                </div>
+
+                                {/* Campo oculto de imagen (sincronizado con Dropzone) */}
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    name="image"
+                                    accept="image/*"
+                                    hidden
+                                    required
+                                />
                             </div>
+                        </Form>
+                    </CardContent>
+                </div>
+
+                {/* Columna derecha: upload de imagen */}
+                <div className="flex flex-col items-center justify-start gap-4 mt-6 md:mt-12">
+                    <Label className="text-base font-medium mb-2">Imagen del curso</Label>
+                    <Label className="text-sm font-medium mb-2">Los alumnos verán la imagen del curso al visitarlo</Label>
+
+                    <Dropzone
+                        accept={{ "image/*": [] }}
+                        maxFiles={1}
+                        maxSize={5 * 1024 * 1024}
+                        onDrop={handleDrop}
+                        onError={console.error}
+                        src={file ? [file] : []}
+                        className="rounded-lg border-2 border-dashed border-gray-300 p-6 h-40 flex items-center justify-center text-center"
+                    >
+                        <DropzoneEmptyState />
+                        <DropzoneContent />
+                    </Dropzone>
+
+                    {file && (
+                        <div className="relative h-40 mt-2">
+                            <img
+                                src={URL.createObjectURL(file)}
+                                alt="Preview"
+                                className="w-full h-full object-cover rounded-lg border"
+                            />
+                            <button
+                                type="button"
+                                onClick={handleRemove}
+                                className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1"
+                            >
+                                <X size={16} />
+                            </button>
                         </div>
-                    </Form>
-                </CardContent>
+                    )}
+                </div>
             </div>
 
             {/* Overlay animado */}

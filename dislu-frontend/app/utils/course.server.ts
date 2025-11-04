@@ -1,7 +1,7 @@
 import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 
 // course.server.ts
-export async function createCourse(request: Request, body: string) {
+export async function createCourse(request: Request, body: FormData) {
     console.log("Creating course " + body);
     console.log("BODY ENVIADO A API:", body);
     const res = await protectedFetch(request, "api/courses/create", "POST", body);
