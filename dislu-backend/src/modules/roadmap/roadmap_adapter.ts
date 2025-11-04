@@ -125,6 +125,7 @@ router.post(
         req.file
       );
 
+      connector_sync("study_material", response.id, "create");
       res.status(StatusCodes.OK).json(response);
     } catch (error: unknown) {
       return_http_error(res, error);

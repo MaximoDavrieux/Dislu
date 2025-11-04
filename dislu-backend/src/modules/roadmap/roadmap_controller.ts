@@ -170,9 +170,12 @@ class RoadmapController {
       roadmap_id: roadmap_id,
       link,
     };
-    await new StudyMaterialController().create(create_study_material_dto);
+    const new_study_material_id = await new StudyMaterialController().create(
+      create_study_material_dto
+    );
 
     const response: UploadStudyMaterialResponse = {
+      id: new_study_material_id,
       course_id: roadmap.course_id,
       roadmap_id: roadmap_id,
       study_material_name: upload_file_response.file_name,

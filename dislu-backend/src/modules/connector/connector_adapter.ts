@@ -20,6 +20,7 @@ import {
 import RoadmapController from "../roadmap/roadmap_controller.js";
 import multer from "multer";
 import { UploadStudyMaterial } from "../roadmap/models/upload_study_material.js";
+import StudyMaterialController from "../study_material/study_material_controller.js";
 
 const router = Router();
 
@@ -197,7 +198,7 @@ router.post(
 
 const upload = multer({ storage: multer.memoryStorage() });
 router.post(
-  "/upload_study_material",
+  "/roadmaps/upload_study_material",
   upload.single("file"),
   async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
     try {
@@ -218,5 +219,16 @@ router.post(
     }
   }
 );
+
+router.get("/study_material/:id", async (req, res: Response) => {
+  try {
+    const sm_controller = new StudyMaterialController();
+    const id: Id = req.params.id;
+    const data = await sm_controller.read_by_id(id);
+    res.status(StatusCodes.OK).json(data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
 export default router;
