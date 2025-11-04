@@ -50,6 +50,7 @@ export default function SearchCourse() {
     const fetcher = useFetcher<{ courses: Course[]; query: string }>();
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+    const [hoveredCourseId, setHoveredCourseId] = useState<string | null>(null);
     const gridRef = useRef<HTMLDivElement | null>(null);
 
     const [showDialog, setShowDialog] = useState(false);
@@ -60,6 +61,17 @@ export default function SearchCourse() {
     } | null>(null);
 
     const data = useActionData<typeof action>();
+
+    // 🔹 Click fuera = des-selecciona la tarjeta
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+            if (gridRef.current && !gridRef.current.contains(e.target as Node)) {
+                setSelectedCourseId(null);
+            }
+        }
+        document.addEventListener("click", handleClickOutside);
+        return () => document.removeEventListener("click", handleClickOutside);
+    }, []);
 
     // Búsqueda en tiempo real
     useEffect(() => {
@@ -107,7 +119,7 @@ export default function SearchCourse() {
                 />
             </div>
 
-            {/* Grilla de tarjetas */}
+            {/* Grilla */}
             <div
                 ref={gridRef}
                 className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4"
@@ -117,18 +129,18 @@ export default function SearchCourse() {
                         courses.map((course) => (
                             <motion.div
                                 key={course.id}
-                                className={`cursor-pointer rounded-lg shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden ${
+                                className={`relative cursor-pointer rounded-lg shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden ${
                                     selectedCourseId === course.id
                                         ? "ring-2 ring-primary"
                                         : "hover:shadow-lg"
                                 }`}
                                 onClick={() => setSelectedCourseId(course.id)}
+                                onMouseEnter={() => setHoveredCourseId(course.id)}
+                                onMouseLeave={() => setHoveredCourseId(null)}
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -10 }}
-                                style={{
-                                    minHeight: "260px", // 🔹 Ajuste: coincide con el alto natural de una tarjeta con input+botón
-                                }}
+                                style={{ minHeight: "260px" }}
                             >
                                 {/* Imagen */}
                                 <div
@@ -150,8 +162,6 @@ export default function SearchCourse() {
                                         >
                                             {course.name}
                                         </p>
-
-                                        {/* Descripción visible solo si no está seleccionada */}
                                         {selectedCourseId !== course.id && (
                                             <p className="text-sm text-gray-500 mt-1 line-clamp-3">
                                                 {course.description || "Sin descripción disponible."}
@@ -160,7 +170,7 @@ export default function SearchCourse() {
                                     </div>
                                 </div>
 
-                                {/* Footer con input y botón, solo si seleccionada */}
+                                {/* Footer solo si seleccionada */}
                                 {selectedCourseId === course.id && (
                                     <div className="border-t px-3 py-2 bg-[hsl(var(--card))]">
                                         <Form
@@ -190,6 +200,39 @@ export default function SearchCourse() {
                                         </Form>
                                     </div>
                                 )}
+
+                                {/* 🔹 Modal hover sobre tarjeta */}
+                                <AnimatePresence>
+                                    {hoveredCourseId === course.id && selectedCourseId !== course.id && (
+                                        <motion.div
+                                            key={`hover-${course.id}`}
+                                            className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            exit={{ opacity: 0 }}
+                                            transition={{ delay: 0.7, duration: 0.15 }} // ⏱️ delay de 700 ms
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setHoveredCourseId(null);
+                                                setSelectedCourseId(course.id);
+                                            }}
+                                        >
+                                            <motion.div
+                                                className="bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-4 rounded-lg shadow-lg w-full h-full flex flex-col justify-center text-left border border-[hsl(var(--border))] overflow-y-auto"
+                                                initial={{ scale: 0.97 }}
+                                                animate={{ scale: 1 }}
+                                                exit={{ scale: 0.97 }}
+                                            >
+                                                <p className="text-lg font-semibold mb-3 break-words">
+                                                    {course.name}
+                                                </p>
+                                                <p className="text-sm text-muted-foreground px-2 whitespace-pre-wrap break-words">
+                                                    {course.description || "Sin descripción disponible."}
+                                                </p>
+                                            </motion.div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </motion.div>
                         ))
                     ) : (
