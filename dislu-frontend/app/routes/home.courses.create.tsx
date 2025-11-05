@@ -2,22 +2,13 @@ import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Form, useActionData, useLoaderData, Link, useNavigation, useRouteLoaderData } from "@remix-run/react";
 import { useState, useEffect, useRef } from "react";
 import { createCourse } from "~/utils/course.server";
-import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { CardContent, CardHeader } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { InstitutionData, UserData } from "~/utils/types.server";
-import { fetchInstitutions } from "~/utils/institution.server";
+import { fetchInstitutions, fetchInstitutionUsers } from "~/utils/institution.server";
 import { Checkbox } from "~/components/ui/checkbox";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    SelectGroup,
-    SelectLabel,
-} from "~/components/ui/select";
 import { refreshCourses } from "./home.courses.search";
 import { motion, AnimatePresence } from "framer-motion";
 import { Portal } from "@radix-ui/react-portal";
@@ -27,11 +18,28 @@ import {
     DropzoneContent,
     DropzoneEmptyState,
 } from "~/components/ui/dropzone/file-upload";
-import { X, Image as ImageIcon } from "lucide-react";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "~/components/ui/select";
+import { X } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-    const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
-    return { institutionsData };
+    const institutionsData = await (await fetchInstitutions(request)).json();
+    const institutionId = institutionsData[0]?.id || "";
+
+    // Traemos todos los usuarios (ya filtrados por backend según sesión)
+    const res = await fetchInstitutionUsers(request);
+    if (!res.ok) throw { res, status: res.status };
+    const allUsers: UserData[] = await res.json();
+
+    // Filtramos solo los de la institución seleccionada
+    const usersData = allUsers.filter(user => user.institution_id === institutionId);
+
+    return { institutionsData, usersData };
 }
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -42,6 +50,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function Create() {
+    const { institutionsData, usersData } = useLoaderData<{
+        institutionsData: InstitutionData[];
+        usersData: UserData[];
+    }>();
+
     const data = useActionData<typeof action>();
     const navigation = useNavigation();
     const isSubmitting = navigation.state === "submitting";
@@ -92,95 +105,93 @@ export default function Create() {
 
     return (
         <div className="flex flex-col min-h-svh w-full p-6 md:p-10">
-            {/* Controles superiores */}
-            <div className="flex justify-end w-full mb-4">
-                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    <Button asChild variant="ghost" className="text-base px-4 py-2 rounded">
-                        <Link to="..">Volver</Link>
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="create-course-form"
-                        className="text-base px-4 py-2 rounded flex items-center justify-center gap-2 bg-blue-500 text-white"
-                        disabled={isSubmitting}
-                    >
-                        {isSubmitting ? (
-                            <>
-                                <Spinner size={20} variant="circle-filled" />
-                                Creando...
-                            </>
-                        ) : (
-                            "Crear"
-                        )}
-                    </Button>
-                </div>
+            {/* Label general arriba, centrado respecto a las dos columnas */}
+            <div className="flex justify-center mb-8">
+                <Label className="text-base font-medium">
+                    Completá todos los datos de tu curso
+                </Label>
             </div>
 
-            {/* Layout en 2 columnas */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 w-full max-w-5xl">
+            {/* Layout en 2 columnas alineadas verticalmente */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 w-full max-w-5xl mx-auto items-center">
                 {/* Columna izquierda: formulario */}
-                <div className="w-full max-w-sm">
-                    <CardHeader>
-                        <CardTitle className="text-2xl">Crear curso</CardTitle>
-                        <CardDescription>Completá todos los datos de tu curso</CardDescription>
-                    </CardHeader>
+                <div className="w-full max-w-sm mx-auto">
+                    <CardHeader />
 
                     <CardContent>
-                        <Form id="create-course-form" method="post" encType="multipart/form-data">
-                            <div className="flex flex-col gap-6">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="name">Nombre del curso:</Label>
-                                    <Input name="name" type="text" placeholder="Introducción a ..." required />
-                                </div>
+                        <Form id="create-course-form" method="post" encType="multipart/form-data" className="flex flex-col gap-6">
+                            <div className="grid gap-2">
+                                <Label htmlFor="name">Nombre del curso:</Label>
+                                <Input name="name" type="text" placeholder="Introducción a ..." required />
+                            </div>
 
-                                <div className="grid gap-2">
-                                    <Label htmlFor="description">Descripción:</Label>
-                                    <Input
-                                        name="description"
-                                        type="text"
-                                        placeholder="Breve descripción del curso..."
-                                        required
-                                    />
-                                </div>
-
-                                <div className="grid gap-2">
-                                    <Label htmlFor="matriculation_key">Clave:</Label>
-                                    <Input
-                                        name="matriculation_key"
-                                        type="password"
-                                        placeholder="12345..."
-                                        required
-                                    />
-                                </div>
-
-
-                                <div className="flex items-start gap-3">
-                                    <Checkbox
-                                        id="is_self_enrollment_allowed"
-                                        name="is_self_enrollment_allowed"
-                                        defaultChecked
-                                    />
-                                    <Label htmlFor="is_self_enrollment_allowed">Auto-matriculación</Label>
-                                </div>
-
-                                {/* Campo oculto de imagen (sincronizado con Dropzone) */}
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    name="image"
-                                    accept="image/*"
-                                    hidden
+                            <div className="grid gap-2">
+                                <Label htmlFor="description">Descripción:</Label>
+                                <Input
+                                    name="description"
+                                    type="text"
+                                    placeholder="Breve descripción del curso..."
                                     required
                                 />
                             </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="matriculation_key">Clave:</Label>
+                                <Input
+                                    name="matriculation_key"
+                                    type="password"
+                                    placeholder="12345..."
+                                    required
+                                />
+                            </div>
+
+                            {/* dropdown de usuarios */}
+                            <div className="grid gap-2">
+                                <Label htmlFor="user_id">Profesor de este curso:</Label>
+
+                                <Select name="user_id" required>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Seleccionar usuario..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {usersData.map((user) => (
+                                            <SelectItem key={user.id} value={user.id}>
+                                                {user.name || user.email}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+
+                            <div className="flex items-start gap-3">
+                                <Checkbox
+                                    id="is_self_enrollment_allowed"
+                                    name="is_self_enrollment_allowed"
+                                    defaultChecked
+                                />
+                                <Label htmlFor="is_self_enrollment_allowed">Auto-matriculación</Label>
+                            </div>
+
+                            {/* Campo oculto de imagen */}
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                name="image"
+                                accept="image/*"
+                                hidden
+                                required
+                            />
                         </Form>
                     </CardContent>
                 </div>
 
                 {/* Columna derecha: upload de imagen */}
-                <div className="flex flex-col items-center justify-start gap-4 mt-6 md:mt-12">
+                <div className="flex flex-col items-center justify-center gap-4">
                     <Label className="text-base font-medium mb-2">Imagen del curso</Label>
-                    <Label className="text-sm font-medium mb-2">Los alumnos verán la imagen del curso al visitarlo</Label>
+                    <Label className="text-sm font-medium mb-2">
+                        Los alumnos verán la imagen del curso al visitarlo
+                    </Label>
 
                     <Dropzone
                         accept={{ "image/*": [] }}
@@ -212,6 +223,25 @@ export default function Create() {
                         </div>
                     )}
                 </div>
+            </div>
+
+            {/* Botones centrados respecto a las 2 columnas */}
+            <div className="flex justify-center mt-10 gap-6">
+                <Button
+                    type="submit"
+                    form="create-course-form"
+                    className="px-6 py-2 text-base flex items-center justify-center gap-2 bg-blue-500 text-white rounded"
+                    disabled={isSubmitting}
+                >
+                    {isSubmitting ? (
+                        <>
+                            <Spinner size={20} variant="circle-filled" />
+                            Creando...
+                        </>
+                    ) : (
+                        "Crear"
+                    )}
+                </Button>
             </div>
 
             {/* Overlay animado */}

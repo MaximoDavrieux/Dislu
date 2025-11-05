@@ -265,4 +265,19 @@ router.post(
   }
 );
 
+router.get(
+    "/list",
+    async (req: TypedRequestBody<{}>, res: Response) => {
+        try {
+            const user_id: Id = req.jwt_payload!.userId;
+            if (!user_id) return res.sendStatus(401);
+
+            const users = await controller.getAllUsers();
+            return res.status(200).json(users);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
 export default router;

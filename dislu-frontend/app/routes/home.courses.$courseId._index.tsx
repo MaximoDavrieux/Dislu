@@ -167,7 +167,7 @@ export default function CourseIndex() {
                                             className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${filter === "todos"
                                                 ? "font-semibold text-primary"
                                                 : ""
-                                                }`}
+                                            }`}
                                             onClick={() => {
                                                 setFilter("todos");
                                                 setFilterOpen(false);
@@ -179,7 +179,7 @@ export default function CourseIndex() {
                                             className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${filter === "generados"
                                                 ? "font-semibold text-primary"
                                                 : ""
-                                                }`}
+                                            }`}
                                             onClick={() => {
                                                 setFilter("generados");
                                                 setFilterOpen(false);
@@ -191,7 +191,7 @@ export default function CourseIndex() {
                                             className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${filter === "no-generados"
                                                 ? "font-semibold text-primary"
                                                 : ""
-                                                }`}
+                                            }`}
                                             onClick={() => {
                                                 setFilter("no-generados");
                                                 setFilterOpen(false);
@@ -238,7 +238,7 @@ export default function CourseIndex() {
 
                     {/* Botón Crear roadmap */}
 
-                    {courseData.student.role == Role.PROFESSOR ? (
+                    {courseData?.student?.role === Role.PROFESSOR ? (
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -250,7 +250,7 @@ export default function CourseIndex() {
                                             className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
                                                 ? "bg-gray-400 text-white cursor-not-allowed"
                                                 : "hover:shadow-md hover:scale-105"
-                                                }`}
+                                            }`}
                                         >
                                             <Link
                                                 to={hasReachedLimit ? "#" : "./roadmap/create"}

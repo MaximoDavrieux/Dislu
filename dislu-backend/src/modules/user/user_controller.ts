@@ -1,4 +1,4 @@
-import UserRepository from "./user_repository.js";
+import UserRepository, {PublicUser} from "./user_repository.js";
 import { CreateUserDTO, User } from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError } from "../shared/error/http_error.js";
@@ -257,10 +257,17 @@ class UserController {
       } as CreateUserDTO
     );
     else return user.id;
-
-
-
   }
+
+    public async getAllUsers(): Promise<PublicUser[]> {
+        const users = await this.repository.read_all_public();
+        if (!users) {
+            throw new HTTPError(StatusCodes.NOT_FOUND, "No users found");
+        }
+        return users;
+    }
 }
+
+
 
 export default UserController;
