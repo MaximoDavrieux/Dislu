@@ -5,20 +5,9 @@ services:
       dockerfile: Dockerfile.dev
     ports:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
-    develop:
-      watch:
-        # Sincroniza cambios del frontend con el contenedor
-        - action: sync
-          path: ./dislu-frontend
-          target: /app
-          ignore:
-            - node_modules/
-            - .git/
-            - Dockerfile*
-            - docker-compose.yml
-        # Si cambia el package.json, reconstruye el contenedor
-        - action: rebuild
-          path: ./dislu-frontend/package.json
+    volumes:
+      - ./dislu-frontend:/app # Mount your code
+      - /app/node_modules # Prevent host from overwriting container modules
     depends_on:
       - backend
     environment:

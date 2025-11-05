@@ -21,10 +21,12 @@ export const userCoursesView_selector = {
   user_id: courses_user_x_course_view.user_id,
   course_id: courses_user_x_course_view.course_id,
   course_name: courses_user_x_course_view.course_name,
-  //instituion: courses_table.institution_id, 
+  course_description: courses_user_x_course_view.course_description,
+  //instituion: courses_table.institution_id,
   banned: courses_user_x_course_view.banned,
   role: courses_user_x_course_view.role,
-  registration_data: courses_user_x_course_view.registration_data
+  registration_data: courses_user_x_course_view.registration_data,
+  image_link: courses_user_x_course_view.image_link,
 }
 
 
