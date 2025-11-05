@@ -1,4 +1,4 @@
-import { LoaderFunctionArgs, ActionFunctionArgs } from "@remix-run/node";
+import { LoaderFunctionArgs, ActionFunctionArgs, json } from "@remix-run/node";
 import { useEffect, useState, useRef } from "react";
 import { Form, useFetcher, useActionData } from "@remix-run/react";
 import { Input } from "~/components/ui/input";
@@ -12,9 +12,9 @@ import {
 } from "~/components/ui/dialog";
 import { Portal } from "@radix-ui/react-portal";
 import { AnimatePresence, motion } from "framer-motion";
-import { enrollOnCourse } from "~/utils/user.server";
 import { fetchCourseData, fetchUserCourses } from "~/utils/course.server";
-import type { Course, UserCourses } from "~/utils/types.server";
+import { enrollOnCourse } from "~/utils/user.server";
+import { Course } from "~/utils/types.server";
 import {CardHeader} from "~/components/ui/card";
 
 export let coursesCache: Course[] | null = null;
@@ -23,24 +23,24 @@ export async function refreshCourses() {
     coursesCache = null;
 }
 
+// ✅ loader: trae todos los cursos y filtra los que el usuario NO tiene
 export async function loader({ request }: LoaderFunctionArgs) {
-    const [allCoursesRes, userCoursesRes] = await Promise.all([
+    const [allRes, userRes] = await Promise.all([
         fetchCourseData(request),
         fetchUserCourses(request),
     ]);
 
-    const allCourses: Course[] = await allCoursesRes.json();
-    const userCourses: UserCourses[] = await userCoursesRes.json();
+    const allCourses: Course[] = await allRes.json();
+    const userCourses: { course_id: string }[] = await userRes.json();
 
     const enrolledIds = new Set(userCourses.map((c) => c.course_id));
+    const availableCourses = allCourses.filter((c) => !enrolledIds.has(c.id));
 
-    const availableCourses = allCourses.filter(
-        (course) => !enrolledIds.has(course.id)
-    );
-
-    coursesCache = availableCourses;
-
-    return { courses: availableCourses, query: "" };
+    return json({
+        courses: availableCourses,
+        totalCourses: allCourses.length,
+        query: "",
+    });
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -50,7 +50,7 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function SearchCourse() {
-    const fetcher = useFetcher<{ courses: Course[]; query: string }>();
+    const fetcher = useFetcher<{ courses: Course[]; totalCourses: number; query: string }>();
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
     const [hoveredCourseId, setHoveredCourseId] = useState<string | null>(null);
@@ -65,7 +65,7 @@ export default function SearchCourse() {
 
     const data = useActionData<typeof action>();
 
-    // 🔹 Cargar todos los cursos al montar
+    // 🔹 Cargar cursos al montar
     useEffect(() => {
         fetcher.load(`?q=`);
     }, []);
@@ -81,7 +81,7 @@ export default function SearchCourse() {
         return () => document.removeEventListener("click", handleClickOutside);
     }, []);
 
-    // Búsqueda en tiempo real (sin bloquear cuando está vacío)
+    // 🔹 Búsqueda en tiempo real
     useEffect(() => {
         const timeout = setTimeout(() => {
             fetcher.load(`?q=${encodeURIComponent(searchTerm)}`);
@@ -106,17 +106,18 @@ export default function SearchCourse() {
     }, [data]);
 
     const courses = fetcher.data?.courses ?? [];
-    const query = fetcher.data?.query ?? "";
+    const totalCourses = fetcher.data?.totalCourses ?? 0;
 
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-baseline ml-4 mr-4">
-                <CardHeader className="text-2xl font-semibold">Cursos disponibles</CardHeader>
+            <div className="flex items-baseline py-4 ml-4 mr-4">
+                <div></div>
+                <h1 className="text-xl font-semibold">Cursos disponibles para matricularse </h1>
             </div>
 
             {/* Campo de búsqueda */}
-            <div className="flex justify-start px-4 mb-4">
+            <div className="flex justify-start px-4 mb-2">
                 <Input
                     type="text"
                     className="w-[360px] rounded-md border border-[hsl(var(--border))] px-3 py-2 text-sm"
@@ -124,6 +125,15 @@ export default function SearchCourse() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
+            </div>
+
+            {/* 🔹 Contador de resultados */}
+            <div className="px-4 text-sm text-[hsl(var(--muted-foreground))] mb-2">
+                {courses.length > 0
+                    ? `Mostrando ${courses.length} de ${totalCourses} curso${
+                        totalCourses === 1 ? "" : "s"
+                    } disponible${totalCourses === 1 ? "" : "s"}`
+                    : "No hay cursos disponibles"}
             </div>
 
             {/* Grilla */}
@@ -176,7 +186,7 @@ export default function SearchCourse() {
                                 </div>
                             </div>
 
-                            {/* Footer solo si seleccionada */}
+                            {/* Footer (si seleccionada) */}
                             {selectedCourseId === course.id && (
                                 <div className="border-t px-3 py-2 bg-[hsl(var(--card))]">
                                     <Form
