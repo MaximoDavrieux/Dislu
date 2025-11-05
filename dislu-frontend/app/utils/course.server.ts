@@ -1,7 +1,7 @@
 import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 
 // course.server.ts
-export async function createCourse(request: Request, body: string) {
+export async function createCourse_deprecated(request: Request, body: string) {
 	console.log("Creating course " + body);
 	console.log("BODY ENVIADO A API:", body);
 	const res = await protectedFetch(request, "api/courses/create", "POST", body);
@@ -13,6 +13,29 @@ export async function createCourse(request: Request, body: string) {
 	});
 
 	return checkedRes;
+}
+
+
+export async function createCourse(request: Request, forwardData: FormData) {
+	const cookie = request.headers.get('cookie');
+	//TODO: Actualizar para que use el protected fetch
+	const res = await fetch(getApiUrl() + "api/courses/create", {
+		method: "POST",
+		body: forwardData,
+		headers: {
+			"cookie": cookie || '',
+		}
+	});
+	const checkedRes = await checkErrorOnFetch(res,
+		{
+
+			400: "No se recibio el archivo",
+			403: "No estas a crear un curso",
+			500: "Ocurrio  al subir al crear el curso",
+			200: "Curso creado"
+		})
+	return checkedRes
+
 }
 
 export async function fetchCourseData(request: Request, course_id?: string): Promise<Response> {

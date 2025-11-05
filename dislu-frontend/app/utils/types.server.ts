@@ -24,7 +24,7 @@ export type Course = {
 	name: string,
 	description: string,
 	institution_name: string,
-    image_url: string,
+	image_link: string,
 }
 
 
@@ -36,6 +36,7 @@ export type UserCourses = {
 	banned: boolean,
 	role: string,
 	registration_date: string
+	image_link: string,
 }
 
 export type RoadmapMaterial = {

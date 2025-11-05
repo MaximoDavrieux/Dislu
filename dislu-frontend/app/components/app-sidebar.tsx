@@ -32,8 +32,8 @@ const data = {
     },
     navMain: [
         { title: "Inicio", url: "/home", icon: HouseIcon },
-        //{ title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
-        { title: "Matricularse a curso", url: "/home/courses/search", icon: ListIcon },
+        { title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
+        { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
         { title: "Administrar institucion", url: "/home/institution/admin", icon: UniversityIcon },
     ],
     /*navClouds: [
@@ -100,11 +100,11 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                             className="h-20 hover:bg-transparent !p-0 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-auto"
                         >
                             <a
-                            href="/home"
-                            className={`flex items-center justify-center w-full gap-2`}
-                        >
+                                href="/home"
+                                className={`flex items-center justify-center w-full gap-2`}
+                            >
 
-                        <img
+                                <img
                                     src="/logo-light.png"
                                     alt="Dislu Logo Light"
                                     className="h-12 w-auto dark:hidden transition-none"
@@ -115,8 +115,8 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                                     className="h-12 w-auto hidden dark:block transition-none"
                                 />
                                 <span className={collapsed ? "hidden" : "inline text-5xl font-bold"}>
-        Dislu
-      </span>
+                                    Dislu
+                                </span>
 
                             </a>
                         </SidebarMenuButton>

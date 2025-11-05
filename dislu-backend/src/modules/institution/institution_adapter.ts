@@ -58,7 +58,6 @@ router.get("/info",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
       const institution_id = req.params.id;
-
       const user_id: Id = req.jwt_payload!.userId;
       const institution_data = await institution_controller.read_by_id(institution_id);
 
@@ -74,7 +73,6 @@ router.get("/users",
 
       const user_id: Id = req.jwt_payload!.userId;
       const institution_data = await institution_controller.checkInstitutionAdmin(user_id);
-
       const institution_users = await institution_controller.getInstitutionUsers(institution_data.id);
       res.status(StatusCodes.OK).json(institution_users);
     } catch (error: unknown) {

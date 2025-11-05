@@ -25,7 +25,8 @@ export const userCoursesView_selector = {
   //instituion: courses_table.institution_id,
   banned: courses_user_x_course_view.banned,
   role: courses_user_x_course_view.role,
-  registration_data: courses_user_x_course_view.registration_data
+  registration_data: courses_user_x_course_view.registration_data,
+  image_link: courses_user_x_course_view.image_link,
 }
 
 

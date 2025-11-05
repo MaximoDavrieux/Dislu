@@ -1,5 +1,5 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Form, useActionData, useLoaderData, Link, useNavigation } from "@remix-run/react";
+import { Form, useActionData, useLoaderData, Link, useNavigation, useRouteLoaderData } from "@remix-run/react";
 import { useState, useEffect, useRef } from "react";
 import { createCourse } from "~/utils/course.server";
 import { CardContent, CardHeader } from "~/components/ui/card";
@@ -7,7 +7,7 @@ import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { InstitutionData, UserData } from "~/utils/types.server";
-import {fetchInstitutions, fetchInstitutionUsers} from "~/utils/institution.server";
+import { fetchInstitutions, fetchInstitutionUsers } from "~/utils/institution.server";
 import { Checkbox } from "~/components/ui/checkbox";
 import { refreshCourses } from "./home.courses.search";
 import { motion, AnimatePresence } from "framer-motion";
@@ -44,8 +44,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export const action = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
-    const result = await createCourse(request, formData);
-    return result;
+    const response = await createCourse(request, formData); //agregado de imagen
+    return await response.json();
+
 };
 
 export default function Create() {
@@ -53,11 +54,10 @@ export default function Create() {
         institutionsData: InstitutionData[];
         usersData: UserData[];
     }>();
+
     const data = useActionData<typeof action>();
     const navigation = useNavigation();
     const isSubmitting = navigation.state === "submitting";
-
-    const institutionId = institutionsData[0]?.id || "";
 
     const [showDialog, setShowDialog] = useState(false);
     const [dialogInfo, setDialogInfo] = useState<{
@@ -163,7 +163,6 @@ export default function Create() {
                                 </Select>
                             </div>
 
-                            <input type="hidden" name="institution_id" value={institutionId} />
 
                             <div className="flex items-start gap-3">
                                 <Checkbox
@@ -268,9 +267,8 @@ export default function Create() {
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <h2
-                                    className={`text-xl font-semibold mb-2 ${
-                                        dialogInfo?.variant === "success" ? "text-green-600" : "text-red-600"
-                                    }`}
+                                    className={`text-xl font-semibold mb-2 ${dialogInfo?.variant === "success" ? "text-green-600" : "text-red-600"
+                                        }`}
                                 >
                                     {dialogInfo?.title}
                                 </h2>
