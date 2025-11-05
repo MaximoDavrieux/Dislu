@@ -23,6 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function Index() {
     const { courses } = useLoaderData<{ courses: UserCourses[] }>();
 
+    console.log("courses:", courses);
     const [searchTerm, setSearchTerm] = useState("");
     const [hoveredCourse, setHoveredCourse] = useState<UserCourses | null>(null);
     const [hoveredPosition, setHoveredPosition] = useState<{
@@ -130,10 +131,7 @@ export default function Index() {
                             <div
                                 className="card-img-top h-32 bg-cover bg-center"
                                 style={{
-                                    backgroundImage: `url(${
-                                        (course as any).image_url ||
-                                        "https://via.placeholder.com/600x240?text=Curso"
-                                    })`,
+                                    backgroundImage: `url(${course.image_link || "https://via.placeholder.com/600x240?text=Curso"})`,
                                 }}
                             />
 
@@ -154,9 +152,9 @@ export default function Index() {
                                 </div>
 
                                 <div className="card-footer border-t px-3 py-1 flex items-center justify-between">
-                  <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                    {course.role ?? ""}
-                  </span>
+                                    <span className="text-xs text-[hsl(var(--muted-foreground))]">
+                                        {course.role ?? ""}
+                                    </span>
                                 </div>
                             </div>
                         </Link>

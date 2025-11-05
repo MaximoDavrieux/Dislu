@@ -11,7 +11,6 @@ import AssignProfessorDTO from "./models/assign_professor_dto.js";
 import { UserDataResponseDTO, UserDataRequestDTO } from "./models/user_data_dto.js";
 import { user_data_selector } from "../../persistence/drizzle_orm/selectors.js"
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
-import { Course, CreateCourseDTO } from "../course/models/course.js";
 import { CourseDataXUser } from "../user_x_course/models/user_x_course.js";
 import StudentXSubjectController from "../student_x_subject/student_x_subject__controller.js";
 import { SubjectDataXUser } from "../student_x_subject/models/student_x_subject.js";

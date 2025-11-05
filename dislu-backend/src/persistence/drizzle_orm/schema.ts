@@ -58,6 +58,7 @@ export const courses_table = pgTable("courses", {
   matriculation_key: varchar({ length: 10 }),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
+  image_link: varchar({ length: 200 }),
 });
 
 export const institution_table = pgTable("institution", {
@@ -256,6 +257,8 @@ export const courses_user_x_course_view = pgView(
       banned: sql`${user_x_course_table.banned}`.as("banned"),
       role: sql`${user_x_course_table.role}`.as("role"),
       registration_data: user_x_course_table.created_at,
+      image_link: sql`${courses_table.image_link}`.as("image_link"),
+
     })
     .from(courses_table)
     .fullJoin(
