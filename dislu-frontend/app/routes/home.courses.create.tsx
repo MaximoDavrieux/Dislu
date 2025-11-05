@@ -2,12 +2,13 @@ import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Form, useActionData, useLoaderData, Link, useNavigation } from "@remix-run/react";
 import { useState, useEffect, useRef } from "react";
 import { createCourse } from "~/utils/course.server";
-import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { CardContent, CardHeader } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { InstitutionData } from "~/utils/types.server";
+import { InstitutionData, UserData } from "~/utils/types.server";
 import { fetchInstitutions } from "~/utils/institution.server";
+import { fetchUsers } from "~/utils/user.server"; // 🔹 función nueva para traer usuarios
 import { Checkbox } from "~/components/ui/checkbox";
 import { refreshCourses } from "./home.courses.search";
 import { motion, AnimatePresence } from "framer-motion";
@@ -21,8 +22,11 @@ import {
 import { X } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-    const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
-    return { institutionsData };
+    const [institutionsData, usersData] = await Promise.all([
+        (await fetchInstitutions(request)).json(),
+        (await fetchUsers(request)),//.json(), // 🔹 nueva carga de usuarios
+    ]);
+    return { institutionsData, usersData };
 }
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -32,7 +36,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function Create() {
-    const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
+    const { institutionsData, usersData } = useLoaderData<{
+        institutionsData: InstitutionData[];
+        usersData: UserData[];
+    }>();
     const data = useActionData<typeof action>();
     const navigation = useNavigation();
     const isSubmitting = navigation.state === "submitting";
@@ -87,18 +94,16 @@ export default function Create() {
         <div className="flex flex-col min-h-svh w-full p-6 md:p-10">
             {/* Label general arriba, centrado respecto a las dos columnas */}
             <div className="flex justify-center mb-8">
-                <h1 className="text-xl font-semibold">
+                <Label className="text-base font-medium">
                     Completá todos los datos de tu curso
-                </h1>
+                </Label>
             </div>
 
             {/* Layout en 2 columnas alineadas verticalmente */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 w-full max-w-5xl mx-auto items-center">
                 {/* Columna izquierda: formulario */}
                 <div className="w-full max-w-sm mx-auto">
-                    <CardHeader>
-                        {/* <CardTitle className="text-2xl text-center">Crear curso</CardTitle> */}
-                    </CardHeader>
+                    <CardHeader />
 
                     <CardContent>
                         <Form id="create-course-form" method="post" encType="multipart/form-data" className="flex flex-col gap-6">
@@ -125,6 +130,24 @@ export default function Create() {
                                     placeholder="12345..."
                                     required
                                 />
+                            </div>
+
+                            {/* 🔹 Nuevo campo: dropdown de usuarios */}
+                            <div className="grid gap-2">
+                                <Label htmlFor="user_id">Seleccioná un usuario:</Label>
+                                <select
+                                    name="user_id"
+                                    id="user_id"
+                                    className="border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    required
+                                >
+                                    <option value="">Seleccionar usuario...</option>
+                                    {usersData.map((user) => (
+                                        <option key={user.id} value={user.id}>
+                                            {user.name || user.email}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
 
                             <input type="hidden" name="institution_id" value={institutionId} />
@@ -192,9 +215,6 @@ export default function Create() {
 
             {/* Botones centrados respecto a las 2 columnas */}
             <div className="flex justify-center mt-10 gap-6">
-                {/*<Button asChild variant="outline" className="px-6 py-2 text-base">
-                    <Link to="..">Volver</Link>
-                </Button>*/}
                 <Button
                     type="submit"
                     form="create-course-form"
