@@ -1,34 +1,17 @@
 import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 
-export type PublicUser = {
-    id: string;
-    name: string;
-    surname: string;
-    email: string;
-    profile_picture: string | null;
-};
-
-
-export async function fetchUsers(request: Request): Promise<PublicUser[]> {
+export async function fetchUsers(request: Request): Promise<Response> {
     const res = await protectedFetch(request, "api/users/list", "GET");
-
-    await checkErrorOnFetch(res, {
-        401: "No autorizado",
-        404: "No se encontraron usuarios",
-        500: "Error en el servidor al obtener usuarios",
-    });
-
-    const users: PublicUser[] = await res.json();
-
-    return users;
+    console.log("lista de users", res);
+    return res;
 }
 
 
 export async function fetchUserData(request: Request) {
-    const res = await protectedFetch(request, 'api/users/data', 'GET');
+	const res = await protectedFetch(request, 'api/users/data', 'GET');
 
-    console.log(res);
-    return res;
+	console.log(res);
+	return res;
 }
 
 export async function enrollOnCourse(request: Request, body: string) {
