@@ -1,12 +1,12 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Form, useActionData, useLoaderData, Link, useNavigation } from "@remix-run/react";
+import { Form, useActionData, useLoaderData, Link, useNavigation, useRouteLoaderData } from "@remix-run/react";
 import { useState, useEffect, useRef } from "react";
 import { createCourse } from "~/utils/course.server";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { InstitutionData } from "~/utils/types.server";
+import { InstitutionData, UserData } from "~/utils/types.server";
 import { fetchInstitutions } from "~/utils/institution.server";
 import { Checkbox } from "~/components/ui/checkbox";
 import {
@@ -36,17 +36,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export const action = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
-    const result = await createCourse(request, formData); //agregado de imagen
-    return result;
+    const response = await createCourse(request, formData); //agregado de imagen
+    return await response.json();
+
 };
 
 export default function Create() {
-    const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
     const data = useActionData<typeof action>();
     const navigation = useNavigation();
     const isSubmitting = navigation.state === "submitting";
 
-    const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
     const [showDialog, setShowDialog] = useState(false);
     const [dialogInfo, setDialogInfo] = useState<{
         title: string;
@@ -154,24 +153,6 @@ export default function Create() {
                                     />
                                 </div>
 
-                                <div className="grid gap-2">
-                                    <Label htmlFor="institution_id">Institución:</Label>
-                                    <Select value={institution} onValueChange={setInstitution} required>
-                                        <SelectTrigger name="institution_id">
-                                            <SelectValue placeholder="Seleccionar institución" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                <SelectLabel>Institutos</SelectLabel>
-                                                {institutionsData.map((inst) => (
-                                                    <SelectItem key={inst.id} value={inst.id}>
-                                                        {inst.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
 
                                 <div className="flex items-start gap-3">
                                     <Checkbox
@@ -256,9 +237,8 @@ export default function Create() {
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <h2
-                                    className={`text-xl font-semibold mb-2 ${
-                                        dialogInfo?.variant === "success" ? "text-green-600" : "text-red-600"
-                                    }`}
+                                    className={`text-xl font-semibold mb-2 ${dialogInfo?.variant === "success" ? "text-green-600" : "text-red-600"
+                                        }`}
                                 >
                                     {dialogInfo?.title}
                                 </h2>
