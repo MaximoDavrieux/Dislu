@@ -23,7 +23,8 @@ export type Course = {
 	id: string,
 	name: string,
 	description: string,
-	institution_name: string
+	institution_name: string,
+    image_url: string,
 }
 
 
