@@ -238,7 +238,7 @@ export default function CourseIndex() {
 
                     {/* Botón Crear roadmap */}
 
-                    {courseData.student.role == Role.PROFESSOR ? (
+                    {courseData?.student?.role === Role.PROFESSOR ? (
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
