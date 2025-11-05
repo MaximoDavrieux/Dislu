@@ -7,8 +7,7 @@ import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import { InstitutionData, UserData } from "~/utils/types.server";
-import { fetchInstitutions } from "~/utils/institution.server";
-import { fetchUsers } from "~/utils/user.server"; // 🔹 función nueva para traer usuarios
+import {fetchInstitutions, fetchInstitutionUsers} from "~/utils/institution.server";
 import { Checkbox } from "~/components/ui/checkbox";
 import { refreshCourses } from "./home.courses.search";
 import { motion, AnimatePresence } from "framer-motion";
@@ -19,13 +18,27 @@ import {
     DropzoneContent,
     DropzoneEmptyState,
 } from "~/components/ui/dropzone/file-upload";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "~/components/ui/select";
 import { X } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-    const [institutionsData, usersData] = await Promise.all([
-        (await fetchInstitutions(request)).json(),
-        (await fetchUsers(request)),//.json(), // 🔹 nueva carga de usuarios
-    ]);
+    const institutionsData = await (await fetchInstitutions(request)).json();
+    const institutionId = institutionsData[0]?.id || "";
+
+    // Traemos todos los usuarios (ya filtrados por backend según sesión)
+    const res = await fetchInstitutionUsers(request);
+    if (!res.ok) throw { res, status: res.status };
+    const allUsers: UserData[] = await res.json();
+
+    // Filtramos solo los de la institución seleccionada
+    const usersData = allUsers.filter(user => user.institution_id === institutionId);
+
     return { institutionsData, usersData };
 }
 
@@ -132,22 +145,22 @@ export default function Create() {
                                 />
                             </div>
 
-                            {/* 🔹 Nuevo campo: dropdown de usuarios */}
+                            {/* dropdown de usuarios */}
                             <div className="grid gap-2">
-                                <Label htmlFor="user_id">Seleccioná un usuario:</Label>
-                                <select
-                                    name="user_id"
-                                    id="user_id"
-                                    className="border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    required
-                                >
-                                    <option value="">Seleccionar usuario...</option>
-                                    {usersData.map((user) => (
-                                        <option key={user.id} value={user.id}>
-                                            {user.name || user.email}
-                                        </option>
-                                    ))}
-                                </select>
+                                <Label htmlFor="user_id">Profesor de este curso:</Label>
+
+                                <Select name="user_id" required>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Seleccionar usuario..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {usersData.map((user) => (
+                                            <SelectItem key={user.id} value={user.id}>
+                                                {user.name || user.email}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
 
                             <input type="hidden" name="institution_id" value={institutionId} />
