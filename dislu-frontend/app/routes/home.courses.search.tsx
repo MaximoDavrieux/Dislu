@@ -194,15 +194,15 @@ export default function SearchCourse() {
                                                     required
                                                 />
                                             </div>
-                                            <Button type="submit" className="ml-auto">
+                                            <Button type="submit" className="ml-auto rounded">
                                                 Matricularse
                                             </Button>
                                         </Form>
                                     </div>
                                 )}
 
-                                {/* 🔹 Modal hover sobre tarjeta */}
-                                <AnimatePresence>
+                                {/* Modal hover sobre tarjeta */}
+                                {/*<AnimatePresence>
                                     {hoveredCourseId === course.id && selectedCourseId !== course.id && (
                                         <motion.div
                                             key={`hover-${course.id}`}
@@ -232,7 +232,7 @@ export default function SearchCourse() {
                                             </motion.div>
                                         </motion.div>
                                     )}
-                                </AnimatePresence>
+                                </AnimatePresence> */}
                             </motion.div>
                         ))
                     ) : (
