@@ -9,15 +9,6 @@ import { Button } from "~/components/ui/button";
 import { InstitutionData } from "~/utils/types.server";
 import { fetchInstitutions } from "~/utils/institution.server";
 import { Checkbox } from "~/components/ui/checkbox";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    SelectGroup,
-    SelectLabel,
-} from "~/components/ui/select";
 import { refreshCourses } from "./home.courses.search";
 import { motion, AnimatePresence } from "framer-motion";
 import { Portal } from "@radix-ui/react-portal";
@@ -27,7 +18,7 @@ import {
     DropzoneContent,
     DropzoneEmptyState,
 } from "~/components/ui/dropzone/file-upload";
-import { X, Image as ImageIcon } from "lucide-react";
+import { X } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const institutionsData: InstitutionData[] = await (await fetchInstitutions(request)).json();
@@ -36,7 +27,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export const action = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
-    const result = await createCourse(request, formData); //agregado de imagen
+    const result = await createCourse(request, formData);
     return result;
 };
 
@@ -46,7 +37,9 @@ export default function Create() {
     const navigation = useNavigation();
     const isSubmitting = navigation.state === "submitting";
 
-    const [institution, setInstitution] = useState<string>(() => institutionsData[0]?.id || "");
+    // tomo la única institución disponible
+    const institutionId = institutionsData[0]?.id || "";
+
     const [showDialog, setShowDialog] = useState(false);
     const [dialogInfo, setDialogInfo] = useState<{
         title: string;
@@ -154,24 +147,12 @@ export default function Create() {
                                     />
                                 </div>
 
-                                <div className="grid gap-2">
-                                    <Label htmlFor="institution_id">Institución:</Label>
-                                    <Select value={institution} onValueChange={setInstitution} required>
-                                        <SelectTrigger name="institution_id">
-                                            <SelectValue placeholder="Seleccionar institución" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                <SelectLabel>Institutos</SelectLabel>
-                                                {institutionsData.map((inst) => (
-                                                    <SelectItem key={inst.id} value={inst.id}>
-                                                        {inst.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                                {/* Campo oculto con la institución */}
+                                <input
+                                    type="hidden"
+                                    name="institution_id"
+                                    value={institutionId}
+                                />
 
                                 <div className="flex items-start gap-3">
                                     <Checkbox
