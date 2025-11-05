@@ -5,16 +5,26 @@ services:
       dockerfile: Dockerfile.dev
     ports:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
-    volumes:
-      - ./dislu-frontend:/app # Mount your code
-      - /app/node_modules # Prevent host from overwriting container modules
+    develop:
+      watch:
+        # Sincroniza cambios del frontend con el contenedor
+        - action: sync
+          path: ./dislu-frontend
+          target: /app
+          ignore:
+            - node_modules/
+            - .git/
+            - Dockerfile*
+            - docker-compose.yml
+        # Si cambia el package.json, reconstruye el contenedor
+        - action: rebuild
+          path: ./dislu-frontend/package.json
     depends_on:
       - backend
     environment:
       - PORT=${FRONTEND_PORT}
       - API_URL=http://backend:${BACKEND_PORT}/
       - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-
     networks:
       - app-network
 
@@ -64,7 +74,7 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 5s
       retries: 5
     networks:

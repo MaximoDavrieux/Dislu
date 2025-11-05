@@ -54,7 +54,7 @@ export function NavMain({
                     {items.map((item) => (
                         <SidebarMenuItem key={item.title || item.url}>
                             {item.title && item.url ? (
-                                <SidebarMenuButton asChild tooltip={collapsed ? item.title : undefined}>
+                                <SidebarMenuButton className={`!h-12 w-full ${collapsed ? "flex justify-center items-center" : ""} group-data-[collapsible=icon]:!h-12 group-data-[collapsible=icon]:!w-full`} asChild tooltip={collapsed ? item.title : undefined}>
                                     <Link
                                         to={item.url}
                                         className="flex items-center gap-2 px-2 py-1"
