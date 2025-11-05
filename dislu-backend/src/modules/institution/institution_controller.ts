@@ -7,7 +7,9 @@ import UserController from "../user/user_controller.js";
 import CourseController from "../course/course_controller.js";
 import { Course } from "../course/models/course.js";
 import { User } from "../user/models/user.js";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { Roadmap } from "../roadmap/models/roadmap.js";
+import RoadmapRepository from "../roadmap/roadmap_repository.js";
 
 class InstitutionController {
   repository: InstitutionRepository;
@@ -28,6 +30,18 @@ class InstitutionController {
     }
 
     return new_institution_id;
+  }
+
+  public async list_professors(id: Id): Promise<any[]> {
+    return await this.repository.list_professors(id);
+  }
+
+  public async list_students(id: Id): Promise<any[]> {
+    return await this.repository.list_students(id);
+  }
+
+  public async list_roadmaps(id: Id): Promise<any[]> {
+    return await this.repository.list_roadmaps(id);
   }
 
   public async read_by_id(id: Id): Promise<Institution> {
