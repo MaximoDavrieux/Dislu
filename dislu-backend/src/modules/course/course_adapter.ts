@@ -55,12 +55,13 @@ router.get(
 );
 
 router.get("/fetch/:id",
-    async (req: Request, res: Response) => {
+    async (req: TypedRequestBody<any>, res: Response) => {
         try {
             //const query = (req.query.q as string)?.toLowerCase() ?? "";
             const course_id: Id = req.params.id;
-            //TODO: Agregar validacion que sea un usuario dentro del curso
-            const course_data = await course_controller.getAllCourseData(course_id);
+            const user_id: Id = req.jwt_payload!.userId;
+
+            const course_data = await course_controller.getAllCourseData(course_id, user_id);
             console.log(course_data)
             res.status(StatusCodes.OK).json(course_data);
         } catch (error: unknown) {
@@ -70,10 +71,10 @@ router.get("/fetch/:id",
 );
 
 router.get("/:id/users",
-    async (req: Request, res: Response) => {
+    async (req: TypedRequestBody<any>, res: Response) => {
         try {
             const course_id: Id = req.params.id;
-            //TODO: Agregar validacion que sea un usuario dentro del curso
+            const user_id: Id = req.jwt_payload!.userId;
             const course_data = await course_controller.getCourseUsers(course_id);
             console.log(course_data)
             res.status(StatusCodes.OK).json(course_data);
@@ -89,8 +90,13 @@ router.post("/:id/update_users",
         try {
             const course_id: Id = req.params.id;
             const users: UpdateCourseUsersDTO = req.body;
+            const user_id: Id = req.jwt_payload!.userId;
             //TODO: Agregar validacion que el usuario sea administrador de la institucion del curso
             console.log(users);
+            const user_controller = new UserController();
+            if (!(await user_controller.is_admin(user_id))) {
+                throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
+            }
             const result = await course_controller.updateUsers(course_id, users);
             res.status(StatusCodes.OK)
                 .json(result

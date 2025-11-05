@@ -5,6 +5,8 @@ export type UserData = {
 	surname: string,
 	email: string,
 	profile_picture: string,
+	signup_date?: string,
+	institution_name: string
 }
 
 export type InstitutionData = {
@@ -34,4 +36,9 @@ export type UserCourses = {
 	banned: boolean,
 	role: string,
 	registration_date: string
+}
+
+export type RoadmapMaterial = {
+	name: string,
+	link: string
 }

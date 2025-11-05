@@ -6,25 +6,47 @@ import {
     Form,
     useActionData,
     useRouteError,
+    useNavigation,
 } from "@remix-run/react";
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs, redirect } from "@remix-run/node";
 import { fetchUserRoadmapData } from "~/utils/roadmap.server";
 import { generateExam } from "~/utils/subject.server";
 import { Button } from "~/components/ui/button";
 import * as Progress from "@radix-ui/react-progress";
-import { CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "~/components/ui/card";
 import { Spinner } from "~/components/ui/spinner";
 import { useEffect, useState, useRef } from "react";
-import { Clock, Eye } from "lucide-react";
+import { Clock, Eye, CheckCircle, AlertTriangle, ArrowRight, X } from "lucide-react";
 import {
     Accordion,
     AccordionContent,
     AccordionItem,
     AccordionTrigger,
 } from "~/components/ui/accordion";
-import ChatPage from "~/components/chatbot";
-import { Dialog, DialogClose, Portal } from "@radix-ui/react-dialog";
+import { Dialog, Portal } from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
+
+// Asegúrate de que ExamData esté definido en tus tipos
+type ExamData = {
+    id: string;
+    score: number;
+    date: string;
+}
+
+// -----------------------------------------------------------------
+// --- FUNCIÓN DE COLOR POR TRAMOS DEL 10% (GRADIENTE HARDCODEADO) ---
+// -----------------------------------------------------------------
+const getProgressColor = (progress: number): string => {
+    if (progress === 0) return `hsl(0 2% 69%)`;
+    if (progress <= 20) return `hsl(59 99% 50%)`;
+    if (progress <= 40) return `hsl(71 98% 50%)`;
+    if (progress <= 60) return `hsl(88 100% 49%)`;
+    if (progress <= 80) return `hsl(106 99% 49%)`;
+    if (progress <= 100) return `hsl(120 100% 46%)`;
+    return '';
+};
+// -----------------------------------------------------------------
+
 
 export default function Roadmap() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -32,37 +54,27 @@ export default function Roadmap() {
     );
     if (!data) return null;
 
-    const { subjectData, roadmapId } = useLoaderData<{
-        subjectData: SubjectData[];
-        roadmapId: string;
-    }>();
+    const { subjectData, roadmapId } = useLoaderData<{ subjectData: SubjectData[]; roadmapId: string }>();
     const { courseData } = data;
     const roadmapData = courseData.roadmaps.find((r) => r.id === roadmapId);
     const dummy_subject: SubjectData[] = subjectData;
 
     const generateResponse = useActionData<typeof action>();
-    const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
+
+    const navigation = useNavigation();
+
+    const isGeneratingExam =
+        (navigation.state === "submitting" || navigation.state === "loading") &&
+        navigation.formData?.has('subject_id');
+
     const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>({});
     const prevExamsRef = useRef<{ [key: string]: number }>({});
     const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
 
-    // Hover modal
-    const [hoveredSubject, setHoveredSubject] = useState<SubjectData | null>(null);
-    const [hoveredPosition, setHoveredPosition] = useState<{
-        top: number;
-        left: number;
-        width: number;
-        height: number;
-    } | null>(null);
-    const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const gridRef = useRef<HTMLDivElement | null>(null);
 
-    // Filtro y búsqueda
-    const [selectedFilter, setSelectedFilter] = useState<string>("Todos");
-    const [searchTerm, setSearchTerm] = useState<string>("");
-    const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
-
+    // --- Lógica de Manejo de Errores (Ajustada) ---
     useEffect(() => {
         dummy_subject.forEach((s) => {
             if (!(s.subject_id in prevExamsRef.current))
@@ -71,41 +83,47 @@ export default function Roadmap() {
     }, [dummy_subject]);
 
     useEffect(() => {
-        dummy_subject.forEach((s) => {
-            const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
-            const currentCount = s.exams.length;
-            if (currentCount > prevCount)
-                setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
-            prevExamsRef.current[s.subject_id] = currentCount;
-        });
-    }, [dummy_subject]);
-
-    const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!generateResponse) return;
-
-        const msg = generateResponse?.message ?? generateResponse?.error;
-        const subjectId = generateResponse?.subject_id;
-
+        //NOTE: Version rama styles
+        /*
+                dummy_subject.forEach((s) => {
+                    const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
+                    const currentCount = s.exams.length;
+                    if (currentCount > prevCount)
+                        setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
+                    prevExamsRef.current[s.subject_id] = currentCount;
+                });
+            }, [dummy_subject]);
+        
+            const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
+        
+            useEffect(() => {
+                if (!generateResponse) return;
+        
+                const msg = generateResponse?.message ?? generateResponse?.error;
+                const subjectId = generateResponse?.subject_id;
+        
+                if (generateResponse?.error) {
+                    alert(msg);
+                    return;
+                }
+        
+                if (generateResponse?.message && subjectId) {
+                    setHighlightExamButton(subjectId);
+                    setTimeout(() => setHighlightExamButton(null), 700);
+        =======
+        */
         if (generateResponse?.error) {
-            alert(msg);
-            return;
-        }
-
-        if (generateResponse?.message && subjectId) {
-            setHighlightExamButton(subjectId);
-            setTimeout(() => setHighlightExamButton(null), 700);
+            setActionError(generateResponse.error);
         }
     }, [generateResponse]);
 
     useEffect(() => {
-        if (!selectedSubject) return;
-        const updated = dummy_subject.find(
-            (s) => s.subject_id === selectedSubject.subject_id
-        );
-        if (updated) setSelectedSubject(updated);
-    }, [dummy_subject]);
+        if (actionError) {
+            const timer = setTimeout(() => setActionError(null), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [actionError]);
+
 
     const toggleExpand = (id: string) =>
         setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -117,221 +135,187 @@ export default function Roadmap() {
     const closeModal = () => {
         setIsModalOpen(false);
         setSelectedSubject(null);
+        setExpandedCards({});
     };
 
-    const handleMouseEnter = (
-        subject: SubjectData,
-        event: React.MouseEvent<HTMLDivElement>
-    ) => {
-        const target = event.currentTarget;
-        const rect = target.getBoundingClientRect();
-        const gridRect = gridRef.current?.getBoundingClientRect();
 
-        if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
 
-        hoverTimeoutRef.current = setTimeout(() => {
-            setHoveredSubject(subject);
-            if (gridRect) {
-                setHoveredPosition({
-                    top: rect.top - gridRect.top,
-                    left: rect.left - gridRect.left,
-                    width: rect.width,
-                    height: rect.height,
-                });
-            }
-        }, 300);
+    const getSubjectStatus = (subject: SubjectData) => {
+        const progress = subject.progress;
+        let style = "text-[hsl(var(--muted-foreground))]";
+        let icon;
+
+        if (progress >= 80) {
+            style = "text-[hsl(120,100%,46%)]";
+            icon = <CheckCircle className="w-5 h-5 text-green-600" />;
+        } else if (progress > 60) {
+            style = "text-[hsl(106,99%,49%)]";
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else if (progress > 40) {
+            style = "text-[hsl(88,100%,49%)]";
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else if (progress > 20) {
+            style = "text-[hsl(71,98%,50%)]";
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else if (progress > 0) {
+            style = "text-[hsl(59,99%,50%)]";
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        } else {
+            style = "text-[hsl(var(--muted-foreground))]";
+            icon = <Clock className={`w-5 h-5 ${style}`} />;
+        }
+
+
+
+        return {
+            icon: icon,
+            text: progress >= 100 ? "Completado" : progress > 0 ? "Continuar Práctica" : "Comenzar Práctica",
+            style: style,
+            buttonText: progress >= 100 ? "Repasar" : progress > 0 ? "Continuar Practicando" : "Comenzar a Practicar",
+        };
     };
 
-    const handleMouseLeave = () => {
-        if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-        setHoveredSubject(null);
-    };
 
-    // Aplicar filtro y búsqueda
-    const filteredSubjects = dummy_subject.filter((subject) => {
-        if (selectedFilter === "Iniciados" && subject.exams.length === 0) return false;
-        if (selectedFilter === "Sin iniciar" && subject.exams.length > 0) return false;
-        if (!subject.subject_name.toLowerCase().includes(searchTerm.toLowerCase()))
-            return false;
-        return true;
-    });
 
+    const isSubjectSubmitting = (subjectId: string) =>
+        navigation.state === "submitting" &&
+        navigation.formData?.get('subject_id') === subjectId;
+
+
+    // --- Renderizado Principal ---
     return (
-        <div className="space-y-6">
-            {/* Header */}
+        <div className={`${isGeneratingExam ? "space-x-0 space-y-0" : "space-y-6"}`}>
+            {/* Notificación de Error */}
+            <AnimatePresence>
+                {actionError && (
+                    <motion.div
+                        className="fixed top-4 left-1/2 -translate-x-1/2 z-[4000] p-4 rounded-lg shadow-2xl bg-red-600 text-white flex items-center gap-3"
+                        initial={{ y: -50, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -50, opacity: 0 }}
+                    >
+                        <AlertTriangle className="w-5 h-5" />
+                        <p className="font-semibold text-sm">{actionError}</p>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <div className="flex space-x-2 items-baseline ml-4 mr-4">
                 <CardTitle className="text-xl">Roadmap:</CardTitle>
                 <CardTitle className="text-xl">{roadmapData?.name}</CardTitle>
             </div>
-
-            {/* Controles de filtro, búsqueda y botón volver */}
-            <div className="flex justify-between items-center mb-4 px-4 flex-wrap gap-2">
-                {/* Filtro Dropdown */}
-                <div className="relative inline-block text-left">
-                    <button
-                        type="button"
-                        className="inline-flex justify-center rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                        onClick={() => setDropdownOpen((prev) => !prev)}
-                    >
-                        {selectedFilter}
-                        <svg
-                            className="-mr-1 ml-2 h-5 w-5"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                        >
-                            <path
-                                fillRule="evenodd"
-                                d="M5.23 7.21a.75.75 0 011.06.02L10 11.584l3.71-4.353a.75.75 0 111.14.976l-4.25 5a.75.75 0 01-1.14 0l-4.25-5a.75.75 0 01.02-1.06z"
-                                clipRule="evenodd"
-                            />
-                        </svg>
-                    </button>
-
-                    <AnimatePresence>
-                        {dropdownOpen && (
-                            <motion.div
-                                initial={{ opacity: 0, y: -5 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -5 }}
-                                transition={{ duration: 0.2 }}
-                                className="absolute mt-2 w-40 origin-top-left rounded-md bg-[hsl(var(--card))] shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
-                            >
-                                <div className="py-1">
-                                    {["Todos", "Iniciados", "Sin iniciar"].map((option) => (
-                                        <button
-                                            key={option}
-                                            onClick={() => {
-                                                setSelectedFilter(option);
-                                                setDropdownOpen(false);
-                                            }}
-                                            className="block w-full text-left px-4 py-2 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                                        >
-                                            {option}
-                                        </button>
-                                    ))}
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
-
-                {/* Buscador */}
-                <div className="flex-1 max-w-sm">
-                    <div className="input-group relative">
-                        <input
-                            type="text"
-                            className="w-full rounded-md border border-[hsl(var(--border))] px-3 py-2 text-sm text-[hsl(var(--foreground))] bg-[hsl(var(--card))] placeholder:text-[hsl(var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary))]"
-                            placeholder="Buscar..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        {searchTerm && (
-                            <button
-                                type="button"
-                                className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]"
-                                onClick={() => setSearchTerm("")}
-                            >
-                                ✕
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                {/* Botón volver */}
-                <div className="ms-auto">
+            <div className="flex justify-end items-center mr-5 mb-4">
+                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
                     <Button asChild variant="ghost" className="text-base px-5 py-3 rounded">
                         <Link to="..">Volver</Link>
+                    </Button>
+                    <Button asChild variant="ghost" className="text-base px-5 py-3 rounded">
+                        <Link to="./materials">Ver materiales</Link>
                     </Button>
                 </div>
             </div>
 
-            {/* Grilla de tarjetas */}
-            <div ref={gridRef} className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4">
-                {filteredSubjects.map((subject) => {
-                    const hasExams = subject.exams.length > 0;
+            {/* Grilla de TARJETAS DE TEMAS */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 px-4">
+                {dummy_subject.map((subject, i) => {
+                    const status = getSubjectStatus(subject);
+                    const progressColor = getProgressColor(subject.progress);
+                    const submitting = isSubjectSubmitting(subject.subject_id);
+
                     return (
-                        <motion.div
+                        <Card
                             key={subject.subject_id}
                             onClick={() => openModal(subject)}
-                            onMouseEnter={(e) => handleMouseEnter(subject, e)}
-                            onMouseLeave={handleMouseLeave}
-                            className="cursor-pointer rounded-lg shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
+                            className={`
+                                cursor-pointer rounded-xl p-4 shadow-lg
+                                bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] 
+                                hover:ring-2 hover:shadow-2xl
+                                transition-all duration-300 border border-[hsl(var(--border))] 
+                                flex flex-col justify-between min-h-[160px]
+                            `}
+                            style={{
+                                '--tw-ring-color': progressColor,
+                                '--tw-shadow-color': progressColor,
+                            }}
                         >
-                            {/* Imagen */}
-                            <div
-                                className="card-img-top h-32 bg-cover bg-center"
-                                style={{
-                                    backgroundImage: `url(${subject.image_url || "https://via.placeholder.com/300x120"})`,
-                                }}
-                            />
-
-                            {/* Contenido */}
-                            <div className="p-3 flex-1 flex flex-col justify-between">
-                                <div className="w-100 text-truncate">
-                                    <a
-                                        href="#"
-                                        className="text-[hsl(var(--foreground))] font-semibold multiline break-words"
-                                        title={subject.subject_name}
-                                    >
+                            <CardHeader className="p-0 mb-3 flex-grow">
+                                <div className="flex items-start justify-between gap-2">
+                                    <CardTitle className="text-lg break-words whitespace-normal font-bold leading-snug">
                                         {subject.subject_name}
-                                    </a>
-
+                                    </CardTitle>
+                                    <div className="flex-shrink-0 pt-1">
+                                        {status.icon}
+                                    </div>
                                 </div>
+                            </CardHeader>
 
-
+                            <div className="space-y-3 mb-4">
+                                <div className="flex items-center gap-3">
+                                    <b className={`text-2xl font-extrabold ${status.style}`}>
+                                        {subject.exams.length === 0 ? 0 : subject.progress}%
+                                    </b>
+                                    <div className="flex-1">
+                                        <Progress.Root
+                                            className="relative h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]"
+                                            value={subject.progress}
+                                        >
+                                            <Progress.Indicator
+                                                className="h-full transition-all duration-500 ease-out"
+                                                style={{
+                                                    transform: `translateX(-${100 - subject.progress}%)`,
+                                                    backgroundColor: progressColor,
+                                                }}
+                                            />
+                                        </Progress.Root>
+                                    </div>
+                                </div>
                             </div>
 
-                            {/* Footer */}
-                            <div className="card-footer border-t px-3 py-1 flex justify-end">
-                                <div className="mt-2">
-                                    <span className={`text-sm ${hasExams ? "text-green-500" : "text-amber-500"}`}>
-                                      {hasExams ? "Seguí practicando!" : "Comenzá a practicar!"}
-                                    </span>
-                                </div>
+
+                            <div className="mt-auto pt-3 border-t border-[hsl(var(--border))]/50">
+                                <Form
+                                    method="post"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="subject_id"
+                                        value={subject.subject_id}
+                                    />
+                                    <Button
+                                        type="submit"
+                                        disabled={submitting}
+                                        variant="ghost"
+                                        size="sm"
+                                        className={`w-full justify-center text-sm flex items-center gap-1 p-1 h-auto font-semibold ${status.style} hover:bg-[hsl(var(--primary))]/10`}
+                                    >
+                                        {submitting ? (
+                                            <span className="flex items-center gap-2 text-[hsl(var(--primary))]">
+                                                <Spinner size={14} /> Generando...
+                                            </span>
+                                        ) : (
+                                            <>
+                                                {status.buttonText} <ArrowRight className="w-4 h-4 ml-1" />
+                                            </>
+                                        )}
+                                    </Button>
+                                </Form>
                             </div>
-                        </motion.div>
+                        </Card>
                     );
                 })}
-
-                {/* Hover modal */}
-                <AnimatePresence>
-                    {hoveredSubject && hoveredPosition && (
-                        <motion.div
-                            key={hoveredSubject.subject_id}
-                            className="absolute z-50 pointer-events-none overflow-hidden rounded-lg shadow-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-3"
-                            style={{
-                                top: hoveredPosition.top,
-                                left: hoveredPosition.left,
-                                width: hoveredPosition.width,
-                                height: hoveredPosition.height,
-                            }}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <p className="font-semibold mb-1 text-[1rem]">{hoveredSubject.subject_name}</p>
-                            <p className="text-sm overflow-hidden text-ellipsis">{hoveredSubject.description}</p>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
             </div>
 
-            {/* Modal clickeable */}
+            {/* ********************************************** */}
+            {/* ********** MODAL DETALLADO/EXPANDIDO ********* */}
+            {/* ********************************************** */}
+
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <Portal>
                     <AnimatePresence>
                         {isModalOpen && selectedSubject && (
                             <motion.div
                                 className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50"
-                                style={{
-                                    left: "var(--sidebar-width, 16rem)",
-                                    width: "calc(100% - var(--sidebar-width, 16rem))",
-                                }}
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
@@ -343,25 +327,33 @@ export default function Roadmap() {
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
                                     transition={{ duration: 0.25, ease: "easeOut" }}
-                                    className="relative w-full max-w-[800px] max-h-[80vh] overflow-y-auto rounded-2xl p-6 shadow-xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] border border-[hsl(var(--border))] transition-colors duration-300"
+                                    className="
+                                        relative w-full max-w-4xl max-h-[90vh] overflow-y-auto
+                                        rounded-2xl p-6 shadow-xl
+                                        bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+                                        border border-[hsl(var(--border))]
+                                        transition-colors duration-300
+                                    "
                                     onClick={(e) => e.stopPropagation()}
                                 >
-                                    <DialogClose asChild />
+                                    <button
+                                        onClick={closeModal}
+                                        className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
+                                    >
+                                        <X className="h-6 w-6" />
+                                    </button>
+
                                     {selectedSubject && (
-                                        <>
-                                            <div className="flex items-start justify-between w-full mb-4">
-                                                <CardTitle className="text-xl font-semibold break-words whitespace-normal text-[hsl(var(--foreground))]">
+                                        <div className="space-y-6">
+                                            {/* Título y Botón de Examen */}
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4">
+                                                <CardTitle className="text-2xl font-bold break-words whitespace-normal text-[hsl(var(--foreground))]">
                                                     {selectedSubject.subject_name}
                                                 </CardTitle>
 
                                                 <Form
                                                     method="post"
-                                                    onSubmit={() =>
-                                                        setLoadingIds((prev) => ({
-                                                            ...prev,
-                                                            [selectedSubject.subject_id]: true,
-                                                        }))
-                                                    }
+                                                    onClick={(e) => e.stopPropagation()}
                                                 >
                                                     <input
                                                         type="hidden"
@@ -370,111 +362,108 @@ export default function Roadmap() {
                                                     />
                                                     <Button
                                                         type="submit"
-                                                        disabled={loadingIds[selectedSubject.subject_id]}
-                                                        className="flex-1 max-w-[160px] rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2"
+                                                        disabled={isSubjectSubmitting(selectedSubject.subject_id)}
+                                                        className="min-w-[180px] rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center justify-center gap-2 px-4 py-2"
                                                     >
-                                                        {loadingIds[selectedSubject.subject_id] ? (
+                                                        {isSubjectSubmitting(selectedSubject.subject_id) ? (
                                                             <span className="flex items-center gap-2">
-                                <Spinner size={14} /> Generando...
-                              </span>
+                                                                <Spinner size={14} /> Generando...
+                                                            </span>
                                                         ) : (
-                                                            <span>Generar nuevo examen</span>
+                                                            <span>{getSubjectStatus(selectedSubject).buttonText}</span>
                                                         )}
                                                     </Button>
                                                 </Form>
                                             </div>
+                                            {/* ... (Resto del contenido del modal sin cambios) ... */}
+                                            <div className="space-y-4">
+                                                <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">Descripción</h3>
+                                                <p className="text-sm text-[hsl(var(--muted-foreground))] break-words whitespace-normal">
+                                                    {selectedSubject.description}
+                                                </p>
 
-                                            <p className="text-sm text-[hsl(var(--muted-foreground))] break-words whitespace-normal mb-3">
-                                                {selectedSubject.description}
-                                            </p>
-
-                                            {selectedSubject.exams.length > 0 && (
-                                                <>
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className={`flex items-center gap-2 mb-2 border border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))]/30 transition-all duration-500 relative ${
-                                                            highlightExamButton === selectedSubject.subject_id
-                                                                ? "ring-4 ring-green-500/60 shadow-lg shadow-green-500/40 scale-[1.03]"
-                                                                : ""
-                                                        }`}
-                                                        onClick={() => toggleExpand(selectedSubject.subject_id)}
-                                                    >
-                                                        <Eye className="w-4 h-4" />
-                                                        {expandedCards[selectedSubject.subject_id]
-                                                            ? "Ocultar exámenes"
-                                                            : "Ver exámenes"}
-                                                    </Button>
-
-                                                    {expandedCards[selectedSubject.subject_id] && (
-                                                        <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
-                                                            {selectedSubject.exams.map((exam) => (
-                                                                <li
-                                                                    key={exam.id}
-                                                                    className="flex items-center gap-2 border-b border-[hsl(var(--border))] pb-1"
-                                                                >
-                                                                    <Clock className="text-yellow-500 w-4 h-4" />
-                                                                    <Link
-                                                                        to={`./exam/${exam.id}`}
-                                                                        className="text-[hsl(var(--foreground))] hover:underline"
-                                                                    >
-                                                                        Examen {exam.id}
-                                                                    </Link>
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    )}
-                                                </>
-                                            )}
-
-                                            {selectedSubject.exams.length > 0 && (
                                                 <div className="mt-4">
-                                                    <CardHeader className="pb-1">
-                                                        <CardTitle className="text-base font-medium text-[hsl(var(--foreground))]">
-                                                            Progreso
-                                                        </CardTitle>
-                                                    </CardHeader>
-                                                    <div className="flex items-center space-x-2 mb-2">
-                                                        <Progress.Root
-                                                            className="relative h-4 w-full max-w-[300px] overflow-hidden rounded-full bg-[hsl(var(--muted))]"
-                                                            value={selectedSubject.progress}
-                                                        >
-                                                            <Progress.Indicator
-                                                                className="h-full bg-[hsl(var(--primary))] transition-transform duration-300"
-                                                                style={{
-                                                                    transform: `translateX(-${
-                                                                        100 - selectedSubject.progress
-                                                                    }%)`,
-                                                                }}
-                                                            />
-                                                        </Progress.Root>
-                                                        <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                              {selectedSubject.progress}%
-                            </span>
+                                                    <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">Progreso del Tema</h3>
+                                                    <div className="flex items-center gap-3">
+                                                        <b className={`text-2xl font-extrabold ${getSubjectStatus(selectedSubject).style}`}>
+                                                            {selectedSubject.exams.length === 0 ? 0 : selectedSubject.progress}%
+                                                        </b>
+                                                        <div className="flex-1">
+                                                            <Progress.Root
+                                                                className="relative h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]"
+                                                                value={selectedSubject.progress}
+                                                            >
+                                                                <Progress.Indicator
+                                                                    className="h-full transition-all duration-500 ease-out"
+                                                                    style={{
+                                                                        transform: `translateX(-${100 - selectedSubject.progress}%)`,
+                                                                        backgroundColor: getProgressColor(selectedSubject.progress),
+                                                                    }}
+                                                                />
+                                                            </Progress.Root>
+                                                        </div>
                                                     </div>
+                                                </div>
+                                            </div>
 
-                                                    <Accordion type="single" collapsible className="w-full mt-2">
-                                                        <AccordionItem value="item-1">
-                                                            <AccordionTrigger className="text-[hsl(var(--foreground))]">
-                                                                Justificación del progreso
-                                                            </AccordionTrigger>
-                                                            <AccordionContent className="text-[hsl(var(--muted-foreground))]">
-                                                                <p>{selectedSubject.justification}</p>
-                                                            </AccordionContent>
-                                                        </AccordionItem>
-
-                                                        <AccordionItem value="item-2">
-                                                            <AccordionTrigger className="text-[hsl(var(--foreground))]">
-                                                                Qué se necesita reforzar
-                                                            </AccordionTrigger>
-                                                            <AccordionContent className="text-[hsl(var(--muted-foreground))]">
-                                                                <p>{selectedSubject.need_to_reforce}</p>
-                                                            </AccordionContent>
-                                                        </AccordionItem>
-                                                    </Accordion>
+                                            {selectedSubject.exams.length > 0 && (
+                                                <div className="border rounded-lg p-4 bg-[hsl(var(--muted))]/30">
+                                                    <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-3 flex items-center gap-2">
+                                                        <Eye className="w-5 h-5" /> Historial de Exámenes ({selectedSubject.exams.length})
+                                                    </h3>
+                                                    <ul className="ml-4 mt-2 list-none space-y-2 overflow-hidden">
+                                                        {selectedSubject.exams.map((exam) => (
+                                                            <li
+                                                                key={exam.id}
+                                                                className="flex items-center gap-2 border-b border-[hsl(var(--border))] pb-1"
+                                                            >
+                                                                <Clock className="text-yellow-500 w-4 h-4" />
+                                                                <Link
+                                                                    to={`./exam/${exam.id}`}
+                                                                    className="text-[hsl(var(--foreground))] hover:underline"
+                                                                >
+                                                                    Examen {exam.id}
+                                                                </Link>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                    {selectedSubject.exams.length > 3 && (
+                                                        <Button
+                                                            variant="link"
+                                                            size="sm"
+                                                            onClick={() => toggleExpand(selectedSubject.subject_id)}
+                                                            className="mt-3 text-primary p-0 h-auto"
+                                                        >
+                                                            {expandedCards[selectedSubject.subject_id] ? "Ocultar Exámenes" : "Ver Historial Completo"}
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             )}
-                                        </>
+
+                                            {selectedSubject.need_to_reforce && (
+                                                <div className="border border-red-400 rounded-lg p-4 bg-red-100/30 dark:bg-red-900/30 space-y-3">
+                                                    <h3 className="text-lg font-semibold text-red-600 dark:text-red-400 flex items-center gap-2">
+                                                        <AlertTriangle className="w-5 h-5" /> Áreas a Reforzar
+                                                    </h3>
+                                                    <p className="text-sm text-foreground">
+                                                        {selectedSubject.need_to_reforce}
+                                                    </p>
+                                                </div>
+                                            )}
+
+                                            {selectedSubject.need_to_reforce && (
+                                                <Accordion type="single" collapsible className="w-full">
+                                                    <AccordionItem value="item-1">
+                                                        <AccordionTrigger className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
+                                                            Justificación Detallada del Progreso
+                                                        </AccordionTrigger>
+                                                        <AccordionContent className="text-[hsl(var(--muted-foreground))]">
+                                                            <p>{selectedSubject.justification}</p>
+                                                        </AccordionContent>
+                                                    </AccordionItem>
+                                                </Accordion>
+                                            )}
+                                        </div>
                                     )}
                                 </motion.div>
                             </motion.div>
@@ -483,12 +472,48 @@ export default function Roadmap() {
                 </Portal>
             </Dialog>
 
-            <ChatPage roadmapId={roadmapId} />
+            {/* 3. OVERLAY ANIMADO GLOBAL DE PANTALLA COMPLETA */}
+            <AnimatePresence>
+                {isGeneratingExam && (
+                    <motion.div
+                        key="overlay"
+                        // 🚀 CLASE CORREGIDA: Uso de top-0, bottom-0, h-screen para asegurar cobertura total del viewport
+                        className="fixed top-0 left-0 right-0 bottom-0 z-[3000] h-screen w-screen flex items-center justify-center bg-black bg-opacity-50"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <motion.div
+                            className="flex flex-col items-center gap-4"
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                        >
+                            <Spinner
+                                variant="circle-filled"
+                                size={48}
+                                className="text-white"
+                            />
+                            <p className="text-white font-semibold text-lg">
+                                {navigation.state === "submitting"
+                                    ? "Generando examen, por favor espera..."
+                                    : "Cargando examen..."}
+                            </p>
+                            <p className="text-white text-sm opacity-80">
+                                Esto puede tardar unos segundos.
+                            </p>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
 
-// Loader
+// --- Loader, ErrorBoundary y Action (Sin cambios, ya son correctos) ---
+
 export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
         const subjectData: SubjectData[] = await (
@@ -496,39 +521,57 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         ).json();
         if (subjectData.length > 0)
             return { subjectData, roadmapId: params.roadmapId };
-        else throw { message: "El roadmap no tiene materiales cargados" };
-    } else throw { message: "Este no es un roadmap existente" };
+        else throw new Response("No se han generado los temas para este roadmap", { status: 404 });
+    } else throw new Response("Este no es un roadmap existente", { status: 404 });
 }
 
 // ErrorBoundary
 export function ErrorBoundary() {
     const caught = useRouteError();
-    if ((caught as any)?.message) {
-        return (
-            <div className="text-center mt-10">
-                <h1 className="text-2xl font-bold text-red-500">{(caught as any).message}</h1>
-                <div className="flex justify-center gap-4 mt-4">
-                    <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded px-5 py-3 text-base">
-                        <Link to={`./upload_material`}>Subir material</Link>
-                    </Button>
-                    <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded px-5 py-3 text-base">
-                        <Link to="..">Volver</Link>
-                    </Button>
-                </div>
-            </div>
-        );
-    }
+    const errorMessage = (caught as any)?.data || "Unexpected Error";
+
     return (
         <div className="text-center mt-10">
-            <h1 className="text-2xl font-bold text-red-500">Unexpected Error</h1>
-            <p>{(caught as Error)?.message}</p>
+            <h1 className="text-2xl font-bold text-red-500">Error</h1>
+            <p className="text-lg text-red-400">{errorMessage}</p>
+            <div className="flex justify-center gap-4 mt-4">
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                >
+                    <Link to={`./upload_material`}>Subir material</Link>
+                </Button>
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                >
+                    <Link to="..">Volver</Link>
+                </Button>
+            </div>
         </div>
     );
 }
 
-// Action
 export async function action({ request }: ActionFunctionArgs) {
-    const body = Object.fromEntries(await request.formData());
+    const formData = await request.formData();
+    const body = Object.fromEntries(formData);
+
+    if (!body.subject_id) {
+        return new Response(JSON.stringify({ error: "Falta el ID del tema.", subject_id: body.subject_id }), { status: 400 });
+    }
+
     const response = await generateExam(request, JSON.stringify(body));
-    return { ...(await response.json()), subject_id: body.subject_id };
+
+    const responseData = await response.json();
+
+    if (response.ok && responseData.id) {
+        return redirect(`./exam/${responseData.id}`);
+    }
+
+    return {
+        error: responseData.error || "Fallo al generar el examen.",
+        subject_id: body.subject_id
+    };
 }

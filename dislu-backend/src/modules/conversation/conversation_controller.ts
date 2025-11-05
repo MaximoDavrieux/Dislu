@@ -80,8 +80,28 @@ class ConversationController {
         eq(this.repository.table.roadmap_id, roadmap_id)
       ));
     if (!conversations) {
-      throw new HTTPError(StatusCodes.NOT_FOUND, "Invalid conversation ID");
+      throw new HTTPError(StatusCodes.NOT_FOUND,
+        "The users doesnt have initialized any conversation for this roadmap"
+      );
     };
+    if (conversations.length == 0) {
+      await this.create(
+        {
+          user_id,
+          roadmap_id
+        }
+      );
+      const new_conversation = await this.repository
+        .read_all(undefined, and(
+          eq(this.repository.table.user_id, user_id),
+          eq(this.repository.table.roadmap_id, roadmap_id)
+        ));
+      if (!new_conversation)
+        throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+          "There was an error initialiazing the conversation with the tutor"
+        );
+      return new_conversation;
+    }
     return conversations;
   }
 

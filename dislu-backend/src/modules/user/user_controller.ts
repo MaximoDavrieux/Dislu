@@ -155,10 +155,13 @@ class UserController {
 
   public async data(user_data_dto: UserDataRequestDTO): Promise<UserDataResponseDTO> {
     console.log(user_data_dto);
-
-    const user = await this.repository.read_by_id(
-      user_data_dto.user_id)
-    console.log(user);
+    /*
+        const user =
+          await this.repository.read_by_one(
+            eq(this.repository.table.id, user_data_dto.user_id),
+            user_data_selector);
+        console.log(user);*/
+    const user = await this.repository.data(user_data_dto.user_id);
     if (!user) {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
@@ -211,8 +214,10 @@ class UserController {
 
 
     );
-
-    const profile_picture: string = "https://storage.googleapis.com/dislu-bucket/" + path + "/" + upload_file_response.file_name;
+    const cacheBuster = `?v=${Date.now()}`;
+    const profile_picture: string = "https://storage.googleapis.com/dislu-bucket/" +
+      path + "/" +
+      upload_file_response.file_name + cacheBuster;
     console.log(profile_picture);
 
     const modified_data: Partial<User> = { profile_picture: profile_picture };
