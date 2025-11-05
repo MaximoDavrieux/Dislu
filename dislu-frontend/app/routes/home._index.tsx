@@ -127,7 +127,7 @@ export default function Index() {
                         key={course.course_id}
                         onMouseEnter={(e) => handleMouseEnter(course, e)}
                         onMouseLeave={handleMouseLeave}
-                        className="rounded-xl shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden hover:scale-[1.02] cursor-pointer"
+                        className="relative cursor-pointer rounded-xl border border-[hsl(var(--border))] shadow-sm bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden"
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
