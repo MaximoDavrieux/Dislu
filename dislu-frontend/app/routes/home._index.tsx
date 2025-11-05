@@ -4,7 +4,7 @@ import { LoaderFunctionArgs } from "@remix-run/node";
 import type { CardData } from "app/components/section-cards";
 import { fetchUserCourses } from "~/utils/course.server";
 import type { UserCourses } from "~/utils/types.server";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 
@@ -82,6 +82,15 @@ export default function Index() {
         setHoveredCourse(null);
     };
 
+    const translateRole = (role?: string) => {
+        if (!role) return "";
+        const map: Record<string, string> = {
+            PROFESSOR: "PROFESOR",
+            STUDENT: "ALUMNO",
+        };
+        return map[role] ?? role;
+    };
+
     /* ---------------------------
        Render
        --------------------------- */
@@ -118,7 +127,7 @@ export default function Index() {
                         key={course.course_id}
                         onMouseEnter={(e) => handleMouseEnter(course, e)}
                         onMouseLeave={handleMouseLeave}
-                        className="rounded-lg shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden hover:scale-[1.02] cursor-pointer"
+                        className="rounded-xl shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden hover:scale-[1.02] cursor-pointer"
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
@@ -153,48 +162,16 @@ export default function Index() {
                                     )}
                                 </div>
 
-                                <div className="card-footer border-t px-3 py-1 flex items-center justify-between">
-                  <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                    {course.role ?? ""}
+                                {/* Footer perfectamente alineado */}
+                                <div className="border-t border-[hsl(var(--border))] mt-2 pt-2 pb-1">
+                  <span className="text-xs text-[hsl(var(--muted-foreground))] block text-left">
+                    {translateRole(course.role)}
                   </span>
                                 </div>
                             </div>
                         </Link>
                     </motion.div>
                 ))}
-
-                {/* Hover modal */}
-                <AnimatePresence>
-                    {hoveredCourse && hoveredPosition && (
-                        <motion.div
-                            key={hoveredCourse.course_id}
-                            className="absolute z-50 pointer-events-none overflow-hidden rounded-lg shadow-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-4"
-                            style={{
-                                top: hoveredPosition.top,
-                                left: hoveredPosition.left,
-                                width: hoveredPosition.width,
-                                height: hoveredPosition.height,
-                            }}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.12 }}
-                        >
-                            <p className="font-semibold mb-2 text-[1rem] text-left">
-                                {hoveredCourse.course_name}
-                            </p>
-
-                            {hoveredCourse.course_description && (
-                                <p
-                                    className="text-sm text-left whitespace-pre-line text-[hsl(var(--muted-foreground))]"
-                                    style={{ textAlign: "left" }}
-                                >
-                                    {hoveredCourse.course_description}
-                                </p>
-                            )}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
             </div>
         </div>
     );

@@ -62,7 +62,7 @@ export default function SearchCourse() {
 
     const data = useActionData<typeof action>();
 
-    // 🔹 Click fuera = des-selecciona la tarjeta
+    // Click fuera = des-selecciona la tarjeta
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
             if (gridRef.current && !gridRef.current.contains(e.target as Node)) {
@@ -129,7 +129,7 @@ export default function SearchCourse() {
                         courses.map((course) => (
                             <motion.div
                                 key={course.id}
-                                className={`relative cursor-pointer rounded-lg shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden ${
+                                className={`relative cursor-pointer rounded-xl shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden ${
                                     selectedCourseId === course.id
                                         ? "ring-2 ring-primary"
                                         : "hover:shadow-lg"
