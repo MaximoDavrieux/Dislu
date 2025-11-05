@@ -19,6 +19,12 @@ import {
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
+export async function loader({ request }: LoaderFunctionArgs) {
+    let userData = await fetchUserData(request);
+    userData = await userData.json();
+    return { userData };
+}
+
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const response = await updateProfilePic(request, formData)
@@ -44,7 +50,7 @@ export default function Profile() {
         email: userData.email,
         phone: "+1 (555) 123-4567",
         jobTitle: "Senior Product Designer",
-        company: "UTN BA",
+        company: userData.institution_name,
         bio: "",
         location: "Buenos Aires, AR",
     });
@@ -102,7 +108,7 @@ export default function Profile() {
 
     return (
         <div className="@xl/main:grid-cols-2 @5xl/main:grid-cols-4 grid grid-cols-1 gap-4 px-4 lg:px-6">
-            <Card>
+            <Card className="mt-4">
                 <CardContent className="p-6">
                     <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
                         <div className="relative">
@@ -128,22 +134,23 @@ export default function Profile() {
                                 <h1 className="text-2xl font-bold">
                                     {formData.name} {formData.surname}
                                 </h1>
-                                <Badge variant="secondary">Pro Member</Badge>
+                                {/*<Badge variant="secondary">Pro Member</Badge>*/}
                             </div>
-                            <p className="text-muted-foreground">{userData.id}</p>
+                            {/*<p className="text-muted-foreground">{userData.id}</p>
                             <p className="text-muted-foreground">{formData.jobTitle}</p>
+                            */}
                             <div className="text-muted-foreground flex flex-wrap gap-4 text-sm">
                                 <div className="flex items-center gap-1">
                                     <Mail className="size-4" />
                                     {formData.email}
                                 </div>
-                                <div className="flex items-center gap-1">
+                                {/*<div className="flex items-center gap-1">
                                     <MapPin className="size-4" />
                                     {formData.location}
-                                </div>
+                                </div>*/}
                                 <div className="flex items-center gap-1">
                                     <Calendar className="size-4" />
-                                    Joined March 2025
+                                    Fecha de ingreso: {userData.signup_date}
                                 </div>
                             </div>
                         </div>
@@ -190,11 +197,10 @@ export default function Profile() {
                                 id="email"
                                 type="email"
                                 value={formData.email}
-                                onChange={handleChange}
-                                disabled={!isEditing}
+                                disabled={true}
                             />
                         </div>
-                        <div className="space-y-2">
+                        {/*<div className="space-y-2">
                             <Label htmlFor="phone">Teléfono</Label>
                             <Input
                                 id="phone"
@@ -202,8 +208,8 @@ export default function Profile() {
                                 onChange={handleChange}
                                 disabled={!isEditing}
                             />
-                        </div>
-                        <div className="space-y-2">
+                        </div>*/}
+                        {/*<div className="space-y-2">
                             <Label htmlFor="jobTitle">Puesto</Label>
                             <Input
                                 id="jobTitle"
@@ -211,18 +217,18 @@ export default function Profile() {
                                 onChange={handleChange}
                                 disabled={!isEditing}
                             />
-                        </div>
+                        </div>*/}
                         <div className="space-y-2">
                             <Label htmlFor="company">Instituto</Label>
                             <Input
                                 id="company"
                                 value={formData.company}
                                 onChange={handleChange}
-                                disabled={!isEditing}
+                                disabled={true}
                             />
                         </div>
                     </div>
-                    <div className="space-y-2">
+                    {/*  <div className="space-y-2">
                         <Label htmlFor="bio">Bio</Label>
                         <Input
                             id="bio"
@@ -231,7 +237,7 @@ export default function Profile() {
                             onChange={handleChange}
                             disabled={!isEditing}
                         />
-                    </div>
+                    </div> 
                     <div className="space-y-2">
                         <Label htmlFor="location">Ubicación</Label>
                         <Input
@@ -240,7 +246,7 @@ export default function Profile() {
                             onChange={handleChange}
                             disabled={!isEditing}
                         />
-                    </div>
+                    </div>*/}
                 </CardContent>
             </Card>
 
@@ -335,8 +341,3 @@ export default function Profile() {
     );
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-    let userData = await fetchUserData(request);
-    userData = await userData.json();
-    return { userData };
-}

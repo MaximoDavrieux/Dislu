@@ -5,6 +5,7 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
+    DropdownMenuGroup,
 } from "app/components/ui/dropdown-menu"
 import { Avatar, AvatarImage, AvatarFallback } from "app/components/ui/avatar"
 import { Textarea } from "app/components/ui/textarea"
@@ -17,24 +18,9 @@ import {
     Send,
 } from "lucide-react"
 import { Card } from "~/components/ui/card"
-import { LoaderFunctionArgs } from "@remix-run/node"
 import { useEffect, useRef, useState } from "react"
-import { MessageCircle } from "lucide-react"
 import { Button } from "./ui/button"
-
-
-export async function loader({ request, params }: LoaderFunctionArgs) {
-    const messages: Message[] = [{
-        conversation_actor: "user",
-        message: "Hola"
-    },
-    {
-        conversation_actor: "model",
-        message: "Hola, como estas?"
-    }
-    ];
-    return { messages };
-}
+import ReactMarkdown from "react-markdown"
 
 type Message = {
     conversation_actor: string,
@@ -49,42 +35,49 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
             {messages?.map((message, index) => {
                 if (message.conversation_actor == "user") {
                     return (
-                        <div key={index} className="flex items-start gap-4 mt-4">
-                            <Avatar className="w-6 h-6 border">
+                        <>
+                            <div className="font-bold justify-end text-right">You</div>
+                            <Card className="ml-auto max-w-[80%] p-4">
+                                <div key={index} className="flex items-start gap-4 mt-4 justify-end text-right">
+                                    {/*<Avatar className="w-6 h-6 border">
                                 <AvatarImage src="/placeholder-user.jpg" />
                                 <AvatarFallback>YO</AvatarFallback>
-                            </Avatar>
-                            <div className="grid gap-1">
-                                <div className="font-bold">You</div>
-                                <div className="prose text-text-light/80 dark:text-text-dark/80">
-                                    <p>
-                                        {message.message}
-                                    </p>
+                            </Avatar>*/}
+                                    <div className="grid gap-1 ">
+                                        <div className="prose ">
+                                            <p>
+                                                <ReactMarkdown>{message.message}</ReactMarkdown>
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-
+                            </Card>
+                        </>
                     )
                 }
                 else
                     if (message.conversation_actor == "model") {
                         return (
-                            <div key={index} className="flex items-start gap-4">
-                                <Avatar className="w-6 h-6 border">
+                            <>
+                                <div className="font-bold">Chatbot</div>
+                                <Card className="max-w-[80%] p-4">
+                                    <div key={index} className="flex items-start gap-4">
+                                        {/*<Avatar className="w-6 h-6 border">
                                     <AvatarImage src="/placeholder-user.jpg" />
                                     <AvatarFallback>EU</AvatarFallback>
-                                </Avatar>
-                                <div className="grid gap-1">
-                                    <div className="font-bold">Chatbot</div>
-                                    <div className="prose text-text-light/80 dark:text-text-dark/80">
-                                        <p>
-                                            {message.message}
-                                        </p>
+                                </Avatar>*/}
+                                        <div className="grid gap-1">
+                                            <div className="prose ">
+                                                <p>
+                                                    <ReactMarkdown>{message.message}</ReactMarkdown>
+                                                </p>
+                                            </div>
+
+                                        </div>
                                     </div>
+                                </Card>
 
-                                </div>
-                            </div>
-
+                            </>
                         )
                     }
                 return null
@@ -144,18 +137,23 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
     }, []);
     async function getConversationMessages(conversation_id: string, index: number) {
 
+        console.log(conversation_id);
+        console.log(index);
         const res = await fetch(`/chat/conversation/messages/${conversation_id}`);
         const data = await res.json();
+
+        setActualConv(conversations[index]);
         if (data.messages.messages) {
             const messages: Message[] = data.messages.messages
 
             console.log("Se recibio estos mensajes" + messages);
             if (messages.length > 0)
                 setMessages(messages);
+            else setMessages([]);
+
             return
         }
         setMessages([]);
-        setActualConv(conversations[index]);
 
     }
 
@@ -226,7 +224,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                         className="w-8 h-8 block dark:hidden"
                     />
                     <img
-                        src="/logo-light.png"
+                        src="/logo-dark.png"
                         alt="Logo"
                         className="w-8 h-8 hidden dark:block"
                     />
@@ -236,20 +234,28 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                 <Card className="absolute bottom-4 right-4 z-50 grid  min-h-md max-w-sm  bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
                     <h1> {actual_conversation?.id} </h1>
                     <div className="flex flex-col">
-                        <div className="flex justify-end ">
-                            <Button className="bg-transparent w-2xs rounded-xl justify-end" onClick={() => setIsOpen(false)}>-</Button>
-
+                        <div className="flex justify-end mt-2 ml-2 mr-2 ">
                             <Button className=" w-2xs rounded-xl justify-end"
                                 onClick={createConversation}>
                                 Crear conversacion
                             </Button>
-                            {conversations?.map((conversation, index) => (
-                                <Button className=" w-2xs rounded-xl justify-end"
-                                    onClick={() =>
-                                        getConversationMessages(conversation.id, index)}>
-                                    Conversacion {conversation.title + " " + index}
-                                </Button>
-                            ))}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline">Conversaciones</Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-56" align="start">
+                                    <DropdownMenuGroup>
+                                        {conversations?.map((conversation, index) => (
+                                            <DropdownMenuItem onClick={() =>
+                                                getConversationMessages(conversation.id, index)}>
+                                                Conversacion {conversation.title + " " + index}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <Button className="bg-transparent w-2xs rounded-xl justify-end" onClick={() => setIsOpen(false)}>-</Button>
+
 
                         </div>
                         <div className="max-h-[400px] overflow-y-auto flex flex-col gap-2 p-4">

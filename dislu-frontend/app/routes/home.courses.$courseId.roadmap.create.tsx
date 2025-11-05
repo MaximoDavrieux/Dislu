@@ -2,17 +2,24 @@ import { Form, Link, useRouteLoaderData, useActionData, redirect } from "@remix-
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { CourseData } from "./home.courses.$courseId";
-import { ActionFunctionArgs } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs, UploadHandler } from "@remix-run/node";
 import { createRoadmap } from "~/utils/roadmap.server";
 import { Label } from "~/components/ui/label";
 import { CardHeader, CardTitle } from "~/components/ui/card";
+import { Role } from "./types";
+
 
 export default function CreateRoadmapView() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
     if (!data) return null;
 
     const { courseData } = data;
-    const formData = useActionData<typeof action>();
+    if (courseData.student.role != Role.PROFESSOR)
+        return (<div className="text-center mt-10">
+            <h1 className="text-2xl font-bold text-red-500">
+                Eres un estudiante no tienes permitido crear un roadmap
+            </h1>
+        </div>)
 
     return (
         <div className="@container/main w-96 mx-auto">
@@ -48,6 +55,9 @@ export default function CreateRoadmapView() {
     );
 }
 
+
+
+
 export async function action({ request, params }: ActionFunctionArgs) {
     const roadmapData = Object.fromEntries(await request.formData());
     const response = await createRoadmap(request, JSON.stringify(roadmapData));
@@ -61,17 +71,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return json;
 
 
-/*
-    console.log("Empezo");
-    if (intent === "create") {
-
-        console.log("Entrooo");
-
-        formData.append('course_id', "2");
-        const roadmapData = Object.fromEntries(await request.formData());
-        res = await createRoadmap(request, JSON.stringify(roadmapData));
-    }
-*/
+    /*
+        console.log("Empezo");
+        if (intent === "create") {
+    
+            console.log("Entrooo");
+    
+            formData.append('course_id', "2");
+            const roadmapData = Object.fromEntries(await request.formData());
+            res = await createRoadmap(request, JSON.stringify(roadmapData));
+        }
+    */
     /*const file = formData.get("file") as File;
 
     const forwardData = new FormData(); // <-- type is FormData

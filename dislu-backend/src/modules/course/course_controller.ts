@@ -19,6 +19,7 @@ import { User } from "../user/models/user.js";
 import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 import { eq } from "drizzle-orm";
 import StudentXSubjectController from "../student_x_subject/student_x_subject__controller.js";
+import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 
 class CourseController {
     repository: CourseRepository;
@@ -118,20 +119,26 @@ class CourseController {
     }
 
     //TODO: Agregar el tipo del return
-    public async getAllCourseData(id: Id) {
-        const course = await this.repository.read_by_id(id);
+    public async getAllCourseData(course_id: Id, user_id: Id) {
+        const course = await this.repository.read_by_id(course_id);
         if (!course) {
             throw new HTTPError(StatusCodes.NOT_FOUND, "Course not found");
         }
-        const roadmaps = await new RoadmapController().getCourseRoadmaps(id);
+        const student = await new UserXCourseController().getStudent(course_id, user_id);
+        const roadmaps = await new RoadmapController().getCourseRoadmaps(course_id);
         const courseWithRoadmaps = {
             ...course,
-            roadmaps
+            roadmaps,
+            student
+
         }
 
-        console.log("Data curso \n\n\n\n" + courseWithRoadmaps);
 
         return courseWithRoadmaps;
+    }
+
+    public async isUserInCourse(course_id: Id, user_id: Id) {
+        await new UserXCourseController().getStudent(course_id, user_id);
     }
 
 
@@ -258,7 +265,6 @@ class CourseController {
             re_add_student
         );
 
-        console.log("REsultadoooo" + result?.added);
 
         if (!result)
             throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
@@ -267,6 +273,8 @@ class CourseController {
         return result;
 
     }
+
+
 }
 
 export default CourseController;
