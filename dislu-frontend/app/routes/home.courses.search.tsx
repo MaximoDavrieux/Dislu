@@ -12,9 +12,10 @@ import {
 } from "~/components/ui/dialog";
 import { Portal } from "@radix-ui/react-portal";
 import { AnimatePresence, motion } from "framer-motion";
-import { fetchCourseData } from "~/utils/course.server";
 import { enrollOnCourse } from "~/utils/user.server";
-import { Course } from "~/utils/types.server";
+import { fetchCourseData, fetchUserCourses } from "~/utils/course.server";
+import type { Course, UserCourses } from "~/utils/types.server";
+import {CardHeader} from "~/components/ui/card";
 
 export let coursesCache: Course[] | null = null;
 
@@ -23,21 +24,23 @@ export async function refreshCourses() {
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-    if (!coursesCache) {
-        coursesCache = await (await fetchCourseData(request)).json();
-    }
+    const [allCoursesRes, userCoursesRes] = await Promise.all([
+        fetchCourseData(request),
+        fetchUserCourses(request),
+    ]);
 
-    const url = new URL(request.url);
-    const query = url.searchParams.get("q")?.toLowerCase() ?? "";
+    const allCourses: Course[] = await allCoursesRes.json();
+    const userCourses: UserCourses[] = await userCoursesRes.json();
 
-    const filtered =
-        query.trim() === ""
-            ? []
-            : (coursesCache ?? []).filter((c) =>
-                c.name.toLowerCase().includes(query)
-            );
+    const enrolledIds = new Set(userCourses.map((c) => c.course_id));
 
-    return { courses: filtered, query };
+    const availableCourses = allCourses.filter(
+        (course) => !enrolledIds.has(course.id)
+    );
+
+    coursesCache = availableCourses;
+
+    return { courses: availableCourses, query: "" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -62,6 +65,11 @@ export default function SearchCourse() {
 
     const data = useActionData<typeof action>();
 
+    // 🔹 Cargar todos los cursos al montar
+    useEffect(() => {
+        fetcher.load(`?q=`);
+    }, []);
+
     // Click fuera = des-selecciona la tarjeta
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
@@ -73,9 +81,8 @@ export default function SearchCourse() {
         return () => document.removeEventListener("click", handleClickOutside);
     }, []);
 
-    // Búsqueda en tiempo real
+    // Búsqueda en tiempo real (sin bloquear cuando está vacío)
     useEffect(() => {
-        if (searchTerm.trim() === "") return;
         const timeout = setTimeout(() => {
             fetcher.load(`?q=${encodeURIComponent(searchTerm)}`);
         }, 300);
@@ -105,7 +112,7 @@ export default function SearchCourse() {
         <div className="space-y-6">
             {/* Header */}
             <div className="flex items-baseline ml-4 mr-4">
-                <h1 className="text-2xl font-semibold">Buscador de cursos</h1>
+                <CardHeader className="text-2xl font-semibold">Cursos disponibles</CardHeader>
             </div>
 
             {/* Campo de búsqueda */}
@@ -124,120 +131,86 @@ export default function SearchCourse() {
                 ref={gridRef}
                 className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4"
             >
-                {query.trim() !== "" &&
-                    (courses.length > 0 ? (
-                        courses.map((course) => (
-                            <motion.div
-                                key={course.id}
-                                className={`relative cursor-pointer rounded-xl shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden ${
-                                    selectedCourseId === course.id
-                                        ? "ring-2 ring-primary"
-                                        : "hover:shadow-lg"
-                                }`}
-                                onClick={() => setSelectedCourseId(course.id)}
-                                onMouseEnter={() => setHoveredCourseId(course.id)}
-                                onMouseLeave={() => setHoveredCourseId(null)}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                style={{ minHeight: "260px" }}
-                            >
-                                {/* Imagen */}
-                                <div
-                                    className="card-img-top h-32 bg-cover bg-center"
-                                    style={{
-                                        backgroundImage: `url(${
-                                            course.image_url ||
-                                            "https://via.placeholder.com/300x120"
-                                        })`,
-                                    }}
-                                />
+                {courses.length > 0 ? (
+                    courses.map((course) => (
+                        <motion.div
+                            key={course.id}
+                            className={`relative cursor-pointer rounded-xl shadow-md bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] transition-all duration-300 flex flex-col overflow-hidden ${
+                                selectedCourseId === course.id
+                                    ? "ring-2 ring-primary"
+                                    : "hover:shadow-lg"
+                            }`}
+                            onClick={() => setSelectedCourseId(course.id)}
+                            onMouseEnter={() => setHoveredCourseId(course.id)}
+                            onMouseLeave={() => setHoveredCourseId(null)}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                            style={{ minHeight: "260px" }}
+                        >
+                            {/* Imagen */}
+                            <div
+                                className="card-img-top h-32 bg-cover bg-center"
+                                style={{
+                                    backgroundImage: `url(${
+                                        course.image_url ||
+                                        "https://via.placeholder.com/300x120"
+                                    })`,
+                                }}
+                            />
 
-                                {/* Contenido */}
-                                <div className="p-3 flex-1 flex flex-col justify-between overflow-hidden">
-                                    <div>
-                                        <p
-                                            className="text-[hsl(var(--foreground))] font-semibold break-words"
-                                            title={course.name}
-                                        >
-                                            {course.name}
+                            {/* Contenido */}
+                            <div className="p-3 flex-1 flex flex-col justify-between overflow-hidden">
+                                <div>
+                                    <p
+                                        className="text-[hsl(var(--foreground))] font-semibold break-words"
+                                        title={course.name}
+                                    >
+                                        {course.name}
+                                    </p>
+                                    {selectedCourseId !== course.id && (
+                                        <p className="text-sm text-gray-500 mt-1 line-clamp-3">
+                                            {course.description || "Sin descripción disponible."}
                                         </p>
-                                        {selectedCourseId !== course.id && (
-                                            <p className="text-sm text-gray-500 mt-1 line-clamp-3">
-                                                {course.description || "Sin descripción disponible."}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Footer solo si seleccionada */}
-                                {selectedCourseId === course.id && (
-                                    <div className="border-t px-3 py-2 bg-[hsl(var(--card))]">
-                                        <Form
-                                            method="post"
-                                            onClick={(e) => e.stopPropagation()}
-                                            className="grid grid-cols-2 gap-3 items-end"
-                                        >
-                                            <input
-                                                type="hidden"
-                                                name="course_id"
-                                                value={course.id}
-                                            />
-                                            <div className="flex flex-col">
-                                                <Label htmlFor="matriculation_key">
-                                                    Clave
-                                                </Label>
-                                                <Input
-                                                    name="matriculation_key"
-                                                    type="password"
-                                                    className="border p-1 rounded"
-                                                    required
-                                                />
-                                            </div>
-                                            <Button type="submit" className="ml-auto rounded">
-                                                Matricularse
-                                            </Button>
-                                        </Form>
-                                    </div>
-                                )}
-
-                                {/* Modal hover sobre tarjeta */}
-                                {/*<AnimatePresence>
-                                    {hoveredCourseId === course.id && selectedCourseId !== course.id && (
-                                        <motion.div
-                                            key={`hover-${course.id}`}
-                                            className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            exit={{ opacity: 0 }}
-                                            transition={{ delay: 0.7, duration: 0.15 }} // ⏱️ delay de 700 ms
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setHoveredCourseId(null);
-                                                setSelectedCourseId(course.id);
-                                            }}
-                                        >
-                                            <motion.div
-                                                className="bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-4 rounded-lg shadow-lg w-full h-full flex flex-col justify-center text-left border border-[hsl(var(--border))] overflow-y-auto"
-                                                initial={{ scale: 0.97 }}
-                                                animate={{ scale: 1 }}
-                                                exit={{ scale: 0.97 }}
-                                            >
-                                                <p className="text-lg font-semibold mb-3 break-words">
-                                                    {course.name}
-                                                </p>
-                                                <p className="text-sm text-muted-foreground px-2 whitespace-pre-wrap break-words">
-                                                    {course.description || "Sin descripción disponible."}
-                                                </p>
-                                            </motion.div>
-                                        </motion.div>
                                     )}
-                                </AnimatePresence> */}
-                            </motion.div>
-                        ))
-                    ) : (
-                        <p className="text-gray-500 px-4">No se encontraron cursos</p>
-                    ))}
+                                </div>
+                            </div>
+
+                            {/* Footer solo si seleccionada */}
+                            {selectedCourseId === course.id && (
+                                <div className="border-t px-3 py-2 bg-[hsl(var(--card))]">
+                                    <Form
+                                        method="post"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="grid grid-cols-2 gap-3 items-end"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="course_id"
+                                            value={course.id}
+                                        />
+                                        <div className="flex flex-col">
+                                            <Label htmlFor="matriculation_key">
+                                                Clave
+                                            </Label>
+                                            <Input
+                                                name="matriculation_key"
+                                                type="password"
+                                                className="border p-1 rounded"
+                                                required
+                                            />
+                                        </div>
+                                        <Button type="submit" className="ml-auto rounded">
+                                            Matricularse
+                                        </Button>
+                                    </Form>
+                                </div>
+                            )}
+                        </motion.div>
+                    ))
+                ) : (
+                    <p className="text-gray-500 px-4">No se encontraron cursos</p>
+                )}
             </div>
 
             {/* Dialog de resultado */}
