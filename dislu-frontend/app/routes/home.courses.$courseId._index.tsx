@@ -11,7 +11,8 @@ import { Button } from "~/components/ui/button";
 import { SectionCards } from "~/components/section-cards";
 import type { CardData } from "~/components/section-cards";
 import { generateRoadmap } from "~/utils/roadmap.server";
-import type { CourseData, RoadmapData } from "./home.courses.$courseId";
+// Importamos los tipos y el nuevo tipo Handle desde el layout padre.
+import type { CourseData, RoadmapData, Handle } from "./home.courses.$courseId";
 import { useEffect, useState } from "react";
 import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,6 +24,7 @@ import {
 } from "~/components/ui/tooltip";
 import { AlertTriangle } from "lucide-react";
 import { Role } from "./types";
+
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -63,7 +65,7 @@ export default function CourseIndex() {
         }
 
         const msg = generateResponse?.message ?? generateResponse?.error;
-        if (msg) alert(msg);
+        if (msg) console.error(msg); // Usar console.error en lugar de alert
     }, [generateResponse]);
 
     // 🔹 Preparamos tarjetas
@@ -86,22 +88,13 @@ export default function CourseIndex() {
             {/* 🔹 Botones superiores */}
             <div className="flex justify-end items-center mr-5 mb-4">
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    {/* Botón Volver (izquierda, sin fondo propio) */}
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-5 py-3 rounded"
-                    >
-                        <Link to="..">Volver</Link>
-                    </Button>
-
                     {/* Botón Usuarios */}
                     <Button
                         asChild
                         variant="ghost"
                         className="text-base px-5 py-3 rounded"
                     >
-                        <Link to="./users">Usuarios del curso</Link>
+                        <Link to="./users">Miembros del curso</Link>
                     </Button>
 
                     {/* Botón Crear roadmap */}
@@ -118,7 +111,7 @@ export default function CourseIndex() {
                                             className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
                                                 ? "bg-gray-400 text-white cursor-not-allowed"
                                                 : "hover:shadow-md hover:scale-105"
-                                                }`}
+                                            }`}
                                         >
                                             <Link
                                                 to={hasReachedLimit ? "#" : "./roadmap/create"}
