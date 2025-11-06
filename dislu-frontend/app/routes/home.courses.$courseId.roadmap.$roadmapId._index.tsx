@@ -181,7 +181,9 @@ export default function Roadmap() {
             </div>
 
             {/* Grilla de TARJETAS DE TEMAS */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 px-4">
+            <div className={" px-6 mx-12"}>
+                <h2 className={"my-8 py-2 border-b-2 text-3xl font-extrabold text-[hsl(var(--foreground))]"}>Contenido</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {dummy_subject.map((subject, i) => {
                     const status = getSubjectStatus(subject);
                     const progressColor = getProgressColor(subject.progress);
@@ -269,7 +271,7 @@ export default function Roadmap() {
                     );
                 })}
             </div>
-
+            </div>
             {/* ********************************************** */}
             {/* ********** MODAL DETALLADO/EXPANDIDO ********* */}
             {/* ********************************************** */}
@@ -300,12 +302,6 @@ export default function Roadmap() {
                                     "
                                     onClick={(e) => e.stopPropagation()}
                                 >
-                                    <button
-                                        onClick={closeModal}
-                                        className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
-                                    >
-                                        <X className="h-6 w-6" />
-                                    </button>
 
                                     {selectedSubject && (
                                         <div className="space-y-6">
