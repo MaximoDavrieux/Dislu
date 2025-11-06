@@ -164,11 +164,6 @@ export default function Roadmap() {
                 )}
             </AnimatePresence>
 
-            <div className="flex space-x-2 items-baseline ml-4 mr-4">
-                <CardTitle className="text-xl text-[hsl(var(--foreground))]">Roadmap:</CardTitle>
-                <CardTitle className="text-xl text-[hsl(var(--foreground))]">{roadmapData?.name}</CardTitle>
-            </div>
-
             <div className="flex justify-end items-center mr-5 mb-4">
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
                     <Button asChild variant="ghost" className="text-base px-5 py-3 rounded">

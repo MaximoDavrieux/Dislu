@@ -16,27 +16,10 @@ export default function Course() {
     return (
 
         <div className="@container/main flex flex-1 flex-col gap-2">
-
             <div className="flex space-x-2 items-baseline ml-4 mt-4">
-
-                {/*<CardTitle className="text-xl">Curso:</CardTitle>*/}
                 <CardTitle className="text-2xl font-bold">{courseData.name}</CardTitle>
-                {/*<CardDescription>{courseData.description}</CardDescription>*/}
             </div>
-            {/*
-            <ToggleGroup
-                type="single"
-                className="justify-end mr-5"
-            >
-                <ToggleGroupItem value="Info" className=" rounded px-5 py-3 text-base" asChild >
-                    <Link to={location} className="">Inicio</Link>
-                </ToggleGroupItem>
-                <ToggleGroupItem value="Usuario" className="rounded px-5 py-3 text-base" asChild>
-                    <Link to={"./users"}>Alumnos</Link>
-                </ToggleGroupItem>
-            </ToggleGroup>
-*/}
-            <Outlet />
+       <Outlet />
         </div>
     )
 }
@@ -76,6 +59,19 @@ export type RoadmapData = {
     generated: boolean
     materials: MaterialData[]
     subjects: SubjectData[]
+}
+
+export type RoadmapTableData = {
+    id: string;
+    course_id: string;
+    name: string;
+    description: string;
+    professor_prompt: string | null;
+    generated: boolean | null;
+    enabled: boolean | null;
+    corpus_name: string | null;
+    created_at: Date;
+    modified_at: Date;
 }
 
 export type MaterialData = {

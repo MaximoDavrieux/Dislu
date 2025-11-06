@@ -3,7 +3,7 @@ import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import RoadmapController from "./roadmap_controller.js";
 import { Id } from "../shared/utils/types.js";
-import { CreateRoadmapDTO, GenerateRoadmapDTO } from "./models/roadmap.js";
+import {CreateRoadmapDTO, GenerateRoadmapDTO, Roadmap} from "./models/roadmap.js";
 import { StatusCodes } from "http-status-codes";
 import multer from "multer";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
@@ -119,5 +119,22 @@ router.get(
     }
 
   }
+)
+
+router.get(
+
+    "/:id/data",
+    async (req: TypedRequestBody<any>, res: Response) => {
+
+        try {
+            const user_id: Id = req.jwt_payload!.userId;
+            const roadmap_id: Id = req.params.id;
+            const roadmap_data : Roadmap = await roadmap_controller.read_by_id(roadmap_id);
+            res.status(StatusCodes.CREATED).json(roadmap_data);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+
+    }
 )
 export default router;
