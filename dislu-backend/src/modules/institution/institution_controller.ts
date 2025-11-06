@@ -2,7 +2,11 @@ import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 import InstitutionRepository from "./institution_repository.js";
-import { CreateInstitutionDTO, Institution } from "./models/institution.js";
+import {
+  CreateInstitutionDTO,
+  Institution,
+  UpdateInstitutionDTO,
+} from "./models/institution.js";
 import UserController from "../user/user_controller.js";
 import CourseController from "../course/course_controller.js";
 import { Course } from "../course/models/course.js";
@@ -30,6 +34,46 @@ class InstitutionController {
     }
 
     return new_institution_id;
+  }
+
+  public async update(
+    update_institution_dto: UpdateInstitutionDTO
+  ): Promise<Institution> {
+    // Verificar que la institución existe
+    const existing_institution = await this.repository.read_by_id(
+      update_institution_dto.id
+    );
+
+    if (!existing_institution) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Institution not found");
+    }
+
+    // Crear el objeto actualizado solo con los campos proporcionados
+    const updated_data: Institution = { ...existing_institution };
+
+    if (update_institution_dto.name !== undefined) {
+      updated_data.name = update_institution_dto.name;
+    }
+
+    if (update_institution_dto.domain !== undefined) {
+      updated_data.domain = update_institution_dto.domain;
+    }
+
+    if (update_institution_dto.external_reference !== undefined) {
+      updated_data.external_reference =
+        update_institution_dto.external_reference;
+    }
+
+    const updated_institution = await this.repository.update(updated_data);
+
+    if (!updated_institution) {
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Failed to update institution"
+      );
+    }
+
+    return updated_institution;
   }
 
   public async list_professors(id: Id): Promise<any[]> {
