@@ -4,7 +4,8 @@ import {
     ListIcon,
     HouseIcon,
     UsersIcon,
-    UniversityIcon
+    UniversityIcon,
+    ChevronLeftIcon
 } from "lucide-react"
 
 import { NavMain } from "~/components/nav-main"
@@ -15,6 +16,7 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarTrigger,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -30,7 +32,7 @@ const data = {
     },
     navMain: [
         { title: "Inicio", url: "/home", icon: HouseIcon },
-        //{ title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
+        { title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
         { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
         { title: "Administrar institucion", url: "/home/institution/admin", icon: UniversityIcon },
     ],
@@ -81,37 +83,45 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 }
 
 export function AppSidebar({ userData, ...props }: AppSidebarProps) {
-    const [collapsed] = React.useState(false)
+    const [collapsed, setCollapsed] = React.useState(false)
 
     return (
         <Sidebar
             collapsible="icon" // modo mini sidebar
-            className={`flex flex-col transition-all duration-300 ${collapsed ? "w-20" : "w-64"
-                }`}
+            className={`flex flex-col transition-all duration-300`}
             {...props}
         >
             {/* --- Header con logo --- */}
-            <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild className="data-[slot=sidebar-menu-button]:!p-1.5">
-                            <a href="/home" className="flex items-center gap-2">
+            <SidebarHeader className="h-20">
+                <SidebarMenu className="h-20">
+                    <SidebarMenuItem className="flex justify-center items-center group-data-[collapsible=icon]:!w-auto group-data-[collapsible=icon]:!h-20">
+                        <SidebarMenuButton
+                            asChild
+                            className="h-20 hover:bg-transparent !p-0 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-auto"
+                        >
+                            <a
+                                href="/home"
+                                className={`flex items-center justify-center w-full gap-2`}
+                            >
+
                                 <img
                                     src="/logo-light.png"
                                     alt="Dislu Logo Light"
-                                    className={`h-5 w-5 dark:hidden ${collapsed ? "hidden" : "block"}`}
+                                    className="h-12 w-auto dark:hidden transition-none"
                                 />
                                 <img
                                     src="/logo-dark.png"
                                     alt="Dislu Logo Dark"
-                                    className={`h-5 w-5 hidden dark:block ${collapsed ? "hidden" : "block"}`}
+                                    className="h-12 w-auto hidden dark:block transition-none"
                                 />
-                                <span className={`text-base font-semibold ${collapsed ? "hidden" : "inline"}`}>
+                                <span className={collapsed ? "hidden" : "inline text-5xl font-bold"}>
                                     Dislu
                                 </span>
+
                             </a>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
+
                 </SidebarMenu>
             </SidebarHeader>
 
@@ -129,6 +139,17 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                 <NavUser user={userData} collapsed={collapsed} />
             </SidebarFooter>
 
+            <SidebarTrigger
+                onClick={() => setCollapsed((collapsed) => !collapsed)}
+                className="absolute right-[-14px] top-1/2 -translate-y-1/2 z-10 rounded-full bg-primary text-primary-foreground hover:text-primary-foreground shadow-md hover:bg-primary/90 transition-transform duration-300"
+                icon={
+                    <ChevronLeftIcon
+                        className={`h-4 w-4 transform transition-transform duration-300 ease-in-out
+                            ${collapsed ? "rotate-180 scale-110" : "rotate-0 scale-100"}`}
+                    />
+                }
+                aria-label="Toggle sidebar"
+            />
 
         </Sidebar>
     )

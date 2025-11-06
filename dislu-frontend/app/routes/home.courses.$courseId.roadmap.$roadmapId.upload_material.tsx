@@ -47,6 +47,7 @@ export default function Upload() {
     const roadmapData = courseData.roadmaps.find(
         (roadmap) => roadmap.id == roadmapId
     );
+
     const [files, setFiles] = useState<File[]>([]);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -59,14 +60,15 @@ export default function Upload() {
     };
 
     const handleDrop = (newFiles: File[]) => {
-        const updatedFiles = [newFiles[0]];
+        const updatedFiles = [...files, ...newFiles].slice(0, 5);
         setFiles(updatedFiles);
         syncInputFiles(updatedFiles);
     };
 
-    const handleRemove = () => {
-        setFiles([]);
-        syncInputFiles([]);
+    const handleRemove = (index: number) => {
+        const updatedFiles = files.filter((_, i) => i !== index);
+        setFiles(updatedFiles);
+        syncInputFiles(updatedFiles);
     };
 
     const result = useActionData<typeof action>();
@@ -79,12 +81,13 @@ export default function Upload() {
             <h1>
                 Subir material para generar el roadmap: {roadmapData?.name}
             </h1>
+
             <Form method="post" encType="multipart/form-data">
                 <Label htmlFor="material">Archivo pdf del material</Label>
                 <div className="max-w-xl mx-auto w-full">
                     <Dropzone
                         accept={{ "application/pdf": [] }}
-                        maxFiles={1}
+                        maxFiles={5}
                         maxSize={1024 * 1024 * 10}
                         minSize={1024}
                         onDrop={handleDrop}
@@ -97,10 +100,11 @@ export default function Upload() {
                     </Dropzone>
                 </div>
 
-                <input
+               <input
                     type="file"
                     name="file"
                     accept="application/pdf"
+                    multiple
                     hidden
                     ref={fileInputRef}
                 />
@@ -113,7 +117,7 @@ export default function Upload() {
                 {files.length > 0 && (
                     <div className="mt-4 max-w-xl mx-auto w-full">
                         <h3 className="text-lg font-semibold mb-2">
-                            Archivo seleccionado:
+                            Archivos seleccionados:
                         </h3>
                         <ul>
                             {files.map((file, idx) => {
@@ -142,7 +146,7 @@ export default function Upload() {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={handleRemove}
+                                            onClick={() => handleRemove(idx)}
                                             className="ml-4 text-red-500 hover:text-red-700"
                                         >
                                             <X size={16} />
@@ -155,26 +159,15 @@ export default function Upload() {
                 )}
 
                 <div className="flex justify-center m-8">
-                    {files.length > 0 ? (
-                        <Button
-                            name="intent"
-                            type="submit"
-                            value="upload"
-                            className="flex-1 max-w-[160px] rounded"
-                        >
-                            Subir
-                        </Button>
-                    ) : (
-                        <Button
-                            name="intent"
-                            disabled
-                            type="submit"
-                            value="upload"
-                            className="flex-1 max-w-[160px] rounded"
-                        >
-                            Subir
-                        </Button>
-                    )}
+                    <Button
+                        name="intent"
+                        type="submit"
+                        value="upload"
+                        className="flex-1 max-w-[160px] rounded"
+                        disabled={files.length === 0}
+                    >
+                        Subir
+                    </Button>
                 </div>
             </Form>
 
@@ -188,7 +181,7 @@ export default function Upload() {
                 </div>
             ) : null}
 
-            <div className="flex justify-center m-8 ">
+            <div className="flex justify-center m-8">
                 <Button
                     asChild
                     variant="secondary"
@@ -223,7 +216,7 @@ export default function Upload() {
                             />
                             <p className="text-white font-semibold">
                                 {navigation.state === "submitting"
-                                    ? "Subiendo archivo..."
+                                    ? "Subiendo archivos..."
                                     : "Cargando..."}
                             </p>
                         </motion.div>
