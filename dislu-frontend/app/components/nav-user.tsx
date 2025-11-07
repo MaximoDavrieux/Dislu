@@ -47,10 +47,10 @@ export function NavUser({
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                            className={`data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground !h-12 w-full ${collapsed ? "flex justify-center items-center" : ""} group-data-[collapsible=icon]:!h-12 group-data-[collapsible=icon]:!w-full`}
                             tooltip={collapsed ? user.name : undefined} // tooltip solo en mini
                         >
-                            <Avatar className="h-8 w-8 rounded-lg">
+                            <Avatar className="h-12 w-12 rounded-bl-full">
                                 <AvatarImage src={user.profile_picture} alt={user.name} />
                                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                             </Avatar>

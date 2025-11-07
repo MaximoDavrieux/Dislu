@@ -8,9 +8,9 @@ import {
   UpdateCourseUsersDTO,
 } from "./models/course.js";
 import { HTTPError, return_http_error } from "../shared/error/http_error.js";
-import { StatusCodes, ReasonPhrases } from "http-status-codes";
-import Role from "../user_x_course/models/role.js";
+import { StatusCodes } from "http-status-codes";
 import UserController from "../user/user_controller.js";
+import multer from "multer";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { connector_sync } from "../connector/connector_sync.js";
@@ -18,19 +18,40 @@ import UserXCourseController from "../user_x_course/user_x_course_controller.js"
 
 const router = Router();
 const course_controller = new CourseController();
-
+const upload = multer({ storage: multer.memoryStorage() });
 // Crear curso
 router.post(
-  "/create",
-  async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
-    try {
-      const user_controller = new UserController();
-      const create_course_dto = req.body;
-      const user_id: Id = req.jwt_payload!.userId;
-      const user = await user_controller.read_by_id(user_id);
-      create_course_dto.institution_id = user.institution_id;
-      //const user_id: Id = verifyJWT(req as Request, res)
-      //console.log("\n\n\n\nUser id" + user_id);
+    "/create",
+    upload.single("image"),
+    async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
+        try {
+            const course_controller = new CourseController();
+            const user_controller = new UserController();
+            const create_course_dto = req.body;
+            console.log("Curso DTO", create_course_dto);
+            const user_id: Id = req.jwt_payload!.userId;
+            const user = await user_controller.read_by_id(user_id);
+            create_course_dto.institution_id = user.institution_id;
+
+            if (!(await user_controller.is_admin(user_id))) {
+                throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");
+            }
+            let course_id: Id;
+            if (!req.file) {
+                create_course_dto.image_link = "default"
+                course_id = await course_controller.create(create_course_dto, req.file);
+            }
+            course_id = await course_controller.create(create_course_dto, req.file);
+            console.log("Id creado" + course_id);
+            res.status(StatusCodes.CREATED).json({ id: course_id });
+
+
+
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
 
       if (!(await user_controller.is_admin(user_id))) {
         throw new HTTPError(StatusCodes.UNAUTHORIZED, "User unauthorized");

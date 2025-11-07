@@ -1,7 +1,7 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Form, useActionData, useLoaderData } from "@remix-run/react";
 import { useState } from "react";
-import { createCourse } from "~/utils/course.server";
+import { createCourse_deprecated } from "~/utils/course.server";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
@@ -9,15 +9,6 @@ import { Button } from "~/components/ui/button";
 import { InstitutionData } from "~/utils/types.server";
 import { fetchInstitutions } from "~/utils/institution.server";
 import { Checkbox } from "~/components/ui/checkbox"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    SelectGroup,
-    SelectLabel
-} from "~/components/ui/select";
 import { refreshCourses } from "./home.courses.search";
 import { Textarea } from "~/components/ui/textarea";
 
@@ -29,26 +20,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
     const courseData = Object.fromEntries(await request.formData());
-    const response = await createCourse(request, JSON.stringify(courseData));
+    const response = await createCourse_deprecated(request, JSON.stringify(courseData));
     console.log("response status:", response.status);
     refreshCourses();
     return await response.json()
 }
-
-/*export function ErrorBoundary() {
-    const error = useRouteError();
-
-    if (isRouteErrorResponse(error)) {
-        return (
-            <div style={{ color: "red" }}>
-                Error {error.status}: {error.data || error.statusText}
-            </div>
-        );
-    }
-
-    return <div style={{ color: "red" }}>Ocurrió un error inesperado</div>;
-}*/
-
 export default function Create() {
     const { institutionsData } = useLoaderData<{ institutionsData: InstitutionData[] }>();
     const data = useActionData<typeof action>();

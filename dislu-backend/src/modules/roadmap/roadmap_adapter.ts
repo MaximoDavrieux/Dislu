@@ -14,8 +14,6 @@ import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { UploadStudyMaterial } from "./models/upload_study_material.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import Role from "../user_x_course/models/role.js";
-import { verify } from "crypto";
-import { verifyJWT } from "../../utils/jwt-utils.js";
 import { StudyMaterial } from "../study_material/models/study_material.js";
 import { connector_sync } from "../connector/connector_sync.js";
 import CourseController from "../course/course_controller.js";
