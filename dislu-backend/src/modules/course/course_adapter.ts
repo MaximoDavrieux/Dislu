@@ -70,7 +70,16 @@ router.post(
 
       await course_controller.update(update_dto);
 
-      connector_sync("course", update_dto.id!, "udpate");
+      // Obtener el institution_id del curso
+      const updated_course = await course_controller.read_by_id(update_dto.id!);
+      if (updated_course.institution_id) {
+        connector_sync(
+          updated_course.institution_id,
+          "course",
+          update_dto.id!,
+          "update"
+        );
+      }
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {

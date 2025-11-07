@@ -18,6 +18,7 @@ import { verify } from "crypto";
 import { verifyJWT } from "../../utils/jwt-utils.js";
 import { StudyMaterial } from "../study_material/models/study_material.js";
 import { connector_sync } from "../connector/connector_sync.js";
+import CourseController from "../course/course_controller.js";
 
 const router = Router();
 const roadmap_controller = new RoadmapController();
@@ -31,7 +32,6 @@ router.post(
     try {
       const create_roadmap_dto = req.body;
 
-      console.log("Roadmap body" + req.body);
       const user_id: Id = req.jwt_payload!.userId;
 
       //const user_id: Id = verifyJWT(req as Request, res);
@@ -42,7 +42,14 @@ router.post(
       );
       const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
 
-      connector_sync("roadmap", roadmap_id, "create");
+      // Obtener el institution_id a través del curso
+      const course_controller = new CourseController();
+      const course = await course_controller.read_by_id(
+        create_roadmap_dto.course_id
+      );
+      if (course.institution_id) {
+        connector_sync(course.institution_id, "roadmap", roadmap_id, "create");
+      }
 
       res.status(StatusCodes.CREATED).json({ id: roadmap_id });
     } catch (error: unknown) {
@@ -68,7 +75,22 @@ router.post(
 
       await roadmap_controller.update(update_dto);
 
-      connector_sync("roadmap", update_dto.id!, "udpate");
+      // Obtener el institution_id a través del curso
+      const updated_roadmap = await roadmap_controller.read_by_id(
+        update_dto.id!
+      );
+      const course_controller = new CourseController();
+      const course = await course_controller.read_by_id(
+        updated_roadmap.course_id!
+      );
+      if (course.institution_id) {
+        connector_sync(
+          course.institution_id,
+          "roadmap",
+          update_dto.id!,
+          "update"
+        );
+      }
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {
@@ -106,11 +128,8 @@ router.post(
         create_roadmap_dto.roadmap_id
       );
 
-      console.log(create_roadmap_dto);
       const user_id: Id = req.jwt_payload!.userId;
       //const user_id: Id = verifyJWT(req as Request, res);
-
-      console.log("User id " + user_id);
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
         roadmap.course_id,
@@ -119,13 +138,22 @@ router.post(
       if (!req.file) {
         throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
       }
-      console.log("File is okey");
       const response = await roadmap_controller.upload_study_material(
         req.body.roadmap_id,
         req.file
       );
 
-      connector_sync("study_material", response.id, "create");
+      // Obtener el institution_id a través del curso
+      const course_controller = new CourseController();
+      const course = await course_controller.read_by_id(roadmap.course_id);
+      if (course.institution_id) {
+        connector_sync(
+          course.institution_id,
+          "study_material",
+          response.id,
+          "create"
+        );
+      }
       res.status(StatusCodes.OK).json(response);
     } catch (error: unknown) {
       return_http_error(res, error);

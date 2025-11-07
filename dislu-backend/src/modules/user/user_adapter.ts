@@ -31,7 +31,15 @@ router.post(
 
       const user_id: Id = await controller.create(create_user_dto);
 
-      connector_sync("user", create_user_dto.id!, "create");
+      // Obtener el institution_id del usuario creado
+      if (create_user_dto.institution_id) {
+        connector_sync(
+          create_user_dto.institution_id,
+          "user",
+          create_user_dto.id!,
+          "create"
+        );
+      }
 
       res.status(StatusCodes.CREATED).json({ id: user_id });
     } catch (error: unknown) {
@@ -107,15 +115,21 @@ router.post(
       if (!user_id) return res.sendStatus(401);
       req.body.user_id = user_id;
       const enroll_student_dto: EnrollStudentDTO = req.body;
-      console.log("Body request enroll" + req.body);
 
       const enrollment_id: Id = await controller.enroll(enroll_student_dto);
 
-      connector_sync(
-        "student",
-        enroll_student_dto.user_id + "/" + enroll_student_dto.course_id,
-        "update"
+      // Obtener el institution_id del usuario
+      const enrolled_user = await controller.read_by_id(
+        enroll_student_dto.user_id
       );
+      if (enrolled_user.institution_id) {
+        connector_sync(
+          enrolled_user.institution_id,
+          "student",
+          enroll_student_dto.user_id + "/" + enroll_student_dto.course_id,
+          "create"
+        );
+      }
 
       res.status(StatusCodes.ACCEPTED).json({ id: enrollment_id });
     } catch (error: unknown) {
@@ -138,11 +152,18 @@ router.post(
         assign_professor_dto
       );
 
-      connector_sync(
-        "professor",
-        assign_professor_dto.user_id + "/" + assign_professor_dto.course_id,
-        "update"
+      // Obtener el institution_id del profesor
+      const professor = await controller.read_by_id(
+        assign_professor_dto.user_id
       );
+      if (professor.institution_id) {
+        connector_sync(
+          professor.institution_id,
+          "teacher",
+          assign_professor_dto.user_id + "/" + assign_professor_dto.course_id,
+          "create"
+        );
+      }
 
       res.status(StatusCodes.ACCEPTED).json({ id: assignment_id });
     } catch (error: unknown) {
@@ -165,7 +186,16 @@ router.post(
 
       await controller.modify_user(modify_user_dto, user_req.is_admin!);
 
-      connector_sync("user", modify_user_dto.id!, "udpate");
+      // Obtener el institution_id del usuario
+      const modified_user = await controller.read_by_id(modify_user_dto.id!);
+      if (modified_user.institution_id) {
+        connector_sync(
+          modified_user.institution_id,
+          "user",
+          modify_user_dto.id!,
+          "update"
+        );
+      }
 
       res.status(StatusCodes.ACCEPTED).send("User modified succesfully");
     } catch (error: unknown) {
@@ -175,8 +205,6 @@ router.post(
 );
 
 router.get("/session", async (req, res) => {
-  console.log("Verificando sesion");
-  //console.log(req);
   const userId = verifyJWT(req, res);
   if (!userId) return res.sendStatus(401);
   res.json({ userId });
@@ -216,7 +244,6 @@ router.get(
     try {
       const user_id: Id = req.jwt_payload!.userId;
       const roadmap_id: Id = req.params.id;
-      console.log(roadmap_id);
 
       const roadmap_data = await controller.getUserRoadmapData(
         user_id,
@@ -236,25 +263,20 @@ router.post(
   async (req: TypedRequestBody<UpdateProfilePicture>, res: Response) => {
     try {
       //NOTE: El usuer id lo sacamos del jwt no hace falta mandarlo en el body
-      //
-      //            const update_profile_picture_dto = req.body;
-
-      //console.log(update_profile_picture_dto);
-
       const user_id: Id = req.jwt_payload!.userId;
 
       const user = await controller.read_by_id(user_id);
-      console.log("User id " + user_id);
 
       if (!req.file) {
         throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
       }
-      console.log("File is okay");
 
       const response: UpdateProfilePictureResponse =
         await controller.update_profile_picture(user_id, req.file);
 
-      connector_sync("user", user.id, "udpate");
+      if (user.institution_id) {
+        connector_sync(user.institution_id, "user", user.id, "update");
+      }
       res
         .status(StatusCodes.OK)
         .json({ result: response, message: "Profile pic updated succesfully" });
