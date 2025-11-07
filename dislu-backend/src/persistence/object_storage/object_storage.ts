@@ -4,7 +4,6 @@ import { StorageControlClient } from "@google-cloud/storage-control";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { ClientOptions } from "google-gax";
 import { UploadedFileResponse } from "./models/upload_file.js";
-import { boolean } from "drizzle-orm/gel-core";
 
 class ObjectStorage {
   storage: Storage;
@@ -27,6 +26,7 @@ class ObjectStorage {
     try {
       return initializationFn();
     } catch (error: unknown) {
+      console.log(error);
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
         ReasonPhrases.INTERNAL_SERVER_ERROR

@@ -1,0 +1,57 @@
+/**
+ * Sincroniza cambios desde Dislu hacia el Connector
+ * El Connector luego propagará los cambios a Adaptaria
+ *
+ * @param institution_id - ID de la institución
+ * @param entity - Tipo de entidad (user, course, roadmap, etc.)
+ * @param entity_id - ID de la entidad
+ * @param method - Método de sincronización (create, update, sync)
+ */
+export async function connector_sync(
+  institution_id: string,
+  entity: string,
+  entity_id: string,
+  method: string
+): Promise<void> {
+  const connectorUrl = process.env.CONNECTOR_URL || "http://localhost:5000/";
+  const disluSecret = process.env.DISLU_SECRET;
+
+  if (!disluSecret) {
+    console.error(
+      "[ConnectorSync] - DISLU_SECRET no configurado en variables de entorno"
+    );
+    return;
+  }
+
+  try {
+    const response = await fetch(connectorUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${disluSecret}`,
+      },
+      body: JSON.stringify({
+        institution_id,
+        entity,
+        entity_id,
+        origin: "dislu",
+        method,
+      }),
+    });
+
+    if (!response.ok) {
+      console.warn(
+        `[ConnectorSync] - Sync failed with status ${response.status} for ${entity} ${entity_id}`
+      );
+    } else {
+      console.log(
+        `[ConnectorSync] - Synced ${entity} ${entity_id} with method ${method} for institution ${institution_id}`
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[ConnectorSync] - Failed to sync ${entity} ${entity_id}: ${error}`
+    );
+    // Don't throw the error to avoid breaking the main flow
+  }
+}

@@ -116,7 +116,7 @@ abstract class Repository<T extends PgTable> {
   }
   //NOTE: Esto es de pajero y porque son las 4 am
   async read_by_id(id: Id, selector?: any) {
-    return this.read_by_one(eq(this.table.id, id), selector);
+    return await this.read_by_one(eq(this.table.id, id), selector);
   }
 
   async search(
@@ -125,7 +125,7 @@ abstract class Repository<T extends PgTable> {
   ): Promise<InferSelectModel<T>[] | undefined> {
     if (!query || fields.length === 0) {
       // si no hay query, devolvemos todo
-      return this.read_all();
+      return await this.read_all();
     }
 
     try {

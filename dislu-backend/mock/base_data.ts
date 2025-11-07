@@ -1,4 +1,3 @@
-
 import InstitutionController from "../src/modules/institution/institution_controller";
 import CourseController from "../src/modules/course/course_controller";
 import UserController from "../src/modules/user/user_controller";
@@ -14,8 +13,11 @@ const course_controller = new CourseController();
 const user_controller = new UserController();
 
 export default async function inititate_base_data() {
-
-  const create_institution_dto: CreateInstitutionDTO = { name: "UTN", domain: "frba.utn.edu.ar" };
+  const create_institution_dto: CreateInstitutionDTO = {
+    name: "UTN",
+    domain: "frba.utn.edu.ar",
+    external_reference: "00000000-0000-4000-8000-000000000000",
+  };
   const institution_id = await institution_controller.create(
     create_institution_dto
   );
@@ -36,7 +38,6 @@ export default async function inititate_base_data() {
   const course = await course_controller.read_by_id(course_id);
   console.log(course);
 
-
   const professor: User = {
     name: "Pepe",
     surname: "Gonzales",
@@ -49,6 +50,7 @@ export default async function inititate_base_data() {
     is_admin: true,
     banned: false,
     profile_picture: "",
+    external_reference: null,
   };
 
   const create_course_dto2: CreateCourseDTO = {
@@ -87,5 +89,4 @@ export default async function inititate_base_data() {
   const professor_x_course = await user_x_course_controller.read_by_id(
     professor_x_course_id
   );
-
 }

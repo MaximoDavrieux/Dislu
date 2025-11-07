@@ -3,3 +3,4 @@ import { InferInsertModel, InferSelectModel } from "drizzle-orm";
 
 export type User = InferSelectModel<typeof users_table>;
 export type CreateUserDTO = InferInsertModel<typeof users_table>;
+export type UpdateUserDTO = Partial<CreateUserDTO>;

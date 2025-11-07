@@ -1,20 +1,28 @@
 import { HTTPError } from "../shared/error/http_error.js";
 import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
 import {
-    CreateUserXCourseDTO,
-    UserXCourse,
+  CreateUserXCourseDTO,
+  UserXCourse,
 } from "../user_x_course/models/user_x_course.js";
 import UserXCourseRepository from "../user_x_course/user_x_course_repository.js";
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
 import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import { Course, courseUpdateResult, CourseUser, CreateCourseDTO, UpdateCourseUsersDTO } from "./models/course.js";
+import {
+  Course,
+  courseUpdateResult,
+  CourseUser,
+  CreateCourseDTO,
+  UpdateCourseDTO,
+  UpdateCourseUsersDTO,
+} from "./models/course.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { validate_matriculation_key } from "./utils.js";
 
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import UserController from "../user/user_controller.js";
-import RoadmapController from "../roadmap/roadmap_controller.js"
+import RoadmapController from "../roadmap/roadmap_controller.js";
 import { User } from "../user/models/user.js";
 import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 import { eq } from "drizzle-orm";
@@ -57,246 +65,279 @@ class CourseController {
         }
         const created_course_id = await this.repository.create(create_course_dto);
 
-        if (!created_course_id) {
-            throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
-        }
-        return created_course_id;
+    const created_course_id = await this.repository.create(create_course_dto);
 
+    if (!created_course_id) {
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
+    }
+    return created_course_id;
+  }
+
+  public async update(
+    update_model_dto: UpdateCourseDTO
+  ): Promise<Course | undefined> {
+    const course = await this.read_by_id(update_model_dto.id!);
+
+    course.name = update_model_dto.name ?? course.name;
+    course.description = update_model_dto.description ?? course.description;
+    course.external_reference =
+      update_model_dto.external_reference ?? course.external_reference;
+
+    const new_model = await this.repository.update(course);
+
+    return new_model;
+  }
+
+  public async read_by_id(id: Id): Promise<Course> {
+    const course = await this.repository.read_by_id(id);
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Invalid course id");
+    }
+    return course;
+  }
+
+  public async get_external(id: Id): Promise<Course> {
+    const course = await this.repository.read_by_one(
+      eq(this.repository.table.external_reference, id)
+    );
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "The course wasnt found");
     }
 
+    return course;
+  }
 
-    public async read_by_id(id: Id): Promise<Course> {
-        const course = await this.repository.read_by_id(id);
-        if (!course) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "Invalid course id");
-        }
-        return course;
+  public async enroll_student(
+    enroll_student_dto: EnrollStudentDTO
+  ): Promise<Id> {
+    const user_x_course_repository = new UserXCourseRepository();
+
+    const course = await this.repository.read_by_id(
+      enroll_student_dto.course_id
+    );
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    public async enroll_student(
-        enroll_student_dto: EnrollStudentDTO
-    ): Promise<Id> {
-
-        const user_x_course_repository = new UserXCourseRepository();
-
-        const course = await this.repository.read_by_id(
-            enroll_student_dto.course_id
-        );
-        if (!course) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
-        }
-
-        if (!course.is_self_enrollment_allowed) {
-            throw new HTTPError(
-                StatusCodes.FORBIDDEN,
-                "Course not accept self enrollment"
-            );
-        }
-
-        if (
-            !validate_matriculation_key(
-                course.matriculation_key,
-                enroll_student_dto.matriculation_key
-            )
-        ) {
-            throw new HTTPError(StatusCodes.FORBIDDEN, "User not allowed to enroll");
-        }
-
-        if (await user_x_course_repository.read_by_user_and_course(enroll_student_dto.user_id, enroll_student_dto.course_id)) {
-            throw new HTTPError(StatusCodes.CONFLICT, "You are already enrolled in this course");
-        }
-
-        const create_user_x_course: CreateUserXCourseDTO = {
-            user_id: enroll_student_dto.user_id,
-            course_id: enroll_student_dto.course_id,
-            role: Role.STUDENT,
-        };
-
-
-        const new_user_x_course_id = await user_x_course_repository.create(
-            create_user_x_course
-        );
-
-        if (!new_user_x_course_id) {
-            throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
-        }
-
-        return new_user_x_course_id;
+    if (!course.is_self_enrollment_allowed) {
+      throw new HTTPError(
+        StatusCodes.FORBIDDEN,
+        "Course not accept self enrollment"
+      );
     }
 
-    public async getCourses() {
-        const courses = await this.repository.read_all();
-        if (!courses) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "There isnt any courses");
-        }
-        return courses;
-    }
-    //NOTE: Aca habria que fetchear los  
-    public async getCourseData(id: Id) {
-        const course = await this.repository.read_by_id(id);
-        if (!course) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "Course not found");
-        }
-        return course;
+    if (
+      !validate_matriculation_key(
+        course.matriculation_key,
+        enroll_student_dto.matriculation_key
+      )
+    ) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, "User not allowed to enroll");
     }
 
-    //TODO: Agregar el tipo del return
-    public async getAllCourseData(course_id: Id, user_id: Id) {
-        const course = await this.repository.read_by_id(course_id);
-        if (!course) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "Course not found");
-        }
-        const student = await new UserXCourseController().getStudent(course_id, user_id);
-        const roadmaps = await new RoadmapController().getCourseRoadmaps(course_id);
-        const courseWithRoadmaps = {
-            ...course,
-            roadmaps,
-            student
-
-        }
-
-
-        return courseWithRoadmaps;
+    if (
+      await user_x_course_repository.read_by_user_and_course(
+        enroll_student_dto.user_id,
+        enroll_student_dto.course_id
+      )
+    ) {
+      throw new HTTPError(
+        StatusCodes.CONFLICT,
+        "You are already enrolled in this course"
+      );
     }
 
-    public async isUserInCourse(course_id: Id, user_id: Id) {
-        await new UserXCourseController().getStudent(course_id, user_id);
+    const create_user_x_course: CreateUserXCourseDTO = {
+      user_id: enroll_student_dto.user_id,
+      course_id: enroll_student_dto.course_id,
+      role: Role.STUDENT,
+    };
+
+    const new_user_x_course_id = await user_x_course_repository.create(
+      create_user_x_course
+    );
+
+    if (!new_user_x_course_id) {
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
+    return new_user_x_course_id;
+  }
 
-    public async search(query: string): Promise<Course[]> {
-        // Pedimos al repositorio que haga la búsqueda
-        const courses = await this.repository.search(query, ["name", "id"]);
-        console.log(courses);
-        if (!courses || courses.length === 0) {
-            // Si no hay coincidencias devolvemos array vacío
-            return [];
-        }
+  public async getCourses() {
+    const courses = await this.repository.read_all();
+    if (!courses) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "There isnt any courses");
+    }
+    return courses;
+  }
+  //NOTE: Aca habria que fetchear los
+  public async getCourseData(id: Id) {
+    const course = await this.repository.read_by_id(id);
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Course not found");
+    }
+    return course;
+  }
 
-        return courses;
+  //TODO: Agregar el tipo del return
+  public async getAllCourseData(course_id: Id, user_id: Id) {
+    const course = await this.repository.read_by_id(course_id);
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Course not found");
+    }
+    const student = await new UserXCourseController().getStudent(
+      course_id,
+      user_id
+    );
+    const roadmaps = await new RoadmapController().getCourseRoadmaps(course_id);
+    const courseWithRoadmaps = {
+      ...course,
+      roadmaps,
+      student,
+    };
+
+    return courseWithRoadmaps;
+  }
+
+  public async isUserInCourse(course_id: Id, user_id: Id) {
+    await new UserXCourseController().getStudent(course_id, user_id);
+  }
+
+  public async search(query: string): Promise<Course[]> {
+    // Pedimos al repositorio que haga la búsqueda
+    const courses = await this.repository.search(query, ["name", "id"]);
+    console.log(courses);
+    if (!courses || courses.length === 0) {
+      // Si no hay coincidencias devolvemos array vacío
+      return [];
     }
 
+    return courses;
+  }
 
-
-    public async assign_professor(
-        assign_professor_dto: AssignProfessorDTO
-    ): Promise<Id> {
-        const course = await this.repository.read_by_id(
-            assign_professor_dto.course_id
-        );
-        const user: User = await new UserController().read_by_id(assign_professor_dto.user_id);
-        if (!course) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
-        }
-
-        const create_user_x_course: CreateUserXCourseDTO = {
-            user_id: assign_professor_dto.user_id,
-            course_id: assign_professor_dto.course_id,
-            role: Role.PROFESSOR,
-        };
-
-        const user_x_course_repository = new UserXCourseRepository();
-        const new_user_x_course_id = await user_x_course_repository.create(
-            create_user_x_course
-        );
-
-        if (!new_user_x_course_id) {
-            throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
-        }
-
-        return new_user_x_course_id;
+  public async assign_professor(
+    assign_professor_dto: AssignProfessorDTO
+  ): Promise<Id> {
+    const course = await this.repository.read_by_id(
+      assign_professor_dto.course_id
+    );
+    const user: User = await new UserController().read_by_id(
+      assign_professor_dto.user_id
+    );
+    if (!course) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    public async get_institution_courses(institution_id: Id): Promise<Course[]> {
-        const institution_courses = await this.repository
-            .read_all(undefined, eq(this.repository.table.institution_id, institution_id));
-        if (!institution_courses)
-            throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, 'Error while getting insitution courses');
-        return institution_courses;
+    const create_user_x_course: CreateUserXCourseDTO = {
+      user_id: assign_professor_dto.user_id,
+      course_id: assign_professor_dto.course_id,
+      role: Role.PROFESSOR,
+    };
+
+    const user_x_course_repository = new UserXCourseRepository();
+    const new_user_x_course_id = await user_x_course_repository.create(
+      create_user_x_course
+    );
+
+    if (!new_user_x_course_id) {
+      throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
 
+    return new_user_x_course_id;
+  }
 
-    public async getCourseUsers(course_id: Id): Promise<CourseUser[]> {
+  public async get_institution_courses(institution_id: Id): Promise<Course[]> {
+    const institution_courses = await this.repository.read_all(
+      undefined,
+      eq(this.repository.table.institution_id, institution_id)
+    );
+    if (!institution_courses)
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while getting insitution courses"
+      );
+    return institution_courses;
+  }
 
-        const users = await this.repository.getCourseUsers(course_id);
-        if (!users) throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
-            'Error while getting users from course');
-        return users;
+  public async getCourseUsers(course_id: Id): Promise<CourseUser[]> {
+    const users = await this.repository.getCourseUsers(course_id);
+    if (!users)
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while getting users from course"
+      );
+    return users;
+  }
 
+  public async updateUsers(
+    course_id: Id,
+    updateCourseUsersdto: UpdateCourseUsersDTO
+  ): Promise<courseUpdateResult> {
+    const users = await this.getCourseUsers(course_id);
+    const usersMap = new Map(
+      users.map((u) => [u.user_id, { role: u.role, banned: u.banned }])
+    );
+    const studentSet = new Set(updateCourseUsersdto.students);
+    const profesorSet = new Set(updateCourseUsersdto.profesors);
 
-    }
+    const user_x_course_repository = new UserXCourseRepository();
 
-    public async updateUsers(course_id: Id, updateCourseUsersdto: UpdateCourseUsersDTO)
-        : Promise<courseUpdateResult> {
-        const users = await this.getCourseUsers(course_id);
-        const usersMap = new Map(users.map(u => [u.user_id,
-        { role: u.role, banned: u.banned }]
-        )
-        );
-        const studentSet = new Set(updateCourseUsersdto.students);
-        const profesorSet = new Set(updateCourseUsersdto.profesors);
+    const students_to_add: CreateUserXCourseDTO[] =
+      updateCourseUsersdto.students
+        .filter((student_id) => !usersMap.has(student_id))
+        .map((student_id) => ({
+          user_id: student_id,
+          course_id: course_id,
+          role: Role.STUDENT,
+        }));
 
-        const user_x_course_repository = new UserXCourseRepository();
+    const profesors_to_add: CreateUserXCourseDTO[] =
+      updateCourseUsersdto.profesors
+        .filter((profesor_id) => !usersMap.has(profesor_id))
+        .map((profesor_id) => ({
+          user_id: profesor_id,
+          course_id: course_id,
+          role: Role.PROFESSOR,
+        }));
 
+    const change_to_student: Id[] = updateCourseUsersdto.students.filter(
+      (student_id) => usersMap.get(student_id)?.role == Role.PROFESSOR
+    );
+    const change_to_profesor: Id[] = updateCourseUsersdto.profesors.filter(
+      (profesor_id) => usersMap.get(profesor_id)?.banned == Role.STUDENT
+    );
 
-        const students_to_add: CreateUserXCourseDTO[] =
-            updateCourseUsersdto.students.filter(
-                (student_id) => !usersMap.has(student_id)
-            ).map((student_id) => ({
-                user_id: student_id,
-                course_id: course_id,
-                role: Role.STUDENT
-            })
-            );
+    const re_add_student: Id[] = updateCourseUsersdto.students
+      .concat(updateCourseUsersdto.profesors)
+      .filter((user_id) => usersMap.get(user_id)?.banned == true);
 
-        const profesors_to_add: CreateUserXCourseDTO[] =
-            updateCourseUsersdto.profesors.filter(
-                (profesor_id) => !usersMap.has(profesor_id)
-            )
-                .map((profesor_id) => ({
-                    user_id: profesor_id,
-                    course_id: course_id,
-                    role: Role.PROFESSOR
-                })
-                );
+    const users_to_remove: Id[] = users
+      .filter(
+        (user) =>
+          !studentSet.has(user.user_id as Id) &&
+          !profesorSet.has(user.user_id as Id)
+      )
+      .map((u) => u.user_x_course_id) as Id[];
 
-        const change_to_student: Id[] = updateCourseUsersdto.students.filter(
-            (student_id) => usersMap.get(student_id)?.role == Role.PROFESSOR
-        );
-        const change_to_profesor: Id[] = updateCourseUsersdto.profesors.filter(
-            (profesor_id) => usersMap.get(profesor_id)?.banned == Role.STUDENT
-        )
+    const result = await user_x_course_repository.updateUsers(
+      course_id,
+      students_to_add,
+      profesors_to_add,
+      change_to_student,
+      change_to_profesor,
+      users_to_remove,
+      re_add_student
+    );
 
-        const re_add_student: Id[] =
-            (updateCourseUsersdto.students.concat(updateCourseUsersdto.profesors))
-                .filter((user_id) => usersMap.get(user_id)?.banned == true)
+    if (!result)
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Course couldnt updated. Course ID: " + course_id
+      );
 
-
-        const users_to_remove: Id[] = users.filter((user) =>
-            !studentSet.has(user.user_id as Id) &&
-            !profesorSet.has(user.user_id as Id)
-        ).map(u => u.user_x_course_id) as Id[];
-
-        const result = await user_x_course_repository.updateUsers(
-            course_id,
-            students_to_add,
-            profesors_to_add,
-            change_to_student,
-            change_to_profesor,
-            users_to_remove,
-            re_add_student
-        );
-
-
-        if (!result)
-            throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
-                "Course couldnt updated. Course ID: " + course_id);
-
-        return result;
-
-    }
-
-
+    return result;
+  }
 }
 
 export default CourseController;
