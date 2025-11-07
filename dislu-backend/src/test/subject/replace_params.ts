@@ -41,16 +41,18 @@ async function main() {
     created_at: new Date(),
     modified_at: new Date(),
     prompt_variables: prompt_variables,
+    system_prompt_agg: null,
+    maxOutputTokens: null,
+    temperature: null,
+    topP: null,
+    stopSequences: null,
+    thinkingBudget: null,
+    enabled: null,
   };
 
-  const params = {
-    exam_questions: "HOLA",
-    last_learning_progress: "CHAU",
-    professor_guidelines: "",
-  };
-  const repsonse = subject_controller.replace_params(prompt, model, params);
+  //const repsonse = subject_controller.replace_params(prompt, model, params);
 
-  console.log(repsonse);
-  return repsonse;
+  //console.log(repsonse);
+  //return repsonse;
 }
 main();

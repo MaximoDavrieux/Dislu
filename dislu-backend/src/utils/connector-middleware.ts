@@ -15,7 +15,7 @@ export const validate_connector_secret = function (
   next: NextFunction
 ): void {
   try {
-    const expected_secret = process.env.DISLU_SECRET;
+    const expected_secret = process.env.CONNECTOR_SECRET;
 
     if (!expected_secret) {
       console.error(

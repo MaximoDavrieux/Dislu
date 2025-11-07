@@ -20,7 +20,13 @@ function read_prompt(name: string): string {
   }
 }
 
-async function create(name, model, description, temp, topP): Promise<void> {
+async function create(
+  name: string,
+  model: string,
+  description: string,
+  temp: number,
+  topP: number
+): Promise<void> {
   /*
   async function create(
     name: string,
@@ -116,9 +122,7 @@ async function create_generate_learning_progress(): Promise<void> {
 async function create_tutor(): Promise<void> {
   const params = {};
 
-  await create("tutor", "gemini-2.5-flash-lite", "tutor", 0.3,
-    0.8
-  );
+  await create("tutor", "gemini-2.5-flash-lite", "tutor", 0.3, 0.8);
 }
 
 async function main(): Promise<void> {
