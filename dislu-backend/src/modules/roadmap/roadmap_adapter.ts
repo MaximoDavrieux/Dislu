@@ -169,11 +169,11 @@ router.get(
   "/:id/materials",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
-      const user_id: Id = req.jwt_payload!.userId;
       const roadmap_id: Id = req.params.id;
       const materials: StudyMaterial[] = await roadmap_controller.getMaterials(
         roadmap_id
       );
+      console.log(materials);
       res.status(StatusCodes.CREATED).json(materials);
     } catch (error: unknown) {
       return_http_error(res, error);

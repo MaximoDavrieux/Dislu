@@ -121,6 +121,7 @@ router.get("/:id/admins", async (req, res: Response) => {
     const user_controller = new UserController();
 
     const users = await user_controller.repository.read_all(
+      undefined,
       and(
         eq(user_controller.repository.table.institution_id, institution_id),
         eq(user_controller.repository.table.is_admin, true)
@@ -139,6 +140,7 @@ router.get("/:id/users", async (req, res: Response) => {
     const user_controller = new UserController();
 
     const users = await user_controller.repository.read_all(
+      undefined,
       and(
         eq(user_controller.repository.table.institution_id, institution_id),
         eq(user_controller.repository.table.is_admin, false)
