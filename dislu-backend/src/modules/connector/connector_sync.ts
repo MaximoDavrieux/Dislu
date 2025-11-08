@@ -14,7 +14,7 @@ export async function connector_sync(
   method: string
 ): Promise<void> {
   const connectorUrl = process.env.CONNECTOR_URL || "http://localhost:5000/";
-  const disluSecret = process.env.DISLU_SECRET;
+  const disluSecret = process.env.CONNECTOR_SECRET;
 
   if (!disluSecret) {
     console.error(

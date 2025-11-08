@@ -26,6 +26,7 @@ import {
   CreateInstitutionDTO,
   UpdateInstitutionDTO,
 } from "../institution/models/institution.js";
+import { StudyMaterial } from "../study_material/models/study_material.js";
 
 const router = Router();
 

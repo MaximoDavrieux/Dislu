@@ -97,25 +97,6 @@ router.post(
   }
 );
 
-router.get("/:id", async (req, res: Response) => {
-  try {
-    const id: Id = req.params.id;
-    const data = await roadmap_controller.read_by_id(id);
-    res.status(StatusCodes.OK).json(data);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-router.get("/get_external/:id", async (req, res: Response) => {
-  try {
-    const id: Id = req.params.id;
-    const data = await roadmap_controller.get_external(id);
-    res.status(StatusCodes.OK).json(data);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
 router.post(
   "/upload_study_material",
   upload.single("file"),
@@ -188,15 +169,35 @@ router.get(
   "/:id/materials",
   async (req: TypedRequestBody<any>, res: Response) => {
     try {
-      const user_id: Id = req.jwt_payload!.userId;
       const roadmap_id: Id = req.params.id;
       const materials: StudyMaterial[] = await roadmap_controller.getMaterials(
         roadmap_id
       );
+      console.log(materials);
       res.status(StatusCodes.CREATED).json(materials);
     } catch (error: unknown) {
       return_http_error(res, error);
     }
   }
 );
+
+router.get("/get_external/:id", async (req, res: Response) => {
+  try {
+    const id: Id = req.params.id;
+    const data = await roadmap_controller.get_external(id);
+    res.status(StatusCodes.OK).json(data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id", async (req, res: Response) => {
+  try {
+    const id: Id = req.params.id;
+    const data = await roadmap_controller.read_by_id(id);
+    res.status(StatusCodes.OK).json(data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 export default router;

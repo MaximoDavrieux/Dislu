@@ -30,7 +30,7 @@ export const users_table = pgTable("users", {
   email: varchar({ length: 100 }).unique().notNull(),
   password: varchar({ length: 100 }),
   banned: boolean().default(false),
-  external_reference: uuid(),
+  external_reference: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
   profile_picture: varchar({ length: 200 }),
@@ -57,7 +57,7 @@ export const courses_table = pgTable("courses", {
     .notNull(),
   is_self_enrollment_allowed: boolean().notNull().default(false),
   matriculation_key: varchar({ length: 10 }),
-  external_reference: uuid(),
+  external_reference: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
   image_link: varchar({ length: 200 }),
@@ -67,7 +67,7 @@ export const institution_table = pgTable("institution", {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 100 }).notNull(),
   domain: varchar({ length: 100 }),
-  external_reference: uuid(),
+  external_reference: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -83,7 +83,7 @@ export const roadmap_table = pgTable("roadmap", {
   generated: boolean().default(false),
   enabled: boolean().default(true),
   corpus_name: varchar({ length: 100 }),
-  external_reference: uuid(),
+  external_reference: text(),
   created_at: timestamp().notNull().defaultNow(),
   modified_at: timestamp().notNull().defaultNow(),
 });
@@ -255,13 +255,14 @@ export const courses_user_x_course_view = pgView(
       user_id: user_x_course_table.user_id,
       course_id: courses_table.id,
       course_name: courses_table.name,
-      course_description: sql`${courses_table.description}`.as("course_description"),
+      course_description: sql`${courses_table.description}`.as(
+        "course_description"
+      ),
       //instituion: courses_table.institution_id,
       banned: sql`${user_x_course_table.banned}`.as("banned"),
       role: sql`${user_x_course_table.role}`.as("role"),
       registration_data: user_x_course_table.created_at,
       image_link: sql`${courses_table.image_link}`.as("image_link"),
-
     })
     .from(courses_table)
     .fullJoin(

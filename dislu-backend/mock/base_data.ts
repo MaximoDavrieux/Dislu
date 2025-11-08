@@ -7,6 +7,8 @@ import { User } from "../src/modules/user/models/user";
 import { CreateUserDTO } from "../src/modules/user/models/user";
 import AssignProfessorDTO from "../src/modules/user/models/assign_professor_dto";
 import UserXCourseController from "../src/modules/user_x_course/user_x_course_controller";
+import EnrollStudentDTO from "../src/modules/user/models/enroll_student_dto";
+import { Id } from "../src/modules/shared/utils/types";
 
 const institution_controller = new InstitutionController();
 const course_controller = new CourseController();
@@ -16,7 +18,7 @@ export default async function inititate_base_data() {
   const create_institution_dto: CreateInstitutionDTO = {
     name: "UTN",
     domain: "frba.utn.edu.ar",
-    external_reference: "00000000-0000-4000-8000-000000000000",
+    external_reference: undefined,
   };
   const institution_id = await institution_controller.create(
     create_institution_dto
@@ -77,13 +79,50 @@ export default async function inititate_base_data() {
     course_id: course.id,
   };
 
-  const assign_professor_dto2: AssignProfessorDTO = {
-    user_id: professor.id,
-    course_id: course_id2,
-  };
   const professor_x_course_id = await user_controller.assign_professor(
     assign_professor_dto
   );
+
+  const prof2: Id = await user_controller.create({
+    name: "Zap",
+    surname: "Ato",
+    email: "zapato@frba.utn.edu.ar",
+    institution_id: institution_id,
+    password: "qwerty",
+    created_at: new Date(),
+    modified_at: new Date(),
+    is_admin: false,
+    banned: false,
+    profile_picture: "",
+    external_reference: null,
+  } as CreateUserDTO);
+
+  await user_controller.assign_professor({
+    user_id: prof2,
+    course_id: course.id,
+  });
+
+  const student: Id = await user_controller.create({
+    name: "Pes",
+    surname: "Cado",
+    email: "pescado@frba.utn.edu.ar",
+    institution_id: institution_id,
+    password: "qwerty",
+    created_at: new Date(),
+    modified_at: new Date(),
+    is_admin: false,
+    banned: false,
+    profile_picture: "",
+    external_reference: null,
+  } as CreateUserDTO);
+
+  const enroll_student: EnrollStudentDTO = {
+    user_id: student,
+    course_id: course.id,
+    matriculation_key: course.matriculation_key!,
+  };
+
+  const enrolled_student = await user_controller.enroll(enroll_student);
 
   const user_x_course_controller = new UserXCourseController();
   const professor_x_course = await user_x_course_controller.read_by_id(

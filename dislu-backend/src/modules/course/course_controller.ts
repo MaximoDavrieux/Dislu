@@ -8,7 +8,6 @@ import UserXCourseRepository from "../user_x_course/user_x_course_repository.js"
 import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
 import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
-import { Course, courseUpdateResult, CourseUser, CreateCourseDTO, UpdateCourseUsersDTO } from "./models/course.js";
 import {
   Course,
   courseUpdateResult,
@@ -30,42 +29,44 @@ import UserXCourseController from "../user_x_course/user_x_course_controller.js"
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 
 class CourseController {
-    repository: CourseRepository;
-    object_storage: ObjectStorage;
+  repository: CourseRepository;
+  object_storage: ObjectStorage;
 
-    constructor() {
-        this.repository = new CourseRepository();
-        this.object_storage = new ObjectStorage();
+  constructor() {
+    this.repository = new CourseRepository();
+    this.object_storage = new ObjectStorage();
+  }
+
+  public async create(
+    create_course_dto: CreateCourseDTO,
+    file?: any
+  ): Promise<Id> {
+    let created_course_id: Id | undefined;
+    await new InstitutionController().read_by_id(
+      create_course_dto.institution_id
+    );
+
+    if (file) {
+      const path = "courses_images";
+      const upload_file_response = await this.object_storage.upload_file(
+        path,
+        create_course_dto.name,
+        file.buffer,
+        ContentType.IMAGE,
+        PublicFile.YES
+      );
+      const cacheBuster = `?v=${Date.now()}`;
+      const course_image: string =
+        "https://storage.googleapis.com/dislu-bucket/" +
+        path +
+        "/" +
+        upload_file_response.file_name +
+        cacheBuster;
+      create_course_dto.image_link = course_image;
     }
+    created_course_id = await this.repository.create(create_course_dto);
 
-    public async create(create_course_dto: CreateCourseDTO, file?: any): Promise<Id> {
-        await new InstitutionController().read_by_id(
-            create_course_dto.institution_id
-        );
-
-        if (file) {
-
-            const path = "courses_images";
-            const upload_file_response = await this.object_storage.upload_file(
-                path,
-                create_course_dto.name,
-                file.buffer,
-                ContentType.IMAGE,
-                PublicFile.YES
-
-
-            );
-            const cacheBuster = `?v=${Date.now()}`;
-            const course_image: string = "https://storage.googleapis.com/dislu-bucket/" +
-                path + "/" +
-                upload_file_response.file_name + cacheBuster;
-            create_course_dto.image_link = course_image;
-
-
-        }
-        const created_course_id = await this.repository.create(create_course_dto);
-
-    const created_course_id = await this.repository.create(create_course_dto);
+    created_course_id = await this.repository.create(create_course_dto);
 
     if (!created_course_id) {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);

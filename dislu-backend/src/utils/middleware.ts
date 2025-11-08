@@ -19,6 +19,22 @@ export const refresh_session = function (req: any, res: any, next: any): void {
       return next();
     }
 
+    // Allow connector secret authentication
+    if (req.method === "GET") {
+      const auth_header = req.headers.authorization;
+      if (auth_header) {
+        // Extraer el secret (soporta "Bearer <secret>" o directamente el secret)
+        let provided_secret = auth_header;
+        if (auth_header.startsWith("Bearer ")) {
+          provided_secret = auth_header.substring(7); // Remover "Bearer "
+        }
+
+        if (provided_secret === process.env.CONNECTOR_SECRET) {
+          return next();
+        }
+      }
+    }
+
     if (!req.headers.cookie) {
       return next();
     }
@@ -54,6 +70,23 @@ export const validate_request = function (req: any, res: any, next: any): void {
       return next();
     }
 
+    // Allow connector secret authentication for GET requests
+    if (req.method === "GET") {
+      const auth_header = req.headers.authorization;
+
+      if (auth_header) {
+        // Extraer el secret (soporta "Bearer <secret>" o directamente el secret)
+        let provided_secret = auth_header;
+        if (auth_header.startsWith("Bearer ")) {
+          provided_secret = auth_header.substring(7); // Remover "Bearer "
+        }
+
+        if (provided_secret === process.env.CONNECTOR_SECRET) {
+          return next();
+        }
+      }
+    }
+
     if (!req.headers.cookie) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, ReasonPhrases.UNAUTHORIZED);
     }
@@ -72,4 +105,18 @@ export const validate_request = function (req: any, res: any, next: any): void {
   } catch (error: unknown) {
     return_http_error(res, error);
   }
+};
+
+export const logger = function (req: any, res: any, next: any): void {
+  if (req && req.method && req.originalUrl) {
+    if (req.body && Object.keys(req.body).length > 0) {
+      console.log(
+        `[LOG] Endpoint: ${req.method} ${req.originalUrl} | Payload:`,
+        req.body
+      );
+    } else {
+      console.log(`[LOG] Endpoint: ${req.method} ${req.originalUrl}`);
+    }
+  }
+  next();
 };

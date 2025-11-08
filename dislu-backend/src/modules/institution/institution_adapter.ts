@@ -32,93 +32,6 @@ router.post(
   }
 );
 
-router.get("/:id", async (req, res: Response) => {
-  try {
-    const institution_id: Id = req.params.id;
-    const institution_data = await institution_controller.read_by_id(
-      institution_id
-    );
-    res.status(StatusCodes.OK).json(institution_data);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
-router.get("/:id/admins", async (req, res: Response) => {
-  try {
-    const institution_id: Id = req.params.id;
-    const user_controller = new UserController();
-
-    const users = await user_controller.repository.read_all(
-      and(
-        eq(user_controller.repository.table.institution_id, institution_id),
-        eq(user_controller.repository.table.is_admin, true)
-      )
-    );
-
-    res.status(StatusCodes.OK).json(users);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
-router.get("/:id/users", async (req, res: Response) => {
-  try {
-    const institution_id: Id = req.params.id;
-    const user_controller = new UserController();
-
-    const users = await user_controller.repository.read_all(
-      and(
-        eq(user_controller.repository.table.institution_id, institution_id),
-        eq(user_controller.repository.table.is_admin, false)
-      )
-    );
-
-    res.status(StatusCodes.OK).json(users);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
-router.get("/:id/professors", async (req, res: Response) => {
-  try {
-    const institution_id: Id = req.params.id;
-    const professors = await institution_controller.list_professors(
-      institution_id
-    );
-
-    res.status(StatusCodes.OK).json(professors);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
-router.get("/:id/students", async (req, res: Response) => {
-  try {
-    const institution_id: Id = req.params.id;
-    const professors = await institution_controller.list_students(
-      institution_id
-    );
-
-    res.status(StatusCodes.OK).json(professors);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
-router.get("/:id/roadmaps", async (req, res: Response) => {
-  try {
-    const institution_id: Id = req.params.id;
-    const professors = await institution_controller.list_roadmaps(
-      institution_id
-    );
-
-    res.status(StatusCodes.OK).json(professors);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
 router.get("/get_external/:id", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
@@ -197,6 +110,95 @@ router.get("/courses", async (req: TypedRequestBody<any>, res: Response) => {
       await institution_controller.getInstitutionCourses(institution_data.id);
 
     res.status(StatusCodes.OK).json(institution_courses);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/admins", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const user_controller = new UserController();
+
+    const users = await user_controller.repository.read_all(
+      undefined,
+      and(
+        eq(user_controller.repository.table.institution_id, institution_id),
+        eq(user_controller.repository.table.is_admin, true)
+      )
+    );
+
+    res.status(StatusCodes.OK).json(users);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/users", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const user_controller = new UserController();
+
+    const users = await user_controller.repository.read_all(
+      undefined,
+      and(
+        eq(user_controller.repository.table.institution_id, institution_id),
+        eq(user_controller.repository.table.is_admin, false)
+      )
+    );
+
+    res.status(StatusCodes.OK).json(users);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/professors", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const professors = await institution_controller.list_professors(
+      institution_id
+    );
+
+    res.status(StatusCodes.OK).json(professors);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/students", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const professors = await institution_controller.list_students(
+      institution_id
+    );
+
+    res.status(StatusCodes.OK).json(professors);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/roadmaps", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const professors = await institution_controller.list_roadmaps(
+      institution_id
+    );
+
+    res.status(StatusCodes.OK).json(professors);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const institution_data = await institution_controller.read_by_id(
+      institution_id
+    );
+    res.status(StatusCodes.OK).json(institution_data);
   } catch (error: unknown) {
     return_http_error(res, error);
   }

@@ -1,8 +1,9 @@
-import UserRepository, {PublicUser} from "./user_repository.js";
+import UserRepository, { PublicUser } from "./user_repository.js";
 import { CreateUserDTO, UpdateUserDTO, User } from "./models/user.js";
 import EnrollStudentDTO from "./models/enroll_student_dto.js";
 import { HTTPError } from "../shared/error/http_error.js";
-import CourseController from "../course/course_controller.js";
+// Removed static import to break circular dependency - use dynamic import where needed
+// import CourseController from "../course/course_controller.js";
 import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
@@ -137,6 +138,10 @@ class UserController {
   }
 
   public async enroll(enroll_student_dto: EnrollStudentDTO): Promise<Id> {
+    // Dynamic import to avoid circular dependency
+    const { default: CourseController } = await import(
+      "../course/course_controller.js"
+    );
     const course_controller = new CourseController();
 
     const student = await this.repository.read_by_id(
@@ -157,6 +162,10 @@ class UserController {
   public async assign_professor(
     assign_professor_dto: AssignProfessorDTO
   ): Promise<Id> {
+    // Dynamic import to avoid circular dependency
+    const { default: CourseController } = await import(
+      "../course/course_controller.js"
+    );
     const course_controller = new CourseController();
 
     const professor = await this.repository.read_by_id(
@@ -338,15 +347,13 @@ class UserController {
     else return user.id;
   }
 
-    public async getAllUsers(): Promise<PublicUser[]> {
-        const users = await this.repository.read_all_public();
-        if (!users) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "No users found");
-        }
-        return users;
+  public async getAllUsers(): Promise<PublicUser[]> {
+    const users = await this.repository.read_all_public();
+    if (!users) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "No users found");
     }
+    return users;
+  }
 }
-
-
 
 export default UserController;

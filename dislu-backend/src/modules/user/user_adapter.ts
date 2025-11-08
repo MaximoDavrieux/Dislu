@@ -48,26 +48,6 @@ router.post(
   }
 );
 
-router.get("/:id", async (req, res: Response) => {
-  try {
-    const user_id: Id = req.params.id;
-    const user_data = await controller.read_by_id(user_id);
-    res.status(StatusCodes.OK).json(user_data);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
-router.get("/get_external/:id", async (req, res: Response) => {
-  try {
-    const user_id: Id = req.params.id;
-    const user_data = await controller.get_external(user_id);
-    res.status(StatusCodes.OK).json(user_data);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
 router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
@@ -204,59 +184,6 @@ router.post(
   }
 );
 
-router.get("/session", async (req, res) => {
-  const userId = verifyJWT(req, res);
-  if (!userId) return res.sendStatus(401);
-  res.json({ userId });
-});
-
-//NOTE: Esto se reemplaza por el id que lo tiene que sacar del middleware
-router.get("/data", async (req: TypedRequestBody<Request>, res: Response) => {
-  try {
-    //const userId = verifyJWT(req, res);
-    const user_id: Id = req.jwt_payload!.userId;
-    if (!user_id) return res.sendStatus(401);
-    const user_data_dto: UserDataRequestDTO = { user_id: user_id };
-    const user_data = await controller.data(user_data_dto);
-    res.status(StatusCodes.ACCEPTED).json(user_data);
-  } catch (error: unknown) {
-    return_http_error(res, error);
-  }
-});
-
-router.get(
-  "/courses",
-  async (req: TypedRequestBody<Request>, res: Response) => {
-    try {
-      //const userId: Id = verifyJWT(req, res);
-      const user_id: Id = req.jwt_payload!.userId;
-      const courses_data = await controller.getUserCourses(user_id);
-      res.status(StatusCodes.OK).json(courses_data);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-  }
-);
-
-router.get(
-  "/roadmap_data/:id",
-  async (req: TypedRequestBody<any>, res: Response) => {
-    try {
-      const user_id: Id = req.jwt_payload!.userId;
-      const roadmap_id: Id = req.params.id;
-
-      const roadmap_data = await controller.getUserRoadmapData(
-        user_id,
-        roadmap_id
-      );
-
-      res.status(StatusCodes.OK).json(roadmap_data);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-  }
-);
-
 router.post(
   "/update_profile_picture",
   upload.single("file"),
@@ -323,19 +250,90 @@ router.post(
   }
 );
 
-router.get(
-    "/list",
-    async (req: TypedRequestBody<{}>, res: Response) => {
-        try {
-            const user_id: Id = req.jwt_payload!.userId;
-            if (!user_id) return res.sendStatus(401);
+router.get("/list", async (req: TypedRequestBody<{}>, res: Response) => {
+  try {
+    const user_id: Id = req.jwt_payload!.userId;
+    if (!user_id) return res.sendStatus(401);
 
-            const users = await controller.getAllUsers();
-            return res.status(200).json(users);
-        } catch (error: unknown) {
-            return_http_error(res, error);
-        }
+    const users = await controller.getAllUsers();
+    return res.status(200).json(users);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/session", async (req, res) => {
+  const userId = verifyJWT(req, res);
+  if (!userId) return res.sendStatus(401);
+  res.json({ userId });
+});
+
+//NOTE: Esto se reemplaza por el id que lo tiene que sacar del middleware
+router.get("/data", async (req: TypedRequestBody<Request>, res: Response) => {
+  try {
+    //const userId = verifyJWT(req, res);
+    const user_id: Id = req.jwt_payload!.userId;
+    if (!user_id) return res.sendStatus(401);
+    const user_data_dto: UserDataRequestDTO = { user_id: user_id };
+    const user_data = await controller.data(user_data_dto);
+    res.status(StatusCodes.ACCEPTED).json(user_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get(
+  "/courses",
+  async (req: TypedRequestBody<Request>, res: Response) => {
+    try {
+      //const userId: Id = verifyJWT(req, res);
+      const user_id: Id = req.jwt_payload!.userId;
+      const courses_data = await controller.getUserCourses(user_id);
+      res.status(StatusCodes.OK).json(courses_data);
+    } catch (error: unknown) {
+      return_http_error(res, error);
     }
+  }
 );
+
+router.get(
+  "/roadmap_data/:id",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      const roadmap_id: Id = req.params.id;
+
+      const roadmap_data = await controller.getUserRoadmapData(
+        user_id,
+        roadmap_id
+      );
+
+      res.status(StatusCodes.OK).json(roadmap_data);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+// Dynamic routes with parameters - MUST BE LAST
+router.get("/get_external/:id", async (req, res: Response) => {
+  try {
+    const user_id: Id = req.params.id;
+    const user_data = await controller.get_external(user_id);
+    res.status(StatusCodes.OK).json(user_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id", async (req, res: Response) => {
+  try {
+    const user_id: Id = req.params.id;
+    const user_data = await controller.read_by_id(user_id);
+    res.status(StatusCodes.OK).json(user_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
 export default router;
