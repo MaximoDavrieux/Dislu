@@ -142,7 +142,7 @@ export default function CourseIndex() {
                             <Button
                                 asChild
                                 variant={"ghost"}
-                                className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role == Role.PROFESSOR ? "rounded-l" : "rounded"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
+                                className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role === Role.PROFESSOR ? "rounded-l" : "rounded"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
                             >
                                 <Link to="./users">Miembros del curso</Link>
                             </Button>
@@ -157,7 +157,7 @@ export default function CourseIndex() {
                                                 <Button
                                                     asChild
                                                     disabled={hasReachedLimit}
-                                                    className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
+                                                    className={`w-full rounded-r px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
                                                         ? "bg-gray-400 text-white cursor-not-allowed"
                                                         : "hover:shadow-md hover:scale-105"
                                                     }`}
