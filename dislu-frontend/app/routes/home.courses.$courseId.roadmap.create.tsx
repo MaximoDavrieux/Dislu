@@ -24,33 +24,46 @@ export default function CreateRoadmapView() {
     return (
         <div className="@container/main w-96 mx-auto">
             <CardHeader>
-                <CardTitle className="text-2xl">Crear nuevo Roadmap</CardTitle>
+                <CardTitle className="text-2xl text-center mt-8">Crear nuevo Roadmap</CardTitle>
             </CardHeader>
 
-            <Form method="post">
-                <Label htmlFor="name">Nombre del roadmap</Label>
-                <Input name="name" type="text" required />
+            <Form method="post" className="flex flex-col gap-4 mt-6">
+                <div>
+                    <Label htmlFor="name">Nombre del roadmap</Label>
+                    <Input name="name" type="text" required />
+                </div>
 
-                <Label htmlFor="description">Descripción</Label>
-                <Input name="description" type="text" required />
+                <div>
+                    <Label htmlFor="description">Descripción</Label>
+                    <Input name="description" type="text" required />
+                </div>
 
-                <Label htmlFor="professor_prompt">Prompt para crear el roadmap</Label>
-                <Input name="professor_prompt" type="text" />
-
-                <div className="flex justify-center m-8">
-                    <Button type="submit" name="intent" value="create" className="flex-1 max-w-[160px] rounded">
-                        Crear
-                    </Button>
+                <div>
+                    <Label htmlFor="professor_prompt">Prompt para crear el roadmap</Label>
+                    <Input name="professor_prompt" type="text" />
                 </div>
 
                 <input type="hidden" name="course_id" value={courseData.id} />
-            </Form>
 
-            <div className="flex justify-center m-8">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
-                    <Link to="..">Volver</Link>
-                </Button>
-            </div>
+                {/* Botones centrados al final del formulario */}
+                <div className="flex justify-center mt-10 gap-6">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
+                    <Button
+                        type="submit"
+                        name="intent"
+                        value="create"
+                        className="px-6 py-2 text-base flex items-center justify-center gap-2 bg-blue-500 text-white rounded"
+                    >
+                        Crear
+                    </Button>
+                </div>
+            </Form>
         </div>
     );
 }
@@ -74,9 +87,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
     /*
         console.log("Empezo");
         if (intent === "create") {
-    
+
             console.log("Entrooo");
-    
+
             formData.append('course_id', "2");
             const roadmapData = Object.fromEntries(await request.formData());
             res = await createRoadmap(request, JSON.stringify(roadmapData));

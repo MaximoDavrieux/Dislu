@@ -1,11 +1,12 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
 import { Outlet, useLocation, useRouteError } from "@remix-run/react";
 import { useLoaderData } from "@remix-run/react";
-import { fetchCourseData } from "~/utils/course.server";
+import { fetchCourseData, fetchCourseUsers } from "~/utils/course.server";
 import { CardHeader, CardTitle, CardDescription } from "~/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { Link } from "@remix-run/react";
 import { ErrorScreen } from "~/components/error-screen";
+import {fetchUserData} from "~/utils/user.server";
 
 export default function Course() {
 
@@ -43,11 +44,35 @@ export default function Course() {
 
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
+    // --- Fetch curso completo ---
     const res = await fetchCourseData(request, params.courseId);
-    const response_data: CourseData = await res.json();
-    if (!res.ok) throw { response_data, status: res.status };
-    const courseData = response_data;
-    return { courseData };
+    const courseData = await res.json();
+
+    // --- Fetch usuarios del curso ---
+    const usersRes = await fetchCourseUsers(request, params.courseId);
+    const users = await usersRes.json();
+
+    // --- Fetch usuario actual (logueado) ---
+    const userRes = await fetchUserData(request);
+    const currentUserData = await userRes.json();
+
+    console.log("currentUserData:", currentUserData);
+    console.log("Usuarios del curso:", users);
+
+    // --- Buscar si el usuario actual pertenece al curso ---
+    const currentUser = users.find(
+        (u: any) => u.user_id === currentUserData.user_id
+    );
+
+    // --- Si pertenece, usar su rol; si no, asignar invitado ---
+    //const student = currentUser
+    //    ? { id: currentUser.user_id, role: currentUser.role }
+    //    : { id: currentUserData.user_id, role: "GUEST" };
+
+    console.log("currentUser.role: ", currentUser.role);
+    const fullCourseData = { ...courseData, currentUser };
+
+    return { courseData: fullCourseData };
 }
 
 export function ErrorBoundary() {

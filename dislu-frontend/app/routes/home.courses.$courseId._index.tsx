@@ -1,31 +1,25 @@
 import {
-    useLoaderData,
-    useRouteLoaderData,
-    Link,
     Form,
+    Link,
     useActionData,
+    useLoaderData,
     useNavigation,
+    useRouteLoaderData,
+    useSearchParams,
 } from "@remix-run/react";
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Button } from "~/components/ui/button";
-import { SectionCards } from "~/components/section-cards";
-import type { CardData } from "~/components/section-cards";
-import { generateRoadmap } from "~/utils/roadmap.server";
-import type { CourseData, RoadmapData } from "./home.courses.$courseId";
-import { useMemo } from "react";
-import { Spinner } from "~/components/ui/spinner";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "~/components/ui/tooltip";
-import { AlertTriangle, Search, ChevronDown } from "lucide-react";
-import { Input } from "~/components/ui/input";
-import { useSearchParams } from "@remix-run/react";
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Role } from "./types";
+import {ActionFunctionArgs, LoaderFunctionArgs} from "@remix-run/node";
+import {Button} from "~/components/ui/button";
+import type {CardData} from "~/components/section-cards";
+import {SectionCards} from "~/components/section-cards";
+import {generateRoadmap} from "~/utils/roadmap.server";
+import type {CourseData, RoadmapData} from "./home.courses.$courseId";
+import {useEffect, useMemo, useState} from "react";
+import {Spinner} from "~/components/ui/spinner";
+import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,} from "~/components/ui/tooltip";
+import {AlertTriangle, ChevronDown, Search} from "lucide-react";
+import {Input} from "~/components/ui/input";
+import {AnimatePresence, motion} from "framer-motion";
+import {Role} from "./types";
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -116,6 +110,10 @@ export default function CourseIndex() {
             return () => clearTimeout(timer);
         }
     }, [searchParams]);
+
+    console.log("courseData:", courseData);
+    console.log("student:", courseData?.student);
+    console.log("role:", courseData?.student?.role);
 
     return (
         <div className="@container/main">
