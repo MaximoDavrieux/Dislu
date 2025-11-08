@@ -42,15 +42,15 @@ abstract class Repository<T extends PgTable> {
 
       return result.id;
     } catch (error: unknown) {
-        console.error(
-            "Failed to create register:",
-            attributes,
-            "on table:",
-            this.table,
-            "\nError detail:",
-            error
-        );
-        return undefined;
+      console.error(
+        "Failed to create register:",
+        attributes,
+        "on table:",
+        this.table.getSQL(),
+        "\nError detail:",
+        error instanceof Error ? error.message : String(error)
+      );
+      return undefined;
     }
   }
   //WARNING: Chatgpt me tiro veinte cosas destintas para hacer esto y al final le clave dos any al selector y listo
@@ -70,8 +70,8 @@ abstract class Repository<T extends PgTable> {
       console.error(
         "Failed to find the register with condition:",
         conditon,
-        "on table:",
-        this.table
+        "Error:",
+        error instanceof Error ? error.message : String(error)
       );
       return undefined;
     }
@@ -88,7 +88,12 @@ abstract class Repository<T extends PgTable> {
         .where(condtition)) as [InferSelectModel<T>];
       return t;
     } catch (error: unknown) {
-      console.error("Failed to find the registers on table:", this.table);
+      console.error(
+        "Failed to find the registers on table:",
+        this.table._.name,
+        "Error:",
+        error instanceof Error ? error.message : String(error)
+      );
       return undefined;
     }
   }
@@ -116,7 +121,7 @@ abstract class Repository<T extends PgTable> {
   }
   //NOTE: Esto es de pajero y porque son las 4 am
   async read_by_id(id: Id, selector?: any) {
-    return this.read_by_one(eq(this.table.id, id), selector);
+    return await this.read_by_one(eq(this.table.id, id), selector);
   }
 
   async search(
@@ -125,7 +130,7 @@ abstract class Repository<T extends PgTable> {
   ): Promise<InferSelectModel<T>[] | undefined> {
     if (!query || fields.length === 0) {
       // si no hay query, devolvemos todo
-      return this.read_all();
+      return await this.read_all();
     }
 
     try {
@@ -143,11 +148,13 @@ abstract class Repository<T extends PgTable> {
     } catch (error: unknown) {
       console.error(
         "Failed to search in table:",
-        this.table,
+        this.table._.name,
         "with query:",
         query,
         "on fields:",
-        fields
+        fields,
+        "Error:",
+        error instanceof Error ? error.message : String(error)
       );
       return undefined;
     }

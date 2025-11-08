@@ -39,6 +39,7 @@ const student: User = {
   is_admin: false,
   banned: false,
   profile_picture: "",
+  external_reference: "",
 };
 
 const professor: User = {
@@ -53,6 +54,7 @@ const professor: User = {
   is_admin: true,
   banned: false,
   profile_picture: "",
+  external_reference: "",
 };
 
 const course_controller = new CourseController();

@@ -17,8 +17,8 @@ async function main(): Promise<void> {
       gpath,
       file_name,
       pdfBuffer,
-      ContentType.PDF
-
+      ContentType.PDF,
+      true
     );
     console.log("File uploaded successfully:", result);
   } catch (error) {

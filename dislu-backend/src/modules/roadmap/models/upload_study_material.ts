@@ -5,6 +5,7 @@ export type UploadStudyMaterial = {
 };
 
 export type UploadStudyMaterialResponse = {
+  id: Id;
   course_id: Id;
   roadmap_id: Id;
   study_material_name: string;
