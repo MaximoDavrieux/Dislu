@@ -83,42 +83,42 @@ export default function CourseIndex() {
     const hasReachedLimit = courseData.roadmaps.length >= MAX_ROADMAPS;
 
     return (
-
         <div className="@container/main  ">
-            {/* 🔹 Botones superiores */}
-            <div className="flex justify-end items-center mr-5 mb-4">
-                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    {/* Botón Usuarios */}
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-5 py-3 rounded"
-                    >
-                        <Link to="./users">Miembros del curso</Link>
-                    </Button>
+            <div className={" px-6 mx-12"}>
+                <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
+                    <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del Curso</h2>
+                    <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
+                            {/* Botón Usuarios */}
+                            <Button
+                                asChild
+                                variant={"ghost"}
+                                className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role == Role.PROFESSOR ? "rounded-l" : "rounded"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
+                            >
+                                <Link to="./users">Miembros del curso</Link>
+                            </Button>
 
-                    {/* Botón Crear roadmap */}
+                            {/* Botón Crear roadmap */}
 
-                    {courseData.student.role == Role.PROFESSOR ? (
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
+                            {courseData.student.role == Role.PROFESSOR ? (
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
 
-                                    <div className="flex-1 max-w-[220px] group">
-                                        <Button
-                                            asChild
-                                            disabled={hasReachedLimit}
-                                            className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
-                                                ? "bg-gray-400 text-white cursor-not-allowed"
-                                                : "hover:shadow-md hover:scale-105"
-                                            }`}
-                                        >
-                                            <Link
-                                                to={hasReachedLimit ? "#" : "./roadmap/create"}
-                                                onClick={(e) => {
-                                                    if (hasReachedLimit) e.preventDefault();
-                                                }}
-                                            >
+                                            <div className="flex-1 max-w-[220px] group">
+                                                <Button
+                                                    asChild
+                                                    disabled={hasReachedLimit}
+                                                    className={`w-full rounded-r px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
+                                                        ? "bg-gray-400 text-white cursor-not-allowed"
+                                                        : "hover:shadow-md hover:scale-105"
+                                                    }`}
+                                                >
+                                                    <Link
+                                                        to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                                        onClick={(e) => {
+                                                            if (hasReachedLimit) e.preventDefault();
+                                                        }}
+                                                    >
                                                 <span className="inline-flex items-center gap-2">
                                                     {hasReachedLimit && (
                                                         <motion.span
@@ -142,30 +142,27 @@ export default function CourseIndex() {
                                                     )}
                                                     Crear nuevo roadmap +
                                                 </span>
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </TooltipTrigger>
+                                                    </Link>
+                                                </Button>
+                                            </div>
+                                        </TooltipTrigger>
 
-                                {hasReachedLimit && (
-                                    <TooltipContent side="top">
-                                        <p className="text-sm">
-                                            Límite de {MAX_ROADMAPS} roadmaps alcanzado
-                                        </p>
-                                    </TooltipContent>
-                                )}
-                            </Tooltip>
-                        </TooltipProvider>
-                    ) : (<></>)}
+                                        {hasReachedLimit && (
+                                            <TooltipContent side="top">
+                                                <p className="text-sm">
+                                                    Límite de {MAX_ROADMAPS} roadmaps alcanzado
+                                                </p>
+                                            </TooltipContent>
+                                        )}
+                                    </Tooltip>
+                                </TooltipProvider>
+                            ) : (<></>)}
+                    </div>
                 </div>
-            </div>
-
-
-
-            {/* 🔹 Tarjetas */}
-            <div className="flex flex-col gap-4 md:gap-6">
-                <SectionCards cards={cardsData} />
-            </div>
+                    <div className="grid gap-6 grid-cols-2">
+                        <SectionCards cards={cardsData} />
+                    </div>
+                </div>
         </div>
     );
 }
