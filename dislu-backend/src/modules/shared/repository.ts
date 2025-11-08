@@ -42,13 +42,15 @@ abstract class Repository<T extends PgTable> {
 
       return result.id;
     } catch (error: unknown) {
-      console.error(
-        "Failed to create register:",
-        attributes,
-        "on table:",
-        this.table
-      );
-      return undefined;
+        console.error(
+            "Failed to create register:",
+            attributes,
+            "on table:",
+            this.table,
+            "\nError detail:",
+            error
+        );
+        return undefined;
     }
   }
   //WARNING: Chatgpt me tiro veinte cosas destintas para hacer esto y al final le clave dos any al selector y listo

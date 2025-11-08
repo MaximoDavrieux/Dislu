@@ -52,7 +52,9 @@ const getProgressColor = (progress: number): string => {
 
 
 export default function Roadmap() {
-    const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
+    const data = useRouteLoaderData<{ courseData: CourseData }>(
+        "routes/home.courses.$courseId"
+    );
     if (!data) return null;
 
     const { subjectData, roadmapId } = useLoaderData<{ subjectData: SubjectData[]; roadmapId: string }>();
@@ -74,6 +76,7 @@ export default function Roadmap() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
 
+
     // --- Lógica de Manejo de Errores (Ajustada) ---
     useEffect(() => {
         if (prevExamsRef.current === null) { // Inicializar useRef si es null
@@ -87,6 +90,35 @@ export default function Roadmap() {
     }, [dummy_subject]);
 
     useEffect(() => {
+        //NOTE: Version rama styles
+        /*
+                dummy_subject.forEach((s) => {
+                    const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
+                    const currentCount = s.exams.length;
+                    if (currentCount > prevCount)
+                        setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
+                    prevExamsRef.current[s.subject_id] = currentCount;
+                });
+            }, [dummy_subject]);
+        
+            const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
+        
+            useEffect(() => {
+                if (!generateResponse) return;
+        
+                const msg = generateResponse?.message ?? generateResponse?.error;
+                const subjectId = generateResponse?.subject_id;
+        
+                if (generateResponse?.error) {
+                    alert(msg);
+                    return;
+                }
+        
+                if (generateResponse?.message && subjectId) {
+                    setHighlightExamButton(subjectId);
+                    setTimeout(() => setHighlightExamButton(null), 700);
+        =======
+        */
         if (generateResponse?.error) {
             setActionError(generateResponse.error);
         }
@@ -107,12 +139,13 @@ export default function Roadmap() {
         setSelectedSubject(subject);
         setIsModalOpen(true);
     };
-
     const closeModal = () => {
         setIsModalOpen(false);
         setSelectedSubject(null);
         setExpandedCards({});
     };
+
+
 
     const getSubjectStatus = (subject: SubjectData) => {
         const progress = subject.progress;
@@ -122,7 +155,7 @@ export default function Roadmap() {
         if (progress >= 80) {
             style = "text-[hsl(120,100%,46%)]";
             icon = <CheckCircle className="w-5 h-5 text-green-600" />;
-        }else if (progress > 60) {
+        } else if (progress > 60) {
             style = "text-[hsl(106,99%,49%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else if (progress > 40) {
@@ -139,6 +172,8 @@ export default function Roadmap() {
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         }
 
+
+
         return {
             icon: icon,
             text: progress >= 100 ? "Completado" : progress > 0 ? "Continuar Práctica" : "Comenzar Práctica",
@@ -146,6 +181,7 @@ export default function Roadmap() {
             buttonText: progress >= 100 ? "Repasar" : progress > 0 ? "Continuar Practicando" : "Comenzar a Practicar",
         };
     };
+
 
 
     const isSubjectSubmitting = (subjectId: string) =>
@@ -279,7 +315,7 @@ export default function Roadmap() {
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <Portal>
                     <AnimatePresence>
-                        {isModalOpen && (
+                        {isModalOpen && selectedSubject && (
                             <motion.div
                                 className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50"
                                 initial={{ opacity: 0 }}
@@ -485,6 +521,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     } else throw new Response("Este no es un roadmap existente", { status: 404 });
 }
 
+// ErrorBoundary
 export function ErrorBoundary() {
     const caught = useRouteError();
     const errorMessage = (caught as any)?.data || "Unexpected Error";

@@ -1,4 +1,12 @@
 import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
+
+export async function fetchUsers(request: Request): Promise<Response> {
+    const res = await protectedFetch(request, "api/users/list", "GET");
+    console.log("lista de users", res);
+    return res;
+}
+
+
 export async function fetchUserData(request: Request) {
 	const res = await protectedFetch(request, 'api/users/data', 'GET');
 

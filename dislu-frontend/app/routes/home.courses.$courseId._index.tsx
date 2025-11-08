@@ -11,18 +11,20 @@ import { Button } from "~/components/ui/button";
 import { SectionCards } from "~/components/section-cards";
 import type { CardData } from "~/components/section-cards";
 import { generateRoadmap } from "~/utils/roadmap.server";
-// Importamos los tipos y el nuevo tipo Handle desde el layout padre.
 import type { CourseData, RoadmapData, Handle } from "./home.courses.$courseId";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Spinner } from "~/components/ui/spinner";
-import { motion, AnimatePresence } from "framer-motion";
 import {
     Tooltip,
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Search, ChevronDown } from "lucide-react";
+import { Input } from "~/components/ui/input";
+import { useSearchParams } from "@remix-run/react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Role } from "./types";
 import {RoadmapCards} from "~/components/roadmap-cards";
 
@@ -38,7 +40,6 @@ export default function CourseIndex() {
     const generateResponse = useActionData<typeof action>();
     const navigation = useNavigation();
 
-    // 🔹 Estados locales
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
     const [generatedIds, setGeneratedIds] = useState<{ [key: string]: boolean }>(
         () =>
@@ -46,6 +47,13 @@ export default function CourseIndex() {
                 courseData.roadmaps.map((r) => [r.id, r.generated])
             )
     );
+
+    // 🔹 Estados del filtro y buscador
+    const [searchTerm, setSearchTerm] = useState("");
+    const [filter, setFilter] = useState<"todos" | "generados" | "no-generados">(
+        "todos"
+    );
+    const [filterOpen, setFilterOpen] = useState(false);
 
     // 🔹 Procesamos respuesta de generación
     useEffect(() => {
@@ -69,9 +77,26 @@ export default function CourseIndex() {
         if (msg) console.error(msg); // Usar console.error en lugar de alert
     }, [generateResponse]);
 
-    // 🔹 Preparamos tarjetas
+    // Filtramos roadmaps
+    const filteredRoadmaps = useMemo(() => {
+        return courseData.roadmaps.filter((r) => {
+            const matchesSearch = r.name
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase());
+
+            const matchesFilter =
+                filter === "todos"
+                    ? true
+                    : filter === "generados"
+                        ? generatedIds[r.id]
+                        : !generatedIds[r.id];
+
+            return matchesSearch && matchesFilter;
+        });
+    }, [courseData.roadmaps, searchTerm, filter, generatedIds]);
+
     const cardsData = convertRoadmapToCard(
-        courseData.roadmaps,
+        filteredRoadmaps,
         courseUrl.pathname,
         courseData.id,
         loadingIds,
@@ -79,12 +104,119 @@ export default function CourseIndex() {
         generatedIds
     );
 
-    // 🔹 Límite de roadmaps
     const MAX_ROADMAPS = 5;
     const hasReachedLimit = courseData.roadmaps.length >= MAX_ROADMAPS;
 
+    const [searchParams] = useSearchParams();
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+    useEffect(() => {
+        const msg = searchParams.get("success");
+        if (msg) {
+            setSuccessMessage(msg);
+            const timer = setTimeout(() => setSuccessMessage(null), 4000);
+            return () => clearTimeout(timer);
+        }
+    }, [searchParams]);
+
     return (
         <div className="@container/main  ">
+        <AnimatePresence>
+                {successMessage && (
+                    <motion.div
+                        initial={{ opacity: 0, x: 50, y: -10 }}
+                        animate={{ opacity: 1, x: 0, y: 0 }}
+                        exit={{ opacity: 0, x: 50, y: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
+                    >
+                        {successMessage}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Barra superior con buscador y filtro */}
+            <div className="flex flex-wrap justify-between items-center mr-5 mb-6 px-6">
+                <div className="flex items-center gap-3 relative">
+                    {/* Filtro con animación */}
+                    <div className="relative">
+                        <Button
+                            variant="outline"
+                            className="border-border bg-card flex items-center gap-2"
+                            onClick={() => setFilterOpen(!filterOpen)}
+                        >
+                            {filter === "todos"
+                                ? "Todos"
+                                : filter === "generados"
+                                    ? "Generados"
+                                    : "No generados"}
+                            <ChevronDown className="w-4 h-4 opacity-70" />
+                        </Button>
+
+                        <AnimatePresence>
+                            {filterOpen && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: -5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -5 }}
+                                    transition={{ duration: 0.15 }}
+                                    className="absolute left-0 mt-2 w-40 bg-card border border-border rounded-md shadow-lg z-50"
+                                >
+                                    <div className="flex flex-col">
+                                        <button
+                                            className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${filter === "todos"
+                                                ? "font-semibold text-primary"
+                                                : ""
+                                            }`}
+                                            onClick={() => {
+                                                setFilter("todos");
+                                                setFilterOpen(false);
+                                            }}
+                                        >
+                                            Todos
+                                        </button>
+                                        <button
+                                            className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${filter === "generados"
+                                                ? "font-semibold text-primary"
+                                                : ""
+                                            }`}
+                                            onClick={() => {
+                                                setFilter("generados");
+                                                setFilterOpen(false);
+                                            }}
+                                        >
+                                            Generados
+                                        </button>
+                                        <button
+                                            className={`px-4 py-2 text-left text-sm hover:bg-muted/60 ${filter === "no-generados"
+                                                ? "font-semibold text-primary"
+                                                : ""
+                                            }`}
+                                            onClick={() => {
+                                                setFilter("no-generados");
+                                                setFilterOpen(false);
+                                            }}
+                                        >
+                                            No generados
+                                        </button>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Buscador */}
+                    <div className="relative">
+                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            type="text"
+                            placeholder="Buscar roadmap..."
+                            className="pl-10 border-border bg-card"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
             <div className={" px-6 mx-12"}>
                 <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
                     <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del Curso</h2>
@@ -100,26 +232,26 @@ export default function CourseIndex() {
 
                             {/* Botón Crear roadmap */}
 
-                            {courseData.student.role == Role.PROFESSOR ? (
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
+                    {courseData?.student?.role === Role.PROFESSOR ? (
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
 
-                                            <div className="flex-1 max-w-[220px] group">
-                                                <Button
-                                                    asChild
-                                                    disabled={hasReachedLimit}
-                                                    className={`w-full rounded-r px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
-                                                        ? "bg-gray-400 text-white cursor-not-allowed"
-                                                        : "hover:shadow-md hover:scale-105"
-                                                    }`}
-                                                >
-                                                    <Link
-                                                        to={hasReachedLimit ? "#" : "./roadmap/create"}
-                                                        onClick={(e) => {
-                                                            if (hasReachedLimit) e.preventDefault();
-                                                        }}
-                                                    >
+                                    <div className="flex-1 max-w-[220px] group">
+                                        <Button
+                                            asChild
+                                            disabled={hasReachedLimit}
+                                            className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
+                                                ? "bg-gray-400 text-white cursor-not-allowed"
+                                                : "hover:shadow-md hover:scale-105"
+                                            }`}
+                                        >
+                                            <Link
+                                                to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                                onClick={(e) => {
+                                                    if (hasReachedLimit) e.preventDefault();
+                                                }}
+                                            >
                                                 <span className="inline-flex items-center gap-2">
                                                     {hasReachedLimit && (
                                                         <motion.span
@@ -261,9 +393,18 @@ function convertRoadmapToCard(
                                         <motion.span
                                             key="loading"
                                             className="flex items-center gap-2"
-                                            initial={{ opacity: 0, scale: 0.95 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.95 }}
+                                            initial={{
+                                                opacity: 0,
+                                                scale: 0.95,
+                                            }}
+                                            animate={{
+                                                opacity: 1,
+                                                scale: 1,
+                                            }}
+                                            exit={{
+                                                opacity: 0,
+                                                scale: 0.95,
+                                            }}
                                             transition={{ duration: 0.2 }}
                                         >
                                             <Spinner
@@ -275,9 +416,18 @@ function convertRoadmapToCard(
                                     ) : (
                                         <motion.span
                                             key="idle"
-                                            initial={{ opacity: 0, scale: 0.95 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.95 }}
+                                            initial={{
+                                                opacity: 0,
+                                                scale: 0.95,
+                                            }}
+                                            animate={{
+                                                opacity: 1,
+                                                scale: 1,
+                                            }}
+                                            exit={{
+                                                opacity: 0,
+                                                scale: 0.95,
+                                            }}
                                             transition={{ duration: 0.2 }}
                                         >
                                             Generar

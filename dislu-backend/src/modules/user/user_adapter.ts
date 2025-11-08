@@ -52,15 +52,16 @@ router.post("/login", async (req: Request, res: Response) => {
     const token = jwt.sign(payload, private_key, jwt_options);
 
     const cookie_options: CookieOptions = {
-      //TODO: Setear solo para produccion
-      //domain: ".adaptardislu.com",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: six_hours,
+      ...(process.env.NODE_ENV === "production" && {
+        domain: process.env.DOMAIN_NAME,
+      }),
     };
 
-    res.cookie("token", token, cookie_options);
+    res.cookie("access_token", token, cookie_options);
 
     res.status(StatusCodes.ACCEPTED).send("User logged in succesfully");
   } catch (error: unknown) {
@@ -247,21 +248,38 @@ router.post(
       const token = jwt.sign(payload, private_key, jwt_options);
 
       const cookie_options: CookieOptions = {
-        //TODO: Setear solo para produccion
-        //domain: ".adaptardislu.com",
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         maxAge: six_hours,
+        ...(process.env.NODE_ENV === "production" && {
+          domain: process.env.DOMAIN_NAME,
+        }),
       };
 
-      res.cookie("token", token, cookie_options);
+      res.cookie("access_token", token, cookie_options);
+
       res.status(StatusCodes.ACCEPTED).send("User logged with google auth succesfully");
     } catch (error: unknown) {
       return_http_error(res, error);
     }
 
 
+  }
+);
+
+router.get(
+  "/list",
+  async (req: TypedRequestBody<{}>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) return res.sendStatus(401);
+
+      const users = await controller.getAllUsers();
+      return res.status(200).json(users);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
   }
 );
 

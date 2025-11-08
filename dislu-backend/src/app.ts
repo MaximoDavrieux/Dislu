@@ -31,6 +31,10 @@ app.use(
   })
 );
 
+console.log(process.env.NODE_ENV);
+if (process.env.NODE_ENV !== "production")
+  console.log("Se inicia en modo desarrollo")
+else console.log("Se inicia en modo produccion")
 app.listen(PORT, () => {
   console.log(`Backend listening on http://localhost:${PORT}/`);
 });
