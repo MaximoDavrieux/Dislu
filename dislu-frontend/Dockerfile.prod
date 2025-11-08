@@ -14,7 +14,7 @@ RUN npm ci
 
 RUN echo "Building with client ID: $VITE_GOOGLE_CLIENT_ID"
 COPY . .
-ARG VITE_GOOGLE_CLIENT_ID
+ARG VITE_GOOGLE_CLIENT_ID=884339239503-pfve10ftd1nl27peqem9gtb3r5uavkf7.apps.googleusercontent.com
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 RUN npm run build
 
