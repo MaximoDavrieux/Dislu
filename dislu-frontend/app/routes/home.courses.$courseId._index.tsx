@@ -160,7 +160,7 @@ export default function CourseIndex() {
                             ) : (<></>)}
                     </div>
                 </div>
-                    <div className="grid gap-6 grid-cols-2">
+                    <div className="grid gap-6 grid-cols-1">
                         <RoadmapCards cards={cardsData} />
                     </div>
                 </div>

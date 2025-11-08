@@ -5,6 +5,7 @@ import {
     CardHeader,
     CardTitle,
 } from "~/components/ui/card"
+import {renderToString} from "react-dom/server";
 import { Button } from "~/components/ui/button"
 
 export type CardData = {
@@ -22,21 +23,21 @@ export type SectionCardsProps = {
 }
 
 export function RoadmapCards({ cards }: SectionCardsProps) {
-    const getStatusBadge = (card: CardData) => {
-        const isGenerated = (card.actions?.length == 0);
-
+    const getStatusBadge = (title: string | React.ReactNode) => {
+        const titleString = typeof title === 'string' ? title : renderToString(title);
+        const notGenerated = titleString.includes('No');
         return (
             <div
                 className={`
                     inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap
-                    ${isGenerated
-                    ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' // Estilo para 'Generado'
-                    : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300' // Estilo para 'No generado'
+                    ${notGenerated
+                    ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300' // Estilo para 'No generado'
+                    : 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' // Estilo para 'Generado'
                 }
                     shadow-sm
                 `}
             >
-                {card.footerTitle}
+                {title}
             </div>
         );
     };
@@ -47,17 +48,28 @@ export function RoadmapCards({ cards }: SectionCardsProps) {
                     <Card
                         key={index}
                         // CAMBIO CLAVE 2: Corregimos el hover para que sea visible (ej. color primario suave)
-                        className="@container/card h-full transition-colors duration-200 bg-card hover:bg-[hsl(var(--primary))]/10 hover:shadow-lg rounded-xl"
+                        className="flex flex-row justify-between @container/card h-full transition-colors duration-200 bg-card hover:bg-[hsl(var(--primary))]/10 hover:shadow-lg rounded-xl"
                     >
+                        <div>
                         <CardHeader className="relative">
                             <CardTitle className="@[250px]/card:text-3xl text-2xl font-semibold tabular-nums">
                                 {card.title}
                             </CardTitle>
                             <CardDescription>{card.description}</CardDescription>
 
+
+                        </CardHeader>
+                        <div className=" left-1 top-1">
+                            {card.value}
+                        </div>
+                        <CardFooter className="flex-col items-start gap-1 text-sm">
+                            <div className="text-muted-foreground">{card.footerSubtitle}</div>
+                        </CardFooter>
+                        </div>
+                        <div className={`flex flex-col justify-between py-4 pr-4`}>
                             {/* 🔹 Acciones internas de la tarjeta */}
                             {card.actions?.length ? (
-                                <div className="absolute right-4 top-4 flex flex-col gap-2">
+                                <div className="flex flex-col gap-2">
                                     {card.actions.map((action, i) => {
                                         // Si la acción es un Link
                                         if ((action as any)?.type?.displayName === "Link") {
@@ -88,16 +100,10 @@ export function RoadmapCards({ cards }: SectionCardsProps) {
                                     })}
                                 </div>
                             ) : null}
-                        </CardHeader>
-                        <div className=" left-1 top-1">
-                            {card.value}
-                        </div>
-                        <CardFooter className="flex-col items-start gap-1 text-sm">
-                            <div className="line-clamp-1 flex gap-2 font-medium">
-                                {getStatusBadge(card)}
+                            <div className="line-clamp-1 flex justify-end font-medium">
+                                {getStatusBadge(card.footerTitle)}
                             </div>
-                            <div className="text-muted-foreground">{card.footerSubtitle}</div>
-                        </CardFooter>
+                        </div>
                     </Card>
                 )
 
