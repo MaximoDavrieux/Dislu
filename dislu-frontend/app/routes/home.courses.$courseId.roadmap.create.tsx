@@ -1,13 +1,20 @@
 import { Form, Link, useRouteLoaderData, useActionData, redirect } from "@remix-run/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { CourseData } from "./home.courses.$courseId";
-import { ActionFunctionArgs, LoaderFunctionArgs, UploadHandler } from "@remix-run/node";
+// Importamos el tipo Handle del layout padre.
+import type { CourseData, Handle } from "../home.courses.$courseId";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { createRoadmap } from "~/utils/roadmap.server";
 import { Label } from "~/components/ui/label";
 import { CardHeader, CardTitle } from "~/components/ui/card";
 import { Role } from "./types";
 
+export const handle: Handle = {
+    breadcrumb: 'Crear Roadmap',
+};
+
+
+export default function createRoadmapView() {
 
 export default function CreateRoadmapView() {
     const data = useRouteLoaderData<{ courseData: CourseData }>("routes/home.courses.$courseId");
@@ -46,11 +53,6 @@ export default function CreateRoadmapView() {
                 <input type="hidden" name="course_id" value={courseData.id} />
             </Form>
 
-            <div className="flex justify-center m-8">
-                <Button asChild variant="secondary" className="flex-1 max-w-[160px] rounded">
-                    <Link to="..">Volver</Link>
-                </Button>
-            </div>
         </div>
     );
 }

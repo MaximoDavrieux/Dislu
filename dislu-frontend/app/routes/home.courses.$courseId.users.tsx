@@ -1,57 +1,260 @@
-import { LoaderFunctionArgs } from "@remix-run/node";
+import { LoaderFunctionArgs, json } from "@remix-run/node";
+import { useLoaderData, Link } from "@remix-run/react";
 import { fetchCourseUsers } from "~/utils/course.server";
 import { UserCourse } from "./home.institution.admin.courses.$courseId";
-import { useLoaderData } from "@remix-run/react";
-import UserCard from "~/components/user-card";
+import type { Handle } from "./home.courses.$courseId";
+import { useState, useMemo } from 'react';
+import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { Link } from "@remix-run/react";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "~/components/ui/table";
+import { ArrowUpDown, User as UserIcon } from "lucide-react";
 
+// ------------------------------------------------
+// --- CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
+// ------------------------------------------------
+export const handle: Handle = {
+    breadcrumb: 'Miembros',
+};
+
+// --- TIPOS PARA EL ORDENAMIENTO (Mantenidos) ---
+type SortKey = keyof UserCourse;
+type SortDirection = 'asc' | 'desc';
+
+// --- LOADER (Mantenido) ---
 export async function loader({ request, params }: LoaderFunctionArgs) {
-    if (!params.courseId) throw new Response(
-        JSON.stringify({ message: "Course empty" }),
-        { status: 404 });
-    const course_users: UserCourse[] =
-        await (await fetchCourseUsers(request, params.courseId)).json();
+    if (!params.courseId) {
+        throw json(
+            { message: "Course ID empty" },
+            { status: 404 }
+        );
+    }
 
-    console.log(course_users);
+    const res = await fetchCourseUsers(request, params.courseId);
+    if (!res.ok) {
+        throw json(
+            { message: "Failed to load course users" },
+            { status: res.status }
+        );
+    }
 
-    return { course_users };
+    const course_users: UserCourse[] = await res.json();
+    return json({ course_users });
 }
 
 
 export default function CourseUsers() {
-    const { course_users } = useLoaderData<{ course_users: UserCourse[] }>();
-    return (
-        <div>
-            <div className="flex justify-end items-center mr-5 mb-4">
-                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                <Button
-                    asChild
-                    variant="ghost"
-                    className="text-base px-5 py-3 rounded"
+    const { course_users } = useLoaderData<typeof loader>();
+
+    // --- ESTADO LOCAL PARA BÚSQUEDA Y ORDENAMIENTO (Mantenido) ---
+    const [searchTerm, setSearchTerm] = useState('');
+    const [sortKey, setSortKey] = useState<SortKey>('surname');
+    const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+
+    // --- MANEJADORES (Mantenido) ---
+    const handleSort = (key: SortKey) => {
+        if (sortKey === key) {
+            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortKey(key);
+            setSortDirection('asc');
+        }
+    };
+
+    // --- DATOS FILTRADOS Y ORDENADOS (Mantenido) ---
+    const filteredAndSortedUsers = useMemo(() => {
+        let filtered = course_users.filter(user => {
+            const fullName = `${user.name} ${user.surname}`.toLowerCase();
+            const email = user.email.toLowerCase();
+            const role = user.role.toLowerCase();
+
+            const term = searchTerm.toLowerCase();
+
+            return fullName.includes(term) || email.includes(term) || role.includes(term);
+        });
+
+        filtered.sort((a, b) => {
+            const aValue = a[sortKey as keyof UserCourse];
+            const bValue = b[sortKey as keyof UserCourse];
+
+            let comparison = 0;
+            if (typeof aValue === 'string' && typeof bValue === 'string') {
+                comparison = aValue.localeCompare(bValue);
+            } else if (aValue > bValue) {
+                comparison = 1;
+            } else if (aValue < bValue) {
+                comparison = -1;
+            }
+
+            return sortDirection === 'asc' ? comparison : comparison * -1;
+        });
+
+        return filtered;
+    }, [course_users, searchTerm, sortKey, sortDirection]);
+
+    // --- COMPONENTE DE ENCABEZADO DE TABLA ORDENABLE (HOVER MODIFICADO) ---
+    const SortableHeader = ({ title, sortKey: key }: { title: string, sortKey: SortKey }) => (
+        <Button
+            variant="ghost"
+            onClick={() => handleSort(key)}
+            // CLASES MODIFICADAS:
+            // 1. Se elimina 'hover:bg-[hsl(var(--muted))]/60' para quitar el fondo.
+            // 2. Se añade una clase condicional dentro del div para controlar el estilo del texto.
+            className="p-2 h-auto text-sm font-semibold text-[hsl(var(--foreground))]
+                       hover:text-[hsl(var(--foreground))] transition-colors duration-150"
+        >
+            <div
+                className={`flex items-center space-x-1 ${
+                    // Si el elemento está activo (ordenado) O si está en hover, lo ponemos extrabold
+                    sortKey === key || 'group-hover:font-extrabold' ? 'font-extrabold' : ''
+                }`}
+            >
+                {/* Se envuelve el contenido en un 'group' para poder usar group-hover, pero
+                   simplificaremos a una clase condicional directa para el efecto deseado, usando solo el hover del botón. */}
+                <span
+                    className={`
+                        transition-all duration-150 
+                        ${sortKey === key ? 'font-extrabold' : 'font-semibold'} 
+                        hover:font-extrabold
+                    `}
                 >
-                    <Link to="..">Volver</Link>
-                </Button>
+                    {title}
+                </span>
+
+                {/* Ícono de ordenación (no cambia) */}
+                {sortKey === key ? (
+                    <ArrowUpDown className={`ml-1 h-4 w-4 text-[hsl(var(--primary))] transition-transform ${sortDirection === 'desc' ? 'rotate-180' : ''}`} />
+                ) : (
+                    <ArrowUpDown className="ml-1 h-4 w-4 opacity-50" />
+                )}
+            </div>
+        </Button>
+    );
+
+    // ------------------------------------------------
+    // --- RENDERIZADO DEL COMPONENTE (Mantenido) ---
+    // ------------------------------------------------
+    return (
+        <div className="p-6 lg:p-8 flex-1 overflow-auto ">
+
+            {/* Encabezado y Barra de Herramientas */}
+            <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between max-w-5xl mx-auto">
+                <div>
+                    <h2 className="text-3xl font-bold text-[hsl(var(--foreground))] tracking-tight">
+                        Miembros del Curso
+                    </h2>
+                    <p className="text-xl font-normal text-[hsl(var(--muted-foreground))] mt-1">
+                        Cantidad de miembros: {course_users.length}
+                    </p>
                 </div>
             </div>
-            <div className="flex justify-center items-center space-x-2 w-lg">
 
-                {course_users.length > 0 ? (
+            {/* Contenedor de la Tabla y Búsqueda: Max-width para achicar la tabla */}
+            <div className="rounded border shadow-md bg-[hsl(var(--card))] max-w-5xl mx-auto">
 
-                    course_users.map((user, index) => (
-                        <div className="flex items-center space-x-2">
-                            <UserCard key={index} user_data={user} />
-                        </div>
-                    ))
+                {/* Controles: Búsqueda */}
+                <div className="p-4 flex items-center">
+                    <div className=" rounded relative w-full max-w-sm">
+                        <Input
+                            placeholder="Buscar por nombre, email o rol..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="rounded w-full pl-10"
+                        />
+                        <UserIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[hsl(var(--muted-foreground))]" />
+                    </div>
+                </div>
 
-                ) : (<h1 className="text-grey-500/25 text-center">
-                    No se encontraron mas usuarios
-                </h1>
-                )
-                }
+                {/* --- TABLA DE DATOS --- */}
+                <div className="relative w-full overflow-auto">
+                    <Table className="min-w-full">
+                        <TableHeader className="bg-[hsl(var(--muted))]">
+                            <TableRow>
+                                <TableHead className="px-0 py-2">
+                                    <SortableHeader title="Nombre" sortKey="name" />
+                                </TableHead>
+                                <TableHead className="px-0 py-2">
+                                    <SortableHeader title="Apellido" sortKey="surname" />
+                                </TableHead>
+                                <TableHead className="hidden sm:table-cell px-0 py-2">
+                                    <SortableHeader title="Email" sortKey="email" />
+                                </TableHead>
+                                <TableHead className="w-[120px] px-0 py-2">
+                                    <SortableHeader title="Rol" sortKey="role" />
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {filteredAndSortedUsers.length > 0 ? (
+                                filteredAndSortedUsers.map((user) => (
+                                    <TableRow key={user.user_id} className="hover:bg-[hsl(var(--muted))]/50">
 
+                                        {/* Nombre */}
+                                        <TableCell>{user.name}</TableCell>
+
+                                        {/* Apellido */}
+                                        <TableCell>{user.surname}</TableCell>
+
+                                        {/* Email */}
+                                        <TableCell className="hidden sm:table-cell text-[hsl(var(--muted-foreground))]">
+                                            {user.email}
+                                        </TableCell>
+
+                                        {/* Rol (con estilo de badge) */}
+                                        <TableCell>
+                                            <span
+                                                className={`
+                                                    inline-flex items-center rounded-full px-3 py-1 text-xs font-medium 
+                                                    ${user.role.toLowerCase() === 'professor' ?
+                                                    'bg-blue-500/10 text-blue-600 dark:bg-blue-300/10 dark:text-blue-300' :
+                                                    'bg-green-500/10 text-green-600 dark:bg-green-300/10 dark:text-green-300'}
+                                                `}
+                                            >
+                                                {user.role}
+                                            </span>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="h-24 text-center text-[hsl(var(--muted-foreground))]">
+                                        No se encontraron miembros.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
             </div>
-        </div>
-    )
 
+            {/* Mensaje de estado vacío general (Mantenido) */}
+            {course_users.length === 0 && (
+                <div className="mt-8 text-center py-10 border border-dashed border-[hsl(var(--border))] rounded-xl bg-[hsl(var(--muted))]/40 max-w-4xl mx-auto">
+                    <h3 className="text-xl font-semibold text-[hsl(var(--muted-foreground))] mb-2">
+                        El curso no tiene miembros.
+                    </h3>
+                    <p className="text-[hsl(var(--muted-foreground))]/70">
+                        Comienza invitando a profesores y estudiantes.
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// Definición explícita de UserCourse (Mantenida)
+export type UserCourse = {
+    user_id: string,
+    name: string,
+    surname: string,
+    email: string,
+    role: string,
+    institution_id: string
+    profile_picture: string
 }

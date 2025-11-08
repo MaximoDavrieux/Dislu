@@ -37,12 +37,20 @@ export async function uploadMaterial(request: Request, forwardData: FormData) {
 	return checkedRes
 
 }
-//NOTE: No se usa
-export async function fetchUserRoadmapData(request: Request, roadmap_id: string) {
+
+export async function fetchUserRoadmapData(request: Request, roadmap_id?: string) {
 	console.log("Fetching roadmaps");
 	const res = await protectedFetch(request, 'api/users/roadmap_data/' + roadmap_id, 'GET');
 	return res;
 }
+
+export async function fetchRoadmapData(request: Request, roadmap_id?: string) {
+	console.log("Fetching roadmap data");
+	const res = await protectedFetch(request, 'api/roadmaps/' + roadmap_id + '/data', 'GET');
+	return res;
+}
+
+
 
 
 export async function fetchRoadmapMaterials(request: Request, roadmap_id: string) {

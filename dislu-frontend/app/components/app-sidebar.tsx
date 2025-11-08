@@ -114,9 +114,9 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                                     alt="Dislu Logo Dark"
                                     className="h-12 w-auto hidden dark:block transition-none"
                                 />
-                                <span className={collapsed ? "hidden" : "inline text-5xl font-bold"}>
-                                    Dislu
-                                </span>
+                                <span className={collapsed ? "hidden" : "inline text-5xl font-extrabold"}>
+        Dislu
+      </span>
 
                             </a>
                         </SidebarMenuButton>

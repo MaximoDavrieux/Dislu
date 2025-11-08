@@ -11,8 +11,8 @@ import { Button } from "~/components/ui/button";
 import { SectionCards } from "~/components/section-cards";
 import type { CardData } from "~/components/section-cards";
 import { generateRoadmap } from "~/utils/roadmap.server";
-import type { CourseData, RoadmapData } from "./home.courses.$courseId";
-import { useMemo } from "react";
+import type { CourseData, RoadmapData, Handle } from "./home.courses.$courseId";
+import { useEffect, useState, useMemo } from "react";
 import { Spinner } from "~/components/ui/spinner";
 import {
     Tooltip,
@@ -26,6 +26,8 @@ import { useSearchParams } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Role } from "./types";
+import {RoadmapCards} from "~/components/roadmap-cards";
+
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -72,7 +74,7 @@ export default function CourseIndex() {
         }
 
         const msg = generateResponse?.message ?? generateResponse?.error;
-        if (msg) alert(msg);
+        if (msg) console.error(msg); // Usar console.error en lugar de alert
     }, [generateResponse]);
 
     // Filtramos roadmaps
@@ -118,10 +120,8 @@ export default function CourseIndex() {
     }, [searchParams]);
 
     return (
-        <div className="@container/main">
-
-            {/* Modal de éxito flotante */}
-            <AnimatePresence>
+        <div className="@container/main  ">
+        <AnimatePresence>
                 {successMessage && (
                     <motion.div
                         initial={{ opacity: 0, x: 50, y: -10 }}
@@ -217,26 +217,20 @@ export default function CourseIndex() {
                         />
                     </div>
                 </div>
+            <div className={" px-6 mx-12"}>
+                <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
+                    <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del Curso</h2>
+                    <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
+                            {/* Botón Usuarios */}
+                            <Button
+                                asChild
+                                variant={"ghost"}
+                                className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role == Role.PROFESSOR ? "rounded-l" : "rounded"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
+                            >
+                                <Link to="./users">Miembros del curso</Link>
+                            </Button>
 
-                {/* Botones de navegación */}
-                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-5 py-3 rounded"
-                    >
-                        <Link to="..">Volver</Link>
-                    </Button>
-
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-5 py-3 rounded"
-                    >
-                        <Link to="./users">Usuarios del curso</Link>
-                    </Button>
-
-                    {/* Botón Crear roadmap */}
+                            {/* Botón Crear roadmap */}
 
                     {courseData?.student?.role === Role.PROFESSOR ? (
                         <TooltipProvider>
@@ -281,29 +275,27 @@ export default function CourseIndex() {
                                                     )}
                                                     Crear nuevo roadmap +
                                                 </span>
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </TooltipTrigger>
+                                                    </Link>
+                                                </Button>
+                                            </div>
+                                        </TooltipTrigger>
 
-                                {hasReachedLimit && (
-                                    <TooltipContent side="top">
-                                        <p className="text-sm">
-                                            Límite de {MAX_ROADMAPS} roadmaps alcanzado
-                                        </p>
-                                    </TooltipContent>
-                                )}
-                            </Tooltip>
-                        </TooltipProvider>
-                    ) : (<></>)}
-
+                                        {hasReachedLimit && (
+                                            <TooltipContent side="top">
+                                                <p className="text-sm">
+                                                    Límite de {MAX_ROADMAPS} roadmaps alcanzado
+                                                </p>
+                                            </TooltipContent>
+                                        )}
+                                    </Tooltip>
+                                </TooltipProvider>
+                            ) : (<></>)}
+                    </div>
                 </div>
-            </div>
-
-            {/* Tarjetas */}
-            <div className="flex flex-col gap-4 md:gap-6 px-6">
-                <SectionCards cards={cardsData} />
-            </div>
+                    <div className="grid gap-6 grid-cols-1">
+                        <RoadmapCards cards={cardsData} />
+                    </div>
+                </div>
         </div>
     );
 }

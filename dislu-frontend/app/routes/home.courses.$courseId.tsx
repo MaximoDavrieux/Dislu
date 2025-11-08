@@ -1,41 +1,114 @@
-import { LoaderFunctionArgs } from "@remix-run/node";
-import { Outlet, useLocation, useRouteError } from "@remix-run/react";
-import { useLoaderData } from "@remix-run/react";
+import { LoaderFunctionArgs, json } from "@remix-run/node";
+import { Outlet, useLoaderData, useRouteError, useMatches, Link } from "@remix-run/react";
 import { fetchCourseData } from "~/utils/course.server";
-import { CardHeader, CardTitle, CardDescription } from "~/components/ui/card";
-import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
-import { Link } from "@remix-run/react";
+// import { CardTitle } from "~/components/ui/card"; // Eliminada
 import { ErrorScreen } from "~/components/error-screen";
+import { ChevronRight } from "lucide-react";
+
+// 1. Exporta el tipo Handle: Las rutas hijas lo usarán para definir su título en el Breadcrumb.
+export type Handle = {
+    // Puede ser un string estático o una función que obtiene el título de los datos del match.
+    breadcrumb: string | ((match: { data: any }) => string);
+};
 
 export default function Course() {
+    const { courseData } = useLoaderData<typeof loader>();
 
-    const { courseData } = useLoaderData<{ courseData: CourseData }>();
-    const location = useLocation().pathname;
+    // Obtenemos todas las rutas anidadas que coinciden con la URL actual.
+    const matches = useMatches();
 
-    //NOTE: Esto es mas limpio poniendo un outlet y renderizando lo que esta aca en un index
+    // Ruta base del curso
+    const coursePath = `/home/courses/${courseData.id}`;
+
+    // Construcción del Breadcrumb dinámico a partir de las rutas anidadas
+    const breadcrumbItems = matches
+        // Filtramos para incluir solo las rutas que definieron un 'handle.breadcrumb'
+        // Empezamos desde el índice 2 para saltar la ruta raíz (root) y la ruta home
+        .filter((match, index) => index > 2 && match.handle && (match.handle as Handle).breadcrumb)
+        .map((match, index, array) => {
+            const handle = match.handle as Handle;
+
+            // Si es una función, la ejecutamos para obtener el título dinámico
+            const breadcrumbTitle = typeof handle.breadcrumb === 'function'
+                ? handle.breadcrumb(match as any)
+                : handle.breadcrumb;
+
+            // La última ruta es el elemento actual y no debe ser un enlace
+            const isLast = index === array.length - 1;
+
+            return (
+                <div key={match.id} className="flex items-center">
+                    <span className="mx-2 text-[hsl(var(--muted-foreground))]">
+                        <ChevronRight className="w-5 h-5" />
+                    </span>
+                    {isLast ? (
+                        // Elemento final (activo): Grande y Extrabold
+                        <span className="text-3xl font-extrabold text-[hsl(var(--foreground))]">
+                            {breadcrumbTitle}
+                        </span>
+                    ) : (
+                        // Elemento intermedio (enlace navegable): Efecto de elevación y color más notorio
+                        <Link
+                            to={match.pathname}
+                            // CLASES DE HOVER MEJORADAS: Fondo primario + Sombra + Animación
+                            className="
+                                text-2xl font-semibold text-[hsl(var(--muted-foreground))]
+                                transition-all duration-200 ease-in-out
+                                hover:text-[hsl(var(--primary))]
+                                hover:bg-[hsl(var(--primary))]/10
+                                hover:shadow-md
+                                p-2 rounded-lg
+                            "
+                        >
+                            {breadcrumbTitle}
+                        </Link>
+                    )}
+                </div>
+            );
+        });
+
+    // CORRECCIÓN: Si no hay items dinámicos, el nombre del curso es el elemento activo.
+    const isOnCourseIndex = breadcrumbItems.length === 0;
+
     return (
 
-        <div className="@container/main flex flex-1 flex-col gap-2">
+        // Reduje un poco los márgenes para no exagerar tanto
+        <div className="@container/main flex flex-1 flex-col gap-2 mx-6 mt-6">
 
-            <div className="flex space-x-2 items-baseline ml-4 mt-4">
+            {/* --------------------------- */}
+            {/* --- LAYOUT GLOBAL: BREADCRUMB --- */}
+            {/* --------------------------- */}
+            <nav className="flex items-center text-4xl font-bold border-b pb-4 mb-4 border-[hsl(var(--border))]" aria-label="Breadcrumb">
 
-                {/*<CardTitle className="text-xl">Curso:</CardTitle>*/}
-                <CardTitle className="text-2xl font-bold">{courseData.name}</CardTitle>
-                {/*<CardDescription>{courseData.description}</CardDescription>*/}
-            </div>
-            {/*
-            <ToggleGroup
-                type="single"
-                className="justify-end mr-5"
-            >
-                <ToggleGroupItem value="Info" className=" rounded px-5 py-3 text-base" asChild >
-                    <Link to={location} className="">Inicio</Link>
-                </ToggleGroupItem>
-                <ToggleGroupItem value="Usuario" className="rounded px-5 py-3 text-base" asChild>
-                    <Link to={"./users"}>Alumnos</Link>
-                </ToggleGroupItem>
-            </ToggleGroup>
-*/}
+                {/* Primer Elemento: Nombre del Curso (Fijo/Activo) */}
+                {isOnCourseIndex ? (
+                    // Si estamos en el índice del curso, es el elemento activo (no-clicable)
+                    <span className="text-3xl font-extrabold text-[hsl(var(--foreground))] flex items-center gap-1">
+                        {courseData.name}
+                    </span>
+                ) : (
+                    // Si estamos en una sub-ruta (ej. /materials), es un enlace clicable con hover mejorado
+                    <Link
+                        to={coursePath}
+                        // CLASES DE HOVER MEJORADAS: Fondo primario + Sombra + Animación
+                        className="
+                            text-2xl font-semibold text-[hsl(var(--muted-foreground))]
+                            transition-all duration-200 ease-in-out flex items-center gap-1
+                            hover:text-[hsl(var(--primary))]
+                            hover:bg-[hsl(var(--primary))]/10
+                            hover:shadow-md
+                            p-2 rounded-lg
+                        "
+                    >
+                        {courseData.name}
+                    </Link>
+                )}
+
+                {/* Elementos Dinámicos generados por useMatches() */}
+                {breadcrumbItems}
+            </nav>
+            {/* --------------------------- */}
+
             <Outlet />
         </div>
     )
@@ -47,15 +120,17 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     const response_data: CourseData = await res.json();
     if (!res.ok) throw { response_data, status: res.status };
     const courseData = response_data;
-    return { courseData };
+    // Es crucial usar json() aquí
+    return json({ courseData });
 }
 
 export function ErrorBoundary() {
     const caught = useRouteError();
-    return ErrorScreen({ caught });
+    return <ErrorScreen caught={caught} />;
 }
-export type CourseData = {
 
+// TIPOS DE DATOS (Mantenidos)
+export type CourseData = {
     id: string,
     name: string,
     description: string,
@@ -76,6 +151,19 @@ export type RoadmapData = {
     generated: boolean
     materials: MaterialData[]
     subjects: SubjectData[]
+}
+
+export type RoadmapTableData = {
+    id: string;
+    course_id: string;
+    name: string;
+    description: string;
+    professor_prompt: string | null;
+    generated: boolean | null;
+    enabled: boolean | null;
+    corpus_name: string | null;
+    created_at: Date;
+    modified_at: Date;
 }
 
 export type MaterialData = {
