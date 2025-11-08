@@ -23,7 +23,6 @@ import {
 import { AlertTriangle, Search, ChevronDown } from "lucide-react";
 import { Input } from "~/components/ui/input";
 import { useSearchParams } from "@remix-run/react";
-import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Role } from "./types";
 import {RoadmapCards} from "~/components/roadmap-cards";
@@ -36,7 +35,7 @@ export default function CourseIndex() {
     const courseUrl: URL = useLoaderData();
     if (!data) return null;
 
-    const { courseData } = data;
+    const {courseData} = data;
     const generateResponse = useActionData<typeof action>();
     const navigation = useNavigation();
 
@@ -121,13 +120,13 @@ export default function CourseIndex() {
 
     return (
         <div className="@container/main  ">
-        <AnimatePresence>
+            <AnimatePresence>
                 {successMessage && (
                     <motion.div
-                        initial={{ opacity: 0, x: 50, y: -10 }}
-                        animate={{ opacity: 1, x: 0, y: 0 }}
-                        exit={{ opacity: 0, x: 50, y: -10 }}
-                        transition={{ duration: 0.3 }}
+                        initial={{opacity: 0, x: 50, y: -10}}
+                        animate={{opacity: 1, x: 0, y: 0}}
+                        exit={{opacity: 0, x: 50, y: -10}}
+                        transition={{duration: 0.3}}
                         className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
                     >
                         {successMessage}
@@ -150,16 +149,16 @@ export default function CourseIndex() {
                                 : filter === "generados"
                                     ? "Generados"
                                     : "No generados"}
-                            <ChevronDown className="w-4 h-4 opacity-70" />
+                            <ChevronDown className="w-4 h-4 opacity-70"/>
                         </Button>
 
                         <AnimatePresence>
                             {filterOpen && (
                                 <motion.div
-                                    initial={{ opacity: 0, y: -5 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -5 }}
-                                    transition={{ duration: 0.15 }}
+                                    initial={{opacity: 0, y: -5}}
+                                    animate={{opacity: 1, y: 0}}
+                                    exit={{opacity: 0, y: -5}}
+                                    transition={{duration: 0.15}}
                                     className="absolute left-0 mt-2 w-40 bg-card border border-border rounded-md shadow-lg z-50"
                                 >
                                     <div className="flex flex-col">
@@ -207,7 +206,7 @@ export default function CourseIndex() {
 
                     {/* Buscador */}
                     <div className="relative">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"/>
                         <Input
                             type="text"
                             placeholder="Buscar roadmap..."
@@ -217,10 +216,11 @@ export default function CourseIndex() {
                         />
                     </div>
                 </div>
-            <div className={" px-6 mx-12"}>
-                <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
-                    <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del Curso</h2>
-                    <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
+                <div className={" px-6 mx-12"}>
+                    <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
+                        <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del
+                            Curso</h2>
+                        <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
                             {/* Botón Usuarios */}
                             <Button
                                 asChild
@@ -232,31 +232,31 @@ export default function CourseIndex() {
 
                             {/* Botón Crear roadmap */}
 
-                    {courseData?.student?.role === Role.PROFESSOR ? (
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
+                            {courseData?.student?.role === Role.PROFESSOR ? (
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
 
-                                    <div className="flex-1 max-w-[220px] group">
-                                        <Button
-                                            asChild
-                                            disabled={hasReachedLimit}
-                                            className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
-                                                ? "bg-gray-400 text-white cursor-not-allowed"
-                                                : "hover:shadow-md hover:scale-105"
-                                            }`}
-                                        >
-                                            <Link
-                                                to={hasReachedLimit ? "#" : "./roadmap/create"}
-                                                onClick={(e) => {
-                                                    if (hasReachedLimit) e.preventDefault();
-                                                }}
-                                            >
+                                            <div className="flex-1 max-w-[220px] group">
+                                                <Button
+                                                    asChild
+                                                    disabled={hasReachedLimit}
+                                                    className={`w-full rounded px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
+                                                        ? "bg-gray-400 text-white cursor-not-allowed"
+                                                        : "hover:shadow-md hover:scale-105"
+                                                    }`}
+                                                >
+                                                    <Link
+                                                        to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                                        onClick={(e) => {
+                                                            if (hasReachedLimit) e.preventDefault();
+                                                        }}
+                                                    >
                                                 <span className="inline-flex items-center gap-2">
                                                     {hasReachedLimit && (
                                                         <motion.span
                                                             key="alert"
-                                                            initial={{ scale: 0.9, opacity: 0 }}
+                                                            initial={{scale: 0.9, opacity: 0}}
                                                             whileHover={{
                                                                 scale: [0.9, 1, 0.9],
                                                                 opacity: 1,
@@ -290,16 +290,16 @@ export default function CourseIndex() {
                                     </Tooltip>
                                 </TooltipProvider>
                             ) : (<></>)}
+                        </div>
                     </div>
-                </div>
                     <div className="grid gap-6 grid-cols-1">
-                        <RoadmapCards cards={cardsData} />
+                        <RoadmapCards cards={cardsData}/>
                     </div>
                 </div>
+            </div>
         </div>
     );
 }
-
 export async function loader({ request }: LoaderFunctionArgs) {
     return new URL(request.url);
 }
@@ -313,9 +313,6 @@ export async function action({ request }: ActionFunctionArgs) {
     return { ...jsonResponse, roadmap_id: body.roadmap_id };
 }
 
-/* ------------------------------
-   Convertimos los roadmaps a CardData
---------------------------------- */
 function convertRoadmapToCard(
     sections: RoadmapData[],
     url: string,
