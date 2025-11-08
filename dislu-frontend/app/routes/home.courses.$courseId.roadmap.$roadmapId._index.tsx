@@ -1,4 +1,4 @@
-import { SubjectData, CourseData } from "../../home.courses.$courseId";
+import { SubjectData, CourseData, ExamData } from "~/routes/home.courses.$courseId";
 import {
     Link,
     useRouteLoaderData,
@@ -13,10 +13,10 @@ import { fetchUserRoadmapData } from "~/utils/roadmap.server";
 import { generateExam } from "~/utils/subject.server";
 import { Button } from "~/components/ui/button";
 import * as Progress from "@radix-ui/react-progress";
-import { Card, CardHeader, CardTitle, CardContent } from "~/components/ui/card";
+import { Card, CardHeader, CardTitle } from "~/components/ui/card";
 import { Spinner } from "~/components/ui/spinner";
 import { useEffect, useState, useRef } from "react";
-import {Clock, Eye, CheckCircle, AlertTriangle, ArrowRight, X, ChevronRight} from "lucide-react";
+import {Clock, Eye, CheckCircle, AlertTriangle, ArrowRight} from "lucide-react";
 import {
     Accordion,
     AccordionContent,
@@ -25,20 +25,7 @@ import {
 } from "~/components/ui/accordion";
 import { Dialog, Portal } from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
-// Importamos el tipo Handle del layout padre (dos niveles arriba: ../../)
-import type { Handle } from "../../home.courses.$courseId";
 
-
-// Asegúrate de que ExamData esté definido en tus tipos
-type ExamData = {
-    id: string;
-    score: number;
-    date: string;
-}
-
-// -----------------------------------------------------------------
-// --- FUNCIÓN DE COLOR POR TRAMOS DEL 10% (GRADIENTE HARDCODEADO) ---
-// -----------------------------------------------------------------
 const getProgressColor = (progress: number): string => {
     if (progress === 0) return `hsl(0 2% 69%)`;
     if (progress <= 20) return `hsl(59 99% 50%)`;
@@ -71,7 +58,7 @@ export default function Roadmap() {
         navigation.formData?.has('subject_id');
 
     const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>({});
-    const prevExamsRef = useRef<{ [key: string]: number }>(null);
+    const prevExamsRef = useRef<{ [key: string]: number }>({});
     const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [actionError, setActionError] = useState<string | null>(null);
@@ -79,10 +66,6 @@ export default function Roadmap() {
 
     // --- Lógica de Manejo de Errores (Ajustada) ---
     useEffect(() => {
-        if (prevExamsRef.current === null) { // Inicializar useRef si es null
-            prevExamsRef.current = {};
-        }
-
         dummy_subject.forEach((s) => {
             if (!(s.subject_id in prevExamsRef.current))
                 prevExamsRef.current[s.subject_id] = s.exams.length;
@@ -100,20 +83,20 @@ export default function Roadmap() {
                     prevExamsRef.current[s.subject_id] = currentCount;
                 });
             }, [dummy_subject]);
-        
+
             const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
-        
+
             useEffect(() => {
                 if (!generateResponse) return;
-        
+
                 const msg = generateResponse?.message ?? generateResponse?.error;
                 const subjectId = generateResponse?.subject_id;
-        
+
                 if (generateResponse?.error) {
                     alert(msg);
                     return;
                 }
-        
+
                 if (generateResponse?.message && subjectId) {
                     setHighlightExamButton(subjectId);
                     setTimeout(() => setHighlightExamButton(null), 700);

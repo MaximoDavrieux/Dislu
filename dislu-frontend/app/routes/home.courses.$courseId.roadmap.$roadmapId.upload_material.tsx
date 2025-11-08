@@ -7,12 +7,10 @@ import {
     useActionData,
     useNavigation,
 } from "@remix-run/react";
-// Importamos el tipo Handle del layout padre (dos niveles arriba: ../../)
-import type { Handle } from "../../../home.courses.$courseId";
 
 import { Label } from "~/components/ui/label";
 import { Button } from "~/components/ui/button";
-import { CourseData } from "../../home.courses.$courseId";
+import { CourseData } from "~/routes/home.courses.$courseId";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import {
     Dropzone,
@@ -26,6 +24,7 @@ import { X, FileText } from "lucide-react";
 import { useState, useRef } from "react";
 import { uploadMaterial } from "~/utils/roadmap.server";
 import { motion, AnimatePresence } from "framer-motion";
+import {Handle} from "~/routes/home.courses.$courseId";
 
 // ------------------------------------------------
 // --- NUEVO: CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---

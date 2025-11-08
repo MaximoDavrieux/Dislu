@@ -13,8 +13,7 @@ import {
 } from "~/components/ui/select";
 import { Loader2 } from "lucide-react";
 import ChatPage from "~/components/chatbot";
-// Importamos el tipo Handle del layout padre (dos niveles arriba: ../../)
-import type { Handle } from "../../../home.courses.$courseId";
+import {Handle} from "~/routes/home.courses.$courseId";
 
 // ------------------------------------------------
 // --- NUEVO: CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
