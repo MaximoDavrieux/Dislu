@@ -5,7 +5,7 @@ export async function action() {
     status: 302,
     headers: {
       "Location": "/",
-      "Set-Cookie": "token=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax",
+      "Set-Cookie": "access_token=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax",
     }
   });
 } 
