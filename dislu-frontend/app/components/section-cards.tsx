@@ -22,34 +22,13 @@ export type SectionCardsProps = {
 }
 
 export function SectionCards({ cards }: SectionCardsProps) {
-    const getStatusBadge = (title: string | React.ReactNode) => {
-        // Asumo que el footerTitle contiene 'Generado' o 'No generado' como texto
-        const titleString = typeof title === 'string' ? title.toLowerCase() : '';
-        const isGenerated = titleString.includes('generado');
-
-        return (
-            <div
-                className={`
-                    inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap
-                    ${isGenerated
-                    ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' // Estilo para 'Generado'
-                    : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300' // Estilo para 'No generado'
-                }
-                    shadow-sm
-                `}
-            >
-                {title}
-            </div>
-        );
-    };
     return (
-        <div className="contents"> {/* 'contents' asegura que el contenedor no afecte el layout del padre */}
+        <div className="@xl/main:grid-cols-2 @5xl/main:grid-cols-4 grid grid-cols-1 gap-4 px-4 lg:px-6">
             {cards.map((card, index) => {
                 const cardInner = (
                     <Card
                         key={index}
-                        // CAMBIO CLAVE 2: Corregimos el hover para que sea visible (ej. color primario suave)
-                        className="@container/card h-full transition-colors duration-200 bg-card hover:bg-[hsl(var(--primary))]/10 hover:shadow-lg rounded-xl"
+                        className="@container/card transition-colors duration-200 bg-card hover:bg-accent/30 hover:shadow-md rounded-xl"
                     >
                         <CardHeader className="relative">
                             <CardTitle className="@[250px]/card:text-3xl text-2xl font-semibold tabular-nums">
@@ -96,24 +75,24 @@ export function SectionCards({ cards }: SectionCardsProps) {
                         </div>
                         <CardFooter className="flex-col items-start gap-1 text-sm">
                             <div className="line-clamp-1 flex gap-2 font-medium">
-                                {getStatusBadge(card.footerTitle)}
+                                {card.footerTitle}
                             </div>
                             <div className="text-muted-foreground">{card.footerSubtitle}</div>
                         </CardFooter>
                     </Card>
                 )
 
-                // 🛑 CAMBIO CLAVE 3: Eliminamos la clase 'block' de los contenedores
+                // 🔹 Si hay link → usamos <a>
                 return card.link ? (
                     <a
                         key={index}
                         href={card.link}
-                        className="group rounded-xl overflow-hidden transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="group block rounded-xl overflow-hidden transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary"
                     >
                         {cardInner}
                     </a>
                 ) : (
-                    <div key={index} className="rounded-xl overflow-hidden">
+                    <div key={index} className="block rounded-xl overflow-hidden">
                         {cardInner}
                     </div>
                 )

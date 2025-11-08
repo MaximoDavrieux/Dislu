@@ -24,6 +24,7 @@ import {
 } from "~/components/ui/tooltip";
 import { AlertTriangle } from "lucide-react";
 import { Role } from "./types";
+import {RoadmapCards} from "~/components/roadmap-cards";
 
 
 export default function CourseIndex() {
@@ -160,7 +161,7 @@ export default function CourseIndex() {
                     </div>
                 </div>
                     <div className="grid gap-6 grid-cols-2">
-                        <SectionCards cards={cardsData} />
+                        <RoadmapCards cards={cardsData} />
                     </div>
                 </div>
         </div>
