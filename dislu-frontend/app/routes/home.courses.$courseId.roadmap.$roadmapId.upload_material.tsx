@@ -10,7 +10,7 @@ import {
 
 import { Label } from "~/components/ui/label";
 import { Button } from "~/components/ui/button";
-import { CourseData } from "./home.courses.$courseId";
+import { CourseData } from "~/routes/home.courses.$courseId";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import {
     Dropzone,
@@ -24,6 +24,15 @@ import { X, FileText } from "lucide-react";
 import { useState, useRef } from "react";
 import { uploadMaterial } from "~/utils/roadmap.server";
 import { motion, AnimatePresence } from "framer-motion";
+import {Handle} from "~/routes/home.courses.$courseId";
+
+// ------------------------------------------------
+// --- NUEVO: CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
+// ------------------------------------------------
+export const handle: Handle = {
+    // Título estático para esta ruta
+    breadcrumb: 'Subir Material',
+};
 
 export async function loader({ params }: LoaderFunctionArgs) {
     return params.roadmapId;
@@ -180,16 +189,6 @@ export default function Upload() {
                     {result.message}
                 </div>
             ) : null}
-
-            <div className="flex justify-center m-8">
-                <Button
-                    asChild
-                    variant="secondary"
-                    className="flex-1 max-w-[160px] rounded"
-                >
-                    <Link to="../..">Volver</Link>
-                </Button>
-            </div>
 
             {/* Overlay animado */}
             <AnimatePresence>

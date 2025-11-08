@@ -47,6 +47,8 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - CONNECTOR_SECRET=${CONNECTOR_SECRET}
       - CONNECTOR_URL=${CONNECTOR_URL}
+      - JWT=${JWT}
+      - NODE_ENV=${ENV}
 
     networks:
       - app-network

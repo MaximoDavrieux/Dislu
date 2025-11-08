@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
@@ -7,5 +6,8 @@ export default defineConfig({
   dialect: "postgresql",
   dbCredentials: {
     url: process.env.DB_URL!,
+    ssl: {
+      rejectUnauthorized: false, // skip certificate verification
+    },
   },
 });

@@ -6,6 +6,7 @@ import { Id } from "../shared/utils/types.js";
 import {
   CreateRoadmapDTO,
   GenerateRoadmapDTO,
+  Roadmap,
   UpdateRoadmapDTO,
 } from "./models/roadmap.js";
 import { StatusCodes } from "http-status-codes";
@@ -200,4 +201,22 @@ router.get("/:id", async (req, res: Response) => {
     return_http_error(res, error);
   }
 });
+
+
+router.get(
+
+  "/:id/data",
+  async (req: TypedRequestBody<any>, res: Response) => {
+
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      const roadmap_id: Id = req.params.id;
+      const roadmap_data: Roadmap = await roadmap_controller.read_by_id(roadmap_id);
+      res.status(StatusCodes.CREATED).json(roadmap_data);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+  }
+)
 export default router;

@@ -13,6 +13,15 @@ import {
 } from "~/components/ui/select";
 import { Loader2 } from "lucide-react";
 import ChatPage from "~/components/chatbot";
+import {Handle} from "~/routes/home.courses.$courseId";
+
+// ------------------------------------------------
+// --- NUEVO: CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
+// ------------------------------------------------
+export const handle: Handle = {
+    // Título estático para esta ruta
+    breadcrumb: 'Materiales',
+};
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
     if (params.roadmapId) {
@@ -94,14 +103,6 @@ export default function Materials() {
                 className="flex justify-end items-center mr-5 mb-2 mt-4"
             >
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-5 py-3 rounded"
-                    >
-                        <Link to="..">Volver</Link>
-                    </Button>
-
                     <Select
                         onValueChange={(value) => handleSelectByName(value)}
                         value={selected.name}

@@ -40,7 +40,7 @@ export const refresh_session = function (req: any, res: any, next: any): void {
     }
 
     const cookies = parse(req.headers.cookie!);
-    const token = cookies.token;
+    const token = cookies.access_token;
     if (!token) {
       return next();
     }
@@ -92,7 +92,7 @@ export const validate_request = function (req: any, res: any, next: any): void {
     }
 
     const cookies = parse(req.headers.cookie!);
-    const token = cookies.token;
+    const token = cookies.access_token;
 
     if (!token) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, ReasonPhrases.UNAUTHORIZED);
