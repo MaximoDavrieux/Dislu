@@ -5,7 +5,7 @@ import { PgBinaryVectorBuilder } from "drizzle-orm/pg-core";
 
 export function verifyJWT(req: Request, res: Response) {
   const cookies = req.headers.cookie ? parse(req.headers.cookie) : {};
-  const token = cookies.token;
+  const token = cookies.access_token;
   console.log("Token " + token);
 
   if (!token) return null;
@@ -43,7 +43,11 @@ export function refresh_cookie_session(
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     maxAge: two_hours,
+    ...(process.env.NODE_ENV === "production" && {
+      domain: process.env.DOMAIN_NAME,
+    }),
+
   };
-  res.cookie("token", token, cookie_options);
+  res.cookie("access_token", token, cookie_options);
   console.log("Cookie refreshed");
 }

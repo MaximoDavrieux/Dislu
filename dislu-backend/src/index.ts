@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import InstitutionController from "./modules/institution/institution_controller.js";
 import CourseController from "./modules/course/course_controller.js";

@@ -20,7 +20,7 @@ function read_prompt(name: string): string {
   }
 }
 
-async function create(name, model, description, temp, topP): Promise<void> {
+async function create(name: string, model: string, description: string, temp: number, topP: number): Promise<void> {
   /*
   async function create(
     name: string,

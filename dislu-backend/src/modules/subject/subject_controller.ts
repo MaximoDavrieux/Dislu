@@ -116,6 +116,7 @@ class SubjectController {
     };
 
     const generated_subjects = await this.generative_ai.send_message(req);
+    console.log("Contenido generado: " + generated_subjects);
     if (!generated_subjects) {
       throw new HTTPError(
         StatusCodes.INTERNAL_SERVER_ERROR,
@@ -125,102 +126,102 @@ class SubjectController {
 
     return generated_subjects;
   }
-/*
-  public replace_params(
-    prompt: string,
-    model: Model,
-    params?: PromptParams
-  ): string {
-    let res_prompt: string = prompt;
-    const model_prompt_variables = model.prompt_variables as Record<
-      string,
-      string
-    >;
-    const model_params_keys = Object.keys(model_prompt_variables || {});
-
-    if (!params) {
-      // Si no recibe ningun parametro, los borra todas
-      for (const aux_key of model_params_keys) {
-        res_prompt = res_prompt.replace(`{{${aux_key}}}`, "");
-      }
-      return res_prompt;
-    }
-
-    let string_replacement: string;
-
-    let param_value: string | undefined;
-    for (const key of model_params_keys) {
-      param_value = params[key as keyof PromptParams] as string | undefined;
-
-      if (!param_value) {
-        //Si no recibe ese parametro, lo borra
-        res_prompt = res_prompt.replace(`{{${key}}}`, "");
-        continue;
-      }
-
-      string_replacement = model_prompt_variables[key].replace(
-        "{$}",
-        param_value
-      );
-      res_prompt = res_prompt.replace(`{{${key}}}`, string_replacement);
-    }
-    return res_prompt;
-  }*/
-
+  /*
     public replace_params(
       prompt: string,
       model: Model,
       params?: PromptParams
     ): string {
       let res_prompt: string = prompt;
-      const model_name = model.name;
-      switch (model_name) {
-        case `generate_questions`: {
-          const genParams = params as GenerateExamParams;
-          res_prompt = res_prompt.replace(
-            "{{tema}}",
-            genParams.subject_name)
-          res_prompt = res_prompt.replace(
-            "{{descripcion}}",
-            genParams.subject_description)
-          break;
-        }
-        case 'generate_evaluation': {
-          const genParams = params as GenerateEvaluationParams;
+      const model_prompt_variables = model.prompt_variables as Record<
+        string,
+        string
+      >;
+      const model_params_keys = Object.keys(model_prompt_variables || {});
   
-          res_prompt = res_prompt.replace(
-            "{{preguntas}}",
-            this.questionsToJSONString(genParams.exam_questions)
-          )
-          res_prompt = res_prompt.replace(
-            "{{respuestas}}",
-            this.answersToJSONString(genParams.student_answers)
-          )
-          break;
+      if (!params) {
+        // Si no recibe ningun parametro, los borra todas
+        for (const aux_key of model_params_keys) {
+          res_prompt = res_prompt.replace(`{{${aux_key}}}`, "");
         }
-        case 'generate_learning_progress': {
-          const genParams = params as GenerateLearningProgressParams;
-
-          res_prompt = res_prompt.replace(
-            "{{tema}}",
-            genParams.subject
-          )
-          res_prompt = res_prompt.replace(
-            "{{last_learning_progress}}",
-            JSON.stringify(genParams.last_learnign_progress, null, 2)
-          )
-          res_prompt = res_prompt.replace(
-            "{{exam_questions}}",
-            JSON.stringify(genParams.exam_questions, null, 2)
-          )
-          break;
+        return res_prompt;
+      }
+  
+      let string_replacement: string;
+  
+      let param_value: string | undefined;
+      for (const key of model_params_keys) {
+        param_value = params[key as keyof PromptParams] as string | undefined;
+  
+        if (!param_value) {
+          //Si no recibe ese parametro, lo borra
+          res_prompt = res_prompt.replace(`{{${key}}}`, "");
+          continue;
         }
-        default: {
-          break;
-        }
+  
+        string_replacement = model_prompt_variables[key].replace(
+          "{$}",
+          param_value
+        );
+        res_prompt = res_prompt.replace(`{{${key}}}`, string_replacement);
       }
       return res_prompt;
+    }*/
+
+  public replace_params(
+    prompt: string,
+    model: Model,
+    params?: PromptParams
+  ): string {
+    let res_prompt: string = prompt;
+    const model_name = model.name;
+    switch (model_name) {
+      case `generate_questions`: {
+        const genParams = params as GenerateExamParams;
+        res_prompt = res_prompt.replace(
+          "{{tema}}",
+          genParams.subject_name)
+        res_prompt = res_prompt.replace(
+          "{{descripcion}}",
+          genParams.subject_description)
+        break;
+      }
+      case 'generate_evaluation': {
+        const genParams = params as GenerateEvaluationParams;
+
+        res_prompt = res_prompt.replace(
+          "{{preguntas}}",
+          this.questionsToJSONString(genParams.exam_questions)
+        )
+        res_prompt = res_prompt.replace(
+          "{{respuestas}}",
+          this.answersToJSONString(genParams.student_answers)
+        )
+        break;
+      }
+      case 'generate_learning_progress': {
+        const genParams = params as GenerateLearningProgressParams;
+
+        res_prompt = res_prompt.replace(
+          "{{tema}}",
+          genParams.subject
+        )
+        res_prompt = res_prompt.replace(
+          "{{last_learning_progress}}",
+          JSON.stringify(genParams.last_learnign_progress, null, 2)
+        )
+        res_prompt = res_prompt.replace(
+          "{{exam_questions}}",
+          JSON.stringify(genParams.exam_questions, null, 2)
+        )
+        break;
+      }
+      default: {
+        break;
+      }
     }
+    return res_prompt;
+  }
 
 
   public questionsToJSONString(questions: Array<ExamQuestionPrompt>): string {
@@ -257,6 +258,7 @@ class SubjectController {
       "Analiza los temas dentro de este RAG.",
       { professor_guidelines: professor_prompt }
     );
+    console.log("Respuesta de los temas detectados" + resp)
 
     return parse_subjects(resp);
   }
@@ -270,9 +272,10 @@ class SubjectController {
       corpus_id,
       professor_prompt
     );
+    console.log(subject_jsons);
     if (!subject_jsons) {
       throw new HTTPError(
-        StatusCodes.FORBIDDEN,
+        StatusCodes.INTERNAL_SERVER_ERROR,
         `Error while generating the subjects for roadmap ${roadmap_id}`
       );
     }

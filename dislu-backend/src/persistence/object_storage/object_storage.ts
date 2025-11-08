@@ -12,10 +12,18 @@ class ObjectStorage {
   bucket: Bucket;
 
   constructor() {
-    const options = {
-      projectId: process.env.OBJECT_STORAGE_PROJECT_ID!,
-      keyFilename: "google-cloud-key.json",
-    };
+    let options: any = {};
+
+    if (process.env.NODE_ENV !== "production") {
+      console.log("Using local credentials from google-cloud-key.json");
+      options = {
+        projectId: process.env.OBJECT_STORAGE_PROJECT_ID!,
+        keyFilename: "google-cloud-key.json",
+      };
+    } else {
+      console.log("Using Application Default Credentials");
+      // leave options empty so Cloud Run uses its service account identity
+    }
 
     this.storage = this.initialize_storage(options);
     this.control_client = this.initialize_control_client(options);
@@ -64,13 +72,36 @@ class ObjectStorage {
       const file_path = `${base_path}/${file_name}`;
 
       const file = this.bucket.file(file_path);
+      if (process.env.NODE_ENV !== "production") {
+        await file.save(data, {
+          resumable: false,
+          contentType: contentType,
+          //public: publicFile
+        });
 
-      await file.save(data, {
-        resumable: false,
-        contentType: contentType,
-        //public: publicFile
-      });
+      } else {
+        await new Promise<void>((resolve, reject) => {
 
+          console.log("Uploading in production");
+          const writeStream = file.createWriteStream({
+            resumable: true,
+            contentType,
+          });
+
+          writeStream.on('error', (err) => {
+            console.error('Upload failed:', err);
+            reject(err);
+          });
+
+          writeStream.on('finish', () => {
+            console.log('Upload finished!');
+            resolve();
+          });
+
+          writeStream.end(data);
+        });
+
+      }
       console.log(base_path);
       console.log(file_name);
 
