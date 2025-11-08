@@ -133,12 +133,6 @@ export default function CourseIndex() {
                     </motion.div>
                 )}
             </AnimatePresence>
-
-            {/* Barra superior con buscador y filtro */}
-
-            <div className="flex flex-wrap justify-between items-center mr-5 mb-6 px-6">
-                <div className="flex items-center gap-3 relative">
-                </div>
                 <div className={" px-6 mx-12"}>
                     <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
                         <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del
@@ -219,7 +213,6 @@ export default function CourseIndex() {
                     </div>
                 </div>
             </div>
-        </div>
     );
 }
 export async function loader({ request }: LoaderFunctionArgs) {
