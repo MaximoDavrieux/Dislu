@@ -41,10 +41,21 @@ class UserController {
     create_user_dto: CreateUserDTO,
     connector: boolean = false
   ): Promise<Id> {
-    const user_institution: Institution | undefined =
-      await new InstitutionController().read_by_domain(
+    if (!create_user_dto.institution_id) {
+      const user_institution = await new InstitutionController().read_by_domain(
         create_user_dto.email.split("@")[1]
       );
+      //Podriamos hacer que tambien la busque en allowed list
+
+      if (!user_institution) {
+        throw new HTTPError(
+          403,
+          "Inserted email domain does not belong to the institution"
+        );
+      }
+
+      create_user_dto.institution_id = user_institution?.id!;
+    }
 
     //const user_institution: Institution = await new InstitutionController().read_by_id(
     //create_user_dto.institution_id
@@ -57,22 +68,6 @@ class UserController {
       );
     }
 
-    if (user_institution) {
-      if (user_institution.domain != create_user_dto.email.split("@")[1]) {
-        throw new HTTPError(
-          403,
-          "Inserted email domain does not belong to the institution"
-        );
-      }
-
-      create_user_dto.institution_id = user_institution?.id;
-    } else {
-      //NOTE: Esto esta medio rarongo entiendo que es para que se pueda registar
-      //sin institucion pero no me esta cerrando
-      await new InstitutionAllowedEmailController().read_by_email(
-        create_user_dto.email
-      );
-    }
     //NOTE: Habria que diferenciar de un usuario que se crea por Oauth a cuando se crea normal
     if (create_user_dto.password && !connector) {
       //throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "There was an error creating the account");
@@ -137,7 +132,10 @@ class UserController {
     return user;
   }
 
-  public async enroll(enroll_student_dto: EnrollStudentDTO): Promise<Id> {
+  public async enroll(
+    enroll_student_dto: EnrollStudentDTO,
+    is_connector: boolean = false
+  ): Promise<Id> {
     // Dynamic import to avoid circular dependency
     const { default: CourseController } = await import(
       "../course/course_controller.js"
@@ -154,7 +152,10 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    const response = await course_controller.enroll_student(enroll_student_dto);
+    const response = await course_controller.enroll_student(
+      enroll_student_dto,
+      is_connector
+    );
 
     return response;
   }

@@ -42,11 +42,12 @@ class CourseController {
     file?: any
   ): Promise<Id> {
     let created_course_id: Id | undefined;
+
     await new InstitutionController().read_by_id(
       create_course_dto.institution_id
     );
 
-    if (file) {
+    if (file && !create_course_dto.image_link) {
       const path = "courses_images";
       const upload_file_response = await this.object_storage.upload_file(
         path,
@@ -109,7 +110,8 @@ class CourseController {
   }
 
   public async enroll_student(
-    enroll_student_dto: EnrollStudentDTO
+    enroll_student_dto: EnrollStudentDTO,
+    is_connector = false
   ): Promise<Id> {
     const user_x_course_repository = new UserXCourseRepository();
 
@@ -120,7 +122,7 @@ class CourseController {
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
-    if (!course.is_self_enrollment_allowed) {
+    if (!course.is_self_enrollment_allowed && !is_connector) {
       throw new HTTPError(
         StatusCodes.FORBIDDEN,
         "Course not accept self enrollment"
