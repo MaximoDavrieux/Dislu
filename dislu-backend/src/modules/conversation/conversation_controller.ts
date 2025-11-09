@@ -155,6 +155,16 @@ class ConversationController {
       conversation_actor: "user",
     });
 
+    // Si la conversación no tiene título, usar el primer mensaje como título
+      if (!conversation.title) {
+
+          console.log("titulo a guardar: ", send_message_dto.message.slice(0, 100))
+          await this.repository.update({
+              ...conversation,
+              title: send_message_dto.message.slice(0, 100),
+          });
+      }
+
     await this.messages_repository.create({
       message: response,
       conversation_id: conversation.id,
