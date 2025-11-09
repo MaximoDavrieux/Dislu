@@ -27,6 +27,7 @@ import {
   UpdateInstitutionDTO,
 } from "../institution/models/institution.js";
 import { StudyMaterial } from "../study_material/models/study_material.js";
+import { connector_sync } from "./connector_sync.js";
 
 const router = Router();
 
@@ -38,6 +39,23 @@ const roadmap_controller = new RoadmapController();
 
 // Aplicar middleware de autenticación a TODAS las rutas del connector
 router.use(validate_connector_secret);
+
+/**
+ * Sincronizar institución
+ * POST /connector/sync
+ */
+router.post("/sync", async (req: TypedRequestBody<Id>, res: Response) => {
+  try {
+    const institution_id = req.body;
+    console.log(`[CONNECTOR] Sincronizando institución ID: ${institution_id}`);
+
+    await connector_sync(institution_id, "institution", institution_id, "sync");
+
+    res.status(StatusCodes.OK).send("Initial Sync completed successfully");
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
 // ==========================================
 // User Endpoints
@@ -120,7 +138,8 @@ router.post(
       );
       const enroll_student_dto: EnrollStudentDTO = req.body;
       const enrollment_id: Id = await user_controller.enroll(
-        enroll_student_dto
+        enroll_student_dto,
+        true
       );
 
       res.status(StatusCodes.CREATED).json({ id: enrollment_id });
