@@ -120,7 +120,8 @@ router.post(
       );
       const enroll_student_dto: EnrollStudentDTO = req.body;
       const enrollment_id: Id = await user_controller.enroll(
-        enroll_student_dto
+        enroll_student_dto,
+        true
       );
 
       res.status(StatusCodes.CREATED).json({ id: enrollment_id });
