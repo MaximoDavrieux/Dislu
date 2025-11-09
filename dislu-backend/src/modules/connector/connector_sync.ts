@@ -28,7 +28,7 @@ export async function connector_sync(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${disluSecret}`,
+        authorization: `Bearer ${disluSecret}`,
       },
       body: JSON.stringify({
         institution_id,
