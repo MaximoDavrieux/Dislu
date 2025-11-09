@@ -37,7 +37,7 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
                     return (
                         <>
                             <div className="font-bold justify-end text-right">You</div>
-                            <Card className="ml-auto max-w-[80%] p-4 border border-input rounded shadow-sm">
+                            <Card className="ml-auto max-w-[80%] p-4 border border-input rounded-2xl shadow-sm">
                                 <div key={index} className="flex items-start gap-4 mt-4 justify-end text-right">
                                     {/*<Avatar className="w-6 h-6 border">
                                 <AvatarImage src="/placeholder-user.jpg" />
@@ -59,8 +59,8 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
                     if (message.conversation_actor == "model") {
                         return (
                             <>
-                                <div className="font-bold">Chatbot</div>
-                                <Card className="max-w-[80%] p-4 border border-input rounded shadow-sm">
+                                <div className="font-bold">Dislu</div>
+                                <Card className="max-w-[80%] p-4 border border-input rounded-2xl shadow-sm">
                                     <div key={index} className="flex items-start gap-4">
                                         {/*<Avatar className="w-6 h-6 border">
                                     <AvatarImage src="/placeholder-user.jpg" />
