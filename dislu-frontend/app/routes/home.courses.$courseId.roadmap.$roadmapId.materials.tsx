@@ -143,7 +143,7 @@ export default function Materials() {
                     src={selected.link}
                     width="100%"
                     height={iframeHeight}
-                    className="border rounded shadow-sm"
+                    className="border border-input bg-background rounded shadow-sm"
                     onLoad={handleLoad}
                 ></iframe>
             </div>
