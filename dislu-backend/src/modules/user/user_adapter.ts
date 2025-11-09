@@ -264,8 +264,11 @@ router.get("/list", async (req: TypedRequestBody<{}>, res: Response) => {
   }
 });
 
-router.get("/session", async (req, res) => {
-  const userId = verifyJWT(req, res);
+router.get("/session", async (req: TypedRequestBody<any>, res: Response) => {
+  const userId = req.jwt_payload!.userId;
+
+  console.log("AdaptarIA id " + req.jwt_payload!.id)
+  console.log("Dislu id " + req.jwt_payload!.userId)
   if (!userId) return res.sendStatus(401);
   res.json({ userId });
 });

@@ -8,9 +8,14 @@ export function verifyJWT(req: Request, res: Response) {
   const token = cookies.access_token;
   console.log("Token " + token);
 
+
+
   if (!token) return null;
   try {
     const payload = jwt.verify(token, process.env.JWT!);
+    const jwt_payload: JwtPayload = payload as JwtPayload;
+    console.log("AdaptarIA id " + jwt_payload.id)
+    console.log("Dislu id " + jwt_payload.userId)
     return (payload as JwtPayload).userId;
   } catch (err) {
     return null;
