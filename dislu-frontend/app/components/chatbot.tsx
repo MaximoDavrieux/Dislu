@@ -234,7 +234,7 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                 <Card
                     className="absolute bottom-4 right-4 z-50 grid min-h-md max-w-xl
   border border-input bg-background-light dark:bg-background-dark
-  text-text-light dark:text-text-dark rounded shadow-sm"
+  text-text-light dark:text-text-dark rounded-xl shadow-sm"
                 >
                     {/*<h1> {actual_conversation?.id} </h1>*/}
                     <div className="flex flex-col">
@@ -274,8 +274,8 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
 
 
                         {/* Input de mensaje */}
-                        <div className="max-w-2xl w-full sticky bottom-0 mx-auto py-2 flex flex-col gap-1.5 px-4 bg-background-light dark:bg-background-dark rounded">
-                            <div className="relative rounded">
+                        <div className="max-w-2xl w-full sticky bottom-0 mx-auto py-2 flex flex-col gap-1.5 px-4 bg-background-light dark:bg-background-dark rounded-xl">
+                            <div className="relative rounded-xl ">
                                 <Textarea
                                     placeholder="Escribí tu mensaje"
                                     name="message"
@@ -289,9 +289,9 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                     }}
                                     value={message}
                                     rows={1}
-                                    className="min-h-[48px] rounded resize-none p-4 pr-12 border border-input shadow-sm
+                                    className="min-h-[48px] resize-none p-4 pr-12 rounded-xl border-input shadow-sm
               bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark
-              placeholder:text-text-light/70 dark:placeholder:text-text-dark/70 roundedrounded"
+              placeholder:text-text-light/70 dark:placeholder:text-text-dark/70"
                                 />
                                 <button
                                     onClick={() => sendMessage(message)}
