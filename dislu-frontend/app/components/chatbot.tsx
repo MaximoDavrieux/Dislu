@@ -37,7 +37,7 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
                     return (
                         <>
                             <div className="font-bold justify-end text-right">You</div>
-                            <Card className="ml-auto max-w-[80%] p-4">
+                            <Card className="ml-auto max-w-[80%] p-4 border border-input rounded shadow-sm">
                                 <div key={index} className="flex items-start gap-4 mt-4 justify-end text-right">
                                     {/*<Avatar className="w-6 h-6 border">
                                 <AvatarImage src="/placeholder-user.jpg" />
@@ -60,7 +60,7 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
                         return (
                             <>
                                 <div className="font-bold">Chatbot</div>
-                                <Card className="max-w-[80%] p-4">
+                                <Card className="max-w-[80%] p-4 border border-input rounded shadow-sm">
                                     <div key={index} className="flex items-start gap-4">
                                         {/*<Avatar className="w-6 h-6 border">
                                     <AvatarImage src="/placeholder-user.jpg" />
@@ -231,30 +231,39 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                 </button>
             )}
             {isOpen && (
-                <Card className="absolute bottom-4 right-4 z-50 grid  min-h-md max-w-sm  bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
-                    <h1> {actual_conversation?.id} </h1>
+                <Card
+                    className="absolute bottom-4 right-4 z-50 grid min-h-md max-w-xl
+  border border-input bg-background-light dark:bg-background-dark
+  text-text-light dark:text-text-dark rounded shadow-sm"
+                >
+                    {/*<h1> {actual_conversation?.id} </h1>*/}
                     <div className="flex flex-col">
                         <div className="flex justify-end mt-2 ml-2 mr-2 ">
-                            <Button className=" w-2xs rounded-xl justify-end"
+                            <Button className=" w-2xs rounded justify-end"
                                 onClick={createConversation}>
                                 Crear conversacion
+
                             </Button>
-                            <DropdownMenu>
+                            <DropdownMenu >
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline">Conversaciones</Button>
+                                    <Button variant="outline" className="rounded ml-3">Conversaciones
+                                        <ChevronDown className="w-5 h-5" />
+                                    </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-56" align="start">
+                                <DropdownMenuContent  className="w-56 z-[9999] rounded" align="start">
                                     <DropdownMenuGroup>
                                         {conversations?.map((conversation, index) => (
                                             <DropdownMenuItem onClick={() =>
                                                 getConversationMessages(conversation.id, index)}>
-                                                Conversacion {conversation.title + " " + index}
+                                                Conversación {conversation.title ? conversation.title + " " + (index + 1) : (index + 1)}
                                             </DropdownMenuItem>
                                         ))}
                                     </DropdownMenuGroup>
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button className="bg-transparent w-2xs rounded-xl justify-end" onClick={() => setIsOpen(false)}>-</Button>
+                            <Button variant="outline" className="bg-transparent w-2xs ml-3 rounded justify-end" onClick={() => setIsOpen(false)}>
+                                <ChevronDown className="w-5 h-5" />
+                            </Button>
 
 
                         </div>
@@ -265,8 +274,8 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
 
 
                         {/* Input de mensaje */}
-                        <div className="max-w-2xl w-full sticky bottom-0 mx-auto py-2 flex flex-col gap-1.5 px-4 bg-background-light dark:bg-background-dark">
-                            <div className="relative">
+                        <div className="max-w-2xl w-full sticky bottom-0 mx-auto py-2 flex flex-col gap-1.5 px-4 bg-background-light dark:bg-background-dark rounded">
+                            <div className="relative rounded">
                                 <Textarea
                                     placeholder="Escribí tu mensaje"
                                     name="message"
@@ -280,9 +289,9 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                     }}
                                     value={message}
                                     rows={1}
-                                    className="min-h-[48px] rounded-2xl resize-none p-4 pr-12 border border-neutral-400 shadow-sm
+                                    className="min-h-[48px] rounded resize-none p-4 pr-12 border border-input shadow-sm
               bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark
-              placeholder:text-text-light/70 dark:placeholder:text-text-dark/70"
+              placeholder:text-text-light/70 dark:placeholder:text-text-dark/70 roundedrounded"
                                 />
                                 <button
                                     onClick={() => sendMessage(message)}
