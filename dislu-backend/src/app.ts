@@ -3,7 +3,11 @@ import express from "express";
 //import cors from 'cors';
 import cors from "cors";
 import "./index.js";
-import { refresh_session, validate_request } from "./utils/middleware.js";
+import {
+  refresh_session,
+  validate_request,
+  logger,
+} from "./utils/middleware.js";
 
 var app = express();
 const PORT = process.env.PORT || 4000;
@@ -17,19 +21,12 @@ app.use(
   })
 );
 
+app.use(logger);
 app.use(refresh_session);
 app.use(validate_request);
 
-//app.use(async (req, res, next) => await validate_request(req, res, next));
-//app.use(async (req, res, next) => await refresh_session(req, res, next));
 app.use("/api/", router);
 console.log(process.env.FRONT_URL);
-app.use(
-  cors({
-    origin: process.env.FRONT_URL, // frontend URL
-    credentials: true, // allow cookies
-  })
-);
 
 console.log(process.env.NODE_ENV);
 if (process.env.NODE_ENV !== "production")

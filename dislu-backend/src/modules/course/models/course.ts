@@ -1,23 +1,30 @@
-import { courses_table, student_profesor_view } from "../../../persistence/drizzle_orm/schema.js";
-import { InferInsertModel, InferSelectModel, InferSelectViewModel } from "drizzle-orm";
-import { Id } from "../../shared/utils/types.js"
+import {
+  courses_table,
+  student_profesor_view,
+} from "../../../persistence/drizzle_orm/schema.js";
+import {
+  InferInsertModel,
+  InferSelectModel,
+  InferSelectViewModel,
+} from "drizzle-orm";
+import { Id } from "../../shared/utils/types.js";
 
 export type Course = InferSelectModel<typeof courses_table>;
 export type CreateCourseDTO = InferInsertModel<typeof courses_table>;
-
+export type UpdateCourseDTO = Partial<CreateCourseDTO>;
 export type CourseUser = InferSelectViewModel<typeof student_profesor_view>;
 
 export type UpdateCourseUsersDTO = {
-    students: Id[],
-    profesors: Id[]
-}
+  students: Id[];
+  profesors: Id[];
+};
 
 export type AddUser = {
-    user_id: Id,
-}
+  user_id: Id;
+};
 
 export type courseUpdateResult = {
-    added: number,
-    updated: number,
-    removed: number
-}
+  added: number;
+  updated: number;
+  removed: number;
+};

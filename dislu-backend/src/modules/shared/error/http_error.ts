@@ -11,11 +11,18 @@ export class HTTPError extends Error {
 
 export function return_http_error(res: Response, error: unknown) {
   if (error instanceof HTTPError) {
-    res.status(error.status_code).json({ 'error': error.message });
+    res.status(error.status_code).json({ error: error.message });
   } else {
-    console.log(error);
+    // Log only the error message to avoid printing circular references
+    console.error(
+      "Internal error:",
+      error instanceof Error ? error.message : String(error)
+    );
+    if (error instanceof Error && error.stack) {
+      console.error("Stack trace:", error.stack);
+    }
     res
       .status(StatusCodes.INTERNAL_SERVER_ERROR)
-      .json({ 'error': ReasonPhrases.INTERNAL_SERVER_ERROR });
+      .json({ error: ReasonPhrases.INTERNAL_SERVER_ERROR });
   }
 }

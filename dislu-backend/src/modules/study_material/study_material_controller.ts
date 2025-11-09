@@ -3,7 +3,10 @@ import { HTTPError } from "../shared/error/http_error.js";
 import { Id } from "../shared/utils/types.js";
 
 import StudyMaterialRepository from "./study_material_repository.js";
-import { CreateStudyMaterialDTO, StudyMaterial } from "./models/study_material.js";
+import {
+  CreateStudyMaterialDTO,
+  StudyMaterial,
+} from "./models/study_material.js";
 import RoadmapController from "../roadmap/roadmap_controller.js";
 
 class StudyMaterialController {
@@ -30,6 +33,14 @@ class StudyMaterialController {
     }
 
     return study_material_id;
+  }
+
+  public async read_by_id(id: Id): Promise<StudyMaterial | undefined> {
+    const sm = await this.repository.read_by_id(id);
+    if (!sm) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
+    }
+    return sm;
   }
 
   public async getRoadmapMaterial(roadmap_id: Id): Promise<StudyMaterial[]> {
