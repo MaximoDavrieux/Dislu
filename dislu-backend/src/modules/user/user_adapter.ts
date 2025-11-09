@@ -51,12 +51,12 @@ router.post(
 router.post("/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
-    const user_id = await controller.login(email, password);
+    const user = await controller.login(email, password);
 
     //TODO: Meter esto en una funcion
     const six_hours: number = 60 * 60 * 1000 * 6;
-
-    const payload = { userId: user_id };
+    console.log("Login user with id " + user.id + " and external reference " + user.external_reference);
+    const payload = { userId: user.id, id: user.external_reference };
     const private_key = process.env.JWT!;
     const jwt_options = {
       expiresIn: six_hours,
@@ -221,11 +221,11 @@ router.post(
     const googleToken = google_auth_dto.token;
 
     try {
-      const user_id = await controller.google_auth(googleToken);
-      console.log("User id del usuario autenticado" + user_id);
+      const user = await controller.google_auth(googleToken);
+      console.log("User id del usuario autenticado" + user.id);
       const six_hours: number = 60 * 60 * 1000 * 6;
 
-      const payload = { userId: user_id };
+      const payload = { userId: user.id, id: user.external_reference };
       const private_key = process.env.JWT!;
       const jwt_options = {
         expiresIn: six_hours,
@@ -337,6 +337,17 @@ router.get("/get_external/:id", async (req, res: Response) => {
     const user_id: Id = req.params.id;
     const user_data = await controller.get_external(user_id);
     res.status(StatusCodes.OK).json(user_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/get_external_id/:id", async (req, res: Response) => {
+  try {
+    const user_id: Id = req.params.id;
+    const user_data = await controller.get_external(user_id);
+    console.log("Got id " + user_data.id + " using external reference " + user_id);
+    res.status(StatusCodes.OK).json(user_data.id);
   } catch (error: unknown) {
     return_http_error(res, error);
   }

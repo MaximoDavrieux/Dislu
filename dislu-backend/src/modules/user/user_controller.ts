@@ -120,7 +120,7 @@ class UserController {
     return user.password;
   }
 
-  public async login(email: string, plain_password: string): Promise<Id> {
+  public async login(email: string, plain_password: string): Promise<User> {
     //const user = await this.repository.login(email, password);
     const user = await this.repository.read_by_email(email);
 
@@ -134,7 +134,7 @@ class UserController {
     if (!result) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
     }
-    return user.id;
+    return user;
   }
 
   public async enroll(enroll_student_dto: EnrollStudentDTO): Promise<Id> {
@@ -309,7 +309,7 @@ class UserController {
     return response;
   }
 
-  public async google_auth(token: string) {
+  public async google_auth(token: string): Promise<User> {
     if (!token)
       throw new HTTPError(StatusCodes.NOT_FOUND, "Missing google token");
 
@@ -337,14 +337,19 @@ class UserController {
     console.log("Autenticando usuario con google" + email);
     const user = await this.repository.read_by_email(email);
     //const user_institution: Institution = await new InstitutionController().read_by_name("UTN");
-    if (!user)
-      return await this.create({
+    if (!user) {
+      const user_id = await this.create({
         name: given_name ? given_name : "Missing user name",
         surname: family_name ? family_name : "Missing user surname",
         email: email,
         profile_picture: picture,
       } as CreateUserDTO);
-    else return user.id;
+      const created_user = await this.repository.read_by_id(user_id);
+      if (!created_user) throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+        "There was an error creating the user in the google oauth process");
+      return created_user
+    }
+    else return user;
   }
 
   public async getAllUsers(): Promise<PublicUser[]> {
