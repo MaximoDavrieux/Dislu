@@ -139,7 +139,7 @@ router.post(
       if (professor.institution_id) {
         connector_sync(
           professor.institution_id,
-          "teacher",
+          "professor",
           assign_professor_dto.user_id + "/" + assign_professor_dto.course_id,
           "create"
         );
