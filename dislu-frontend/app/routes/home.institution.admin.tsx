@@ -33,7 +33,7 @@ export default function InstitutionAdmin() {
     let currentTab = "info";
     if (path.endsWith("/courses")) currentTab = "courses";
     else if (path.endsWith("/users")) currentTab = "users";
-    else if (path.endsWith("/integrations")) currentTab = "integrations";
+    else if (path.endsWith("/integrationsAux")) currentTab = "integrations";
 
     return (
         <div className="@container/main">

@@ -12,6 +12,7 @@ import {
   student_profesor_view,
   courses_table,
 } from "../../persistence/drizzle_orm/schema.js";
+import { connector_sync } from "../connector/connector_sync.js";
 
 const router = Router();
 const institution_controller = new InstitutionController();
@@ -491,6 +492,44 @@ router.get(
 /*
   ---------------------------------------------------------------------------------------------------
 */
+
+/**
+ * Sincronizar institución
+ * POST /connector/sync
+ */
+
+interface ConnectorRequest {
+  id: Id;
+}
+router.post(
+  "/sync",
+  async (req: TypedRequestBody<ConnectorRequest>, res: Response) => {
+    try {
+      const institution_id = req.body.id;
+
+      if (!institution_id) {
+        return res.status(404).json({ error: "Institution not found" });
+      }
+
+      await institution_controller.read_by_id(institution_id);
+
+      console.log(
+        `[CONNECTOR] Sincronizando institución ID: ${institution_id}`
+      );
+
+      await connector_sync(
+        institution_id,
+        "institution",
+        institution_id,
+        "sync"
+      );
+
+      res.status(StatusCodes.OK).send("Initial Sync completed successfully");
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
 
 router.get("/:id", async (req, res: Response) => {
   try {

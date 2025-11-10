@@ -37,46 +37,8 @@ const institution_controller = new InstitutionController();
 const user_x_course_controller = new UserXCourseController();
 const roadmap_controller = new RoadmapController();
 
-interface ConnectorRequest {
-  id: Id;
-}
-
 // Aplicar middleware de autenticación a TODAS las rutas del connector
 router.use(validate_connector_secret);
-
-/**
- * Sincronizar institución
- * POST /connector/sync
- */
-router.post(
-  "/sync",
-  async (req: TypedRequestBody<ConnectorRequest>, res: Response) => {
-    try {
-      const institution_id = req.body.id;
-
-      if (!institution_id) {
-        return res.status(404).json({ error: "Institution not found" });
-      }
-
-      await institution_controller.read_by_id(institution_id);
-
-      console.log(
-        `[CONNECTOR] Sincronizando institución ID: ${institution_id}`
-      );
-
-      await connector_sync(
-        institution_id,
-        "institution",
-        institution_id,
-        "sync"
-      );
-
-      res.status(StatusCodes.OK).send("Initial Sync completed successfully");
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-  }
-);
 
 // ==========================================
 // User Endpoints
