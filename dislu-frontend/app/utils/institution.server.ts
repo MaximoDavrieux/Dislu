@@ -183,6 +183,32 @@ export async function getTopActiveCourses(
   return json.data;
 }
 
+export async function getActivityTrend(
+  request: Request,
+  institution_id: string
+) {
+  const res = await protectedFetch(
+    request,
+    `api/institution/${institution_id}/metrics/activity_trend`,
+    "GET"
+  );
+  const json = await res.json();
+  return json.data;
+}
+
+export async function getLearningProgressTrend(
+  request: Request,
+  institution_id: string
+) {
+  const res = await protectedFetch(
+    request,
+    `api/institution/${institution_id}/metrics/learning_progress_trend`,
+    "GET"
+  );
+  const json = await res.json();
+  return json.data;
+}
+
 export async function getMetrics(request: Request) {
   const adminCheck = await checkInstitutionAdmin(request);
   const adminData = await adminCheck.json();
@@ -201,6 +227,8 @@ export async function getMetrics(request: Request) {
     total_conversations,
     total_messages,
     top_active_courses,
+    activity_trend,
+    learning_progress_trend,
   ] = await Promise.all([
     getTotalUsers(request, institution_id),
     getTotalCourses(request, institution_id),
@@ -214,6 +242,8 @@ export async function getMetrics(request: Request) {
     getTotalConversations(request, institution_id),
     getTotalMessages(request, institution_id),
     getTopActiveCourses(request, institution_id),
+    getActivityTrend(request, institution_id),
+    getLearningProgressTrend(request, institution_id),
   ]);
 
   // Helper function para evitar divisiones por 0 y valores null
@@ -259,6 +289,8 @@ export async function getMetrics(request: Request) {
       ),
     },
     topCoursesData: top_active_courses,
+    activityTrendData: activity_trend,
+    learningProgressTrendData: learning_progress_trend,
   };
 
   return new Response(JSON.stringify(metrics), {

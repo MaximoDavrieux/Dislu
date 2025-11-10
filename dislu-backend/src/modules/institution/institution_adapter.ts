@@ -449,6 +449,45 @@ router.get("/:id/metrics/top_active_courses", async (req, res: Response) => {
   }
 });
 
+router.get("/:id/metrics/activity_trend", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_activity_trend(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json({ data: institution_data });
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get(
+  "/:id/metrics/learning_progress_trend",
+  async (req, res: Response) => {
+    try {
+      const institution_id: Id = req.params.id;
+      const institution_data =
+        await institution_controller.repository.get_learning_progress_trend(
+          institution_id
+        );
+
+      if (!institution_data) {
+        res.status(StatusCodes.NO_CONTENT).send("not found metric");
+      } else {
+        res.status(StatusCodes.OK).json({ data: institution_data });
+      }
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 /*
   ---------------------------------------------------------------------------------------------------
 */

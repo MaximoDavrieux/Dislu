@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "~/components/ui/card"
-import { Users, GraduationCap, BookOpen, TrendingUp, Award, MessageSquare, FileText, BarChart } from "lucide-react"
+import { Users, GraduationCap, BookOpen, TrendingUp, MessageSquare, FileText } from "lucide-react"
 import { Bar, BarChart as RechartsBarChart, Line, LineChart, Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from "~/components/ui/chart"
 import { LoaderFunctionArgs } from "@remix-run/node"
@@ -17,7 +17,7 @@ type InstitutionMetrics = {
         total_students: number
         avg_learning_progress: number
         avg_exams_per_student: number
-        avg_score: number
+        avg_score?: number
     }
 
     // Métricas de profesores
@@ -25,12 +25,12 @@ type InstitutionMetrics = {
         total_professors: number
         avg_courses_per_professor: number
         total_subjects_created: number
-        avg_roadmaps_per_professor: number
+        avg_roadmaps_per_professor?: number
     }
 
     // Métricas de cursos
     courses: {
-        total_courses: number
+        total_courses?: number
         avg_professors_per_course: number
         avg_students_per_course: number
         avg_roadmaps_per_course: number
@@ -40,70 +40,39 @@ type InstitutionMetrics = {
     activity: {
         total_conversations: number
         total_exams_taken: number
-        total_study_materials: number
+        total_study_materials?: number
         avg_messages_per_conversation: number
     }
 
-    // TODO: Descomentar cuando el backend esté listo
-    // Datos para gráficos (actualmente mockeados)
-    // charts?: {
-    //     activity_trend: Array<{
-    //         month: string
-    //         exams: number
-    //         conversations: number
-    //         materials: number
-    //     }>
-    //     learning_progress_trend: Array<{
-    //         month: string
-    //         progress: number
-    //     }>
-    //     top_courses: Array<{
-    //         course: string
-    //         students: number
-    //         exams: number
-    //     }>
-    // }
+    // Datos para gráficos
+    topCoursesData?: Array<{
+        course: string
+        students: number
+        exams: number
+        activity?: number
+    }>
+
+    activityTrendData?: Array<{
+        month: string
+        exams: number
+        conversations: number
+        subjects: number
+    }>
+
+    learningProgressTrendData?: Array<{
+        month: string
+        progress: number
+    }>
 }
 
-// Datos mockeados - TODO: reemplazar con datos reales del loader
-const mockMetrics: InstitutionMetrics = {
-    total_users: 450,
-    total_courses: 28,
-    total_roadmaps: 85,
-    students: {
-        total_students: 385,
-        avg_learning_progress: 67.5,
-        avg_exams_per_student: 12.3,
-        avg_score: 7.8,
-    },
-    professors: {
-        total_professors: 65,
-        avg_courses_per_professor: 2.4,
-        total_subjects_created: 342,
-        avg_roadmaps_per_professor: 4.2,
-    },
-    courses: {
-        total_courses: 28,
-        avg_professors_per_course: 2.1,
-        avg_students_per_course: 13.8,
-        avg_roadmaps_per_course: 3.0,
-    },
-    activity: {
-        total_conversations: 1247,
-        total_exams_taken: 4738,
-        total_study_materials: 456,
-        avg_messages_per_conversation: 8.5,
-    },
-}
-
-// Datos mockeados para gráficos - TODO: reemplazar con datos reales
+// Datos fallback para gráficos cuando no hay datos del backend
 const activityTrendData = [
-    { month: "Ene", exams: 320, conversations: 85, materials: 28 },
-    { month: "Feb", exams: 412, conversations: 102, materials: 35 },
-    { month: "Mar", exams: 498, conversations: 128, materials: 42 },
-    { month: "Abr", exams: 585, conversations: 145, materials: 51 },
-    { month: "May", exams: 672, conversations: 168, materials: 58 },
-    { month: "Jun", exams: 734, conversations: 189, materials: 67 },
+    { month: "Ene", exams: 320, conversations: 85, subjects: 28 },
+    { month: "Feb", exams: 412, conversations: 102, subjects: 35 },
+    { month: "Mar", exams: 498, conversations: 128, subjects: 42 },
+    { month: "Abr", exams: 585, conversations: 145, subjects: 51 },
+    { month: "May", exams: 672, conversations: 168, subjects: 58 },
+    { month: "Jun", exams: 734, conversations: 189, subjects: 67 },
 ]
 
 const learningProgressData = [
@@ -134,8 +103,8 @@ const activityChartConfig = {
         label: "Conversaciones",
         color: "hsl(var(--chart-2))",
     },
-    materials: {
-        label: "Materiales",
+    subjects: {
+        label: "Subjects",
         color: "hsl(var(--chart-3))",
     },
 } satisfies ChartConfig
@@ -187,6 +156,34 @@ export default function InstitutionInfo() {
         ...course,
         activity: course.students > 0 ? Number((course.exams / course.students).toFixed(1)) : 0
     }))
+
+    // Formatear datos de tendencia de actividad
+    const activityTrendFormatted = (metrics.activityTrendData || activityTrendData).map(item => {
+        // Si viene del backend, el formato es YYYY-MM, necesitamos convertirlo a nombre de mes
+        if (item.month && item.month.includes('-')) {
+            const [, monthNum] = item.month.split('-');
+            const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+            return {
+                ...item,
+                month: monthNames[parseInt(monthNum) - 1]
+            };
+        }
+        return item;
+    })
+
+    // Formatear datos de tendencia de progreso de aprendizaje
+    const learningProgressFormatted = (metrics.learningProgressTrendData || learningProgressData).map(item => {
+        // Si viene del backend, el formato es YYYY-MM, necesitamos convertirlo a nombre de mes
+        if (item.month && item.month.includes('-')) {
+            const [, monthNum] = item.month.split('-');
+            const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+            return {
+                ...item,
+                month: monthNames[parseInt(monthNum) - 1]
+            };
+        }
+        return item;
+    })
 
     return (
         <div className="space-y-8 p-4">
@@ -326,12 +323,12 @@ export default function InstitutionInfo() {
                         <CardHeader>
                             <CardTitle>Actividad Mensual</CardTitle>
                             <CardDescription>
-                                Evolución de exámenes, conversaciones y materiales
+                                Evolución de exámenes, conversaciones y subjects
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <ChartContainer config={activityChartConfig} className="h-[300px] w-full">
-                                <AreaChart data={activityTrendData}>
+                                <AreaChart data={activityTrendFormatted}>
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis 
                                         dataKey="month" 
@@ -358,7 +355,7 @@ export default function InstitutionInfo() {
                                     />
                                     <Area
                                         type="monotone"
-                                        dataKey="materials"
+                                        dataKey="subjects"
                                         stackId="1"
                                         stroke="hsl(var(--chart-3))"
                                         fill="hsl(var(--chart-3))"
@@ -379,7 +376,7 @@ export default function InstitutionInfo() {
                         </CardHeader>
                         <CardContent>
                             <ChartContainer config={progressChartConfig} className="h-[300px] w-full">
-                                <LineChart data={learningProgressData}>
+                                <LineChart data={learningProgressFormatted}>
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis 
                                         dataKey="month" 

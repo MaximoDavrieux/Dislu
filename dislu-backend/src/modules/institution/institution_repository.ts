@@ -316,6 +316,153 @@ class InstitutionRepository extends Repository<typeof institution_table> {
     console.log(results);
     return results;
   }
+
+  async get_activity_trend(id: Id): Promise<any> {
+    // Query para obtener exámenes por mes
+    const examsPerMonth = await this.db
+      .select({
+        month: sql<string>`TO_CHAR(${exam_table.created_at}, 'YYYY-MM')`,
+        count: count(exam_table.id),
+      })
+      .from(exam_table)
+      .innerJoin(
+        student_x_subject_table,
+        eq(exam_table.student_x_subject_id, student_x_subject_table.id)
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(student_x_subject_table.student_id, user_x_course_table.id)
+      )
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(eq(courses_table.institution_id, id))
+      .groupBy(sql`TO_CHAR(${exam_table.created_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${exam_table.created_at}, 'YYYY-MM')`);
+
+    // Query para obtener conversaciones por mes
+    const conversationsPerMonth = await this.db
+      .select({
+        month: sql<string>`TO_CHAR(${conversation_table.created_at}, 'YYYY-MM')`,
+        count: count(conversation_table.id),
+      })
+      .from(conversation_table)
+      .innerJoin(
+        user_x_course_table,
+        eq(conversation_table.user_id, user_x_course_table.id)
+      )
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(eq(courses_table.institution_id, id))
+      .groupBy(sql`TO_CHAR(${conversation_table.created_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${conversation_table.created_at}, 'YYYY-MM')`);
+
+    // Query para obtener subjects creados por mes
+    const subjectsPerMonth = await this.db
+      .select({
+        month: sql<string>`TO_CHAR(${subject_table.created_at}, 'YYYY-MM')`,
+        count: count(subject_table.id),
+      })
+      .from(subject_table)
+      .innerJoin(roadmap_table, eq(subject_table.roadmap_id, roadmap_table.id))
+      .innerJoin(courses_table, eq(roadmap_table.course_id, courses_table.id))
+      .where(eq(courses_table.institution_id, id))
+      .groupBy(sql`TO_CHAR(${subject_table.created_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${subject_table.created_at}, 'YYYY-MM')`);
+
+    // Combinar los resultados por mes
+    const monthsMap = new Map<
+      string,
+      { month: string; exams: number; conversations: number; subjects: number }
+    >();
+
+    // Procesar exámenes
+    examsPerMonth.forEach((item) => {
+      if (!monthsMap.has(item.month)) {
+        monthsMap.set(item.month, {
+          month: item.month,
+          exams: 0,
+          conversations: 0,
+          subjects: 0,
+        });
+      }
+      monthsMap.get(item.month)!.exams = Number(item.count);
+    });
+
+    // Procesar conversaciones
+    conversationsPerMonth.forEach((item) => {
+      if (!monthsMap.has(item.month)) {
+        monthsMap.set(item.month, {
+          month: item.month,
+          exams: 0,
+          conversations: 0,
+          subjects: 0,
+        });
+      }
+      monthsMap.get(item.month)!.conversations = Number(item.count);
+    });
+
+    // Procesar subjects
+    subjectsPerMonth.forEach((item) => {
+      if (!monthsMap.has(item.month)) {
+        monthsMap.set(item.month, {
+          month: item.month,
+          exams: 0,
+          conversations: 0,
+          subjects: 0,
+        });
+      }
+      monthsMap.get(item.month)!.subjects = Number(item.count);
+    });
+
+    // Convertir el Map a array y ordenar por mes (tomar últimos 6 meses)
+    const results = Array.from(monthsMap.values())
+      .sort((a, b) => a.month.localeCompare(b.month))
+      .slice(-6); // Últimos 6 meses
+
+    return results;
+  }
+
+  async get_learning_progress_trend(id: Id): Promise<any> {
+    // Query para obtener el progreso promedio de aprendizaje por mes
+    const progressPerMonth = await this.db
+      .select({
+        month: sql<string>`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`,
+        progress: avg(learning_progress_table.completition_level),
+      })
+      .from(learning_progress_table)
+      .innerJoin(
+        student_x_subject_table,
+        eq(
+          learning_progress_table.student_x_subject_id,
+          student_x_subject_table.id
+        )
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(student_x_subject_table.student_id, user_x_course_table.id)
+      )
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(eq(courses_table.institution_id, id))
+      .groupBy(sql`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`);
+
+    // Formatear resultados y tomar últimos 6 meses
+    const results = progressPerMonth
+      .map((item) => ({
+        month: item.month,
+        progress: Number(item.progress),
+      }))
+      .slice(-6);
+
+    return results;
+  }
 }
 
 export default InstitutionRepository;

@@ -183,7 +183,7 @@ SELECT
     WHEN random() < 0.3 THEN 'Necesita reforzar algunos conceptos básicos'
     ELSE 'Buen progreso general'
   END,
-  NOW() - (random() * INTERVAL '80 days'),
+  NOW() - (random() * INTERVAL '120 days'),
   NOW()
 FROM student_x_subject sxs;
 
