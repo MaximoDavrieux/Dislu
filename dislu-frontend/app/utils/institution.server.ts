@@ -218,8 +218,14 @@ export async function getMetrics(request: Request) {
 
   // Helper function para evitar divisiones por 0 y valores null
   const safeDivide = (numerator: number, denominator: number): number => {
-    if (!numerator || !denominator || denominator === 0) return 0;
-    return numerator / denominator;
+    // Convertir a número explícitamente (pueden ser Decimal de Postgres)
+    const num = Number(numerator);
+    const den = Number(denominator);
+
+    // Verificar si son números válidos y el denominador no es 0
+    if (isNaN(num) || isNaN(den) || den === 0) return 0;
+
+    return num / den;
   };
 
   const metrics = {
@@ -240,9 +246,9 @@ export async function getMetrics(request: Request) {
       total_subjects_created: total_subjects || 0,
     },
     courses: {
-      avg_students_per_course: safeDivide(total_roadmaps, total_courses),
+      avg_students_per_course: safeDivide(total_students, total_courses),
       avg_professors_per_course: safeDivide(total_professors, total_courses),
-      avg_roadmap_per_course: safeDivide(total_roadmaps, total_courses),
+      avg_roadmaps_per_course: safeDivide(total_roadmaps, total_courses),
     },
     activity: {
       total_conversations: total_conversations || 0,

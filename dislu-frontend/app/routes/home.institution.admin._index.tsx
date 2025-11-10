@@ -148,13 +148,9 @@ const progressChartConfig = {
 } satisfies ChartConfig
 
 const coursesChartConfig = {
-    students: {
-        label: "Estudiantes",
+    activity: {
+        label: "Exámenes por Estudiante",
         color: "hsl(var(--chart-1))",
-    },
-    exams: {
-        label: "Exámenes",
-        color: "hsl(var(--chart-2))",
     },
 } satisfies ChartConfig
 
@@ -171,14 +167,26 @@ export default function InstitutionInfo() {
 
     // Helper para formatear números de forma segura
     const safeFormat = (value: number | null | undefined, decimals: number = 1): string => {
-        if (value === null || value === undefined || isNaN(value)) return '0.0';
-        return value.toFixed(decimals);
+        if (value === null || value === undefined) return '0.0';
+        
+        // Convertir a número explícitamente (puede ser un Decimal de Postgres)
+        const numValue = Number(value);
+        
+        if (isNaN(numValue)) return '0.0';
+        
+        return numValue.toFixed(decimals);
     };
 
     const userDistributionData = [
         { name: "Estudiantes", value: metrics.students.total_students, color: "hsl(var(--chart-1))" },
         { name: "Profesores", value: metrics.professors.total_professors, color: "hsl(var(--chart-2))" },
     ]
+
+    // Calcular actividad (exámenes por estudiante) para cada curso
+    const topCoursesWithActivity = topCoursesData.map(course => ({
+        ...course,
+        activity: course.students > 0 ? Number((course.exams / course.students).toFixed(1)) : 0
+    }))
 
     return (
         <div className="space-y-8 p-4">
@@ -411,7 +419,7 @@ export default function InstitutionInfo() {
                         </CardHeader>
                         <CardContent>
                             <ChartContainer config={coursesChartConfig} className="h-[300px] w-full">
-                                <RechartsBarChart data={topCoursesData} layout="vertical">
+                                <RechartsBarChart data={topCoursesWithActivity} layout="vertical">
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis type="number" />
                                     <YAxis 
