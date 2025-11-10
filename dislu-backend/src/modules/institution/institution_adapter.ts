@@ -116,6 +116,30 @@ router.get("/courses", async (req: TypedRequestBody<any>, res: Response) => {
   }
 });
 
+router.post(
+  "/users/:userId/ban",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const admin_id: Id = req.jwt_payload!.userId;
+      const user_id: Id = req.params.userId;
+
+      // Check if requester is admin
+      await institution_controller.checkInstitutionAdmin(admin_id);
+
+      // Ban the user
+      const user_controller = new UserController();
+      const banned_user = await user_controller.banUser(user_id);
+
+      res.status(StatusCodes.OK).json({
+        message: "Usuario expulsado exitosamente",
+        user: banned_user,
+      });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 router.get("/:id/admins", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;

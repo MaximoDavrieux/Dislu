@@ -104,6 +104,33 @@ class UserController {
     return userWithoutPassword as User;
   }
 
+  public async banUser(user_id: Id): Promise<User> {
+    const user = await this.repository.read_by_id(user_id);
+
+    if (!user) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "User not found");
+    }
+
+    if (user.is_admin) {
+      throw new HTTPError(StatusCodes.FORBIDDEN, "Cannot ban an admin user");
+    }
+
+    const updated_user = await this.repository.update({
+      ...user,
+      banned: true,
+    });
+
+    if (!updated_user) {
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Failed to ban user"
+      );
+    }
+
+    const { password, ...userWithoutPassword } = updated_user;
+    return userWithoutPassword as User;
+  }
+
   public async get_hashed_password(id: Id): Promise<string | undefined | null> {
     const user = await this.repository.read_by_id(id);
     if (!user) {
@@ -346,11 +373,13 @@ class UserController {
         profile_picture: picture,
       } as CreateUserDTO);
       const created_user = await this.repository.read_by_id(user_id);
-      if (!created_user) throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
-        "There was an error creating the user in the google oauth process");
-      return created_user
-    }
-    else return user;
+      if (!created_user)
+        throw new HTTPError(
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          "There was an error creating the user in the google oauth process"
+        );
+      return created_user;
+    } else return user;
   }
 
   public async getAllUsers(): Promise<PublicUser[]> {
