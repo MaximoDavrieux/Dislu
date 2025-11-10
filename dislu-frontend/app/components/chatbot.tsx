@@ -104,8 +104,7 @@ export function EmptyConversation({ onSetMessage }: EmptyConversationProps) {
 function MessagesHistory({ messages }: { messages: Message[] }) {
     console.log("Mensajes " + messages.length);
     return (
-
-        <div >
+        <div>
             {messages?.map((message, index) => {
                 if (message.conversation_actor == "user") {
                     return (
@@ -113,10 +112,6 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
                             <div className="font-bold justify-end text-right">Vos</div>
                             <Card className="ml-auto max-w-[80%] p-4 border border-input rounded-2xl shadow-sm">
                                 <div key={index} className="flex items-start gap-4 mt-4 justify-end text-right">
-                                    {/*<Avatar className="w-6 h-6 border">
-                                <AvatarImage src="/placeholder-user.jpg" />
-                                <AvatarFallback>YO</AvatarFallback>
-                            </Avatar>*/}
                                     <div className="grid gap-1 ">
                                         <div className="prose ">
                                             <p>
@@ -128,36 +123,26 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
                             </Card>
                         </>
                     )
-                }
-                else
-                    if (message.conversation_actor == "model") {
-                        return (
-                            <>
-                                <div className="font-bold">Dislu</div>
-                                <Card className="max-w-[80%] p-4 border border-input rounded-3xl shadow-sm">
-                                    <div key={index} className="flex items-start gap-4">
-                                        {/*<Avatar className="w-6 h-6 border">
-                                    <AvatarImage src="/placeholder-user.jpg" />
-                                    <AvatarFallback>EU</AvatarFallback>
-                                </Avatar>*/}
-                                        <div className="grid gap-1">
-                                            <div className="prose ">
-                                                <p>
-                                                    <ReactMarkdown>{message.message}</ReactMarkdown>
-                                                </p>
-                                            </div>
-
+                } else if (message.conversation_actor == "model") {
+                    return (
+                        <>
+                            <div className="font-bold">Dislu</div>
+                            <Card className="max-w-[80%] p-4 border border-input rounded-3xl shadow-sm">
+                                <div key={index} className="flex items-start gap-4">
+                                    <div className="grid gap-1">
+                                        <div className="prose ">
+                                            <p>
+                                                <ReactMarkdown>{message.message}</ReactMarkdown>
+                                            </p>
                                         </div>
                                     </div>
-                                </Card>
-
-                            </>
-                        )
-                    }
+                                </div>
+                            </Card>
+                        </>
+                    )
+                }
                 return null
-
-            })
-            }
+            })}
         </div>
     )
 }
@@ -168,20 +153,14 @@ type Conversation = {
     roadmap_id: string,
     title: string
 }
+
 export default function ChatPage({ roadmapId }: { roadmapId: string }) {
-    //   const { messages } = useLoaderData<{ messages: Message[] }>();
     const [messages, setMessages] = useState<Message[]>([]);
     const [conversations, setConversations] = useState<Conversation[]>([]);
-
     const [actual_conversation, setActualConv] = useState<Conversation | null>(null);
-
     const [message, setMessage] = useState("");
-    useEffect(() => {
-        if (conversations.length > 0 && !actual_conversation) {
-            setActualConv(conversations[0]);
-            getConversationMessages(conversations[0].id, 0);
-        }
-    }, [conversations, actual_conversation]);
+    const [isCreatingConversation, setIsCreatingConversation] = useState(false);
+
     useEffect(() => {
         async function fetchConversations() {
             const res = await fetch(`/chat/conversations/${roadmapId}`);
@@ -194,56 +173,29 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
 
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth < 768) { // change 768 to your breakpoint
+            if (window.innerWidth < 768) {
                 setIsOpen(false);
             }
         };
-
-
-        // Run once on mount in case screen is already small
         handleResize();
-
-        // Listen to resize events
         window.addEventListener("resize", handleResize);
-
-        // Cleanup listener on unmount
         return () => window.removeEventListener("resize", handleResize);
     }, []);
-    async function getConversationMessages(conversation_id: string, index: number) {
 
-        console.log(conversation_id);
-        console.log(index);
+    async function getConversationMessages(conversation_id: string, index: number) {
+        console.log(conversation_id, index);
         const res = await fetch(`/chat/conversation/messages/${conversation_id}`);
         const data = await res.json();
 
         setActualConv(conversations[index]);
         if (data.messages.messages) {
-            const messages: Message[] = data.messages.messages
-
-            console.log("Se recibio estos mensajes" + messages);
-            if (messages.length > 0)
-                setMessages(messages);
+            const msgs: Message[] = data.messages.messages;
+            console.log("Se recibio estos mensajes" + msgs);
+            if (msgs.length > 0) setMessages(msgs);
             else setMessages([]);
-
-            return
+            return;
         }
         setMessages([]);
-
-    }
-
-    async function createConversation() {
-
-        const res = await fetch(`/chat/conversations/${roadmapId}`
-            , {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ roadmap_id: roadmapId }),
-            });
-        const data = await res.json();
-        console.log(data);
-        const msg = data?.message ?? data?.error;
-        if (msg) alert(msg);
-
     }
 
     async function sendMessage(user_message: string) {
@@ -251,97 +203,80 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
 
         let conversation = actual_conversation;
 
-        // 1️⃣ Crear conversación si no existe
+        // Si no hay conversación activa → crearla al enviar el primer mensaje
         if (!conversation) {
+            setIsCreatingConversation(true);
             try {
                 const createRes = await fetch(`/chat/conversations/${roadmapId}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ roadmap_id: roadmapId }),
                 });
-
                 if (!createRes.ok) {
                     console.error("Error al crear conversación:", createRes.statusText);
+                    setIsCreatingConversation(false);
                     return;
                 }
 
                 const newConv = await createRes.json();
-
-                // Si el backend devuelve el objeto de conversación directamente
                 const created = newConv?.conversation ?? newConv;
-
                 if (!created?.id) {
                     console.error("No se recibió el ID de la conversación recién creada.");
+                    setIsCreatingConversation(false);
                     return;
                 }
 
-                // Actualizamos lista de conversaciones
-                const listRes = await fetch(`/chat/conversations/${roadmapId}`);
-                const listData = await listRes.json();
-                const updated = listData?.conversations?.user_conversations ?? [];
-
-                setConversations(updated);
+                setConversations(prev => [created, ...prev]);
                 setActualConv(created);
                 setMessages([]);
-
-                // Esperar a que el estado se actualice antes de continuar
                 conversation = created;
             } catch (err) {
                 console.error("Error creando conversación:", err);
+                setIsCreatingConversation(false);
                 return;
             }
+            setIsCreatingConversation(false);
         }
 
-        // 2️⃣ Confirmamos conversación válida
         if (!conversation?.id) {
             console.error("No se encontró una conversación válida para enviar mensaje.");
             return;
         }
 
-        // 3️⃣ Agregar mensaje del usuario localmente
         const cache_message: Message = {
             conversation_actor: "user",
             message: user_message,
         };
-        setMessages((prev) => [...prev, cache_message]);
+        setMessages(prev => [...prev, cache_message]);
         setMessage("");
 
-        // 4️⃣ Enviar al backend
         try {
             const res = await fetch(`/chat/message`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    conversation_id: conversation.id, // ✅ garantizado
+                    conversation_id: conversation.id,
                     message: user_message,
                 }),
             });
-
             const data = await res.json();
 
-            // 5️⃣ Mostrar respuesta del tutor
             const tutor_response: Message = {
                 conversation_actor: "model",
                 message: data.response_message,
             };
-            setMessages((prev) => [...prev, tutor_response]);
+            setMessages(prev => [...prev, tutor_response]);
         } catch (err) {
             console.error("Error enviando mensaje:", err);
         }
     }
 
-
-
     const [isOpen, setIsOpen] = useState(false);
-
-
-
     const bottomRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
-        // Scroll smoothly to the bottom every time messages change
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [messages, isOpen])
+    }, [messages, isOpen]);
 
     return (
         <>
@@ -350,56 +285,44 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                     onClick={() => setIsOpen(true)}
                     className="fixed bottom-4 right-4 z-50 p-2 rounded-full bg-primary shadow-lg hover:scale-105 transition-transform"
                 >
-                    {/* Logo según modo claro/oscuro */}
-                    <img
-                        src="/logo-light.png"
-                        alt="Logo"
-                        className="w-8 h-8 block dark:hidden"
-                    />
-                    <img
-                        src="/logo-dark.png"
-                        alt="Logo"
-                        className="w-8 h-8 hidden dark:block"
-                    />
+                    <img src="/logo-light.png" alt="Logo" className="w-8 h-8 block dark:hidden" />
+                    <img src="/logo-dark.png" alt="Logo" className="w-8 h-8 hidden dark:block" />
                 </button>
             )}
             {isOpen && (
-                <Card
-                    className="absolute bottom-4 right-4 z-50 flex flex-col min-h-md w-[500px]
-  border border-input bg-background-light dark:bg-background-dark
-  text-text-light dark:text-text-dark rounded-xl shadow-sm"
-                >
-                    {/*<h1> {actual_conversation?.id} </h1>*/}
-
-                    {/* <Button className=" w-2xs rounded justify-end"
-                                onClick={createConversation}>
-                                Crear conversacion
-
-                            </Button> */}
+                <Card className="absolute bottom-4 right-4 z-50 flex flex-col min-h-md w-[500px]
+                  border border-input bg-background-light dark:bg-background-dark
+                  text-text-light dark:text-text-dark rounded-xl shadow-sm">
 
                     <div className="flex flex-col">
                         <div className="flex justify-between items-center mt-2 mx-2 mb-4">
-
-                            {/* 🔹 Dropdown a la izquierda */}
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button
                                         variant="outline"
                                         className="w-[230px] justify-between rounded-md truncate"
                                     >
-                                        {(() => {
-                                            const title = actual_conversation?.title?.trim();
-                                            if (!title) return "Nueva conversación";
-                                            return title.length > 20 ? `${title.slice(0, 20)}...` : title;
-                                        })()}
+                                        {actual_conversation?.title?.trim() || "Nueva conversación"}
                                         <ChevronDown className="w-5 h-5 ml-2 shrink-0 opacity-60" />
                                     </Button>
                                 </DropdownMenuTrigger>
 
-                                <DropdownMenuContent   className="w-[230px] ml-3 z-[9999] border border-input rounded-md shadow-sm
-             bg-white dark:bg-neutral-900"
-                                                       sideOffset={6}>
-                                    {/* Conversaciones existentes */}
+                                <DropdownMenuContent
+                                    className="w-[230px] ml-3 z-[9999] border border-input rounded-md shadow-sm
+                                        bg-white dark:bg-neutral-900"
+                                    sideOffset={6}>
+
+                                    <DropdownMenuItem
+                                        onClick={() => {
+                                            setActualConv(null);
+                                            setMessages([]);
+                                        }}
+                                    >
+                                        ➕ Nueva conversación
+                                    </DropdownMenuItem>
+
+                                    <DropdownMenuSeparator />
+
                                     {conversations.map((conversation, index) => (
                                         <DropdownMenuItem
                                             key={conversation.id}
@@ -411,54 +334,9 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                             {conversation.title || "Nueva conversación"}
                                         </DropdownMenuItem>
                                     ))}
-
-                                    <DropdownMenuSeparator />
-
-                                    {/* Nueva conversación (siempre al principio) */}
-                                    <DropdownMenuItem
-                                        onClick={async () => {
-                                            try {
-                                                // 1) crear en backend (usa el mismo endpoint que usabas antes)
-                                                const createRes = await fetch(`/chat/conversations/${roadmapId}`, {
-                                                    method: "POST",
-                                                    headers: { "Content-Type": "application/json" },
-                                                    body: JSON.stringify({ roadmap_id: roadmapId }),
-                                                });
-
-                                                // si tu backend devuelve { id: ... } u otra cosa, la mejor forma es refetchear la lista
-                                                // 2) refetch de la lista de conversaciones
-                                                const listRes = await fetch(`/chat/conversations/${roadmapId}`);
-                                                const listData = await listRes.json();
-
-                                                const updated = listData?.conversations?.user_conversations ?? [];
-
-                                                // 3) actualizar estado: ponemos la nueva conversación al principio
-                                                // asumimos que el backend retorna la lista con la nueva conversación incluida,
-                                                // y que la queremos como primera entrada
-                                                setConversations(updated);
-
-                                                // 4) seleccionar la primer conversación de la lista (la recién creada)
-                                                if (updated.length > 0) {
-                                                    const first = updated[0];
-                                                    setActualConv(first);
-                                                } else {
-                                                    setActualConv(null);
-                                                }
-
-                                                // 5) limpiar mensajes para mostrar EmptyConversation
-                                                setMessages([]);
-                                            } catch (err) {
-                                                console.error("Error creando conversación:", err);
-                                            }
-                                        }}
-                                    >
-                                        ➕ Nueva conversación
-                                    </DropdownMenuItem>
                                 </DropdownMenuContent>
-
                             </DropdownMenu>
 
-                            {/* 🔹 Botón de colapsar a la derecha */}
                             <Button
                                 variant="outline"
                                 className="bg-transparent w-2xs rounded ml-3"
@@ -467,7 +345,6 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                 <ChevronDown className="w-5 h-5" />
                             </Button>
                         </div>
-
 
                         <div className="max-h-[400px] overflow-y-auto flex flex-col gap-2 p-4">
                             {messages.length === 0 ? (
@@ -478,8 +355,6 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                             <div ref={bottomRef} />
                         </div>
 
-
-                        {/* Input de mensaje */}
                         <div className="max-w-2xl w-full sticky bottom-0 mx-auto py-2 flex flex-col gap-1.5 px-4 bg-background-light dark:bg-background-dark rounded-xl">
                             <div className="relative rounded-xl ">
                                 <Textarea
@@ -487,17 +362,16 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                     name="message"
                                     onChange={(e) => setMessage(e.target.value)}
                                     onKeyDown={(e) => {
-                                        // If the user presses Enter *without* Shift
                                         if (e.key === "Enter" && !e.shiftKey) {
-                                            e.preventDefault(); // Prevent newline
+                                            e.preventDefault();
                                             sendMessage(message);
                                         }
                                     }}
                                     value={message}
                                     rows={1}
                                     className="min-h-[48px] resize-none p-4 pr-12 rounded-xl border-input shadow-sm
-              bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark
-              placeholder:text-text-light/70 dark:placeholder:text-text-dark/70"
+                                        bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark
+                                        placeholder:text-text-light/70 dark:placeholder:text-text-dark/70"
                                 />
                                 <button
                                     onClick={() => sendMessage(message)}
@@ -506,17 +380,12 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                     <Send className="w-5 h-5" />
                                 </button>
                             </div>
-                            {/*
-                    <p className="text-xs font-medium text-center text-neutral-700 dark:text-neutral-400">
-                        El chatbot esta en beta. Puede contener errores.
-                    </p>
-                    */}
                         </div>
 
                     </div>
 
-                </Card>)
-            }
+                </Card>
+            )}
         </>
     )
 }
