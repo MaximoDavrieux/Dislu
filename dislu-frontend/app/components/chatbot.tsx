@@ -302,7 +302,10 @@ export default function ChatPage({ roadmapId }: { roadmapId: string }) {
                                         variant="outline"
                                         className="w-[230px] justify-between rounded-md truncate"
                                     >
-                                        {actual_conversation?.title?.trim() || "Nueva conversación"}
+                                        {(() => {
+                                            const title = actual_conversation?.title?.trim() || "Nueva conversación";
+                                            return title.length > 20 ? `${title.slice(0, 20)}...` : title;
+                                        })()}
                                         <ChevronDown className="w-5 h-5 ml-2 shrink-0 opacity-60" />
                                     </Button>
                                 </DropdownMenuTrigger>
