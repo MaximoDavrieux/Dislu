@@ -123,10 +123,7 @@ const topCoursesData = [
     { course: "Inglés", students: 25, exams: 132 },
 ]
 
-const userDistributionData = [
-    { name: "Estudiantes", value: 385, color: "hsl(var(--chart-1))" },
-    { name: "Profesores", value: 65, color: "hsl(var(--chart-2))" },
-]
+
 
 const activityChartConfig = {
     exams: {
@@ -177,6 +174,11 @@ export default function InstitutionInfo() {
         if (value === null || value === undefined || isNaN(value)) return '0.0';
         return value.toFixed(decimals);
     };
+
+    const userDistributionData = [
+        { name: "Estudiantes", value: metrics.students.total_students, color: "hsl(var(--chart-1))" },
+        { name: "Profesores", value: metrics.professors.total_professors, color: "hsl(var(--chart-2))" },
+    ]
 
     return (
         <div className="space-y-8 p-4">
