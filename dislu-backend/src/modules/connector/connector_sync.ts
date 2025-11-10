@@ -1,6 +1,3 @@
-import { StatusCodes } from "http-status-codes";
-import { HTTPError } from "../shared/error/http_error";
-
 /**
  * Sincroniza cambios desde Dislu hacia el Connector
  * El Connector luego propagará los cambios a Adaptaria
@@ -23,7 +20,7 @@ export async function connector_sync(
     console.error(
       "[ConnectorSync] - CONNECTOR_SECRET no configurado en variables de entorno"
     );
-    return undefined;
+    return;
   }
 
   try {
@@ -43,8 +40,7 @@ export async function connector_sync(
     });
     console.log("aaa", response);
     if (!response.ok) {
-      throw new HTTPError(
-        StatusCodes.INTERNAL_SERVER_ERROR,
+      console.warn(
         `[ConnectorSync] - Sync failed with status ${response.status} for ${entity} ${entity_id}`
       );
     } else {
