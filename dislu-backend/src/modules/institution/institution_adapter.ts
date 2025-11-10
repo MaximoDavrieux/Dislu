@@ -12,9 +12,11 @@ import {
   student_profesor_view,
   courses_table,
 } from "../../persistence/drizzle_orm/schema.js";
+import MetricsController from "../metrics/metrics_controller.js";
 
 const router = Router();
 const institution_controller = new InstitutionController();
+const metrics_controller = new MetricsController();
 
 router.post(
   "/create",
@@ -60,6 +62,36 @@ router.get("/admin", async (req: TypedRequestBody<any>, res: Response) => {
       user_id
     );
     res.status(StatusCodes.OK).json(institution_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+/**
+ * GET /api/institution/metrics
+ * Retorna las métricas generales de la institución para el dashboard de administración
+ * Requiere: Usuario autenticado y administrador de la institución
+ */
+router.get("/metrics", async (req: TypedRequestBody<any>, res: Response) => {
+  try {
+    const user_id: Id = req.jwt_payload!.userId;
+    if (!user_id) {
+      return res.status(StatusCodes.UNAUTHORIZED).json({
+        error: "Usuario no autenticado",
+      });
+    }
+
+    // Verificar que el usuario sea administrador y obtener la institución
+    const institution = await institution_controller.checkInstitutionAdmin(
+      user_id
+    );
+
+    // Obtener las métricas de la institución
+    const metrics = await metrics_controller.get_institution_metrics(
+      institution.id
+    );
+
+    res.status(StatusCodes.OK).json(metrics);
   } catch (error: unknown) {
     return_http_error(res, error);
   }

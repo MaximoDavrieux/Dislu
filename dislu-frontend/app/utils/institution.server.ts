@@ -31,13 +31,15 @@ export async function fetchInstitutionCourses(request: Request) {
   return res;
 }
 
-// TODO: Implementar este endpoint en el backend
-// Este endpoint debería retornar las métricas generales de la institución
-// export async function fetchInstitutionMetrics(request: Request) {
-// 	const res = await protectedFetch(request,
-// 		'api/institution/metrics', 'GET');
-// 	const checkedRes = await checkErrorOnFetch(res, {
-// 		404: "No se encontraron métricas para la institución"
-// 	});
-// 	return checkedRes;
-// }
+/**
+ * Obtiene las métricas generales de la institución para el dashboard
+ * Requiere que el usuario sea administrador de la institución
+ */
+export async function fetchInstitutionMetrics(request: Request) {
+  const res = await protectedFetch(request, "api/institution/metrics", "GET");
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas de la institución",
+    404: "No se encontraron métricas para la institución",
+  });
+  return checkedRes;
+}
