@@ -116,21 +116,6 @@ export default async function inititate_base_data() {
     external_reference: null,
   } as CreateUserDTO);
 
-  const adaptaria_student: Id = await user_controller.create({
-    name: "Pedro",
-    surname: "kuljich",
-    email: "pedrokuljich@frba.utn.edu.ar",
-    institution_id: institution_id,
-    password: "qwerty",
-    created_at: new Date(),
-    modified_at: new Date(),
-    is_admin: false,
-    banned: false,
-    profile_picture: "",
-    external_reference: "68d366318ccb378f31161e65",
-  } as CreateUserDTO);
-
-
   const enroll_student: EnrollStudentDTO = {
     user_id: student,
     course_id: course.id,

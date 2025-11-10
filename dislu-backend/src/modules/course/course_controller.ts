@@ -119,35 +119,49 @@ class CourseController {
       enroll_student_dto.course_id
     );
     if (!course) {
+      console.error("Curso no encontrado: ", enroll_student_dto.course_id);
       throw new HTTPError(StatusCodes.NOT_FOUND, ReasonPhrases.NOT_FOUND);
     }
 
     if (!course.is_self_enrollment_allowed && !is_connector) {
+      console.warn(
+        "No permitido self-enrollment para el curso:",
+        enroll_student_dto.course_id
+      );
       throw new HTTPError(
         StatusCodes.FORBIDDEN,
         "Course not accept self enrollment"
       );
     }
 
-    if (
-      !validate_matriculation_key(
-        course.matriculation_key,
-        enroll_student_dto.matriculation_key
-      )
-    ) {
+    const is_key_valid = validate_matriculation_key(
+      course.matriculation_key,
+      enroll_student_dto.matriculation_key
+    );
+
+    if (!is_key_valid) {
+      console.warn(
+        "Clave de matriculación incorrecta para usuario:",
+        enroll_student_dto.user_id,
+        "en curso:",
+        enroll_student_dto.course_id
+      );
       throw new HTTPError(StatusCodes.FORBIDDEN, "User not allowed to enroll");
     }
 
-    if (
+    const already_enrolled =
       await user_x_course_repository.read_by_user_and_course(
         enroll_student_dto.user_id,
         enroll_student_dto.course_id
-      )
-    ) {
-      throw new HTTPError(
-        StatusCodes.CONFLICT,
-        "You are already enrolled in this course"
       );
+
+    if (already_enrolled) {
+      console.warn(
+        "Usuario ya inscripto en el curso:",
+        enroll_student_dto.user_id,
+        enroll_student_dto.course_id
+      );
+      return already_enrolled.id;
     }
 
     const create_user_x_course: CreateUserXCourseDTO = {
@@ -156,13 +170,18 @@ class CourseController {
       role: Role.STUDENT,
     };
 
+    console.log("Creando user_x_course:", create_user_x_course);
+
     const new_user_x_course_id = await user_x_course_repository.create(
       create_user_x_course
     );
 
     if (!new_user_x_course_id) {
+      console.error("Error al crear la inscripción del usuario en el curso");
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
+
+    console.log("Inscripción realizada con éxito. ID:", new_user_x_course_id);
 
     return new_user_x_course_id;
   }
