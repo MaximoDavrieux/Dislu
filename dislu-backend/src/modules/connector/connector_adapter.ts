@@ -57,6 +57,9 @@ router.post(
       if (!institution_id) {
         return res.status(404).json({ error: "Institution not found" });
       }
+
+      await institution_controller.read_by_id(institution_id);
+
       console.log(
         `[CONNECTOR] Sincronizando institución ID: ${institution_id}`
       );
