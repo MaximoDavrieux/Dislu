@@ -48,8 +48,8 @@ export default function Index() {
 
     for (const course of filteredCourses){
         if (!course.image_link || course.image_link === "default"){
-            const randomId = Math.floor(Math.random() * 1000) + 1;
-            course.image_link = `https://picsum.photos/id/${randomId}/1200/800`;
+            const randomId = Math.floor(Math.random() * 220) + 1;
+            course.image_link = `https://picsum.photos/id/${randomId}/900/600`;
         }
     }
 

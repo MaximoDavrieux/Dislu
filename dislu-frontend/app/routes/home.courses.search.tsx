@@ -92,8 +92,9 @@ export default function SearchCourse() {
     const courses = fetcher.data?.courses ?? [];
     for (const course of courses){
         if (!course.image_link || course.image_link === "default"){
-            const randomId = Math.floor(Math.random() * 1000) + 1;
-            course.image_link = `https://picsum.photos/id/${randomId}/1200/800`;
+            const randomId = Math.floor(Math.random() * 220) + 1;
+            course.image_link = `https://picsum.photos/id/${randomId}/900/600`;
+
         }
     }
     const totalCourses = fetcher.data?.totalCourses ?? 0;
