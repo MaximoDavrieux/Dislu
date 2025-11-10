@@ -13,32 +13,32 @@ export async function connector_sync(
   entity_id: string,
   method: string
 ): Promise<void> {
-  const connectorUrl = process.env.CONNECTOR_URL || "http://localhost:5000/";
+  const connectorUrl = process.env.CONNECTOR_URL || "http://localhost:5000";
   const disluSecret = process.env.CONNECTOR_SECRET;
 
   if (!disluSecret) {
     console.error(
-      "[ConnectorSync] - DISLU_SECRET no configurado en variables de entorno"
+      "[ConnectorSync] - CONNECTOR_SECRET no configurado en variables de entorno"
     );
     return;
   }
 
   try {
-    const response = await fetch(connectorUrl, {
+    const response = await fetch(`${connectorUrl}/sync`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         authorization: `Bearer ${disluSecret}`,
       },
       body: JSON.stringify({
-        institution_id,
-        entity,
-        entity_id,
+        institution_id: institution_id,
+        entity: entity,
+        entity_id: entity_id,
         origin: "dislu",
-        method,
+        method: method,
       }),
     });
-
+    console.log("aaa", response);
     if (!response.ok) {
       console.warn(
         `[ConnectorSync] - Sync failed with status ${response.status} for ${entity} ${entity_id}`

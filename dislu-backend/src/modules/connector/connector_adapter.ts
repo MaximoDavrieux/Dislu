@@ -53,6 +53,10 @@ router.post(
   async (req: TypedRequestBody<ConnectorRequest>, res: Response) => {
     try {
       const institution_id = req.body.id;
+
+      if (!institution_id) {
+        return res.status(404).json({ error: "Institution not found" });
+      }
       console.log(
         `[CONNECTOR] Sincronizando institución ID: ${institution_id}`
       );
