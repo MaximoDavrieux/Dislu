@@ -170,6 +170,19 @@ export async function getTotalMessages(
   return json.data;
 }
 
+export async function getTopActiveCourses(
+  request: Request,
+  institution_id: string
+) {
+  const res = await protectedFetch(
+    request,
+    `api/institution/${institution_id}/metrics/top_active_courses`,
+    "GET"
+  );
+  const json = await res.json();
+  return json.data;
+}
+
 export async function getMetrics(request: Request) {
   const adminCheck = await checkInstitutionAdmin(request);
   const adminData = await adminCheck.json();
@@ -187,6 +200,7 @@ export async function getMetrics(request: Request) {
     total_subjects,
     total_conversations,
     total_messages,
+    top_active_courses,
   ] = await Promise.all([
     getTotalUsers(request, institution_id),
     getTotalCourses(request, institution_id),
@@ -199,6 +213,7 @@ export async function getMetrics(request: Request) {
     getTotalSubjects(request, institution_id),
     getTotalConversations(request, institution_id),
     getTotalMessages(request, institution_id),
+    getTopActiveCourses(request, institution_id),
   ]);
 
   // Helper function para evitar divisiones por 0 y valores null
@@ -237,6 +252,7 @@ export async function getMetrics(request: Request) {
         total_conversations
       ),
     },
+    topCoursesData: top_active_courses,
   };
 
   return new Response(JSON.stringify(metrics), {
@@ -295,11 +311,11 @@ export function getMetricsMock() {
   ];
 
   const topCoursesData = [
-    { course: "Programación I", students: 45, exams: 234 },
-    { course: "Matemática", students: 38, exams: 198 },
-    { course: "Física", students: 32, exams: 176 },
-    { course: "Química", students: 28, exams: 145 },
-    { course: "Inglés", students: 25, exams: 132 },
+    { course: "Programación I", students: 45, exams: 234, activity: 234 / 45 },
+    { course: "Matemática", students: 38, exams: 198, activity: 198 / 38 },
+    { course: "Física", students: 32, exams: 176, activity: 176 / 32 },
+    { course: "Química", students: 28, exams: 145, activity: 145 / 28 },
+    { course: "Inglés", students: 25, exams: 132, activity: 132 / 25 },
   ];
 
   const userDistributionData = [

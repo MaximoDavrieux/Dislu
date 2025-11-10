@@ -307,7 +307,7 @@ export default function InstitutionInfo() {
 
             {/* Sección de Gráficos */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">📊 Análisis y Tendencias</h2>
+                <h2 className="text-2xl font-bold mb-4">Análisis y Tendencias</h2>
                 
                 {/* Gráficos en dos columnas */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -404,7 +404,7 @@ export default function InstitutionInfo() {
                         <CardHeader>
                             <CardTitle>Top 5 Cursos Más Activos</CardTitle>
                             <CardDescription>
-                                Cursos con mayor cantidad de estudiantes y exámenes
+                                Promedio de exámenes por alumnos
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -421,7 +421,7 @@ export default function InstitutionInfo() {
                                     />
                                     <ChartTooltip content={<ChartTooltipContent />} />
                                     <Bar 
-                                        dataKey="students" 
+                                        dataKey="activity" 
                                         fill="hsl(var(--chart-1))" 
                                         radius={[0, 4, 4, 0]}
                                     />

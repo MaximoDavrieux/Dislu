@@ -430,6 +430,25 @@ router.get("/:id/metrics/total_messages", async (req, res: Response) => {
 
 //------------------------------------------------------------------
 
+router.get("/:id/metrics/top_active_courses", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.top_active_courses(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
 /*
   ---------------------------------------------------------------------------------------------------
 */
