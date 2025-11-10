@@ -38,7 +38,8 @@ router.post(
       }
       let course_id: Id;
       if (!req.file) {
-        create_course_dto.image_link = "default";
+        const randomId = Math.floor(Math.random() * 1000) + 1;
+        create_course_dto.image_link = `https://picsum.photos/id/${randomId}/1200/800`;
         course_id = await course_controller.create(create_course_dto, req.file);
       }
       course_id = await course_controller.create(create_course_dto, req.file);

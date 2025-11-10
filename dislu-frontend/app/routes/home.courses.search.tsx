@@ -90,6 +90,12 @@ export default function SearchCourse() {
     }, [data]);
 
     const courses = fetcher.data?.courses ?? [];
+    for (const course of courses){
+        if (!course.image_link || course.image_link === "default"){
+            const randomId = Math.floor(Math.random() * 1000) + 1;
+            course.image_link = `https://picsum.photos/id/${randomId}/1200/800`;
+        }
+    }
     const totalCourses = fetcher.data?.totalCourses ?? 0;
 
     return (
@@ -136,9 +142,7 @@ export default function SearchCourse() {
                                 className="card-img-top h-32 bg-cover bg-center"
                                 style={{
                                     backgroundImage: `url(${
-                                        course.image_url ||
-                                        "https://via.placeholder.com/300x120"
-                                    })`,
+                                        course.image_link})`,
                                 }}
                             />
                             <div className="p-3 flex-1 flex flex-col justify-between overflow-hidden">
@@ -187,9 +191,7 @@ export default function SearchCourse() {
                                         className="h-48 w-full bg-cover bg-center rounded-t-2xl"
                                         style={{
                                             backgroundImage: `url(${
-                                                selectedCourse.image_url ||
-                                                "https://via.placeholder.com/600x240?text=Curso"
-                                            })`,
+                                                selectedCourse.image_link})`,
                                         }}
                                     >
                                         <button

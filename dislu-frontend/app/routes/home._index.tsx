@@ -46,6 +46,13 @@ export default function Index() {
         );
     });
 
+    for (const course of filteredCourses){
+        if (!course.image_link || course.image_link === "default"){
+            const randomId = Math.floor(Math.random() * 1000) + 1;
+            course.image_link = `https://picsum.photos/id/${randomId}/1200/800`;
+        }
+    }
+
     // Hover con delay y posicionamiento
     const handleMouseEnter = (
         course: UserCourses,
@@ -140,7 +147,7 @@ export default function Index() {
                             <div
                                 className="card-img-top h-32 bg-cover bg-center"
                                 style={{
-                                    backgroundImage: `url(${course.image_link || "https://via.placeholder.com/600x240?text=Curso"})`,
+                                    backgroundImage: `url(${course.image_link})`,
                                 }}
                             />
 
