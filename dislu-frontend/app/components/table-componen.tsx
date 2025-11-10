@@ -39,6 +39,7 @@ type TableProps<TData> = {
     searchColumn: string,
     searchPlaceholder: string,
     defaultHiddenColumns?: string[]
+    onRowClick?: (row: any) => void
 }
 
 export function GenericTable<T>({ data,
@@ -46,6 +47,7 @@ export function GenericTable<T>({ data,
     searchColumn,
     searchPlaceholder,
     defaultHiddenColumns = [],
+    onRowClick,
 }: TableProps<T>) {
 
     const [sorting, setSorting] = React.useState<SortingState>([])
@@ -143,6 +145,8 @@ export function GenericTable<T>({ data,
                                 <TableRow
                                     key={row.id}
                                     data-state={row.getIsSelected() && "selected"}
+                                    onClick={() => onRowClick?.(row)}
+                                    className={onRowClick ? "cursor-pointer hover:bg-muted/50" : ""}
                                 >
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell key={cell.id}>

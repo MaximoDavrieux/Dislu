@@ -25,6 +25,8 @@ export type Course = {
 	description: string,
 	institution_name: string,
 	image_link: string,
+	student_count?: number,
+	professor_count?: number,
 }
 
 

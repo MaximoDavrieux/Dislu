@@ -269,7 +269,7 @@ class CourseController {
     return new_user_x_course_id;
   }
 
-  public async get_institution_courses(institution_id: Id): Promise<Course[]> {
+  public async get_institution_courses(institution_id: Id): Promise<any[]> {
     const institution_courses = await this.repository.read_all(
       undefined,
       eq(this.repository.table.institution_id, institution_id)
@@ -279,7 +279,22 @@ class CourseController {
         StatusCodes.INTERNAL_SERVER_ERROR,
         "Error while getting insitution courses"
       );
-    return institution_courses;
+    
+    const coursesWithCounts = await Promise.all(
+      institution_courses.map(async (course) => {
+        const users = await this.getCourseUsers(course.id);
+        const studentCount = users.filter(u => u.role === "STUDENT").length;
+        const professorCount = users.filter(u => u.role === "PROFESSOR").length;
+        
+        return {
+          ...course,
+          student_count: studentCount,
+          professor_count: professorCount
+        };
+      })
+    );
+    
+    return coursesWithCounts;
   }
 
   public async getCourseUsers(course_id: Id): Promise<CourseUser[]> {
