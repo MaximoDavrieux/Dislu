@@ -1,19 +1,10 @@
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "~/components/ui/card"
 import { Users, GraduationCap, BookOpen, TrendingUp, Award, MessageSquare, FileText, BarChart } from "lucide-react"
-import { Bar, BarChart as RechartsBarChart, Line, LineChart, Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
+import { Bar, BarChart as RechartsBarChart, Line, LineChart, Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from "~/components/ui/chart"
-
-// TODO: Descomentar cuando el endpoint esté listo
-// import { LoaderFunctionArgs } from "@remix-run/node"
-// import { useLoaderData } from "@remix-run/react"
-// import { fetchInstitutionMetrics } from "~/utils/institution.server"
-
-// export async function loader({ request }: LoaderFunctionArgs) {
-//     const res = await fetchInstitutionMetrics(request);
-//     if (!res.ok) throw { res, status: res.status };
-//     const metrics = await res.json();
-//     return { metrics };
-// }
+import { LoaderFunctionArgs } from "@remix-run/node"
+import { useLoaderData } from "@remix-run/react"
+import { getMetrics } from "~/utils/institution.server"
 
 type InstitutionMetrics = {
     // Overview general
@@ -170,9 +161,22 @@ const coursesChartConfig = {
     },
 } satisfies ChartConfig
 
+export async function loader({ request }: LoaderFunctionArgs) {
+    const res = await getMetrics(request);
+    const response_data: InstitutionMetrics = await res.json();
+    if (!res.ok) throw { response_data, status: res.status };
+    return { metrics: response_data };
+}
+
 export default function InstitutionInfo() {
-    // const { metrics } = useLoaderData<{ metrics: InstitutionMetrics }>()
-    const metrics = mockMetrics // TODO: reemplazar con datos del loader
+    const { metrics } = useLoaderData<{ metrics: InstitutionMetrics }>()
+    //const metrics = mockMetrics // TODO: reemplazar con datos del loader
+
+    // Helper para formatear números de forma segura
+    const safeFormat = (value: number | null | undefined, decimals: number = 1): string => {
+        if (value === null || value === undefined || isNaN(value)) return '0.0';
+        return value.toFixed(decimals);
+    };
 
     return (
         <div className="space-y-8 p-4">
@@ -203,8 +207,8 @@ export default function InstitutionInfo() {
 
             {/* Sección de Estudiantes */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">📚 Estudiantes</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <h2 className="text-2xl font-bold mb-4">Estudiantes</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Cantidad de Estudiantes"
                         value={metrics.students.total_students}
@@ -213,31 +217,23 @@ export default function InstitutionInfo() {
                     />
                     <MetricCard
                         title="Progreso Promedio"
-                        value={`${metrics.students.avg_learning_progress.toFixed(1)}%`}
+                        value={`${safeFormat(metrics.students.avg_learning_progress)}%`}
                         icon={<TrendingUp className="h-5 w-5" />}
                         description="Nivel de completitud promedio"
-                        trend="up"
                     />
                     <MetricCard
                         title="Exámenes por Estudiante"
-                        value={metrics.students.avg_exams_per_student.toFixed(1)}
+                        value={safeFormat(metrics.students.avg_exams_per_student)}
                         icon={<FileText className="h-5 w-5" />}
                         description="Promedio de exámenes generados"
-                    />
-                    <MetricCard
-                        title="Calificación Promedio"
-                        value={metrics.students.avg_score.toFixed(1)}
-                        icon={<Award className="h-5 w-5" />}
-                        description="Score promedio en exámenes"
-                        trend="up"
                     />
                 </div>
             </div>
 
             {/* Sección de Profesores */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">👨‍🏫 Profesores</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <h2 className="text-2xl font-bold mb-4">Profesores</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Cantidad de Profesores"
                         value={metrics.professors.total_professors}
@@ -246,7 +242,7 @@ export default function InstitutionInfo() {
                     />
                     <MetricCard
                         title="Cursos por Profesor"
-                        value={metrics.professors.avg_courses_per_professor.toFixed(1)}
+                        value={safeFormat(metrics.professors.avg_courses_per_professor)}
                         icon={<BookOpen className="h-5 w-5" />}
                         description="Carga docente promedio"
                     />
@@ -256,34 +252,28 @@ export default function InstitutionInfo() {
                         icon={<FileText className="h-5 w-5" />}
                         description="Total de temas creados"
                     />
-                    <MetricCard
-                        title="Roadmaps por Profesor"
-                        value={metrics.professors.avg_roadmaps_per_professor.toFixed(1)}
-                        icon={<BarChart className="h-5 w-5" />}
-                        description="Promedio de roadmaps creados"
-                    />
                 </div>
             </div>
 
             {/* Sección de Cursos */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">📖 Cursos</h2>
+                <h2 className="text-2xl font-bold mb-4">Cursos</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
-                        title="Profesores por Curso"
-                        value={metrics.courses.avg_professors_per_course.toFixed(1)}
-                        icon={<GraduationCap className="h-5 w-5" />}
-                        description="Promedio de docentes"
-                    />
-                    <MetricCard
                         title="Estudiantes por Curso"
-                        value={metrics.courses.avg_students_per_course.toFixed(1)}
+                        value={safeFormat(metrics.courses.avg_students_per_course)}
                         icon={<Users className="h-5 w-5" />}
                         description="Tamaño promedio de clase"
                     />
                     <MetricCard
+                        title="Profesores por Curso"
+                        value={safeFormat(metrics.courses.avg_professors_per_course)}
+                        icon={<GraduationCap className="h-5 w-5" />}
+                        description="Promedio de docentes"
+                    />
+                    <MetricCard
                         title="Roadmaps por Curso"
-                        value={metrics.courses.avg_roadmaps_per_course.toFixed(1)}
+                        value={safeFormat(metrics.courses.avg_roadmaps_per_course)}
                         icon={<FileText className="h-5 w-5" />}
                         description="Contenido promedio por curso"
                     />
@@ -292,8 +282,8 @@ export default function InstitutionInfo() {
 
             {/* Sección de Actividad */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">⚡ Actividad</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <h2 className="text-2xl font-bold mb-4">Actividad</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Conversaciones con IA"
                         value={metrics.activity.total_conversations}
@@ -307,14 +297,8 @@ export default function InstitutionInfo() {
                         description="Total de evaluaciones"
                     />
                     <MetricCard
-                        title="Materiales Subidos"
-                        value={metrics.activity.total_study_materials}
-                        icon={<BookOpen className="h-5 w-5" />}
-                        description="Recursos de aprendizaje"
-                    />
-                    <MetricCard
                         title="Mensajes por Conversación"
-                        value={metrics.activity.avg_messages_per_conversation.toFixed(1)}
+                        value={safeFormat(metrics.activity.avg_messages_per_conversation)}
                         icon={<MessageSquare className="h-5 w-5" />}
                         description="Engagement con el tutor"
                     />

@@ -4,9 +4,24 @@ import {
   institution_table,
   student_profesor_view,
   roadmap_table,
+  users_table,
+  user_x_course_table,
+  learning_progress_table,
+  student_x_subject_table,
+  exam_table,
+  subject_table,
+  conversation_table,
+  message_table,
 } from "../../persistence/drizzle_orm/schema.js";
 import { Id } from "../shared/utils/types";
-import { and, eq, InferSelectModel } from "drizzle-orm";
+import {
+  and,
+  avg,
+  count,
+  countDistinct,
+  eq,
+  InferSelectModel,
+} from "drizzle-orm";
 import { Institution } from "./models/institution";
 
 class InstitutionRepository extends Repository<typeof institution_table> {
@@ -72,6 +87,195 @@ class InstitutionRepository extends Repository<typeof institution_table> {
       .innerJoin(courses_table, eq(roadmap_table.course_id, courses_table.id))
       .where(eq(courses_table.institution_id, id));
     return results;
+  }
+
+  /*
+  --------------METRICS--------------
+  */
+
+  async get_total_users(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(users_table)
+      .where(eq(users_table.institution_id, id));
+
+    return total;
+  }
+
+  async get_total_courses(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(courses_table)
+      .where(eq(courses_table.institution_id, id));
+
+    return total;
+  }
+
+  async get_total_roadmaps(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(roadmap_table)
+      .innerJoin(courses_table, eq(roadmap_table.course_id, courses_table.id))
+      .where(eq(courses_table.institution_id, id));
+
+    return total;
+  }
+
+  async get_total_students(id: Id): Promise<any> {
+    const [total] = await this.db
+      .selectDistinct({ data: countDistinct(user_x_course_table.user_id) })
+      .from(user_x_course_table)
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(
+        and(
+          eq(courses_table.institution_id, id),
+          eq(user_x_course_table.role, "STUDENT")
+        )
+      );
+
+    return total;
+  }
+
+  async get_average_progress(id: Id): Promise<any> {
+    const [total] = await this.db
+      .selectDistinct({ data: avg(learning_progress_table.completition_level) })
+      .from(student_x_subject_table)
+      .innerJoin(
+        learning_progress_table,
+        eq(
+          learning_progress_table.id,
+          student_x_subject_table.actual_learning_progress
+        )
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(user_x_course_table.id, student_x_subject_table.student_id)
+      )
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(
+        and(
+          eq(courses_table.institution_id, id),
+          eq(user_x_course_table.role, "STUDENT")
+        )
+      );
+
+    return total;
+  }
+
+  async get_total_generated_exams(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(exam_table)
+      .innerJoin(
+        student_x_subject_table,
+        eq(exam_table.student_x_subject_id, student_x_subject_table.id)
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(user_x_course_table.id, student_x_subject_table.student_id)
+      )
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(
+        and(
+          eq(courses_table.institution_id, id),
+          eq(user_x_course_table.role, "STUDENT")
+        )
+      );
+
+    return total;
+  }
+
+  async get_total_professors(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: countDistinct(user_x_course_table.user_id) })
+      .from(user_x_course_table)
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(
+        and(
+          eq(courses_table.institution_id, id),
+          eq(user_x_course_table.role, "PROFESSOR")
+        )
+      );
+
+    return total;
+  }
+
+  async get_total_professors_assignation(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(user_x_course_table)
+      .innerJoin(
+        courses_table,
+        eq(user_x_course_table.course_id, courses_table.id)
+      )
+      .where(
+        and(
+          eq(courses_table.institution_id, id),
+          eq(user_x_course_table.role, "PROFESSOR")
+        )
+      );
+
+    return total;
+  }
+
+  async get_total_subjects(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(subject_table)
+      .innerJoin(roadmap_table, eq(roadmap_table.id, subject_table.roadmap_id))
+      .innerJoin(courses_table, eq(roadmap_table.course_id, courses_table.id))
+      .where(eq(courses_table.institution_id, id));
+
+    return total;
+  }
+
+  async get_total_conversations(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(conversation_table)
+      .innerJoin(
+        roadmap_table,
+        eq(roadmap_table.id, conversation_table.roadmap_id)
+      )
+      .innerJoin(courses_table, eq(roadmap_table.course_id, courses_table.id))
+      .where(eq(courses_table.institution_id, id));
+
+    return total;
+  }
+
+  async get_total_messages(id: Id): Promise<any> {
+    const [total] = await this.db
+      .select({ data: count() })
+      .from(message_table)
+      .innerJoin(
+        conversation_table,
+        eq(conversation_table.id, message_table.conversation_id)
+      )
+      .innerJoin(
+        roadmap_table,
+        eq(roadmap_table.id, conversation_table.roadmap_id)
+      )
+      .innerJoin(courses_table, eq(roadmap_table.course_id, courses_table.id))
+      .where(
+        and(
+          eq(courses_table.institution_id, id),
+          eq(message_table.conversation_actor, "user")
+        )
+      );
+
+    return total;
   }
 }
 
