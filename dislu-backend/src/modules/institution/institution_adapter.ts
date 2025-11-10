@@ -97,6 +97,212 @@ router.get("/metrics", async (req: TypedRequestBody<any>, res: Response) => {
   }
 });
 
+router.get(
+  "/metrics/overview",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_overview_metrics(
+        institution.id
+      );
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/metrics/students",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_students_metrics(
+        institution.id
+      );
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/metrics/professors",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_professors_metrics(
+        institution.id
+      );
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/metrics/courses",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_courses_metrics(
+        institution.id
+      );
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/metrics/activity",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_activity_metrics(
+        institution.id
+      );
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/metrics/charts/activity-trend",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_activity_trend(
+        institution.id
+      );
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/metrics/charts/learning-progress-trend",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_learning_progress_trend(
+        institution.id
+      );
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get(
+  "/metrics/charts/top-courses",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+          error: "Usuario no autenticado",
+        });
+      }
+
+      const institution = await institution_controller.checkInstitutionAdmin(
+        user_id
+      );
+
+      const metrics = await metrics_controller.get_top_courses(institution.id);
+
+      res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 //NOTE: Aca no agregue la validacion de admin porque es data que no pasa nada
 //si acceden usuarios no administradores
 //Las validaciones quedan solo del lado de modificar datos

@@ -19,8 +19,8 @@ type Institution = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const res = await checkInstitutionAdmin(request);
+
     const response_data: Institution = await res.json();
-    if (!res.ok) throw { response_data, status: res.status };
     return { institution_data: response_data };
 }
 

@@ -43,3 +43,107 @@ export async function fetchInstitutionMetrics(request: Request) {
   });
   return checkedRes;
 }
+
+export async function fetchOverviewMetrics(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/overview",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}
+
+export async function fetchStudentsMetrics(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/students",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}
+
+export async function fetchProfessorsMetrics(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/professors",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}
+
+export async function fetchCoursesMetrics(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/courses",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}
+
+export async function fetchActivityMetrics(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/activity",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}
+
+export async function fetchActivityTrend(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/charts/activity-trend",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}
+
+export async function fetchLearningProgressTrend(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/charts/learning-progress-trend",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}
+
+export async function fetchTopCourses(request: Request) {
+  const res = await protectedFetch(
+    request,
+    "api/institution/metrics/charts/top-courses",
+    "GET"
+  );
+  const checkedRes = await checkErrorOnFetch(res, {
+    403: "No tienes autorización para ver las métricas",
+    404: "No se encontraron métricas",
+  });
+  return checkedRes;
+}

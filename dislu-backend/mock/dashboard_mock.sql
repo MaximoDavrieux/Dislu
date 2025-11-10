@@ -1,24 +1,6 @@
 -- ================================================================
--- Script SQL para poblar el dashboard con datos mock
+-- Script SQL para poblar el dashboard con datos mock (CORREGIDO v2)
 -- Compatible con PostgreSQL 17.6 (Google Cloud SQL)
--- ================================================================
--- 
--- Este script crea:
--- - 1 Institución (UTN)
--- - 1 Admin + 8 Profesores + 50 Estudiantes
--- - 5 Cursos con inscripciones
--- - 15 Roadmaps con 60 Subjects
--- - 80 Materiales de estudio
--- - 150 Exámenes con 600 preguntas
--- - 200 Learning progress entries
--- - 40 Conversaciones con 300 mensajes
---
--- IMPORTANTE: Este script asume que las tablas están vacías.
--- Si necesitas limpiar primero, ejecuta:
--- TRUNCATE TABLE users, institution, courses, user_x_course, 
---   roadmap, subject, study_material, student_x_subject, 
---   learning_progress, exam, exam_question, conversation, message 
---   RESTART IDENTITY CASCADE;
 -- ================================================================
 
 BEGIN;
@@ -27,7 +9,7 @@ BEGIN;
 -- 1. INSTITUCIÓN
 -- ================================================================
 INSERT INTO institution (id, name, domain, created_at, modified_at) VALUES
-('11111111-1111-1111-1111-111111111111', 'Universidad Tecnológica Nacional', 'frba.utn.edu.ar', NOW(), NOW());
+('11111111-1111-1111-1111-111111111111'::uuid, 'Universidad Tecnológica Nacional', 'frba.utn.edu.ar', NOW(), NOW());
 
 -- ================================================================
 -- 2. USUARIOS
@@ -35,24 +17,24 @@ INSERT INTO institution (id, name, domain, created_at, modified_at) VALUES
 
 -- Admin
 INSERT INTO users (id, institution_id, is_admin, name, surname, email, password, banned, created_at, modified_at) VALUES
-('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', true, 'Admin', 'Sistema', 'admin@frba.utn.edu.ar', 'admin123', false, NOW() - INTERVAL '180 days', NOW());
+('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, true, 'Admin', 'Sistema', 'admin@frba.utn.edu.ar', 'admin123', false, NOW() - INTERVAL '180 days', NOW());
 
 -- Profesores (8)
 INSERT INTO users (id, institution_id, is_admin, name, surname, email, password, banned, created_at, modified_at) VALUES
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01', '11111111-1111-1111-1111-111111111111', false, 'Carlos', 'Rodríguez', 'carlos.rodriguez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '150 days', NOW()),
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02', '11111111-1111-1111-1111-111111111111', false, 'María', 'García', 'maria.garcia@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '145 days', NOW()),
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03', '11111111-1111-1111-1111-111111111111', false, 'Juan', 'Martínez', 'juan.martinez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '140 days', NOW()),
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04', '11111111-1111-1111-1111-111111111111', false, 'Ana', 'López', 'ana.lopez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '135 days', NOW()),
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb05', '11111111-1111-1111-1111-111111111111', false, 'Pedro', 'Fernández', 'pedro.fernandez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '130 days', NOW()),
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb06', '11111111-1111-1111-1111-111111111111', false, 'Laura', 'González', 'laura.gonzalez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '125 days', NOW()),
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb07', '11111111-1111-1111-1111-111111111111', false, 'Diego', 'Sánchez', 'diego.sanchez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '120 days', NOW()),
-('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb08', '11111111-1111-1111-1111-111111111111', false, 'Sofía', 'Torres', 'sofia.torres@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '115 days', NOW());
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'Carlos', 'Rodríguez', 'carlos.rodriguez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '150 days', NOW()),
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'María', 'García', 'maria.garcia@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '145 days', NOW()),
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'Juan', 'Martínez', 'juan.martinez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '140 days', NOW()),
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'Ana', 'López', 'ana.lopez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '135 days', NOW()),
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb05'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'Pedro', 'Fernández', 'pedro.fernandez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '130 days', NOW()),
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb06'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'Laura', 'González', 'laura.gonzalez@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '125 days', NOW()),
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb07'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'Diego', 'Sánchez', 'diego.sanchez@frba.utn.edu.ar', 'prof1㓡', false, NOW() - INTERVAL '120 days', NOW()),
+('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb08'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, false, 'Sofía', 'Torres', 'sofia.torres@frba.utn.edu.ar', 'prof123', false, NOW() - INTERVAL '115 days', NOW());
 
 -- Estudiantes (50) - Generados con nombres variados
 INSERT INTO users (id, institution_id, is_admin, name, surname, email, password, banned, created_at, modified_at)
 SELECT 
   gen_random_uuid(),
-  '11111111-1111-1111-1111-111111111111',
+  '11111111-1111-1111-1111-111111111111'::uuid, -- CORREGIDO
   false,
   (ARRAY['Mateo', 'Valentina', 'Benjamín', 'Emma', 'Lucas', 'Mía', 'Thiago', 'Isabella', 'Santiago', 'Sofía'])[1 + floor(random() * 10)],
   (ARRAY['Pérez', 'González', 'Rodríguez', 'Fernández', 'López', 'Martínez', 'Sánchez', 'García', 'Romero', 'Díaz'])[1 + floor(random() * 10)],
@@ -67,11 +49,11 @@ FROM generate_series(1, 50) AS n;
 -- 3. CURSOS
 -- ================================================================
 INSERT INTO courses (id, institution_id, name, description, is_self_enrollment_allowed, matriculation_key, created_at, modified_at) VALUES
-('cccccccc-cccc-cccc-cccc-cccccccccc01', '11111111-1111-1111-1111-111111111111', 'Programación I', 'Fundamentos de programación y algoritmos', true, 'prog1', NOW() - INTERVAL '150 days', NOW()),
-('cccccccc-cccc-cccc-cccc-cccccccccc02', '11111111-1111-1111-1111-111111111111', 'Matemática', 'Álgebra y cálculo diferencial', true, 'mate1', NOW() - INTERVAL '150 days', NOW()),
-('cccccccc-cccc-cccc-cccc-cccccccccc03', '11111111-1111-1111-1111-111111111111', 'Física', 'Mecánica clásica y termodinámica', true, 'fisi1', NOW() - INTERVAL '150 days', NOW()),
-('cccccccc-cccc-cccc-cccc-cccccccccc04', '11111111-1111-1111-1111-111111111111', 'Química', 'Química general y orgánica', true, 'quim1', NOW() - INTERVAL '150 days', NOW()),
-('cccccccc-cccc-cccc-cccc-cccccccccc05', '11111111-1111-1111-1111-111111111111', 'Inglés', 'Inglés técnico nivel intermedio', true, 'ingl1', NOW() - INTERVAL '150 days', NOW());
+('cccccccc-cccc-cccc-cccc-cccccccccc01'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, 'Programación I', 'Fundamentos de programación y algoritmos', true, 'prog1', NOW() - INTERVAL '150 days', NOW()),
+('cccccccc-cccc-cccc-cccc-cccccccccc02'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, 'Matemática', 'Álgebra y cálculo diferencial', true, 'mate1', NOW() - INTERVAL '150 days', NOW()),
+('cccccccc-cccc-cccc-cccc-cccccccccc03'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, 'Física', 'Mecánica clásica y termodinámica', true, 'fisi1', NOW() - INTERVAL '150 days', NOW()),
+('cccccccc-cccc-cccc-cccc-cccccccccc04'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, 'Química', 'Química general y orgánica', true, 'quim1', NOW() - INTERVAL '150 days', NOW()),
+('cccccccc-cccc-cccc-cccc-cccccccccc05'::uuid, '11111111-1111-1111-1111-111111111111'::uuid, 'Inglés', 'Inglés técnico nivel intermedio', true, 'ingl1', NOW() - INTERVAL '150 days', NOW());
 
 -- ================================================================
 -- 4. USER_X_COURSE (Profesores y Estudiantes en cursos)
@@ -89,16 +71,16 @@ SELECT
   NOW()
 FROM (
   VALUES 
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01', 'cccccccc-cccc-cccc-cccc-cccccccccc01'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02', 'cccccccc-cccc-cccc-cccc-cccccccccc01'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03', 'cccccccc-cccc-cccc-cccc-cccccccccc02'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04', 'cccccccc-cccc-cccc-cccc-cccccccccc02'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb05', 'cccccccc-cccc-cccc-cccc-cccccccccc03'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb06', 'cccccccc-cccc-cccc-cccc-cccccccccc03'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb07', 'cccccccc-cccc-cccc-cccc-cccccccccc04'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb08', 'cccccccc-cccc-cccc-cccc-cccccccccc04'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01', 'cccccccc-cccc-cccc-cccc-cccccccccc05'),
-    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02', 'cccccccc-cccc-cccc-cccc-cccccccccc05')
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc01'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc01'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc02'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc02'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb05'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc03'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb06'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc03'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb07'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc04'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb08'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc04'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc05'::uuid),
+    ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccc05'::uuid)
 ) AS t(prof_id, course_id);
 
 -- Asignar estudiantes a cursos (distribución variada)
@@ -236,7 +218,7 @@ SELECT
   e.id,
   n,
   'Pregunta ' || n,
-  (ARRAY['MULTIPLE_CHOICE', 'WRITTEN', 'TRUE_OR_FALSE'])[1 + floor(random() * 3)],
+  (ARRAY['MULTIPLE_CHOICE', 'WRITTEN', 'TRUE_OR_FALSE'])[1 + floor(random() * 3)]:: question_type,
   'Respuesta del estudiante',
   'Buen trabajo',
   (6.0 + random() * 4.0), -- Score entre 6 y 10
@@ -251,7 +233,7 @@ CROSS JOIN generate_series(1, 4) AS n;
 INSERT INTO conversation (id, user_id, roadmap_id, title, created_at, modified_at)
 SELECT 
   gen_random_uuid(),
-  uxc.id,
+  uxc.id, -- CORREGIDO (revertido al original, que era el correcto)
   r.id,
   'Consulta sobre ' || r.name,
   NOW() - (random() * INTERVAL '60 days'),
@@ -270,8 +252,8 @@ SELECT
   gen_random_uuid(),
   c.id,
   CASE 
-    WHEN n % 2 = 1 THEN 'user'
-    ELSE 'model'
+    WHEN n % 2 = 1 THEN 'user':: conversation_actor
+    ELSE 'model':: conversation_actor
   END,
   CASE 
     WHEN n % 2 = 1 THEN 'Tengo una duda sobre el tema'
@@ -313,4 +295,3 @@ BEGIN
   RAISE NOTICE '   Admin: admin@frba.utn.edu.ar / admin123';
   RAISE NOTICE '🎉 Ahora puedes visualizar las métricas en el dashboard!';
 END $$;
-
