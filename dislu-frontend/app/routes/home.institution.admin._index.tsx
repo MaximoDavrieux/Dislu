@@ -1,19 +1,10 @@
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "~/components/ui/card"
-import { Users, GraduationCap, BookOpen, TrendingUp, Award, MessageSquare, FileText, BarChart } from "lucide-react"
-import { Bar, BarChart as RechartsBarChart, Line, LineChart, Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
+import { Users, GraduationCap, BookOpen, TrendingUp, MessageSquare, FileText } from "lucide-react"
+import { Bar, BarChart as RechartsBarChart, Line, LineChart, Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from "~/components/ui/chart"
-
-// TODO: Descomentar cuando el endpoint esté listo
-// import { LoaderFunctionArgs } from "@remix-run/node"
-// import { useLoaderData } from "@remix-run/react"
-// import { fetchInstitutionMetrics } from "~/utils/institution.server"
-
-// export async function loader({ request }: LoaderFunctionArgs) {
-//     const res = await fetchInstitutionMetrics(request);
-//     if (!res.ok) throw { res, status: res.status };
-//     const metrics = await res.json();
-//     return { metrics };
-// }
+import { LoaderFunctionArgs } from "@remix-run/node"
+import { useLoaderData } from "@remix-run/react"
+import { getMetrics } from "~/utils/institution.server"
 
 type InstitutionMetrics = {
     // Overview general
@@ -26,7 +17,7 @@ type InstitutionMetrics = {
         total_students: number
         avg_learning_progress: number
         avg_exams_per_student: number
-        avg_score: number
+        avg_score?: number
     }
 
     // Métricas de profesores
@@ -34,12 +25,12 @@ type InstitutionMetrics = {
         total_professors: number
         avg_courses_per_professor: number
         total_subjects_created: number
-        avg_roadmaps_per_professor: number
+        avg_roadmaps_per_professor?: number
     }
 
     // Métricas de cursos
     courses: {
-        total_courses: number
+        total_courses?: number
         avg_professors_per_course: number
         avg_students_per_course: number
         avg_roadmaps_per_course: number
@@ -49,70 +40,39 @@ type InstitutionMetrics = {
     activity: {
         total_conversations: number
         total_exams_taken: number
-        total_study_materials: number
+        total_study_materials?: number
         avg_messages_per_conversation: number
     }
 
-    // TODO: Descomentar cuando el backend esté listo
-    // Datos para gráficos (actualmente mockeados)
-    // charts?: {
-    //     activity_trend: Array<{
-    //         month: string
-    //         exams: number
-    //         conversations: number
-    //         materials: number
-    //     }>
-    //     learning_progress_trend: Array<{
-    //         month: string
-    //         progress: number
-    //     }>
-    //     top_courses: Array<{
-    //         course: string
-    //         students: number
-    //         exams: number
-    //     }>
-    // }
+    // Datos para gráficos
+    topCoursesData?: Array<{
+        course: string
+        students: number
+        exams: number
+        activity?: number
+    }>
+
+    activityTrendData?: Array<{
+        month: string
+        exams: number
+        conversations: number
+        subjects: number
+    }>
+
+    learningProgressTrendData?: Array<{
+        month: string
+        progress: number
+    }>
 }
 
-// Datos mockeados - TODO: reemplazar con datos reales del loader
-const mockMetrics: InstitutionMetrics = {
-    total_users: 450,
-    total_courses: 28,
-    total_roadmaps: 85,
-    students: {
-        total_students: 385,
-        avg_learning_progress: 67.5,
-        avg_exams_per_student: 12.3,
-        avg_score: 7.8,
-    },
-    professors: {
-        total_professors: 65,
-        avg_courses_per_professor: 2.4,
-        total_subjects_created: 342,
-        avg_roadmaps_per_professor: 4.2,
-    },
-    courses: {
-        total_courses: 28,
-        avg_professors_per_course: 2.1,
-        avg_students_per_course: 13.8,
-        avg_roadmaps_per_course: 3.0,
-    },
-    activity: {
-        total_conversations: 1247,
-        total_exams_taken: 4738,
-        total_study_materials: 456,
-        avg_messages_per_conversation: 8.5,
-    },
-}
-
-// Datos mockeados para gráficos - TODO: reemplazar con datos reales
+// Datos fallback para gráficos cuando no hay datos del backend
 const activityTrendData = [
-    { month: "Ene", exams: 320, conversations: 85, materials: 28 },
-    { month: "Feb", exams: 412, conversations: 102, materials: 35 },
-    { month: "Mar", exams: 498, conversations: 128, materials: 42 },
-    { month: "Abr", exams: 585, conversations: 145, materials: 51 },
-    { month: "May", exams: 672, conversations: 168, materials: 58 },
-    { month: "Jun", exams: 734, conversations: 189, materials: 67 },
+    { month: "Ene", exams: 320, conversations: 85, subjects: 28 },
+    { month: "Feb", exams: 412, conversations: 102, subjects: 35 },
+    { month: "Mar", exams: 498, conversations: 128, subjects: 42 },
+    { month: "Abr", exams: 585, conversations: 145, subjects: 51 },
+    { month: "May", exams: 672, conversations: 168, subjects: 58 },
+    { month: "Jun", exams: 734, conversations: 189, subjects: 67 },
 ]
 
 const learningProgressData = [
@@ -132,10 +92,7 @@ const topCoursesData = [
     { course: "Inglés", students: 25, exams: 132 },
 ]
 
-const userDistributionData = [
-    { name: "Estudiantes", value: 385, color: "hsl(var(--chart-1))" },
-    { name: "Profesores", value: 65, color: "hsl(var(--chart-2))" },
-]
+
 
 const activityChartConfig = {
     exams: {
@@ -146,8 +103,8 @@ const activityChartConfig = {
         label: "Conversaciones",
         color: "hsl(var(--chart-2))",
     },
-    materials: {
-        label: "Materiales",
+    subjects: {
+        label: "Subjects",
         color: "hsl(var(--chart-3))",
     },
 } satisfies ChartConfig
@@ -160,19 +117,73 @@ const progressChartConfig = {
 } satisfies ChartConfig
 
 const coursesChartConfig = {
-    students: {
-        label: "Estudiantes",
+    activity: {
+        label: "Exámenes por Estudiante",
         color: "hsl(var(--chart-1))",
-    },
-    exams: {
-        label: "Exámenes",
-        color: "hsl(var(--chart-2))",
     },
 } satisfies ChartConfig
 
+export async function loader({ request }: LoaderFunctionArgs) {
+    const res = await getMetrics(request);
+    const response_data: InstitutionMetrics = await res.json();
+    if (!res.ok) throw { response_data, status: res.status };
+    return { metrics: response_data };
+}
+
 export default function InstitutionInfo() {
-    // const { metrics } = useLoaderData<{ metrics: InstitutionMetrics }>()
-    const metrics = mockMetrics // TODO: reemplazar con datos del loader
+    const { metrics } = useLoaderData<{ metrics: InstitutionMetrics }>()
+    //const metrics = mockMetrics // TODO: reemplazar con datos del loader
+
+    // Helper para formatear números de forma segura
+    const safeFormat = (value: number | null | undefined, decimals: number = 1): string => {
+        if (value === null || value === undefined) return '0.0';
+        
+        // Convertir a número explícitamente (puede ser un Decimal de Postgres)
+        const numValue = Number(value);
+        
+        if (isNaN(numValue)) return '0.0';
+        
+        return numValue.toFixed(decimals);
+    };
+
+    const userDistributionData = [
+        { name: "Estudiantes", value: metrics.students.total_students, color: "hsl(var(--chart-1))" },
+        { name: "Profesores", value: metrics.professors.total_professors, color: "hsl(var(--chart-2))" },
+    ]
+
+    // Calcular actividad (exámenes por estudiante) para cada curso
+    const topCoursesWithActivity = topCoursesData.map(course => ({
+        ...course,
+        activity: course.students > 0 ? Number((course.exams / course.students).toFixed(1)) : 0
+    }))
+
+    // Formatear datos de tendencia de actividad
+    const activityTrendFormatted = (metrics.activityTrendData || activityTrendData).map(item => {
+        // Si viene del backend, el formato es YYYY-MM, necesitamos convertirlo a nombre de mes
+        if (item.month && item.month.includes('-')) {
+            const [, monthNum] = item.month.split('-');
+            const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+            return {
+                ...item,
+                month: monthNames[parseInt(monthNum) - 1]
+            };
+        }
+        return item;
+    })
+
+    // Formatear datos de tendencia de progreso de aprendizaje
+    const learningProgressFormatted = (metrics.learningProgressTrendData || learningProgressData).map(item => {
+        // Si viene del backend, el formato es YYYY-MM, necesitamos convertirlo a nombre de mes
+        if (item.month && item.month.includes('-')) {
+            const [, monthNum] = item.month.split('-');
+            const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+            return {
+                ...item,
+                month: monthNames[parseInt(monthNum) - 1]
+            };
+        }
+        return item;
+    })
 
     return (
         <div className="space-y-8 p-4">
@@ -203,8 +214,8 @@ export default function InstitutionInfo() {
 
             {/* Sección de Estudiantes */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">📚 Estudiantes</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <h2 className="text-2xl font-bold mb-4">Estudiantes</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Cantidad de Estudiantes"
                         value={metrics.students.total_students}
@@ -213,31 +224,23 @@ export default function InstitutionInfo() {
                     />
                     <MetricCard
                         title="Progreso Promedio"
-                        value={`${metrics.students.avg_learning_progress.toFixed(1)}%`}
+                        value={`${safeFormat(metrics.students.avg_learning_progress)}%`}
                         icon={<TrendingUp className="h-5 w-5" />}
                         description="Nivel de completitud promedio"
-                        trend="up"
                     />
                     <MetricCard
                         title="Exámenes por Estudiante"
-                        value={metrics.students.avg_exams_per_student.toFixed(1)}
+                        value={safeFormat(metrics.students.avg_exams_per_student)}
                         icon={<FileText className="h-5 w-5" />}
                         description="Promedio de exámenes generados"
-                    />
-                    <MetricCard
-                        title="Calificación Promedio"
-                        value={metrics.students.avg_score.toFixed(1)}
-                        icon={<Award className="h-5 w-5" />}
-                        description="Score promedio en exámenes"
-                        trend="up"
                     />
                 </div>
             </div>
 
             {/* Sección de Profesores */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">👨‍🏫 Profesores</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <h2 className="text-2xl font-bold mb-4">Profesores</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Cantidad de Profesores"
                         value={metrics.professors.total_professors}
@@ -246,7 +249,7 @@ export default function InstitutionInfo() {
                     />
                     <MetricCard
                         title="Cursos por Profesor"
-                        value={metrics.professors.avg_courses_per_professor.toFixed(1)}
+                        value={safeFormat(metrics.professors.avg_courses_per_professor)}
                         icon={<BookOpen className="h-5 w-5" />}
                         description="Carga docente promedio"
                     />
@@ -256,34 +259,28 @@ export default function InstitutionInfo() {
                         icon={<FileText className="h-5 w-5" />}
                         description="Total de temas creados"
                     />
-                    <MetricCard
-                        title="Roadmaps por Profesor"
-                        value={metrics.professors.avg_roadmaps_per_professor.toFixed(1)}
-                        icon={<BarChart className="h-5 w-5" />}
-                        description="Promedio de roadmaps creados"
-                    />
                 </div>
             </div>
 
             {/* Sección de Cursos */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">📖 Cursos</h2>
+                <h2 className="text-2xl font-bold mb-4">Cursos</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
-                        title="Profesores por Curso"
-                        value={metrics.courses.avg_professors_per_course.toFixed(1)}
-                        icon={<GraduationCap className="h-5 w-5" />}
-                        description="Promedio de docentes"
-                    />
-                    <MetricCard
                         title="Estudiantes por Curso"
-                        value={metrics.courses.avg_students_per_course.toFixed(1)}
+                        value={safeFormat(metrics.courses.avg_students_per_course)}
                         icon={<Users className="h-5 w-5" />}
                         description="Tamaño promedio de clase"
                     />
                     <MetricCard
+                        title="Profesores por Curso"
+                        value={safeFormat(metrics.courses.avg_professors_per_course)}
+                        icon={<GraduationCap className="h-5 w-5" />}
+                        description="Promedio de docentes"
+                    />
+                    <MetricCard
                         title="Roadmaps por Curso"
-                        value={metrics.courses.avg_roadmaps_per_course.toFixed(1)}
+                        value={safeFormat(metrics.courses.avg_roadmaps_per_course)}
                         icon={<FileText className="h-5 w-5" />}
                         description="Contenido promedio por curso"
                     />
@@ -292,8 +289,8 @@ export default function InstitutionInfo() {
 
             {/* Sección de Actividad */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">⚡ Actividad</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <h2 className="text-2xl font-bold mb-4">Actividad</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Conversaciones con IA"
                         value={metrics.activity.total_conversations}
@@ -307,14 +304,8 @@ export default function InstitutionInfo() {
                         description="Total de evaluaciones"
                     />
                     <MetricCard
-                        title="Materiales Subidos"
-                        value={metrics.activity.total_study_materials}
-                        icon={<BookOpen className="h-5 w-5" />}
-                        description="Recursos de aprendizaje"
-                    />
-                    <MetricCard
                         title="Mensajes por Conversación"
-                        value={metrics.activity.avg_messages_per_conversation.toFixed(1)}
+                        value={safeFormat(metrics.activity.avg_messages_per_conversation)}
                         icon={<MessageSquare className="h-5 w-5" />}
                         description="Engagement con el tutor"
                     />
@@ -323,7 +314,7 @@ export default function InstitutionInfo() {
 
             {/* Sección de Gráficos */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">📊 Análisis y Tendencias</h2>
+                <h2 className="text-2xl font-bold mb-4">Análisis y Tendencias</h2>
                 
                 {/* Gráficos en dos columnas */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -332,12 +323,12 @@ export default function InstitutionInfo() {
                         <CardHeader>
                             <CardTitle>Actividad Mensual</CardTitle>
                             <CardDescription>
-                                Evolución de exámenes, conversaciones y materiales
+                                Evolución de exámenes, conversaciones y subjects
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <ChartContainer config={activityChartConfig} className="h-[300px] w-full">
-                                <AreaChart data={activityTrendData}>
+                                <AreaChart data={activityTrendFormatted}>
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis 
                                         dataKey="month" 
@@ -364,7 +355,7 @@ export default function InstitutionInfo() {
                                     />
                                     <Area
                                         type="monotone"
-                                        dataKey="materials"
+                                        dataKey="subjects"
                                         stackId="1"
                                         stroke="hsl(var(--chart-3))"
                                         fill="hsl(var(--chart-3))"
@@ -385,7 +376,7 @@ export default function InstitutionInfo() {
                         </CardHeader>
                         <CardContent>
                             <ChartContainer config={progressChartConfig} className="h-[300px] w-full">
-                                <LineChart data={learningProgressData}>
+                                <LineChart data={learningProgressFormatted}>
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis 
                                         dataKey="month" 
@@ -420,12 +411,12 @@ export default function InstitutionInfo() {
                         <CardHeader>
                             <CardTitle>Top 5 Cursos Más Activos</CardTitle>
                             <CardDescription>
-                                Cursos con mayor cantidad de estudiantes y exámenes
+                                Promedio de exámenes por alumnos
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <ChartContainer config={coursesChartConfig} className="h-[300px] w-full">
-                                <RechartsBarChart data={topCoursesData} layout="vertical">
+                                <RechartsBarChart data={topCoursesWithActivity} layout="vertical">
                                     <CartesianGrid strokeDasharray="3 3" />
                                     <XAxis type="number" />
                                     <YAxis 
@@ -437,7 +428,7 @@ export default function InstitutionInfo() {
                                     />
                                     <ChartTooltip content={<ChartTooltipContent />} />
                                     <Bar 
-                                        dataKey="students" 
+                                        dataKey="activity" 
                                         fill="hsl(var(--chart-1))" 
                                         radius={[0, 4, 4, 0]}
                                     />

@@ -192,6 +192,306 @@ router.get("/:id/roadmaps", async (req, res: Response) => {
   }
 });
 
+/*
+  --------------METRICS--------------------------------------------------------------------------------
+*/
+//------------------------------------------------------------------
+
+router.get("/:id/metrics/total_users", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_users(institution_id);
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/metrics/total_courses", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_courses(institution_id);
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/metrics/total_roadmaps", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_roadmaps(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+//------------------------------------------------------------------
+
+router.get("/:id/metrics/total_students", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_students(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/metrics/average_progress", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_average_progress(
+        institution_id
+      );
+
+    if (!institution_data.data) {
+      institution_data.data = 0;
+    }
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+//DIVIDIRLO POR CANTIDAD DE STUDENTS EN EL FRONT
+router.get("/:id/metrics/total_exams", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+
+    const institution_data =
+      await institution_controller.repository.get_total_generated_exams(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+//------------------------------------------------------------------
+
+router.get("/:id/metrics/total_professors", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_professors(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+// dividirlo por el total de cursos en el front!!
+router.get(
+  "/:id/metrics/total_professors_assignation",
+  async (req, res: Response) => {
+    try {
+      // Funciona Ok
+      const institution_id: Id = req.params.id;
+      const institution_data =
+        await institution_controller.repository.get_total_professors_assignation(
+          institution_id
+        );
+
+      if (!institution_data) {
+        res.status(StatusCodes.NO_CONTENT).send("not found metric");
+      } else {
+        res.status(StatusCodes.OK).json(institution_data);
+      }
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get("/:id/metrics/total_subjects", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_subjects(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+//------------------------------------------------------------------
+/* HACERLAS DESDE EL FRONT
+  1. GET TOTAL PROFESSOR / GET TOTAL CURSOS
+  2. GET TOTAL STUDENT / GET TOTAL CURSOS
+  3. GET TOTAL ROADMAP / GET TOTAL CURSOS
+  */
+
+//------------------------------------------------------------------
+
+router.get("/:id/metrics/total_conversations", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_conversations(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+// GET TOTAL EXAM
+
+// Engagment: Dividir esto por cantidad de conversaciones
+router.get("/:id/metrics/total_messages", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_total_messages(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+//------------------------------------------------------------------
+
+router.get("/:id/metrics/top_active_courses", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.top_active_courses(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(institution_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/metrics/activity_trend", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const institution_data =
+      await institution_controller.repository.get_activity_trend(
+        institution_id
+      );
+
+    if (!institution_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json({ data: institution_data });
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get(
+  "/:id/metrics/learning_progress_trend",
+  async (req, res: Response) => {
+    try {
+      const institution_id: Id = req.params.id;
+      const institution_data =
+        await institution_controller.repository.get_learning_progress_trend(
+          institution_id
+        );
+
+      if (!institution_data) {
+        res.status(StatusCodes.NO_CONTENT).send("not found metric");
+      } else {
+        res.status(StatusCodes.OK).json({ data: institution_data });
+      }
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+/*
+  ---------------------------------------------------------------------------------------------------
+*/
+
 router.get("/:id", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
@@ -203,5 +503,4 @@ router.get("/:id", async (req, res: Response) => {
     return_http_error(res, error);
   }
 });
-
 export default router;
