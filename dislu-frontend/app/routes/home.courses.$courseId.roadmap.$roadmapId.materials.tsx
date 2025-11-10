@@ -103,6 +103,13 @@ export default function Materials() {
                 className="flex justify-end items-center mr-5 mb-2 mt-4"
             >
                 <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
                     <Select
                         onValueChange={(value) => handleSelectByName(value)}
                         value={selected.name}
@@ -136,7 +143,7 @@ export default function Materials() {
                     src={selected.link}
                     width="100%"
                     height={iframeHeight}
-                    className="border rounded shadow-sm"
+                    className="border border-input bg-background rounded shadow-sm"
                     onLoad={handleLoad}
                 ></iframe>
             </div>

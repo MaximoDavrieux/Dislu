@@ -6,12 +6,13 @@ import {
     useLoaderData,
     useActionData,
     useNavigation,
+    useNavigate,
 } from "@remix-run/react";
 
 import { Label } from "~/components/ui/label";
 import { Button } from "~/components/ui/button";
-import { CourseData } from "~/routes/home.courses.$courseId";
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { CourseData } from "./home.courses.$courseId";
+import {ActionFunctionArgs, LoaderFunctionArgs, redirect} from "@remix-run/node";
 import {
     Dropzone,
     DropzoneContent,
@@ -21,7 +22,7 @@ import {
 import { Spinner } from "~/components/ui/spinner";
 
 import { X, FileText } from "lucide-react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { uploadMaterial } from "~/utils/roadmap.server";
 import { motion, AnimatePresence } from "framer-motion";
 import {Handle} from "~/routes/home.courses.$courseId";
@@ -42,7 +43,14 @@ export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const response = await uploadMaterial(request, formData);
     console.log(response);
-    return await response.json();
+    const json = await response.json();
+
+    if (response.ok) {
+        // Redirige al índice del curso con mensaje de éxito
+        return redirect(`../../?success=${encodeURIComponent("Material subido con éxito")}`);
+    }
+
+    return json;
 }
 
 export default function Upload() {
@@ -58,7 +66,10 @@ export default function Upload() {
     );
 
     const [files, setFiles] = useState<File[]>([]);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const navigate = useNavigate();
 
     const syncInputFiles = (updatedFiles: File[]) => {
         if (fileInputRef.current) {
@@ -85,6 +96,22 @@ export default function Upload() {
     const isLoading =
         navigation.state === "loading" || navigation.state === "submitting";
 
+    // ✅ Mostrar modal flotante de éxito/error
+    useEffect(() => {
+        if (!result) return;
+
+        if (result?.message) {
+            setSuccessMessage(result.message);
+            setTimeout(() => {
+                setSuccessMessage(null);
+                navigate("..");
+            }, 2000);
+        } else if (result?.error) {
+            setErrorMessage(result.error);
+            setTimeout(() => setErrorMessage(null), 3000);
+        }
+    }, [result, navigate]);
+
     return (
         <div className="@container/main w-96 mx-auto">
             <h1>
@@ -109,7 +136,7 @@ export default function Upload() {
                     </Dropzone>
                 </div>
 
-               <input
+                <input
                     type="file"
                     name="file"
                     accept="application/pdf"
@@ -167,12 +194,19 @@ export default function Upload() {
                     </div>
                 )}
 
-                <div className="flex justify-center m-8">
+                <div className="flex justify-center mt-10 gap-6">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="text-base px-5 py-3 rounded"
+                    >
+                        <Link to="..">Volver</Link>
+                    </Button>
                     <Button
                         name="intent"
                         type="submit"
                         value="upload"
-                        className="flex-1 max-w-[160px] rounded"
+                        className="px-6 py-2 text-base flex items-center justify-center gap-2 bg-blue-500 text-white rounded"
                         disabled={files.length === 0}
                     >
                         Subir
@@ -180,17 +214,7 @@ export default function Upload() {
                 </div>
             </Form>
 
-            {result?.error ? (
-                <div style={{ color: "red", marginBottom: "1rem" }}>
-                    {result.error}
-                </div>
-            ) : result?.message ? (
-                <div style={{ color: "green", marginBottom: "1rem" }}>
-                    {result.message}
-                </div>
-            ) : null}
-
-            {/* Overlay animado */}
+            {/* Overlay de carga */}
             <AnimatePresence>
                 {isLoading && (
                     <motion.div
@@ -219,6 +243,36 @@ export default function Upload() {
                                     : "Cargando..."}
                             </p>
                         </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* ✅ Modal de éxito flotante */}
+            <AnimatePresence>
+                {successMessage && (
+                    <motion.div
+                        initial={{ opacity: 0, x: 50, y: -10 }}
+                        animate={{ opacity: 1, x: 0, y: 0 }}
+                        exit={{ opacity: 0, x: 50, y: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
+                    >
+                        {successMessage}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* ❌ Modal de error flotante (opcional) */}
+            <AnimatePresence>
+                {errorMessage && (
+                    <motion.div
+                        initial={{ opacity: 0, x: 50, y: -10 }}
+                        animate={{ opacity: 1, x: 0, y: 0 }}
+                        exit={{ opacity: 0, x: 50, y: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed top-6 right-6 z-50 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg"
+                    >
+                        {errorMessage}
                     </motion.div>
                 )}
             </AnimatePresence>
