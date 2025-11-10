@@ -1,3 +1,6 @@
+import { StatusCodes } from "http-status-codes";
+import { HTTPError } from "../shared/error/http_error";
+
 /**
  * Sincroniza cambios desde Dislu hacia el Connector
  * El Connector luego propagará los cambios a Adaptaria
@@ -12,7 +15,7 @@ export async function connector_sync(
   entity: string,
   entity_id: string,
   method: string
-): Promise<void> {
+): Promise<Response | undefined> {
   const connectorUrl = process.env.CONNECTOR_URL || "http://localhost:5000";
   const disluSecret = process.env.CONNECTOR_SECRET;
 
@@ -20,7 +23,7 @@ export async function connector_sync(
     console.error(
       "[ConnectorSync] - CONNECTOR_SECRET no configurado en variables de entorno"
     );
-    return;
+    return undefined;
   }
 
   try {
@@ -40,7 +43,8 @@ export async function connector_sync(
     });
     console.log("aaa", response);
     if (!response.ok) {
-      console.warn(
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
         `[ConnectorSync] - Sync failed with status ${response.status} for ${entity} ${entity_id}`
       );
     } else {
@@ -48,6 +52,7 @@ export async function connector_sync(
         `[ConnectorSync] - Synced ${entity} ${entity_id} with method ${method} for institution ${institution_id}`
       );
     }
+    return response;
   } catch (error) {
     console.error(
       `[ConnectorSync] - Failed to sync ${entity} ${entity_id}: ${error}`
