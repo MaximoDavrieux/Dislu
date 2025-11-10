@@ -6,14 +6,33 @@ services:
     ports:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     volumes:
-      - ./dislu-frontend:/app # Mount your code
-      - /app/node_modules # Prevent host from overwriting container modules
+      - ./dislu-frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
     environment:
       - PORT=${FRONTEND_PORT}
       - API_URL=http://backend:${BACKEND_PORT}/
       - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+
+      # 👇 Agregamos estas 2 líneas para forzar el watcher de Remix
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+
+    # 👇 Agregamos esto para que los cambios de archivos se reflejen rápido
+    # y se mantenga la hora correcta en los archivos
+    develop:
+      watch:
+        - action: sync
+          path: ./dislu-frontend
+          target: /app
+          ignore:
+            - node_modules/
+            - build/
+            - .cache/
+        - action: rebuild
+          path: ./dislu-frontend/package.json
+
     networks:
       - app-network
 
@@ -49,7 +68,6 @@ services:
       - CONNECTOR_URL=${CONNECTOR_URL}
       - JWT=${JWT}
       - NODE_ENV=${ENV}
-
     networks:
       - app-network
 

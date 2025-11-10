@@ -11,6 +11,9 @@
         --background: 0 0% 100%;
         --foreground: 240 5.3% 26.1%;
 
+        --destructive: 0 90% 48%;
+        --destructive-foreground: 0 0% 98%;
+
         /* Cards */
         --card: 0 0% 100%;
         --card-foreground: 240 5.3% 26.1%;
@@ -62,6 +65,9 @@
         /* Cards */
         --card: 240 3.7% 15.9%;
         --card-foreground: 240 4.8% 95.9%;
+
+        --destructive: 355 100% 60%;
+        --destructive-foreground: 0 0% 100%;
 
         /* Popovers */
         --popover: 240 3.7% 15.9%;
