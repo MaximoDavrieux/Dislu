@@ -38,7 +38,6 @@ export async function connector_sync(
         method: method,
       }),
     });
-    console.log("aaa", response);
     if (!response.ok) {
       console.warn(
         `[ConnectorSync] - Sync failed with status ${response.status} for ${entity} ${entity_id}`
