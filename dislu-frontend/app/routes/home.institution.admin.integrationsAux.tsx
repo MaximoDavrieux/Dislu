@@ -14,7 +14,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     const res = await checkInstitutionAdmin(request);
     const institution_data = await res.json();
     if (!res.ok) throw { institution_data, status: res.status };
-    return { institution_id: institution_data.id };
+    return { 
+        institution_id: institution_data.id,
+        has_external_reference: !!institution_data.external_reference 
+    };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -42,11 +45,13 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function Integrations() {
-    const { institution_id } = useLoaderData<typeof loader>();
+    const { institution_id, has_external_reference } = useLoaderData<typeof loader>();
     const actionData = useActionData<typeof action>();
     const navigation = useNavigation();
     
-    const [status, setStatus] = useState<SyncStatus>("not_started");
+    const [status, setStatus] = useState<SyncStatus>(
+        has_external_reference ? "synchronized" : "not_started"
+    );
     const isSubmitting = navigation.state === "submitting";
 
     useEffect(() => {
