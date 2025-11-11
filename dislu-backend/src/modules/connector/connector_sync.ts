@@ -52,6 +52,6 @@ export async function connector_sync(
     console.error(
       `[ConnectorSync] - Failed to sync ${entity} ${entity_id}: ${error}`
     );
-    // Don't throw the error to avoid breaking the main flow
+    return undefined;
   }
 }

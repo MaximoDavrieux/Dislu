@@ -1,10 +1,10 @@
 import { Router, Response } from "express";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
-import { return_http_error } from "../shared/error/http_error.js";
+import { HTTPError, return_http_error } from "../shared/error/http_error.js";
 import InstitutionController from "./institution_controller.js";
 import { Id } from "../shared/utils/types.js";
 import { CreateInstitutionDTO } from "./models/institution.js";
-import { StatusCodes } from "http-status-codes";
+import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import UserController from "../user/user_controller.js";
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -541,13 +541,19 @@ router.post(
         `[CONNECTOR] Sincronizando institución ID: ${institution_id}`
       );
 
-      await connector_sync(
+      const resp = await connector_sync(
         institution_id,
         "institution",
         institution_id,
         "sync"
       );
 
+      if (!resp) {
+        throw new HTTPError(
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          ReasonPhrases.INTERNAL_SERVER_ERROR
+        );
+      }
       res
         .status(StatusCodes.OK)
         .json({ message: "Initial Sync completed successfully" });
