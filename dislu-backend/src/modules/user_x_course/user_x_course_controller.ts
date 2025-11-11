@@ -60,6 +60,7 @@ class UserXCourseController {
     only_admin: boolean = false
   ): Promise<boolean> {
     const user_controller = new UserController();
+
     const user = await user_controller.read_by_id(user_id);
     if (user.is_admin) {
       return true;
