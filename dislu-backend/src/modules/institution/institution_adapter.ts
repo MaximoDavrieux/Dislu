@@ -548,7 +548,9 @@ router.post(
         "sync"
       );
 
-      res.status(StatusCodes.OK).send("Initial Sync completed successfully");
+      res
+        .status(StatusCodes.OK)
+        .json({ message: "Initial Sync completed successfully" });
     } catch (error: unknown) {
       return_http_error(res, error);
     }
