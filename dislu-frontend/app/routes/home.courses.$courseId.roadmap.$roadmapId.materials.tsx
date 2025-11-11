@@ -11,7 +11,7 @@ import {
     SelectItem,
     SelectValue,
 } from "~/components/ui/select";
-import { Loader2 } from "lucide-react";
+import {BookOpen, Loader2} from "lucide-react";
 import ChatPage from "~/components/chatbot";
 import {Handle} from "~/routes/home.courses.$courseId";
 
@@ -43,6 +43,7 @@ export default function Materials() {
     const [isLoading, setIsLoading] = useState(true);
     const [iframeHeight, setIframeHeight] = useState("600px");
     const topBarRef = useRef<HTMLDivElement>(null);
+    const appHeaderRef = useRef<HTMLDivElement>(null);
 
     // altura dinámica del iframe en base al alto real de la barra superior
     useEffect(() => {
@@ -98,35 +99,46 @@ export default function Materials() {
     return (
         <div className="flex flex-col h-screen overflow-hidden relative">
             {/* Barra superior */}
-            <div
-                ref={topBarRef}
-                className="flex justify-end items-center mr-5 mb-2 mt-4"
+            <header
+                ref={appHeaderRef}
+                className="flex items-center justify-center p-3 border-b bg-card shadow-md z-30 flex-shrink-0"
             >
-                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-5 py-3 rounded"
-                    >
-                        <Link to="..">Volver</Link>
-                    </Button>
+                {/* Control Unificado: Icono, Título y Selector */}
+                <div className="flex items-center gap-4 max-w-lg w-full">
+                    <BookOpen className="w-5 h-5 text-primary flex-shrink-0" />
+
+                    {/* Selector integrado como Título */}
                     <Select
                         onValueChange={(value) => handleSelectByName(value)}
                         value={selected.name}
                     >
-                        <SelectTrigger className="w-[300px] rounded">
-                            <SelectValue placeholder="Seleccionar material" />
+                        {/* TRIGGER CORREGIDO: Usa flex-1 y text-left para evitar solapamiento y corte prematuro */}
+                        <SelectTrigger className="w-auto h-9 border-none p-0 text-lg font-semibold shadow-none focus:ring-0 flex-1 text-left gap-2">
+                            <SelectValue placeholder="Seleccionar material">
+                                {/* SPAN CORREGIDO: Elimina restricciones de ancho innecesarias */}
+                                <span className="truncate block">
+                                    {selected.name}
+                                </span>
+                            </SelectValue>
                         </SelectTrigger>
-                        <SelectContent>
+
+                        {/* CONTENT: Dropdown Mejorado */}
+                        <SelectContent
+                            className="bg-popover border-input rounded-xl shadow-2xl p-0 max-h-[40vh]"
+                        >
                             {materials.map((mat, index) => (
-                                <SelectItem key={index} value={mat.name}>
+                                <SelectItem
+                                    key={index}
+                                    value={mat.name}
+                                    className="text-base py-2 px-4 hover:bg-primary/10 data-[state=checked]:bg-primary/20 data-[state=checked]:text-foreground rounded-none"
+                                >
                                     {mat.name || `Archivo ${index + 1}`}
                                 </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
                 </div>
-            </div>
+            </header>
 
             {/* Contenedor del visor */}
             <div className="relative flex-1 flex justify-center items-start overflow-hidden">
