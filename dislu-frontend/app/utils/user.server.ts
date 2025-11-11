@@ -21,3 +21,24 @@ export async function banInstitutionUser(request: Request, userId: string): Prom
 
     return checkedRes;
 }
+
+export async function enrollOnCourse(request: Request, body: string): Promise<Response> {
+    const res = await protectedFetch(
+        request,
+        "api/users/enroll",
+        "POST",
+        body
+    );
+
+    const checkedRes = await checkErrorOnFetch(res, {
+        200: "Te has matriculado exitosamente en el curso",
+        400: "Datos de matriculación inválidos",
+        401: "Clave de matriculación incorrecta",
+        403: "No tienes autorización para matricularte en este curso",
+        404: "Curso no encontrado",
+        409: "Ya estás matriculado en este curso",
+        500: "Error al matricularte en el curso",
+    });
+
+    return checkedRes;
+}
