@@ -152,6 +152,9 @@ class UserController {
     if (!user.password)
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
 
+    if (user.banned)
+      throw new HTTPError(StatusCodes.FORBIDDEN, "User is banned");
+
     const result = await checkPassword(plain_password, user.password);
     if (!result) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
@@ -388,6 +391,15 @@ class UserController {
       throw new HTTPError(StatusCodes.NOT_FOUND, "No users found");
     }
     return users;
+  }
+
+  public async updateProfile(user_data: UpdateUserDTO, user_id: Id) {
+    const user = await this.read_by_id(user_id);
+    if (!user)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "Invalid user");
+    console.log(user_data.name);
+    const response = await this.repository.modify_user(user_data, user_id);
+    return response;
   }
 }
 

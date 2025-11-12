@@ -11,8 +11,14 @@ import { Id } from "../../shared/utils/types.js";
 
 export type Course = InferSelectModel<typeof courses_table>;
 export type CreateCourseDTO = InferInsertModel<typeof courses_table>;
+
+
 export type UpdateCourseDTO = Partial<CreateCourseDTO>;
 export type CourseUser = InferSelectViewModel<typeof student_profesor_view>;
+
+export type CreateCourseDTOAux = InferInsertModel<typeof courses_table> & {
+  professor_id: string;
+};
 
 export type UpdateCourseUsersDTO = {
   students: Id[];

@@ -334,6 +334,24 @@ router.get(
   }
 );
 
+router.post(
+  "/update_profile",
+  async (req: TypedRequestBody<UpdateUserDTO>, res: Response) => {
+    try {
+      const user_id: Id = req.jwt_payload!.userId;
+      if (!user_id) return res.sendStatus(401);
+      const user_data = { name: req.body.name, surname: req.body.surname }
+
+      const response = await controller.updateProfile(user_data, user_id);
+      return res
+        .status(StatusCodes.OK)
+        .json({ result: response, message: "Profile updated succesfully" });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 // Dynamic routes with parameters - MUST BE LAST
 router.get("/get_external/:id", async (req, res: Response) => {
   try {

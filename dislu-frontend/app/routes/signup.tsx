@@ -30,6 +30,56 @@ export default function Signup() {
         }
     }, [data, navigate]);
 
+
+    // --- Lógica de Google Sign-In ---
+    useEffect(() => {
+        const googleWindow = window as any;
+        if (googleWindow.googleRendered) return;
+
+        const script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.defer = true;
+
+        script.onload = () => {
+            if (!googleWindow.google) {
+                console.error("Google script did not load correctly");
+                return;
+            }
+
+            googleWindow.google.accounts.id.initialize({
+                client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID!,
+                callback: handleGoogleCredential,
+            });
+
+            googleWindow.google.accounts.id.renderButton(
+                document.getElementById("googleSignInDiv"),
+                { theme: "outline", size: "large", width: "100%" }
+            );
+        };
+
+        googleWindow.googleRendered = true;
+        document.body.appendChild(script);
+    }, []);
+
+    async function handleGoogleCredential(response: any) {
+        const idToken = response.credential;
+        const res: Response = await fetch("/auth/google", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: idToken }),
+        });
+
+        if (res.ok || res.status === 302) {
+            window.location.href = "/home";
+        } else {
+            const errorText = await res.text();
+            alert("Google login failed: " + errorText);
+        }
+    }
+    // --- Fin Lógica de Google Sign-In ---
+
+
     return (
         // El contenedor externo mantiene el min-h-svh y el centrado
         <div className="flex min-h-svh w-full items-center justify-center p-4 sm:p-8 md:py-10 bg-gray-50 dark:bg-gray-950">
@@ -137,7 +187,7 @@ export default function Signup() {
                                 />
                             </div>
 
-                            <Button type="submit" className="rounded w-full h-10 text-white font-semibold bg-blue-600 hover:bg-blue-700 transition-colors shadow-md mt-4">
+                            <Button type="submit" className="rounded w-full h-10 text-white font-semibold bg-blue-600 hover:bg-blue-700 transition-colors shadow-md mt-2">
                                 Crear cuenta
                             </Button>
                         </Form>
@@ -152,13 +202,25 @@ export default function Signup() {
                                 ✅ {data.message}
                             </div>
                         ) : null}
+                        {/* Separador */}
+                        <div className="relative my-1">
+                            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-gray-200 dark:border-gray-700" /></div>
+                            <div className="relative flex justify-center text-xs uppercase">
+                                <span className="bg-white dark:bg-gray-850 px-2 text-gray-400">
+                                    O
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Contenedor de Google */}
+                        <div id="googleSignInDiv" className="w-full flex justify-center" />
 
 
                         {/* Link de Login */}
-                        <div className="mt-6 text-center text-sm">
+                        <div className="mt-4 text-center text-sm">
                             ¿Ya estás registrado?{" "}
                             <Link
-                                to="/login_dummy"
+                                to="/login"
                                 className="font-bold rounded text-blue-600 hover:text-blue-700 dark:text-blue-400">
                                 Iniciar sesión
                             </Link>
@@ -193,7 +255,7 @@ export async function action({ request }: ActionFunctionArgs) {
     console.log("Se creo un nuevo usuario con id " + user_id.id);
 
     return json(
-        { message: "¡Te has registrado exitosamente!", navigateTo: "/login_dummy" },
+        { message: "¡Te has registrado exitosamente!", navigateTo: "/login" },
         { status: 201 }
     );
 }

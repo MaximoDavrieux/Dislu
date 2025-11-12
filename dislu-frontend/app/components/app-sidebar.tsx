@@ -30,11 +30,15 @@ const data = {
         email: "pepito@gmail.com",
         avatar: "/logo-dark.png",
     },
-    navMain: [
+    navMainAdmin: [
         { title: "Inicio", url: "/home", icon: HouseIcon },
         { title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
         { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
         { title: "Administrar institucion", url: "/home/institution/admin", icon: UniversityIcon },
+    ],
+    navMainUser: [
+        { title: "Inicio", url: "/home", icon: HouseIcon },
+        { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
     ],
     /*navClouds: [
         {
@@ -84,7 +88,10 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ userData, ...props }: AppSidebarProps) {
     const [collapsed, setCollapsed] = React.useState(false)
-
+    console.log(userData.is_admin);
+    let showNav;
+    if (userData.is_admin) showNav = data.navMainAdmin;
+    else showNav = data.navMainUser;
     return (
         <Sidebar
             collapsible="icon" // modo mini sidebar
@@ -115,8 +122,8 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                                     className="h-12 w-auto hidden dark:block transition-none"
                                 />
                                 <span className={collapsed ? "hidden" : "inline text-5xl font-extrabold"}>
-        Dislu
-      </span>
+                                    Dislu
+                                </span>
 
                             </a>
                         </SidebarMenuButton>
@@ -127,7 +134,8 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
 
             {/* --- Contenido principal de navegación --- */}
             <SidebarContent className="flex-1">
-                <NavMain items={data.navMain} collapsed={collapsed} />
+                <NavMain items={showNav} collapsed={collapsed} />
+
                 {/* Mantener comentados si los necesitas */}
                 {/* <NavDocuments items={data.documents}/> */}
                 {/* <NavSecondary items={data.navSecondary} className="mt-auto"/> */}
@@ -138,7 +146,6 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
                 <ThemeToggleButton />
                 <NavUser user={userData} collapsed={collapsed} />
             </SidebarFooter>
-
             <SidebarTrigger
                 onClick={() => setCollapsed((collapsed) => !collapsed)}
                 className="absolute right-[-14px] top-1/2 -translate-y-1/2 z-10 rounded-full bg-primary text-primary-foreground hover:text-primary-foreground shadow-md hover:bg-primary/90 transition-transform duration-300"

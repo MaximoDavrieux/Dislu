@@ -13,7 +13,7 @@ import { UserData } from "~/utils/types.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const res = await getSession(request);
-    if (!res.ok) throw redirect("/login_dummy");
+    if (!res.ok) throw redirect("/login");
     let userData = await fetchUserData(request);
     userData = await userData.json();
     return { userData };
