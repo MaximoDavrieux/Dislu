@@ -44,6 +44,21 @@ export async function enrollOnCourse(
   return checkedRes;
 }
 
+export async function updateProfile(
+  request: Request,
+  body: string
+): Promise<Response> {
+  const res = await protectedFetch(request, "api/users/update_profile", "POST", body);
+
+  const checkedRes = await checkErrorOnFetch(res, {
+    202: "Datos del perfil modificados con exito",
+    403: "No puedes modifcar los datos de usuario",
+    500: "Error al modificar los datos del usuario",
+  });
+
+  return checkedRes;
+}
+
 export async function updateProfilePic(
   request: Request,
   formData: FormData
