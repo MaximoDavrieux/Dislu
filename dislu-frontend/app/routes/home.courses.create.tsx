@@ -154,9 +154,9 @@ export default function Create() {
 
                             {/* dropdown de usuarios */}
                             <div className="grid gap-2">
-                                <Label htmlFor="user_id">Profesor de este curso:</Label>
+                                <Label htmlFor="professor_id">Profesor de este curso:</Label>
 
-                                <Select name="user_id" required>
+                                <Select name="professor_id" required>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Seleccionar usuario..." />
                                     </SelectTrigger>

@@ -4,6 +4,7 @@ import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { Id } from "../shared/utils/types.js";
 import {
   CreateCourseDTO,
+  CreateCourseDTOAux,
   UpdateCourseDTO,
   UpdateCourseUsersDTO,
 } from "./models/course.js";
@@ -19,6 +20,7 @@ import RoadmapController from "../roadmap/roadmap_controller.js";
 import SubjectController from "../subject/subject_controller.js";
 import { Roadmap } from "../roadmap/models/roadmap.js";
 import { Subject } from "../subject/models/subject.js";
+import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
 
 const router = Router();
 const course_controller = new CourseController();
@@ -27,12 +29,14 @@ const upload = multer({ storage: multer.memoryStorage() });
 router.post(
   "/create",
   upload.single("image"),
-  async (req: TypedRequestBody<CreateCourseDTO>, res: Response) => {
+  async (req: TypedRequestBody<CreateCourseDTOAux>, res: Response) => {
     try {
       const course_controller = new CourseController();
       const user_controller = new UserController();
-      const create_course_dto = req.body;
+      const professor_id = req.body.professor_id;
+      const create_course_dto: CreateCourseDTO = req.body;
       console.log("Curso DTO", create_course_dto);
+      console.log("Profesor", professor_id);
       const user_id: Id = req.jwt_payload!.userId;
       const user = await user_controller.read_by_id(user_id);
       create_course_dto.institution_id = user.institution_id;
@@ -46,6 +50,10 @@ router.post(
         create_course_dto.image_link = `https://picsum.photos/id/${randomId}/900/600`;
         course_id = await course_controller.create(create_course_dto, req.file);
       } else course_id = await course_controller.create(create_course_dto, req.file);
+      if (create_course_dto.matriculation_key) {
+        const enroll_data: EnrollStudentDTO = { user_id: professor_id, course_id: course_id, matriculation_key: create_course_dto.matriculation_key ?? undefined }
+        user_controller.enroll(enroll_data);
+      }
       console.log("Id creado" + course_id);
       if (create_course_dto.institution_id) {
         connector_sync(
@@ -399,15 +407,15 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
       const avg_completion =
         subject_list.length > 0
           ? subject_list.reduce(
-              (sum, subject) =>
-                sum +
-                normalizeMetric(
-                  subject.avg_completion_percentage,
-                  "avg_completion_percentage",
-                  `roadmap:${roadmap.id}`
-                ),
-              0
-            ) / subject_list.length
+            (sum, subject) =>
+              sum +
+              normalizeMetric(
+                subject.avg_completion_percentage,
+                "avg_completion_percentage",
+                `roadmap:${roadmap.id}`
+              ),
+            0
+          ) / subject_list.length
           : 0;
 
       // Averages only for subjects with one or more exams generated
@@ -422,15 +430,15 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
       const avg_score =
         subjectsWithExams.length > 0
           ? subjectsWithExams.reduce(
-              (sum, subject) =>
-                sum +
-                normalizeMetric(
-                  subject.avg_score,
-                  "avg_score",
-                  `roadmap:${roadmap.id}`
-                ),
-              0
-            ) / subjectsWithExams.length
+            (sum, subject) =>
+              sum +
+              normalizeMetric(
+                subject.avg_score,
+                "avg_score",
+                `roadmap:${roadmap.id}`
+              ),
+            0
+          ) / subjectsWithExams.length
           : 0;
 
       // Fetch active students for roadmap
