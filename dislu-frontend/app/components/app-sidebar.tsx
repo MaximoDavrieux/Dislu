@@ -31,7 +31,7 @@ const data = {
         avatar: "/logo-dark.png",
     },
     navMain: [
-        { title: "Inicio", url: "/home", icon: HouseIcon },
+        { title: "Mis Cursos", url: "/home", icon: HouseIcon },
         { title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
         { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
         { title: "Administrar institucion", url: "/home/institution/admin", icon: UniversityIcon },

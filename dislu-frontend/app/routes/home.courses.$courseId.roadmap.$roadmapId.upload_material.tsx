@@ -21,7 +21,7 @@ import {
 
 import { Spinner } from "~/components/ui/spinner";
 
-import { X, FileText } from "lucide-react";
+import { X, FileText, UploadCloud } from "lucide-react"; // Importar icono UploadCloud
 import { useState, useRef, useEffect } from "react";
 import { uploadMaterial } from "~/utils/roadmap.server";
 import { motion, AnimatePresence } from "framer-motion";
@@ -53,6 +53,65 @@ export async function action({ request }: ActionFunctionArgs) {
     return json;
 }
 
+// ------------------------------------------------
+// --- COMPONENTE DE LA LISTA DE ARCHIVOS ---
+// ------------------------------------------------
+
+interface FileListProps {
+    files: File[];
+    handleRemove: (index: number) => void;
+}
+
+const UploadedFileList = ({ files, handleRemove }: FileListProps) => (
+    <div className="mt-4 p-4 border border-[hsl(var(--border))] rounded bg-[hsl(var(--secondary))]">
+        <h3 className="text-base font-semibold mb-3 text-[hsl(var(--foreground))] flex items-center gap-2">
+            <FileText size={18} />
+            Archivos seleccionados ({files.length}/5):
+        </h3>
+        <ul className="space-y-2">
+            {files.map((file, idx) => {
+                const previewUrl = URL.createObjectURL(file);
+                return (
+                    <li
+                        key={idx}
+                        className="flex justify-between items-center rounded border border-[hsl(var(--border))] p-3 bg-[hsl(var(--card))] text-sm"
+                    >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <FileText className="text-[hsl(var(--primary))]" size={20} />
+                            <div className="min-w-0">
+                                <a
+                                    href={previewUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-medium text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] hover:underline truncate"
+                                    title={file.name}
+                                >
+                                    {file.name}
+                                </a>
+                                <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => handleRemove(idx)}
+                            className="ml-4 p-1 rounded-full text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] transition-colors"
+                            aria-label={`Eliminar ${file.name}`}
+                        >
+                            <X size={16} />
+                        </button>
+                    </li>
+                );
+            })}
+        </ul>
+    </div>
+);
+
+
+// ------------------------------------------------
+// --- COMPONENTE PRINCIPAL ---
+// ------------------------------------------------
 export default function Upload() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
         "routes/home.courses.$courseId"
@@ -80,7 +139,21 @@ export default function Upload() {
     };
 
     const handleDrop = (newFiles: File[]) => {
-        const updatedFiles = [...files, ...newFiles].slice(0, 5);
+        const currentCount = files.length;
+        const newTotal = currentCount + newFiles.length;
+        let filesToAdd = newFiles;
+
+        // Limitar a 5 archivos totales
+        if (newTotal > 5) {
+            filesToAdd = newFiles.slice(0, 5 - currentCount);
+            if (filesToAdd.length === 0) {
+                setErrorMessage("Ya has alcanzado el límite de 5 archivos.");
+                setTimeout(() => setErrorMessage(null), 3000);
+                return;
+            }
+        }
+
+        const updatedFiles = [...files, ...filesToAdd];
         setFiles(updatedFiles);
         syncInputFiles(updatedFiles);
     };
@@ -104,8 +177,14 @@ export default function Upload() {
             setSuccessMessage(result.message);
             setTimeout(() => {
                 setSuccessMessage(null);
+                // navigate(".."); // Comentado para permitir ver el mensaje de éxito antes de redirigir
+            }, 1000);
+
+            // Redirección separada para que el mensaje de éxito se muestre inmediatamente antes de la navegación
+            setTimeout(() => {
                 navigate("..");
-            }, 2000);
+            }, 1500);
+
         } else if (result?.error) {
             setErrorMessage(result.error);
             setTimeout(() => setErrorMessage(null), 3000);
@@ -113,108 +192,86 @@ export default function Upload() {
     }, [result, navigate]);
 
     return (
-        <div className="@container/main w-96 mx-auto">
-            <h1>
-                Subir material para generar el roadmap: {roadmapData?.name}
-            </h1>
+        <div className="flex flex-col items-center p-4">
 
-            <Form method="post" encType="multipart/form-data">
-                <Label htmlFor="material">Archivo pdf del material</Label>
-                <div className="max-w-xl mx-auto w-full">
-                    <Dropzone
-                        accept={{ "application/pdf": [] }}
-                        maxFiles={5}
-                        maxSize={1024 * 1024 * 10}
-                        minSize={1024}
-                        onDrop={handleDrop}
-                        onError={console.error}
-                        src={files}
-                        className="rounded-lg border-2 border-dashed border-gray-300 p-6"
-                    >
-                        <DropzoneEmptyState />
-                        <DropzoneContent />
-                    </Dropzone>
-                </div>
+            {/* 📝 Contenedor y Título Mejorados */}
+            <div className="w-full max-w-2xl bg-[hsl(var(--card))] p-6 md:p-8 rounded-xl shadow-lg border border-[hsl(var(--border))]">
+                <p className="text-lg text-[hsl(var(--muted-foreground))] mb-6 border-b border-[hsl(var(--border))] pb-3">
+                    Adjunta los archivos PDF para generar el Roadmap: <span className="font-bold text-[hsl(var(--foreground))]">{roadmapData?.name}</span>
+                </p>
 
-                <input
-                    type="file"
-                    name="file"
-                    accept="application/pdf"
-                    multiple
-                    hidden
-                    ref={fileInputRef}
-                />
-                <input
-                    type="hidden"
-                    name="roadmap_id"
-                    value={roadmapData?.id}
-                />
-
-                {files.length > 0 && (
-                    <div className="mt-4 max-w-xl mx-auto w-full">
-                        <h3 className="text-lg font-semibold mb-2">
-                            Archivos seleccionados:
-                        </h3>
-                        <ul>
-                            {files.map((file, idx) => {
-                                const previewUrl = URL.createObjectURL(file);
-                                return (
-                                    <li
-                                        key={idx}
-                                        className="flex justify-between items-center rounded-md border p-2 text-sm"
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <FileText className="text-red-500" size={20} />
-                                            <div>
-                                                <a
-                                                    href={previewUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="font-medium hover:underline"
-                                                >
-                                                    {file.name}
-                                                </a>
-                                                <p className="text-gray-500">
-                                                    {(file.size / 1024 / 1024).toFixed(2)} MB —{" "}
-                                                    {file.type}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleRemove(idx)}
-                                            className="ml-4 text-red-500 hover:text-red-700"
-                                        >
-                                            <X size={16} />
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                <Form method="post" encType="multipart/form-data" className="space-y-6">
+                    {/* Sección de Dropzone */}
+                    <div className="space-y-2">
+                        <Label htmlFor="material" className="text-sm font-medium text-[hsl(var(--foreground))]">
+                            Adjuntar Archivos (PDF, máximo 5)
+                        </Label>
+                        <Dropzone
+                            accept={{ "application/pdf": [] }}
+                            maxFiles={5}
+                            maxSize={1024 * 1024 * 10} // 10 MB
+                            minSize={1024}
+                            onDrop={handleDrop}
+                            onError={console.error}
+                            src={files}
+                            // Estilo de Dropzone mejorado con colores temáticos
+                            className="rounded-xl border-2 border-dashed border-[hsl(var(--border))] p-8 hover:border-[hsl(var(--primary))] transition-colors duration-200 bg-[hsl(var(--input))]/10"
+                        >
+                            <DropzoneEmptyState />
+                            <DropzoneContent />
+                        </Dropzone>
                     </div>
-                )}
 
-                <div className="flex justify-center mt-10 gap-6">
-                    <Button
-                        asChild
-                        variant="ghost"
-                        className="text-base px-5 py-3 rounded"
-                    >
-                        <Link to="..">Volver</Link>
-                    </Button>
-                    <Button
-                        name="intent"
-                        type="submit"
-                        value="upload"
-                        className="px-6 py-2 text-base flex items-center justify-center gap-2 bg-blue-500 text-white rounded"
-                        disabled={files.length === 0}
-                    >
-                        Subir
-                    </Button>
-                </div>
-            </Form>
+                    {/* ✅ Lista de Archivos (Componente Separado y Mejorado) */}
+                    {files.length > 0 && (
+                        <UploadedFileList files={files} handleRemove={handleRemove} />
+                    )}
 
-            {/* Overlay de carga */}
+                    {/* Campos ocultos requeridos por la API */}
+                    <input
+                        type="file"
+                        name="file"
+                        accept="application/pdf"
+                        multiple
+                        hidden
+                        ref={fileInputRef}
+                    />
+                    <input
+                        type="hidden"
+                        name="roadmap_id"
+                        value={roadmapData?.id}
+                    />
+
+                    {/* Controles y Botones */}
+                    <div className="flex justify-end pt-4 gap-4">
+                        <Button
+                            asChild
+                            variant="outline" // Uso de variante outline para consistencia
+                            className="rounded text-base px-5 py-3"
+                        >
+                            <Link to="..">Cancelar</Link>
+                        </Button>
+                        <Button
+                            name="intent"
+                            type="submit"
+                            value="upload"
+                            className="px-6 py-2 text-base flex items-center justify-center gap-2 rounded"
+                            disabled={files.length === 0 || isLoading}
+                        >
+                            {isLoading ? (
+                                <>
+                                    <Spinner variant="circle-filled" size={18} />
+                                    Subiendo...
+                                </>
+                            ) : (
+                                "Subir Material"
+                            )}
+                        </Button>
+                    </div>
+                </Form>
+            </div>
+
+            {/* Overlay de carga (Sin cambios significativos) */}
             <AnimatePresence>
                 {isLoading && (
                     <motion.div
@@ -247,7 +304,7 @@ export default function Upload() {
                 )}
             </AnimatePresence>
 
-            {/* ✅ Modal de éxito flotante */}
+            {/* ✅ Modal de éxito flotante (Usando colores temáticos) */}
             <AnimatePresence>
                 {successMessage && (
                     <motion.div
@@ -255,14 +312,14 @@ export default function Upload() {
                         animate={{ opacity: 1, x: 0, y: 0 }}
                         exit={{ opacity: 0, x: 50, y: -10 }}
                         transition={{ duration: 0.3 }}
-                        className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
+                        className="fixed top-6 right-6 z-[60] bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))] px-6 py-3 rounded-lg shadow-lg"
                     >
                         {successMessage}
                     </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* ❌ Modal de error flotante (opcional) */}
+            {/* ❌ Modal de error flotante (Usando colores temáticos) */}
             <AnimatePresence>
                 {errorMessage && (
                     <motion.div
@@ -270,7 +327,7 @@ export default function Upload() {
                         animate={{ opacity: 1, x: 0, y: 0 }}
                         exit={{ opacity: 0, x: 50, y: -10 }}
                         transition={{ duration: 0.3 }}
-                        className="fixed top-6 right-6 z-50 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg"
+                        className="fixed top-6 right-6 z-[60] bg-[hsl(var(--destructive))] text-[hsl(var(--destructive-foreground))] px-6 py-3 rounded-lg shadow-lg"
                     >
                         {errorMessage}
                     </motion.div>
