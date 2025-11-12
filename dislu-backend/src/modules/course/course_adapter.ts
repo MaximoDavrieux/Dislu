@@ -485,6 +485,61 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
   }
 });
 
+/*DEPRECATED
+router.get("/:id/metrics/activity_trend", async (req, res: Response) => {
+  try {
+    const course_id: Id = req.params.id;
+    const course_data = await course_controller.repository.get_activity_trend(
+      course_id
+    );
+
+    if (!course_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json({ data: course_data });
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+*/
+router.get(
+  "/:id/metrics/learning_progress_trend",
+  async (req, res: Response) => {
+    try {
+      const course_id: Id = req.params.id;
+      const course_data =
+        await course_controller.repository.get_learning_progress_trend(
+          course_id
+        );
+
+      if (!course_data) {
+        res.status(StatusCodes.NO_CONTENT).send("not found metric");
+      } else {
+        res.status(StatusCodes.OK).json({ data: course_data });
+      }
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
+router.get("/:id/metrics/score_distribution", async (req, res: Response) => {
+  try {
+    const course_id: Id = req.params.id;
+    const course_data =
+      await course_controller.repository.get_score_distribution(course_id);
+
+    if (!course_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json({ data: course_data });
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
 //--------------------------------------------------------------
 
 router.get("/:id", async (req, res: Response) => {

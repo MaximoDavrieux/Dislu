@@ -69,8 +69,10 @@ export default function CourseMetricsView() {
         return item;
     })
 
-    const courseAvgProgress = progressTrendFormatted.length > 0
-        ? progressTrendFormatted[progressTrendFormatted.length - 1].progress_percentage
+    // Calcular progreso promedio desde todos los subjects para ser más precisos
+    const allSubjects = metrics.roadmaps_data.flatMap(roadmap => roadmap.subjects);
+    const courseAvgProgress = allSubjects.length > 0
+        ? allSubjects.reduce((sum, subject) => sum + subject.avg_completion_percentage, 0) / allSubjects.length
         : 0;
 
     // ⭐ COMPONENTE RoadmapDetail CON LA AGRUPACIÓN DE MÉTRICAS GENERALES
@@ -159,7 +161,7 @@ export default function CourseMetricsView() {
                             </div>
 
                             {/* Detalle de Subjects */}
-                            {roadmap.subjects.map((subject, index) => (
+                            {roadmap.subjects.map((subject) => (
                                 <div key={subject.subject_id} className="grid grid-cols-5 gap-4 p-4 hover:bg-muted/10 transition-colors">
                                     <div className="col-span-1 font-medium text-sm text-foreground">{subject.subject_name}</div>
                                     <div className="col-span-1 text-center">

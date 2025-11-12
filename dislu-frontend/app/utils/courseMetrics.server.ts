@@ -67,10 +67,11 @@ const mockMetrics: CourseMetrics = {
     { month: "2025-06", progress_percentage: 68.5 },
   ],
   score_distribution: [
-    { range: "0-50", student_count: 15 },
-    { range: "51-70", student_count: 28 },
-    { range: "71-90", student_count: 55 },
-    { range: "91-100", student_count: 27 },
+    { range: "0-2", student_count: 8 },
+    { range: "3-4", student_count: 15 },
+    { range: "5-6", student_count: 32 },
+    { range: "7-8", student_count: 45 },
+    { range: "9-10", student_count: 25 },
   ],
   roadmaps_data: [
     {
@@ -229,6 +230,48 @@ async function getRoadmapsData(request: Request, courseId: string) {
   const json = await res.json();
   return json || [];
 }
+/*
+async function getActivityTrend(request: Request, courseId: string) {
+  const res = await protectedFetch(
+    request,
+    `api/courses/${courseId}/metrics/activity_trend`,
+    "GET"
+  );
+  if (!res.ok) {
+    console.error(`Error fetching activity trend: ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.data || [];
+}
+*/
+async function getLearningProgressTrend(request: Request, courseId: string) {
+  const res = await protectedFetch(
+    request,
+    `api/courses/${courseId}/metrics/learning_progress_trend`,
+    "GET"
+  );
+  if (!res.ok) {
+    console.error(`Error fetching learning progress trend: ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.data || [];
+}
+
+async function getScoreDistribution(request: Request, courseId: string) {
+  const res = await protectedFetch(
+    request,
+    `api/courses/${courseId}/metrics/score_distribution`,
+    "GET"
+  );
+  if (!res.ok) {
+    console.error(`Error fetching score distribution: ${res.status}`);
+    return [];
+  }
+  const json = await res.json();
+  return json.data || [];
+}
 
 // === FUNCIÓN DEL SERVIDOR (LOADER) ===
 
@@ -238,31 +281,25 @@ export async function getCourseMetrics(
 ): Promise<CourseMetrics> {
   try {
     // Hacer todas las llamadas en paralelo
-    const [courseInfo, totalStudents, totalExams, totalSubjects, roadmapsData] =
-      await Promise.all([
-        getCourseInfo(request, courseId),
-        getTotalStudents(request, courseId),
-        getGeneratedExams(request, courseId),
-        getGeneratedSubjects(request, courseId),
-        getRoadmapsData(request, courseId),
-      ]);
-
-    // Calcular progreso promedio desde los roadmaps
-    let avgProgress = 0;
-    if (roadmapsData && roadmapsData.length > 0) {
-      const totalProgress = roadmapsData.reduce(
-        (sum: number, roadmap: RoadmapDataResponse) =>
-          sum + (Number(roadmap.avg_completion_percentage) || 0),
-        0
-      );
-      avgProgress = totalProgress / roadmapsData.length;
-    }
-
-    // Generar datos de tendencia de progreso (mock por ahora, ya que no hay endpoint)
-    const progressTrend = generateProgressTrend(avgProgress);
-
-    // Generar distribución de notas (mock por ahora, ya que no hay endpoint)
-    const scoreDistribution = mockMetrics.score_distribution;
+    const [
+      courseInfo,
+      totalStudents,
+      totalExams,
+      totalSubjects,
+      roadmapsData,
+      //activityTrend,
+      learningProgressTrend,
+      scoreDistribution,
+    ] = await Promise.all([
+      getCourseInfo(request, courseId),
+      getTotalStudents(request, courseId),
+      getGeneratedExams(request, courseId),
+      getGeneratedSubjects(request, courseId),
+      getRoadmapsData(request, courseId),
+      //getActivityTrend(request, courseId),
+      getLearningProgressTrend(request, courseId),
+      getScoreDistribution(request, courseId),
+    ]);
 
     return {
       course_overview: {
@@ -271,8 +308,14 @@ export async function getCourseMetrics(
         total_exams_generated: Number(totalExams) || 0,
         total_subjects_created: Number(totalSubjects) || 0,
       },
-      progress_trend: progressTrend,
-      score_distribution: scoreDistribution,
+      progress_trend:
+        learningProgressTrend && learningProgressTrend.length > 0
+          ? learningProgressTrend
+          : mockMetrics.progress_trend,
+      score_distribution:
+        scoreDistribution && scoreDistribution.length > 0
+          ? scoreDistribution
+          : mockMetrics.score_distribution,
       roadmaps_data: roadmapsData.map((roadmap: RoadmapDataResponse) => ({
         roadmap_id: roadmap.roadmap_id,
         roadmap_name: roadmap.roadmap_name,
@@ -297,22 +340,4 @@ export async function getCourseMetrics(
     // En caso de error, devolver datos mock
     return mockMetrics;
   }
-}
-
-// Helper function para generar datos de tendencia basados en el progreso actual
-function generateProgressTrend(currentProgress: number) {
-  const months = [
-    "2025-01",
-    "2025-02",
-    "2025-03",
-    "2025-04",
-    "2025-05",
-    "2025-06",
-  ];
-  const progressStep = currentProgress / months.length;
-
-  return months.map((month, index) => ({
-    month,
-    progress_percentage: Number((progressStep * (index + 1)).toFixed(1)),
-  }));
 }

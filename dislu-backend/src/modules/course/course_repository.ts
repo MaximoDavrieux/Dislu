@@ -7,9 +7,12 @@ import {
   subject_table,
   user_x_course_table,
   users_table,
+  conversation_table,
+  learning_progress_table,
+  exam_question_table,
 } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, sql, avg, countDistinct, sum } from "drizzle-orm";
 import { CourseUser } from "./models/course.js";
 import { Id } from "../shared/utils/types.js";
 //import { home_courses_view, courses_user_x_course_view } from "../../persistence/drizzle_orm/views.js";
@@ -90,6 +93,222 @@ class CourseRepository extends Repository<typeof courses_table> {
       .where(eq(roadmap_table.course_id, id));
 
     return total;
+  }
+
+  /* DEPRECADA
+  
+  async get_activity_trend(id: Id): Promise<any> {
+    // Query para obtener exámenes por mes
+    const examsPerMonth = await this.db
+    .select({
+        month: sql<string>`TO_CHAR(${exam_table.created_at}, 'YYYY-MM')`,
+        count: count(exam_table.id),
+      })
+      .from(exam_table)
+      .innerJoin(
+        student_x_subject_table,
+        eq(exam_table.student_x_subject_id, student_x_subject_table.id)
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(student_x_subject_table.student_id, user_x_course_table.id)
+      )
+      .where(eq(user_x_course_table.course_id, id))
+      .groupBy(sql`TO_CHAR(${exam_table.created_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${exam_table.created_at}, 'YYYY-MM')`);
+
+    // Query para obtener conversaciones por mes
+    const conversationsPerMonth = await this.db
+      .select({
+        month: sql<string>`TO_CHAR(${conversation_table.created_at}, 'YYYY-MM')`,
+        count: count(conversation_table.id),
+      })
+      .from(conversation_table)
+      .innerJoin(
+        user_x_course_table,
+        eq(conversation_table.user_id, user_x_course_table.id)
+      )
+      .where(eq(user_x_course_table.course_id, id))
+      .groupBy(sql`TO_CHAR(${conversation_table.created_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${conversation_table.created_at}, 'YYYY-MM')`);
+
+      // Query para obtener subjects creados por mes
+    const subjectsPerMonth = await this.db
+      .select({
+        month: sql<string>`TO_CHAR(${subject_table.created_at}, 'YYYY-MM')`,
+        count: count(subject_table.id),
+      })
+      .from(subject_table)
+      .innerJoin(roadmap_table, eq(subject_table.roadmap_id, roadmap_table.id))
+      .where(eq(roadmap_table.course_id, id))
+      .groupBy(sql`TO_CHAR(${subject_table.created_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${subject_table.created_at}, 'YYYY-MM')`);
+
+    // Combinar los resultados por mes
+    const monthsMap = new Map<
+      string,
+      { month: string; exams: number; conversations: number; subjects: number }
+    >();
+
+    // Procesar exámenes
+    examsPerMonth.forEach((item) => {
+      if (!monthsMap.has(item.month)) {
+        monthsMap.set(item.month, {
+          month: item.month,
+          exams: 0,
+          conversations: 0,
+          subjects: 0,
+        });
+      }
+      monthsMap.get(item.month)!.exams = Number(item.count);
+    });
+    
+    // Procesar conversaciones
+    conversationsPerMonth.forEach((item) => {
+      if (!monthsMap.has(item.month)) {
+        monthsMap.set(item.month, {
+          month: item.month,
+          exams: 0,
+          conversations: 0,
+          subjects: 0,
+        });
+      }
+      monthsMap.get(item.month)!.conversations = Number(item.count);
+    });
+    
+    // Procesar subjects
+    subjectsPerMonth.forEach((item) => {
+      if (!monthsMap.has(item.month)) {
+        monthsMap.set(item.month, {
+          month: item.month,
+          exams: 0,
+          conversations: 0,
+          subjects: 0,
+        });
+      }
+      monthsMap.get(item.month)!.subjects = Number(item.count);
+    });
+    
+    // Convertir el Map a array y ordenar por mes (tomar últimos 6 meses)
+    const results = Array.from(monthsMap.values())
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .slice(-6); // Últimos 6 meses
+    
+    return results;
+  }
+  */
+
+  async get_learning_progress_trend(id: Id): Promise<any> {
+    // Primero obtener el total de subjects del curso
+    const [totalSubjectsResult] = await this.db
+      .select({ total: count(subject_table.id) })
+      .from(subject_table)
+      .innerJoin(roadmap_table, eq(subject_table.roadmap_id, roadmap_table.id))
+      .where(eq(roadmap_table.course_id, id));
+
+    const totalSubjects = Number(totalSubjectsResult?.total) || 1; // Usar 1 para evitar división por 0
+
+    // Query para obtener el progreso promedio de aprendizaje por mes
+    // dividido por el total de subjects del curso
+    const progressPerMonth = await this.db
+      .select({
+        month: sql<string>`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`,
+        progress_sum: sum(learning_progress_table.completition_level),
+      })
+      .from(learning_progress_table)
+      .innerJoin(
+        student_x_subject_table,
+        eq(
+          learning_progress_table.student_x_subject_id,
+          student_x_subject_table.id
+        )
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(student_x_subject_table.student_id, user_x_course_table.id)
+      )
+      .where(
+        and(
+          eq(user_x_course_table.course_id, id),
+          eq(user_x_course_table.role, "STUDENT")
+        )
+      )
+      .groupBy(sql`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`)
+      .orderBy(sql`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`);
+
+    // Formatear resultados dividiendo por el total de subjects y tomar últimos 6 meses
+    const results = progressPerMonth
+      .map((item) => ({
+        month: item.month,
+        progress_percentage: Number(item.progress_sum) / totalSubjects,
+      }))
+      .slice(-6);
+
+    return results;
+  }
+
+  async get_score_distribution(id: Id): Promise<any> {
+    // Query para obtener todas las notas de exámenes del curso
+    const examScores = await this.db
+      .select({
+        score: sql<number>`AVG(${exam_question_table.score}) * 10`,
+      })
+      .from(exam_table)
+      .innerJoin(
+        exam_question_table,
+        eq(exam_table.id, exam_question_table.exam_id)
+      )
+      .innerJoin(
+        student_x_subject_table,
+        eq(exam_table.student_x_subject_id, student_x_subject_table.id)
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(student_x_subject_table.student_id, user_x_course_table.id)
+      )
+      .where(
+        and(
+          eq(user_x_course_table.course_id, id),
+          eq(user_x_course_table.role, "STUDENT")
+        )
+      )
+      .groupBy(exam_table.id);
+
+    // Inicializar contadores para los rangos (escala 0-10)
+    const distribution = {
+      "0-2": 0,
+      "3-4": 0,
+      "5-6": 0,
+      "7-8": 0,
+      "9-10": 0,
+    };
+
+    // Contar los exámenes en cada rango
+    examScores.forEach((exam) => {
+      const score = Number(exam.score);
+      if (score >= 0 && score < 3) {
+        distribution["0-2"]++;
+      } else if (score >= 3 && score < 5) {
+        distribution["3-4"]++;
+      } else if (score >= 5 && score < 7) {
+        distribution["5-6"]++;
+      } else if (score >= 7 && score < 9) {
+        distribution["7-8"]++;
+      } else if (score >= 9 && score <= 10) {
+        distribution["9-10"]++;
+      }
+    });
+
+    // Formatear resultados
+    const results = [
+      { range: "0-2", student_count: distribution["0-2"] },
+      { range: "3-4", student_count: distribution["3-4"] },
+      { range: "5-6", student_count: distribution["5-6"] },
+      { range: "7-8", student_count: distribution["7-8"] },
+      { range: "9-10", student_count: distribution["9-10"] },
+    ];
+
+    return results;
   }
 }
 
