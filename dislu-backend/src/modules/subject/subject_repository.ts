@@ -21,6 +21,15 @@ class SubjectRepository extends Repository<typeof subject_table> {
   }
 
   async get_subjects_in_roadmap(roadmap_id: Id) {
+    const [t] = await this.db
+      .select()
+      .from(this.table)
+      .where(eq(this.table.roadmap_id, roadmap_id));
+
+    return [t];
+  }
+
+  async list_subjects_in_roadmap(roadmap_id: Id) {
     const t = await this.db
       .select()
       .from(this.table)
@@ -28,7 +37,6 @@ class SubjectRepository extends Repository<typeof subject_table> {
 
     return t;
   }
-
   //-------------------------------------------------------------------------------------------------------
   async get_completition_average(id: Id): Promise<Record<string, number>> {
     const [total] = await this.db

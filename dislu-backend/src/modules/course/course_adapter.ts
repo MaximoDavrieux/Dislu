@@ -283,7 +283,9 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
       // Fetch subjects for this roadmap
       let subjects: Subject[] = [];
       try {
-        subjects = await subject_controller.get_subjects_in_roadmap(roadmap.id);
+        subjects = await subject_controller.repository.list_subjects_in_roadmap(
+          roadmap.id
+        );
       } catch (error) {
         console.error(
           `[METRICS ERROR] Failed to fetch subjects for roadmap ${roadmap.id}:`,
