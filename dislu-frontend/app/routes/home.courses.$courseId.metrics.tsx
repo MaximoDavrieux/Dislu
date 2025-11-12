@@ -111,6 +111,24 @@ export default function CourseMetricsView() {
                                     </span>
                                     <span className="text-xs">Exámenes</span>
                                 </div>
+
+                                {/* Estudiantes Activos */}
+                                <div className="flex items-baseline gap-1">
+                                    <Users className="h-4 w-4 inline mr-1 text-blue-500" />
+                                    <span className="font-semibold text-base text-foreground">
+                                        {roadmap.active_students}
+                                    </span>
+                                    <span className="text-xs">Estudiantes activos</span>
+                                </div>
+
+                                {/* Nota Promedio */}
+                                <div className="flex items-baseline gap-1">
+                                    <Star className="h-4 w-4 inline mr-1 text-yellow-500" />
+                                    <span className="font-semibold text-base text-green-600 dark:text-green-400">
+                                        {safeFormat(roadmap.avg_score)}
+                                    </span>
+                                    <span className="text-xs">Nota Prom.</span>
+                                </div>
                             </div>
 
                             {/* Ícono de Expansión con Animación */}
@@ -131,23 +149,29 @@ export default function CourseMetricsView() {
                 >
                     <CardContent className="p-0">
                         <div className="divide-y">
-                            {/* Encabezado de la tabla de Subjects (SIN CAMBIOS) */}
-                            <div className="grid grid-cols-4 gap-4 p-4 text-sm font-bold text-muted-foreground bg-accent/10">
+                            {/* Encabezado de la tabla de Subjects */}
+                            <div className="grid grid-cols-5 gap-4 p-4 text-sm font-bold text-muted-foreground bg-accent/10">
                                 <div className="col-span-1">Tema (Subject)</div>
                                 <div className="col-span-1 text-center">Progreso (%)</div>
                                 <div className="col-span-1 text-center">Exámenes</div>
+                                <div className="col-span-1 text-center">Estudiantes Activos</div>
                                 <div className="col-span-1 text-center">Nota Promedio</div>
                             </div>
 
-                            {/* Detalle de Subjects (SIN CAMBIOS) */}
+                            {/* Detalle de Subjects */}
                             {roadmap.subjects.map((subject, index) => (
-                                <div key={subject.subject_id} className="grid grid-cols-4 gap-4 p-4 hover:bg-muted/10 transition-colors">
+                                <div key={subject.subject_id} className="grid grid-cols-5 gap-4 p-4 hover:bg-muted/10 transition-colors">
                                     <div className="col-span-1 font-medium text-sm text-foreground">{subject.subject_name}</div>
                                     <div className="col-span-1 text-center">
                                         <span className="block text-sm font-semibold text-primary">{safeFormat(subject.avg_completion_percentage)}%</span>
                                     </div>
                                     <div className="col-span-1 text-center">
                                         <span className="block text-sm font-semibold">{subject.total_exams_generated}</span>
+                                    </div>
+                                    <div className="col-span-1 text-center">
+                                        <span className="block text-sm font-semibold text-blue-600 dark:text-blue-400">
+                                            <Users className="w-4 h-4 inline mr-1 align-sub" /> {subject.active_students}
+                                        </span>
                                     </div>
                                     <div className="col-span-1 text-center">
                                         <span className="block text-sm font-semibold text-green-600 dark:text-green-400">
