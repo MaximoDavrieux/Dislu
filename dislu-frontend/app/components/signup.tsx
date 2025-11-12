@@ -139,7 +139,7 @@ const SignupForm = ({
                         <div className="mt-4 text-center text-sm">
                             Ya estas registrado?{" "}
                             <a
-                                href="/login_dummy"
+                                href="/login"
                                 className="text-primary font-medium hover:underline">
                                 Login
                             </a>
