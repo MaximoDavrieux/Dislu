@@ -50,7 +50,7 @@ export async function updateProfilePic(
 ): Promise<Response> {
   const cookie = request.headers.get("cookie");
 
-  const res = await fetch(getApiUrl() + "api/users/profile-picture", {
+  const res = await fetch(getApiUrl() + "api/users/update_profile_picture", {
     method: "POST",
     body: formData,
     headers: {

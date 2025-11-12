@@ -152,6 +152,9 @@ class UserController {
     if (!user.password)
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
 
+    if (user.banned)
+      throw new HTTPError(StatusCodes.FORBIDDEN, "No matching credentials");
+
     const result = await checkPassword(plain_password, user.password);
     if (!result) {
       throw new HTTPError(StatusCodes.UNAUTHORIZED, "No matching credentials");
