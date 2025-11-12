@@ -111,7 +111,7 @@ export default function SearchCourse() {
                 <Input
                     type="text"
                     className="w-[360px] rounded-md border border-[hsl(var(--border))] px-3 py-2 text-sm"
-                    placeholder="Buscar cursos..."
+                    placeholder="Buscar curso..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -120,7 +120,7 @@ export default function SearchCourse() {
             {/* Contador */}
             <div className="px-4 text-sm text-[hsl(var(--muted-foreground))] mb-2">
                 {courses.length > 0
-                    ? `Mostrando ${courses.length} de ${totalCourses} curso${
+                    ? `Mostrando ${courses.length} curso${
                         totalCourses === 1 ? "" : "s"
                     } disponible${totalCourses === 1 ? "" : "s"}`
                     : "No hay cursos disponibles"}
