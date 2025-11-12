@@ -171,30 +171,22 @@ export default function Index() {
                                         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2 line-clamp-2">
                                             {course.course_description}
                                         </p>
-
-                                {/* Rol como Badge */}
-                                <div className="border-t border-[hsl(var(--border))] mt-4 pt-3 flex justify-end">
-                                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md">
-                                        {translateRole(course.role)}
-                                    </span>
+                                    )}
                                 </div>
-                            </Link>
-                        </motion.div>
+                                        <div className="border-t border-[hsl(var(--border))] mt-4 pt-3 flex justify-end">
+                                        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md">
+                                    {translateRole(course.role)}
+                                </span>
+                            </div>
+                            </div>
+                        </Link>
+                    </motion.div>
                     ))}
-                </div>
-            ) : (
-                <h1 className="text-3xl font-bold text-center text-[hsl(var(--foreground))] mt-8">
-                    Todavía no te has unido a un curso!
-                </h1>
-            )}
-
+            </div>
         </div>
     );
 }
 
-/* ---------------------------
-   Helper
-   --------------------------- */
 export function convertCourseToCard(courses: UserCourses[]): CardData[] {
     if (!courses || courses.length === 0) return [];
 
