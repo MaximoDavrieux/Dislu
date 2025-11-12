@@ -173,7 +173,7 @@ export default function Profile() {
                             className="rounded"
                             onClick={handleEditClick}
                         >
-                            {isEditing ? "Guardar" : "Edit Profile"}
+                            {isEditing ? "Guardar" : "Editar perfil"}
                         </Button>
                     </div>
                 </CardContent>
