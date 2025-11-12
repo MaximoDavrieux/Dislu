@@ -146,7 +146,13 @@ export default function CourseIndex() {
                             >
                                 <Link to="./users">Miembros del curso</Link>
                             </Button>
-
+                            <Button
+                                asChild
+                                variant={"ghost"}
+                                className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role === Role.PROFESSOR ? "" : "hidden"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
+                            >
+                                <Link to="./metrics">Metricas</Link>
+                            </Button>
                             {/* Botón Crear roadmap */}
                             {courseData?.student?.role === Role.PROFESSOR ? (
                                 <TooltipProvider>
