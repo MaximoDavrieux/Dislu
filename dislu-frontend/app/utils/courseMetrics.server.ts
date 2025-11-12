@@ -311,11 +311,11 @@ export async function getCourseMetrics(
       progress_trend:
         learningProgressTrend && learningProgressTrend.length > 0
           ? learningProgressTrend
-          : mockMetrics.progress_trend,
+          : [], // mockMetrics.progress_trend,
       score_distribution:
         scoreDistribution && scoreDistribution.length > 0
           ? scoreDistribution
-          : mockMetrics.score_distribution,
+          : [], // mockMetrics.score_distribution,
       roadmaps_data: roadmapsData.map((roadmap: RoadmapDataResponse) => ({
         roadmap_id: roadmap.roadmap_id,
         roadmap_name: roadmap.roadmap_name,
