@@ -48,6 +48,7 @@ class CourseController {
     );
 
     if (file && !create_course_dto.image_link) {
+      console.log("Subiendo imagen");
       const path = "courses_images";
       const upload_file_response = await this.object_storage.upload_file(
         path,
@@ -59,15 +60,14 @@ class CourseController {
       const cacheBuster = `?v=${Date.now()}`;
       const course_image: string =
         "https://storage.googleapis.com/dislu-bucket/" +
-        path +
+        encodeURIComponent(path) +
         "/" +
-        upload_file_response.file_name +
+        encodeURIComponent(upload_file_response.file_name) +
         cacheBuster;
       create_course_dto.image_link = course_image;
     }
     created_course_id = await this.repository.create(create_course_dto);
 
-    created_course_id = await this.repository.create(create_course_dto);
 
     if (!created_course_id) {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
@@ -279,13 +279,13 @@ class CourseController {
         StatusCodes.INTERNAL_SERVER_ERROR,
         "Error while getting insitution courses"
       );
-    
+
     const coursesWithCounts = await Promise.all(
       institution_courses.map(async (course) => {
         const users = await this.getCourseUsers(course.id);
         const studentCount = users.filter(u => u.role === "STUDENT").length;
         const professorCount = users.filter(u => u.role === "PROFESSOR").length;
-        
+
         return {
           ...course,
           student_count: studentCount,
@@ -293,7 +293,7 @@ class CourseController {
         };
       })
     );
-    
+
     return coursesWithCounts;
   }
 

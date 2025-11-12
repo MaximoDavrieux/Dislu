@@ -50,6 +50,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export default function UserDataTable() {
     const { institution_users } = useLoaderData<{ institution_users: User[] }>();
+    console.log(institution_users);
     const fetcher = useFetcher();
     const [searchTerm, setSearchTerm] = useState('');
     const [sortKey, setSortKey] = useState<SortKey>('surname');
@@ -118,7 +119,7 @@ export default function UserDataTable() {
 
     const handleBanUser = (userId: string) => {
         if (!confirm('¿Está seguro que desea expulsar a este usuario?')) return;
-        
+
         fetcher.submit(
             { userId, action: "ban" },
             { method: "post" }

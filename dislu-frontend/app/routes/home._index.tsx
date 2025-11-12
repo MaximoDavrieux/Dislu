@@ -45,9 +45,8 @@ export default function Index() {
         );
     });
 
-    // Asignación de imagen placeholder
-    for (const course of filteredCourses){
-        if (!course.image_link || course.image_link === "default"){
+    for (const course of filteredCourses) {
+        if (!course.image_link || course.image_link === "default") {
             const randomId = Math.floor(Math.random() * 220) + 1;
             course.image_link = `https://picsum.photos/id/${randomId}/900/600`;
         }
@@ -172,8 +171,6 @@ export default function Index() {
                                         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2 line-clamp-2">
                                             {course.course_description}
                                         </p>
-                                    )}
-                                </div>
 
                                 {/* Rol como Badge */}
                                 <div className="border-t border-[hsl(var(--border))] mt-4 pt-3 flex justify-end">
@@ -181,11 +178,16 @@ export default function Index() {
                                         {translateRole(course.role)}
                                     </span>
                                 </div>
-                            </div>
-                        </Link>
-                    </motion.div>
-                ))}
-            </div>
+                            </Link>
+                        </motion.div>
+                    ))}
+                </div>
+            ) : (
+                <h1 className="text-3xl font-bold text-center text-[hsl(var(--foreground))] mt-8">
+                    Todavía no te has unido a un curso!
+                </h1>
+            )}
+
         </div>
     );
 }

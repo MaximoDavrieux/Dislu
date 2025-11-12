@@ -134,7 +134,7 @@ export default function Login() {
                                 <div className="grid gap-1">
                                     <Label htmlFor="email" className="font-medium text-sm">Email</Label>
                                     <Input name="email" placeholder="ejemplo@correo.com" type="email" id="email" required
-                                           className="h-10 rounded-lg dark:bg-gray-700 dark:border-gray-600" />
+                                        className="h-10 rounded-lg dark:bg-gray-700 dark:border-gray-600" />
                                 </div>
                                 <div className="grid gap-1">
                                     <div className="flex items-center">
@@ -144,12 +144,12 @@ export default function Login() {
                                         </a>
                                     </div>
                                     <Input name="password" placeholder="**********" id="password" type="password" required
-                                           className="h-10 rounded-lg dark:bg-gray-700 dark:border-gray-600" />
+                                        className="h-10 rounded-lg dark:bg-gray-700 dark:border-gray-600" />
                                 </div>
 
                                 {/* Botón de Login */}
                                 <Button type="submit" disabled={isSubmitting}
-                                        className="rounded w-full h-10 text-white font-semibold bg-blue-600 hover:bg-blue-700 transition-colors shadow-md mt-1">
+                                    className="rounded w-full h-10 text-white font-semibold bg-blue-600 hover:bg-blue-700 transition-colors shadow-md mt-1">
                                     {isSubmitting ? "Accediendo..." : "Login"}
                                 </Button>
 

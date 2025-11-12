@@ -92,10 +92,23 @@ export default function Profile() {
     }
         , [fetcher.data]);
 
-    const handleEditClick = () => {
+    const handleEditClick = async () => {
         if (isEditing) {
             // Guardar datos
             console.log("Saving profile data:", formData);
+            const res: Response = await fetch("/update_profile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: formData.name, surname: formData.surname }),
+            });
+
+            if (res.ok || res.status === 302) {
+                alert("Datos de perfil modificados con exito");
+            } else {
+                const errorText = await res.text();
+                alert("Error al modificar perfil: " + errorText);
+            }
+
             // Aquí podrías llamar a tu endpoint Remix Action
         }
         setIsEditing(!isEditing);
@@ -160,7 +173,7 @@ export default function Profile() {
                             className="rounded"
                             onClick={handleEditClick}
                         >
-                            {isEditing ? "Guardar" : "Edit Profile"}
+                            {isEditing ? "Guardar" : "Editar perfil"}
                         </Button>
                     </div>
                 </CardContent>

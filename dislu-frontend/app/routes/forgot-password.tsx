@@ -120,7 +120,7 @@ export default function ForgetPassword() {
                                 {/* Enlace para volver: Le damos un margen superior mayor (mt-6) */}
                                 <div className="mt-6 text-center text-sm">
                                     <Link
-                                        to="/login_dummy"
+                                        to="/login"
                                         className="font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400">
                                         ← Volver al inicio de Sesion
                                     </Link>

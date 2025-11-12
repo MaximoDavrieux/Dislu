@@ -95,7 +95,7 @@ export function NavUser({
                             <Link to="/home/profile">
                                 <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30 cursor-pointer">
                                     <UserCircleIcon />
-                                    Account
+                                    Cuenta
                                 </DropdownMenuItem>
                             </Link>
                         </DropdownMenuGroup>
@@ -106,7 +106,7 @@ export function NavUser({
                             <DropdownMenuItem onClick={() => submit(null, { method: "post", action: "/logout" })}
                                 className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-muted/50 dark:hover:bg-muted/30 cursor-pointer">
                                 <LogOutIcon />
-                                Log out
+                                Cerrar sesion
                             </DropdownMenuItem>
                         </Form>
                     </DropdownMenuContent>

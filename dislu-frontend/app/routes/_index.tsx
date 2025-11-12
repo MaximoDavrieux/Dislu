@@ -2,7 +2,7 @@ import type { MetaFunction } from "@remix-run/node";
 import { ifLoggedIn } from "~/utils/commons.server";
 import { Link, Outlet, redirect, useLoaderData } from "@remix-run/react"
 import Header from "../components/Header";
-import { getSession } from "~/utils/commons.server";import {
+import { getSession } from "~/utils/commons.server"; import {
 
     BrainIcon,
     GraduationCapIcon,
@@ -52,7 +52,7 @@ export default function Index() {
                                     Crear cuenta
                                 </Button>
                             </Link>
-                            <Link to="/login_dummy">
+                            <Link to="/login">
                                 <Button variant="outline" size="lg" className="px-8 py-6 text-lg rounded">
                                     Iniciar sesión
                                 </Button>
