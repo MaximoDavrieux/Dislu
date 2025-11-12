@@ -21,6 +21,8 @@ export async function fetchInstitutionData(request: Request) {
   return checkedRes;
 }
 
+
+//NOTE: Se agrega 
 export async function fetchInstitutionUsers(request: Request) {
   const res = await protectedFetch(request, "api/institution/users", "GET");
   return res;
