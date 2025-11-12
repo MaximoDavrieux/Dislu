@@ -52,7 +52,9 @@ class CourseRepository extends Repository<typeof courses_table> {
         courses_table,
         eq(user_x_course_table.course_id, courses_table.id)
       )
-      .where(eq(courses_table.id, id));
+      .where(
+        and(eq(courses_table.id, id), eq(user_x_course_table.role, "STUDENT"))
+      );
 
     return total;
   }
@@ -73,7 +75,9 @@ class CourseRepository extends Repository<typeof courses_table> {
         courses_table,
         eq(user_x_course_table.course_id, courses_table.id)
       )
-      .where(eq(courses_table.id, id));
+      .where(
+        and(eq(courses_table.id, id), eq(user_x_course_table.role, "STUDENT"))
+      );
 
     return total;
   }
@@ -83,8 +87,7 @@ class CourseRepository extends Repository<typeof courses_table> {
       .select({ data: count() })
       .from(subject_table)
       .innerJoin(roadmap_table, eq(subject_table.roadmap_id, roadmap_table.id))
-      .innerJoin(roadmap_table, eq(roadmap_table.course_id, id))
-      .where(eq(courses_table.id, id));
+      .where(eq(roadmap_table.course_id, id));
 
     return total;
   }

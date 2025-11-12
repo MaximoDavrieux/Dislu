@@ -15,6 +15,10 @@ import { verifyJWT } from "../../utils/jwt-utils.js";
 import InstitutionController from "../institution/institution_controller.js";
 import { connector_sync } from "../connector/connector_sync.js";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
+import RoadmapController from "../roadmap/roadmap_controller.js";
+import SubjectController from "../subject/subject_controller.js";
+import { Roadmap } from "../roadmap/models/roadmap.js";
+import { Subject } from "../subject/models/subject.js";
 
 const router = Router();
 const course_controller = new CourseController();
@@ -223,6 +227,252 @@ router.get("/:id/metrics/generated_subjects", async (req, res: Response) => {
       res.status(StatusCodes.OK).json(course_data);
     }
   } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/metrics/data", async (req, res: Response) => {
+  try {
+    // Helper function to normalize metric values to safe numbers
+    const normalizeMetric = (
+      value: any,
+      metricName: string,
+      entityId: string
+    ): number => {
+      if (value === null || value === undefined) {
+        console.log(
+          `[METRICS WARNING] ${metricName} is null/undefined for ${entityId}, defaulting to 0`
+        );
+        return 0;
+      }
+      if (typeof value === "number" && isNaN(value)) {
+        console.log(
+          `[METRICS WARNING] ${metricName} is NaN for ${entityId}, defaulting to 0`
+        );
+        return 0;
+      }
+      const parsed = Number(value);
+      if (isNaN(parsed)) {
+        console.log(
+          `[METRICS WARNING] ${metricName} cannot be converted to number for ${entityId}, defaulting to 0`
+        );
+        return 0;
+      }
+      return parsed;
+    };
+
+    const response = [];
+    const course_id: Id = req.params.id;
+    const roadmap_controller = new RoadmapController();
+    const subject_controller = new SubjectController();
+
+    let roadmaps: Roadmap[] = [];
+    try {
+      roadmaps = await roadmap_controller.getCourseRoadmaps(course_id);
+    } catch (error) {
+      console.error(
+        `[METRICS ERROR] Failed to fetch roadmaps for course ${course_id}:`,
+        error
+      );
+      roadmaps = [];
+    }
+
+    for (const roadmap of roadmaps) {
+      const subject_list = [];
+
+      // Fetch subjects for this roadmap
+      let subjects: Subject[] = [];
+      try {
+        subjects = await subject_controller.get_subjects_in_roadmap(roadmap.id);
+      } catch (error) {
+        console.error(
+          `[METRICS ERROR] Failed to fetch subjects for roadmap ${roadmap.id}:`,
+          error
+        );
+        subjects = [];
+      }
+
+      // Process each subject
+      for (const subject of subjects) {
+        let subject_completition_average = 0;
+        let subject_total_exams = 0;
+        let subject_avg_exam_scores = 0;
+        let subject_active_students = 0;
+
+        // Fetch completion average
+        try {
+          const result =
+            await subject_controller.repository.get_completition_average(
+              subject.id
+            );
+          subject_completition_average = normalizeMetric(
+            result?.data,
+            "completion_average",
+            `subject:${subject.id}`
+          );
+        } catch (error) {
+          console.error(
+            `[METRICS ERROR] Failed to fetch completion_average for subject ${subject.id}:`,
+            error
+          );
+          subject_completition_average = 0;
+        }
+
+        // Fetch total exams
+        try {
+          const result = await subject_controller.repository.get_total_exam(
+            subject.id
+          );
+          subject_total_exams = normalizeMetric(
+            result?.data,
+            "total_exams",
+            `subject:${subject.id}`
+          );
+        } catch (error) {
+          console.error(
+            `[METRICS ERROR] Failed to fetch total_exams for subject ${subject.id}:`,
+            error
+          );
+          subject_total_exams = 0;
+        }
+
+        // Fetch average exam scores
+        try {
+          const result = await subject_controller.repository.avg_exam_scores(
+            subject.id
+          );
+          subject_avg_exam_scores = normalizeMetric(
+            result?.data,
+            "avg_exam_scores",
+            `subject:${subject.id}`
+          );
+        } catch (error) {
+          console.error(
+            `[METRICS ERROR] Failed to fetch avg_exam_scores for subject ${subject.id}:`,
+            error
+          );
+          subject_avg_exam_scores = 0;
+        }
+
+        // Fetch active students
+        try {
+          const result =
+            await subject_controller.repository.count_active_students(
+              subject.id
+            );
+          subject_active_students = normalizeMetric(
+            result?.data,
+            "active_students",
+            `subject:${subject.id}`
+          );
+        } catch (error) {
+          console.error(
+            `[METRICS ERROR] Failed to fetch active_students for subject ${subject.id}:`,
+            error
+          );
+          subject_active_students = 0;
+        }
+
+        // Always add the subject to the list, even if some metrics failed
+        subject_list.push({
+          subject_id: subject.id,
+          subject_name: subject.name,
+          avg_completion_percentage: subject_completition_average,
+          total_exams_generated: subject_total_exams,
+          avg_score: subject_avg_exam_scores,
+          active_students: subject_active_students,
+        });
+      }
+
+      // Calculate aggregated metrics for the roadmap
+      const total_exams_sum = subject_list.reduce(
+        (sum, subject) =>
+          sum +
+          normalizeMetric(
+            subject.total_exams_generated,
+            "total_exams_generated",
+            `roadmap:${roadmap.id}`
+          ),
+        0
+      );
+
+      const avg_completion =
+        subject_list.length > 0
+          ? subject_list.reduce(
+              (sum, subject) =>
+                sum +
+                normalizeMetric(
+                  subject.avg_completion_percentage,
+                  "avg_completion_percentage",
+                  `roadmap:${roadmap.id}`
+                ),
+              0
+            ) / subject_list.length
+          : 0;
+
+      const avg_score =
+        subject_list.length > 0
+          ? subject_list.reduce(
+              (sum, subject) =>
+                sum +
+                normalizeMetric(
+                  subject.avg_score,
+                  "avg_score",
+                  `roadmap:${roadmap.id}`
+                ),
+              0
+            ) / subject_list.length
+          : 0;
+
+      // Fetch active students for roadmap
+      let roadmap_active_students = 0;
+      try {
+        const result =
+          await roadmap_controller.repository.count_active_students(roadmap.id);
+        roadmap_active_students = normalizeMetric(
+          result,
+          "active_students",
+          `roadmap:${roadmap.id}`
+        );
+      } catch (error) {
+        console.error(
+          `[METRICS ERROR] Failed to fetch active_students for roadmap ${roadmap.id}:`,
+          error
+        );
+        roadmap_active_students = 0;
+      }
+
+      // Always add the roadmap to the response, even if some metrics failed
+      response.push({
+        roadmap_id: roadmap.id,
+        roadmap_name: roadmap.name,
+        avg_completion_percentage: normalizeMetric(
+          avg_completion,
+          "avg_completion",
+          `roadmap:${roadmap.id}`
+        ),
+        total_exams_generated: normalizeMetric(
+          total_exams_sum,
+          "total_exams",
+          `roadmap:${roadmap.id}`
+        ),
+        avg_score: normalizeMetric(
+          avg_score,
+          "avg_score",
+          `roadmap:${roadmap.id}`
+        ),
+        active_students: roadmap_active_students,
+        subjects: subject_list,
+      });
+    }
+
+    // Always return a response, even if empty
+    res.status(StatusCodes.OK).json(response);
+  } catch (error: unknown) {
+    console.error(
+      "[METRICS ERROR] Unexpected error in metrics endpoint:",
+      error
+    );
     return_http_error(res, error);
   }
 });

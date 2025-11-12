@@ -1,7 +1,12 @@
-import { eq, and } from "drizzle-orm";
+import { eq, and, avg, countDistinct, count } from "drizzle-orm";
 import {
+  exam_question_table,
+  exam_table,
+  learning_progress_table,
   roadmap_table,
+  student_x_subject_table,
   subject_table,
+  user_x_course_table,
 } from "../../persistence/drizzle_orm/schema.js";
 import Repository from "../shared/repository.js";
 import { Id } from "../shared/utils/types.js";
@@ -61,6 +66,34 @@ class RoadmapRepository extends Repository<typeof roadmap_table> {
       );
 
     return roadmap_list;
+  }
+
+  //------------------------------------------------------------------
+
+  async count_active_students(id: Id): Promise<Record<string, number>> {
+    const [total] = await this.db
+      .select({ data: countDistinct(user_x_course_table.user_id) })
+      .from(exam_table)
+      .innerJoin(
+        student_x_subject_table,
+        eq(exam_table.student_x_subject_id, student_x_subject_table.id)
+      )
+      .innerJoin(
+        subject_table,
+        eq(subject_table.id, student_x_subject_table.subject_id)
+      )
+      .innerJoin(
+        user_x_course_table,
+        eq(student_x_subject_table.student_id, user_x_course_table.id)
+      )
+      .where(
+        and(
+          eq(subject_table.roadmap_id, id),
+          eq(user_x_course_table.role, "STUDENT")
+        )
+      );
+
+    return { data: Number(total.data) };
   }
 }
 
