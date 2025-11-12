@@ -67,7 +67,6 @@ class CourseController {
     }
     created_course_id = await this.repository.create(create_course_dto);
 
-    created_course_id = await this.repository.create(create_course_dto);
 
     if (!created_course_id) {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
@@ -279,13 +278,13 @@ class CourseController {
         StatusCodes.INTERNAL_SERVER_ERROR,
         "Error while getting insitution courses"
       );
-    
+
     const coursesWithCounts = await Promise.all(
       institution_courses.map(async (course) => {
         const users = await this.getCourseUsers(course.id);
         const studentCount = users.filter(u => u.role === "STUDENT").length;
         const professorCount = users.filter(u => u.role === "PROFESSOR").length;
-        
+
         return {
           ...course,
           student_count: studentCount,
@@ -293,7 +292,7 @@ class CourseController {
         };
       })
     );
-    
+
     return coursesWithCounts;
   }
 

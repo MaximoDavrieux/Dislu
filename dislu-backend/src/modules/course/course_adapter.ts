@@ -41,8 +41,7 @@ router.post(
         const randomId = Math.floor(Math.random() * 220) + 1;
         create_course_dto.image_link = `https://picsum.photos/id/${randomId}/900/600`;
         course_id = await course_controller.create(create_course_dto, req.file);
-      }
-      course_id = await course_controller.create(create_course_dto, req.file);
+      } else course_id = await course_controller.create(create_course_dto, req.file);
       console.log("Id creado" + course_id);
       if (create_course_dto.institution_id) {
         connector_sync(

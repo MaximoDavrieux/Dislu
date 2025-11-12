@@ -46,8 +46,8 @@ export default function Index() {
         );
     });
 
-    for (const course of filteredCourses){
-        if (!course.image_link || course.image_link === "default"){
+    for (const course of filteredCourses) {
+        if (!course.image_link || course.image_link === "default") {
             const randomId = Math.floor(Math.random() * 220) + 1;
             course.image_link = `https://picsum.photos/id/${randomId}/900/600`;
         }
@@ -126,57 +126,65 @@ export default function Index() {
             </div>
 
             {/* Grid */}
-            <div
-                ref={gridRef}
-                className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4 md:px-6"
-            >
-                {filteredCourses.map((course) => (
-                    <motion.div
-                        key={course.course_id}
-                        onMouseEnter={(e) => handleMouseEnter(course, e)}
-                        onMouseLeave={handleMouseLeave}
-                        className="relative cursor-pointer rounded-xl border border-[hsl(var(--border))] shadow-sm bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                    >
-                        <Link
-                            to={`/home/courses/${course.course_id}`}
-                            className="flex flex-col flex-1"
+
+            {filteredCourses.length > 0 ? (
+                <div
+                    ref={gridRef}
+                    className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4 md:px-6"
+                >
+                    {filteredCourses.map((course) => (
+                        <motion.div
+                            key={course.course_id}
+                            onMouseEnter={(e) => handleMouseEnter(course, e)}
+                            onMouseLeave={handleMouseLeave}
+                            className="relative cursor-pointer rounded-xl border border-[hsl(var(--border))] shadow-sm bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden"
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -8 }}
                         >
-                            <div
-                                className="card-img-top h-32 bg-cover bg-center"
-                                style={{
-                                    backgroundImage: `url(${course.image_link})`,
-                                }}
-                            />
+                            <Link
+                                to={`/home/courses/${course.course_id}`}
+                                className="flex flex-col flex-1"
+                            >
+                                <div
+                                    className="card-img-top h-32 bg-cover bg-center"
+                                    style={{
+                                        backgroundImage: `url(${course.image_link})`,
+                                    }}
+                                />
 
-                            <div className="p-3 flex-1 flex flex-col justify-between">
-                                <div>
-                                    <p
-                                        className="text-[hsl(var(--foreground))] font-semibold break-words"
-                                        title={course.course_name}
-                                    >
-                                        {course.course_name}
-                                    </p>
-
-                                    {course.course_description && (
-                                        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2">
-                                            {course.course_description}
+                                <div className="p-3 flex-1 flex flex-col justify-between">
+                                    <div>
+                                        <p
+                                            className="text-[hsl(var(--foreground))] font-semibold break-words"
+                                            title={course.course_name}
+                                        >
+                                            {course.course_name}
                                         </p>
-                                    )}
-                                </div>
 
-                                <div className="border-t border-[hsl(var(--border))] mt-2 pt-2 pb-1">
-                                    <span className="text-xs text-[hsl(var(--muted-foreground))] block text-left">
-                                        {translateRole(course.role)}
-                                    </span>
+                                        {course.course_description && (
+                                            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2">
+                                                {course.course_description}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="border-t border-[hsl(var(--border))] mt-2 pt-2 pb-1">
+                                        <span className="text-xs text-[hsl(var(--muted-foreground))] block text-left">
+                                            {translateRole(course.role)}
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
-                        </Link>
-                    </motion.div>
-                ))}
-            </div>
+                            </Link>
+                        </motion.div>
+                    ))}
+                </div>
+            ) : (
+                <h1 className="text-3xl font-bold text-center text-[hsl(var(--foreground))] mt-8">
+                    Todavía no te has unido a un curso!
+                </h1>
+            )}
+
         </div>
     );
 }

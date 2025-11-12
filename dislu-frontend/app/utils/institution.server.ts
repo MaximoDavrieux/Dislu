@@ -25,10 +25,7 @@ export async function fetchInstitutionData(request: Request) {
 //NOTE: Se agrega 
 export async function fetchInstitutionUsers(request: Request) {
   const res = await protectedFetch(request, "api/institution/users", "GET");
-  const checkedRes = await checkErrorOnFetch(res, {
-    403: "No tienes autorizacion para crear un curso",
-  });
-  return checkedRes;
+  return res;
 }
 
 export async function fetchInstitutionCourses(request: Request) {

@@ -36,7 +36,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     const res = await fetchInstitutionUsers(request);
 
     const allUsers: UserData[] = await res.json();
-    if (!res.ok) throw { response_data: allUsers, status: res.status };
+    if (!res.ok) throw { response_data: { "error": "No tienes autorizacion para administrar esta institucion" }, status: res.status };
 
     // Filtramos solo los de la institución seleccionada
     const usersData = allUsers.filter(user => user.institution_id === institutionId);
@@ -187,7 +187,6 @@ export default function Create() {
                                 name="image"
                                 accept="image/*"
                                 hidden
-                                required
                             />
                         </Form>
                     </CardContent>
