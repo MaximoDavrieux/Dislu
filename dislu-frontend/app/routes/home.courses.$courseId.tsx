@@ -73,7 +73,7 @@ export default function Course() {
     return (
 
         // Reduje un poco los márgenes para no exagerar tanto
-        <div className="@container/main flex flex-1 flex-col gap-2 mx-6 mt-6">
+        <div className="@container/main flex flex-1 flex-col gap-2 mx-6 mt-6 mb-8">
 
             {/* --------------------------- */}
             {/* --- LAYOUT GLOBAL: BREADCRUMB --- */}
