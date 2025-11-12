@@ -103,7 +103,7 @@ class SubjectRepository extends Repository<typeof subject_table> {
     if (!total || total.data === null) {
       return { data: 0 };
     }
-    return { data: Number(total.data) };
+    return { data: Number(total.data) * 10 };
   }
 
   async count_active_students(id: Id): Promise<Record<string, number>> {

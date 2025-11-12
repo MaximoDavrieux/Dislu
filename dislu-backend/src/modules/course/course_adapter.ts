@@ -298,7 +298,6 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
         let subject_total_exams = 0;
         let subject_avg_exam_scores = 0;
         let subject_active_students = 0;
-
         // Fetch completion average
         try {
           const result =
@@ -410,9 +409,18 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
             ) / subject_list.length
           : 0;
 
+      // Averages only for subjects with one or more exams generated
+      const subjectsWithExams = subject_list.filter(
+        (subject) =>
+          normalizeMetric(
+            subject.total_exams_generated,
+            "total_exams_generated",
+            `roadmap:${roadmap.id}`
+          ) > 0
+      );
       const avg_score =
-        subject_list.length > 0
-          ? subject_list.reduce(
+        subjectsWithExams.length > 0
+          ? subjectsWithExams.reduce(
               (sum, subject) =>
                 sum +
                 normalizeMetric(
@@ -421,14 +429,15 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
                   `roadmap:${roadmap.id}`
                 ),
               0
-            ) / subject_list.length
+            ) / subjectsWithExams.length
           : 0;
 
       // Fetch active students for roadmap
       let roadmap_active_students = 0;
       try {
-        const result =
-          await roadmap_controller.repository.count_active_students(roadmap.id);
+        const result = (
+          await roadmap_controller.repository.count_active_students(roadmap.id)
+        ).data;
         roadmap_active_students = normalizeMetric(
           result,
           "active_students",
@@ -465,7 +474,6 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
         subjects: subject_list,
       });
     }
-
     // Always return a response, even if empty
     res.status(StatusCodes.OK).json(response);
   } catch (error: unknown) {
