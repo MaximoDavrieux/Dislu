@@ -172,6 +172,63 @@ router.post(
     }
   }
 );
+
+//--------------------------------------------------------------
+
+router.get("/:id/metrics/total_students", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const course_id: Id = req.params.id;
+    const course_data = await course_controller.repository.get_total_students(
+      course_id
+    );
+
+    if (!course_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(course_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/metrics/generated_exams", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const course_id: Id = req.params.id;
+    const course_data =
+      await course_controller.repository.count_generated_exams(course_id);
+
+    if (!course_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(course_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+router.get("/:id/metrics/generated_subjects", async (req, res: Response) => {
+  try {
+    // Funciona Ok
+    const course_id: Id = req.params.id;
+    const course_data =
+      await course_controller.repository.count_generated_subjects(course_id);
+
+    if (!course_data) {
+      res.status(StatusCodes.NO_CONTENT).send("not found metric");
+    } else {
+      res.status(StatusCodes.OK).json(course_data);
+    }
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
+//--------------------------------------------------------------
+
 router.get("/:id", async (req, res: Response) => {
   try {
     const course_id: Id = req.params.id;
