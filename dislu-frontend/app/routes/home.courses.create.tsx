@@ -1,5 +1,5 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { Form, useActionData, useLoaderData, Link, useNavigation, useRouteLoaderData } from "@remix-run/react";
+import { Form, useActionData, useLoaderData, Link, useNavigation, useRouteLoaderData, useRouteError } from "@remix-run/react";
 import { useState, useEffect, useRef } from "react";
 import { createCourse } from "~/utils/course.server";
 import { CardContent, CardHeader } from "~/components/ui/card";
@@ -26,6 +26,7 @@ import {
     SelectValue,
 } from "~/components/ui/select";
 import { X } from "lucide-react";
+import { ErrorScreen } from "~/components/error-screen";
 
 export async function loader({ request }: LoaderFunctionArgs) {
     const institutionsData = await (await fetchInstitutions(request)).json();
@@ -33,13 +34,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
     // Traemos todos los usuarios (ya filtrados por backend según sesión)
     const res = await fetchInstitutionUsers(request);
-    if (!res.ok) throw { res, status: res.status };
+
     const allUsers: UserData[] = await res.json();
+    if (!res.ok) throw { response_data: allUsers, status: res.status };
 
     // Filtramos solo los de la institución seleccionada
     const usersData = allUsers.filter(user => user.institution_id === institutionId);
 
     return { institutionsData, usersData };
+}
+
+export function ErrorBoundary() {
+    const caught = useRouteError();
+    return ErrorScreen({ caught });
 }
 
 export const action = async ({ request }: ActionFunctionArgs) => {
