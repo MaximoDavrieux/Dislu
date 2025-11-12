@@ -392,6 +392,15 @@ class UserController {
     }
     return users;
   }
+
+  public async updateProfile(user_data: UpdateUserDTO, user_id: Id) {
+    const user = await this.read_by_id(user_id);
+    if (!user)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR, "Invalid user");
+    console.log(user_data.name);
+    const response = await this.repository.modify_user(user_data, user_id);
+    return response;
+  }
 }
 
 export default UserController;
