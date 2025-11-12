@@ -21,6 +21,7 @@ import SubjectController from "../subject/subject_controller.js";
 import { Roadmap } from "../roadmap/models/roadmap.js";
 import { Subject } from "../subject/models/subject.js";
 import EnrollStudentDTO from "../user/models/enroll_student_dto.js";
+import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 
 const router = Router();
 const course_controller = new CourseController();
@@ -49,11 +50,15 @@ router.post(
         const randomId = Math.floor(Math.random() * 220) + 1;
         create_course_dto.image_link = `https://picsum.photos/id/${randomId}/900/600`;
         course_id = await course_controller.create(create_course_dto, req.file);
-      } else course_id = await course_controller.create(create_course_dto, req.file);
-      if (create_course_dto.matriculation_key) {
-        const enroll_data: EnrollStudentDTO = { user_id: professor_id, course_id: course_id, matriculation_key: create_course_dto.matriculation_key ?? undefined }
-        user_controller.enroll(enroll_data);
-      }
+      } else
+        course_id = await course_controller.create(create_course_dto, req.file);
+
+      const enroll_data: AssignProfessorDTO = {
+        user_id: professor_id,
+        course_id: course_id,
+      };
+      user_controller.assign_professor(enroll_data);
+
       console.log("Id creado" + course_id);
       if (create_course_dto.institution_id) {
         connector_sync(
@@ -407,15 +412,15 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
       const avg_completion =
         subject_list.length > 0
           ? subject_list.reduce(
-            (sum, subject) =>
-              sum +
-              normalizeMetric(
-                subject.avg_completion_percentage,
-                "avg_completion_percentage",
-                `roadmap:${roadmap.id}`
-              ),
-            0
-          ) / subject_list.length
+              (sum, subject) =>
+                sum +
+                normalizeMetric(
+                  subject.avg_completion_percentage,
+                  "avg_completion_percentage",
+                  `roadmap:${roadmap.id}`
+                ),
+              0
+            ) / subject_list.length
           : 0;
 
       // Averages only for subjects with one or more exams generated
@@ -430,15 +435,15 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
       const avg_score =
         subjectsWithExams.length > 0
           ? subjectsWithExams.reduce(
-            (sum, subject) =>
-              sum +
-              normalizeMetric(
-                subject.avg_score,
-                "avg_score",
-                `roadmap:${roadmap.id}`
-              ),
-            0
-          ) / subjectsWithExams.length
+              (sum, subject) =>
+                sum +
+                normalizeMetric(
+                  subject.avg_score,
+                  "avg_score",
+                  `roadmap:${roadmap.id}`
+                ),
+              0
+            ) / subjectsWithExams.length
           : 0;
 
       // Fetch active students for roadmap
