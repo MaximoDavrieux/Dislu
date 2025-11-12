@@ -48,6 +48,7 @@ class CourseController {
     );
 
     if (file && !create_course_dto.image_link) {
+      console.log("Subiendo imagen");
       const path = "courses_images";
       const upload_file_response = await this.object_storage.upload_file(
         path,
@@ -59,9 +60,9 @@ class CourseController {
       const cacheBuster = `?v=${Date.now()}`;
       const course_image: string =
         "https://storage.googleapis.com/dislu-bucket/" +
-        path +
+        encodeURIComponent(path) +
         "/" +
-        upload_file_response.file_name +
+        encodeURIComponent(upload_file_response.file_name) +
         cacheBuster;
       create_course_dto.image_link = course_image;
     }
