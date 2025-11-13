@@ -27,37 +27,22 @@ import {createPortal} from "react-dom";
 import {DialogHeader} from "~/components/ui/dialog";
 
 // =========================================================================
-// Tipado extendido para el frontend
-// =========================================================================
-interface QuestionType extends Question {
-    student_answer?: string;
-    correct_answer?: string;
-    // Asumo que tu QuestionType original tiene 'score'
-    score?: number | null;
-    max_score?: number | null; // Asumo que también existe max_score
-}
-
-// =========================================================================
 // 🚀 MODIFICADO: Componente para mostrar la corrección destacada
 // =========================================================================
-const CorrectionFeedback = ({ question }: { question: QuestionType }) => {
+const CorrectionFeedback = ({ question }: { question: Question }) => {
     // Si no hay devolución, no mostramos nada.
     if (!question.devolution) return null;
 
-    const hasCorrectAnswer = Boolean(question.correct_answer);
-    const isCorrect = hasCorrectAnswer && question.correct_answer === question.student_answer;
-
-    // Si hay score, lo mostramos. Si no, mostramos la etiqueta de Revisión.
-    const showScore = typeof question.score === 'number';
-    const variantClass = hasCorrectAnswer
-        ? (isCorrect ? 'bg-green-100 border-green-500 dark:bg-green-900/30 dark:border-green-600' : 'bg-red-100 border-red-500 dark:bg-red-900/30 dark:border-red-600')
-        : 'bg-blue-100 border-blue-500 dark:bg-blue-900/30 dark:border-blue-600';
+    const variantClass = question.score === 0.5
+        ? 'bg-yellow-100 border-yellow-500 dark:bg-yellow-900/30 dark:border-yellow-600'
+            : (question.score === 1 ? 'bg-green-100 border-green-500 dark:bg-green-900/30 dark:border-green-600' : 'bg-red-100 border-red-500 dark:bg-red-900/30 dark:border-red-600')
+        ;
 
     return (
         <div className={`mt-4 p-4 rounded-lg border-l-4 shadow-sm ${variantClass}`}>
             <div className="flex items-center justify-between font-bold text-base mb-2 pb-1 border-b border-current/30">
-                <span className={hasCorrectAnswer ? (isCorrect ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400') : 'text-blue-700 dark:text-blue-400'}>
-                    {showScore ? 'Corrección' : 'Revisión del Profesor'}
+                <span className={question.score === 0.5 ? 'text-yellow-700 dark:text-yellow-400' : (question.score === 1 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400')}>
+                    Corrección
                 </span>
 
             </div>
@@ -70,7 +55,7 @@ const CorrectionFeedback = ({ question }: { question: QuestionType }) => {
                 {/* Mostrar la devolución/explicación del profesor */}
                 {question.devolution && (
                     <div className="pt-2 border-t border-current/20">
-                        <p className="font-semibold text-foreground/80">Comentario del Profesor:</p>
+                        <p className="font-semibold text-foreground/80">Justificación: </p>
                         <p className="italic text-foreground/70">{question.devolution}</p>
                     </div>
                 )}
@@ -83,7 +68,7 @@ const CorrectionFeedback = ({ question }: { question: QuestionType }) => {
 export default function Exam() {
     const { questions, examId, initialAnswers } =
         useLoaderData<{
-            questions: QuestionType[];
+            questions: Question[];
             examId: string;
             initialAnswers: Record<number, string>;
         }>();
@@ -122,7 +107,6 @@ export default function Exam() {
         });
         setShowDialog(true);
 
-        // 🛑 Mantiene al usuario en la pantalla de corrección
         if (response?.message) {
             const timer = setTimeout(() => {
                 setShowDialog(false);
@@ -142,8 +126,6 @@ export default function Exam() {
     }, [selectedIndex]);
 
     const handleAnswerChange = (question_number: number, answer: string) => {
-        // Deshabilitar cambios si ya está corregido
-        if (isExamGraded) return;
         setAnswers((prev) => ({ ...prev, [question_number]: answer }));
     };
 
@@ -159,29 +141,18 @@ export default function Exam() {
         if (selectedIndex > 0) setSelectedIndex((s) => s - 1);
     };
 
-    // 🔑 FUNCIÓN CLAVE: Limpiar la pregunta de datos de corrección si ya está calificado.
-    const getQuestionProps = (q: QuestionType) => {
-        if (!isExamGraded) {
-            return q;
-        }
-        // Si ya está calificado, limpiamos props que causan el doble renderizado de score/devolución.
-        // Mantenemos solo la pregunta base y la respuesta del estudiante.
-        const { devolution, score, correct_answer, ...cleanQuestion } = q;
-        return cleanQuestion as Question;
-    }
-
 
     return (
-        <div className="@container/main space-y-6">
+        <div className="@container/main py-6">
 
             {/* Tabs de navegación */}
             <div className="flex justify-center">
                 <Tabs
                     value={questions[selectedIndex]?.id ?? ""}
                     onValueChange={handleTabChange}
-                    className="w-fit"
+                    className="w-fit h-auto"
                 >
-                    <TabsList className="inline-flex flex-wrap items-center justify-center rounded-full bg-muted/30 p-1 gap-2">
+                    <TabsList className="h-auto inline-flex flex-wrap items-center justify-center rounded-full bg-muted/30 p-1 gap-2">
                         {questions.map((question, id) => {
                             const isAnswered =
                                 Boolean(answers[question.number]) &&
@@ -189,12 +160,19 @@ export default function Exam() {
                             const isSelected = id === selectedIndex;
 
                             let tabClass = "";
-                            if (isSelected)
-                                tabClass = "bg-primary text-primary-foreground shadow-sm scale-105";
-                            // 🔑 Colores solo basados en respondido o seleccionado
+                            if (isAnswered && isSelected)
+                                tabClass = `${question.score === 0.5
+                                    ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                    : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                                            font-extrabold !text-white transition-colors scale-125 border border-white border-2`;
                             else if (isAnswered)
-                                tabClass =
-                                    "bg-green-500 text-white hover:bg-green-600 transition-colors";
+                                tabClass = `${question.score === 0.5
+                                            ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                            : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                                            text-white transition-colors`;
+                            else if (isSelected)
+                                tabClass = "font-extrabold bg-primary text-primary-foreground shadow-sm scale-125";
+                            // 🔑 Colores solo basados en respondido o seleccionado
                             else
                                 tabClass =
                                     "bg-muted/50 text-foreground hover:bg-muted transition-colors";
@@ -227,11 +205,7 @@ export default function Exam() {
 
                 <Carousel className="w-full" opts={{ align: "start", loop: false }}>
                     <CarouselContent ref={slidesContainerRef as any} className="flex gap-4">
-                        {questions.map((question) => {
-                            // 🔑 Usamos la pregunta limpia para el componente base
-                            const displayQuestion = getQuestionProps(question);
-
-                            return (
+                        {questions.map((question) => (
                                 <CarouselItem
                                     key={question.id}
                                     className="w-full max-w-3xl flex-shrink-0"
@@ -239,42 +213,37 @@ export default function Exam() {
                                     <div className="p-4 min-h-[160px]">
                                         {question.question_type === "MULTIPLE_CHOICE" && (
                                             <QuestionMultiple
-                                                question={displayQuestion} // Pasamos la pregunta limpia
+                                                question={question} // Pasamos la pregunta limpia
                                                 selectedValue={answers[question.number]}
                                                 onChange={(val) =>
                                                     handleAnswerChange(question.number, val)
                                                 }
-                                                disabled={isExamGraded}
                                             />
                                         )}
                                         {question.question_type === "TRUE_OR_FALSE" && (
                                             <QuestionTF
-                                                question={displayQuestion} // Pasamos la pregunta limpia
+                                                question={question} // Pasamos la pregunta limpia
                                                 selectedValue={answers[question.number]}
                                                 onChange={(val) =>
                                                     handleAnswerChange(question.number, val)
                                                 }
-                                                disabled={isExamGraded}
                                             />
                                         )}
                                         {question.question_type === "WRITTEN" && (
                                             <QuestionWritten
-                                                question={displayQuestion} // Pasamos la pregunta limpia
+                                                question={question} // Pasamos la pregunta limpia
                                                 selectedValue={answers[question.number]}
                                                 onChange={(val) =>
                                                     handleAnswerChange(question.number, val)
                                                 }
-                                                disabled={isExamGraded}
                                             />
                                         )}
-                                        {/* Mostramos la Devolución/Corrección en un componente separado y estilizado */}
                                         {isExamGraded && (
                                             <CorrectionFeedback question={question} />
                                         )}
                                     </div>
                                 </CarouselItem>
-                            );
-                        })}
+                            ))}
                     </CarouselContent>
                 </Carousel>
 
@@ -289,7 +258,7 @@ export default function Exam() {
             </div>
 
             {/* Botón de envío debajo del carrusel */}
-            <div className="flex justify-end w-full max-w-3xl mx-auto pt-6">
+            <div className="flex justify-end w-full max-w-3xl mx-auto">
 
                 {/* Ocultar si el examen ya está corregido */}
                 {!isExamGraded ? (
@@ -321,13 +290,44 @@ export default function Exam() {
                 ) : (
                     <Button
                         asChild
-                        variant="outline"
-                        className="text-base px-5 py-3 rounded flex items-center justify-center gap-2 ml-auto"
+                        className="text-base px-5 mt-0 rounded flex items-center justify-center gap-2 ml-auto"
                     >
                         <Link to="..">Volver al curso</Link>
                     </Button>
                 )}
             </div>
+
+            <AnimatePresence>
+                {isLoading && (
+                    <motion.div
+                        key="overlay"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <motion.div
+                            className="flex flex-col items-center gap-4"
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                        >
+                            <Spinner
+                                variant="circle-filled"
+                                size={48}
+                                className="text-white"
+                            />
+                            <p className="text-white font-semibold">
+                                {navigation.state === "submitting"
+                                    ? "Corrigiendo Examen..."
+                                    : "Cargando..."}
+                            </p>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* Overlay animado global (Modal de respuesta) */}
             <AnimatePresence>
@@ -366,6 +366,50 @@ export default function Exam() {
                         document.body
                     )}
             </AnimatePresence>
+
+            {/* Modal con mismo estilo del Roadmap */}
+            {/* 🔹 Modal de confirmación */}
+            <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                <Portal>
+                    <AnimatePresence>
+                        {showDialog && (
+                            <motion.div
+                                key="overlay"
+                                className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                onClick={() => setShowDialog(false)} // cerrar al click fuera
+                            >
+                                <motion.div
+                                    className="max-w-sm w-full rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-6 shadow-xl"
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.9 }}
+                                    transition={{ duration: 0.25, ease: "easeOut" }}
+                                    onClick={(e) => e.stopPropagation()} // evitar cerrar al click dentro
+                                >
+                                    <DialogHeader>
+                                        <DialogTitle
+                                            className={
+                                                dialogInfo?.variant === "success"
+                                                    ? "text-green-600"
+                                                    : "text-blue-600"
+                                            }
+                                        >
+                                            {dialogInfo?.variant === "success" ? dialogInfo?.title : '¡Lo estas haciendo genial!'}
+                                        </DialogTitle>
+                                        <DialogDescription className="text-base mt-2">
+                                            {dialogInfo?.message}
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                </motion.div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </Portal>
+            </Dialog>
         </div>
     );
 }
@@ -398,7 +442,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
     const answer_object = Object.entries(answers_record);
     if (answer_object.length < questionsNumber)
-        return { error: "Faltan preguntas por responder" };
+        return { error: "Asegurate de responder todas las preguntas para una practica completa" };
 
     const answers: Answer[] = answer_object.map(([question_number, answer]) => ({
         number: Number(question_number),
@@ -412,7 +456,7 @@ export async function action({ request }: ActionFunctionArgs) {
 export async function loader({ request, params }: LoaderFunctionArgs) {
     const initialAnswers: Record<number, string> = {};
     if (params.examId) {
-        const questions: QuestionType[] = await (
+        const questions: Question[] = await (
             await fetchExamQuestions(request, params.examId)
         ).json();
 
