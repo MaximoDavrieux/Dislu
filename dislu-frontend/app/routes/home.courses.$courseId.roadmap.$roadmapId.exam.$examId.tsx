@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs, redirect } from "@remix-run/node";
 import {
     useActionData,
     useLoaderData,
@@ -19,12 +19,51 @@ import { Button } from "~/components/ui/button";
 import { fetchExamQuestions, submitExam } from "~/utils/exam.server";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Carousel, CarouselContent, CarouselItem } from "~/components/ui/carousel";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle, XCircle } from "lucide-react";
 import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
 import {Dialog, DialogDescription, DialogTitle, Portal} from "@radix-ui/react-dialog";
 import {createPortal} from "react-dom";
 import {DialogHeader} from "~/components/ui/dialog";
+
+// =========================================================================
+// 🚀 MODIFICADO: Componente para mostrar la corrección destacada
+// =========================================================================
+const CorrectionFeedback = ({ question }: { question: Question }) => {
+    // Si no hay devolución, no mostramos nada.
+    if (!question.devolution) return null;
+
+    const variantClass = question.score === 0.5
+        ? 'bg-yellow-100 border-yellow-500 dark:bg-yellow-900/30 dark:border-yellow-600'
+            : (question.score === 1 ? 'bg-green-100 border-green-500 dark:bg-green-900/30 dark:border-green-600' : 'bg-red-100 border-red-500 dark:bg-red-900/30 dark:border-red-600')
+        ;
+
+    return (
+        <div className={`mt-4 p-4 rounded-lg border-l-4 shadow-sm ${variantClass}`}>
+            <div className="flex items-center justify-between font-bold text-base mb-2 pb-1 border-b border-current/30">
+                <span className={question.score === 0.5 ? 'text-yellow-700 dark:text-yellow-400' : (question.score === 1 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400')}>
+                    Corrección
+                </span>
+
+            </div>
+
+            <div className="text-sm space-y-2">
+                <span className="font-semibold text-foreground/80">
+                        Puntaje: {question.score}
+                    </span>
+
+                {/* Mostrar la devolución/explicación del profesor */}
+                {question.devolution && (
+                    <div className="pt-2 border-t border-current/20">
+                        <p className="font-semibold text-foreground/80">Justificación: </p>
+                        <p className="italic text-foreground/70">{question.devolution}</p>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+// =========================================================================
 
 export default function Exam() {
     const { questions, examId, initialAnswers } =
@@ -52,6 +91,9 @@ export default function Exam() {
         variant: "success" | "error";
     } | null>(null);
 
+    // 🔑 Determinar si el examen ya fue enviado y corregido
+    const isExamGraded = questions.every(q => q.devolution);
+
     // Mostrar modal cuando haya respuesta del servidor
     useEffect(() => {
         if (!response) return;
@@ -65,11 +107,9 @@ export default function Exam() {
         });
         setShowDialog(true);
 
-        // Si fue exitoso, volver atrás tras 2.5s
         if (response?.message) {
             const timer = setTimeout(() => {
                 setShowDialog(false);
-                navigate(-1);
             }, 2500);
             return () => clearTimeout(timer);
         }
@@ -101,48 +141,18 @@ export default function Exam() {
         if (selectedIndex > 0) setSelectedIndex((s) => s - 1);
     };
 
-    return (
-        <div className="@container/main space-y-6">
-            {/* Controles superiores */}
-            <div className="flex justify-end items-center mr-5 mb-4">
-                <div className="flex items-center gap-2 bg-muted/40 dark:bg-muted/20 rounded px-3 py-2 shadow-sm">
 
-                    <Form method="post">
-                        <input
-                            type="hidden"
-                            name="answers"
-                            value={JSON.stringify({
-                                answers_record: answers,
-                                questionsNumber: questions.length,
-                                exam_id: examId,
-                            })}
-                        />
-                        <Button
-                            type="submit"
-                            className="text-base px-5 py-3 rounded flex items-center justify-center gap-2"
-                            disabled={isLoading}
-                        >
-                            {isLoading ? (
-                                <>
-                                    <Spinner variant="circle-filled" size={20} />
-                                    Enviando...
-                                </>
-                            ) : (
-                                "Enviar examen"
-                            )}
-                        </Button>
-                    </Form>
-                </div>
-            </div>
+    return (
+        <div className="@container/main py-6">
 
             {/* Tabs de navegación */}
             <div className="flex justify-center">
                 <Tabs
                     value={questions[selectedIndex]?.id ?? ""}
                     onValueChange={handleTabChange}
-                    className="w-fit"
+                    className="w-fit h-auto"
                 >
-                    <TabsList className="inline-flex flex-wrap items-center justify-center rounded-full bg-muted/30 p-1 gap-2">
+                    <TabsList className="h-auto inline-flex flex-wrap items-center justify-center rounded-full bg-muted/30 p-1 gap-2">
                         {questions.map((question, id) => {
                             const isAnswered =
                                 Boolean(answers[question.number]) &&
@@ -150,11 +160,19 @@ export default function Exam() {
                             const isSelected = id === selectedIndex;
 
                             let tabClass = "";
-                            if (isSelected)
-                                tabClass = "bg-primary text-primary-foreground shadow-sm scale-105";
+                            if (isAnswered && isSelected)
+                                tabClass = `${question.score === 0.5
+                                    ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                    : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                                            font-extrabold !text-white transition-colors scale-125 border border-white border-2`;
                             else if (isAnswered)
-                                tabClass =
-                                    "bg-green-500 text-white hover:bg-green-600 transition-colors";
+                                tabClass = `${question.score === 0.5
+                                            ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                            : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                                            text-white transition-colors`;
+                            else if (isSelected)
+                                tabClass = "font-extrabold bg-primary text-primary-foreground shadow-sm scale-125";
+                            // 🔑 Colores solo basados en respondido o seleccionado
                             else
                                 tabClass =
                                     "bg-muted/50 text-foreground hover:bg-muted transition-colors";
@@ -179,7 +197,7 @@ export default function Exam() {
                 <button
                     onClick={handlePrevious}
                     aria-label="Pregunta anterior"
-                    className="absolute left-[-3rem] top-1/2 -translate-y-1/2 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-md"
+                    className="absolute left-[-3rem] top-1/2 -translate-y-1/2 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-md disabled:opacity-50"
                     disabled={selectedIndex === 0}
                 >
                     <ChevronLeft size={18} />
@@ -188,55 +206,130 @@ export default function Exam() {
                 <Carousel className="w-full" opts={{ align: "start", loop: false }}>
                     <CarouselContent ref={slidesContainerRef as any} className="flex gap-4">
                         {questions.map((question) => (
-                            <CarouselItem
-                                key={question.id}
-                                className="w-full max-w-3xl flex-shrink-0"
-                            >
-                                <div className="p-4 min-h-[160px]">
-                                    {question.question_type === "MULTIPLE_CHOICE" && (
-                                        <QuestionMultiple
-                                            question={question}
-                                            selectedValue={answers[question.number]}
-                                            onChange={(val) =>
-                                                handleAnswerChange(question.number, val)
-                                            }
-                                        />
-                                    )}
-                                    {question.question_type === "TRUE_OR_FALSE" && (
-                                        <QuestionTF
-                                            question={question}
-                                            selectedValue={answers[question.number]}
-                                            onChange={(val) =>
-                                                handleAnswerChange(question.number, val)
-                                            }
-                                        />
-                                    )}
-                                    {question.question_type === "WRITTEN" && (
-                                        <QuestionWritten
-                                            question={question}
-                                            selectedValue={answers[question.number]}
-                                            onChange={(val) =>
-                                                handleAnswerChange(question.number, val)
-                                            }
-                                        />
-                                    )}
-                                </div>
-                            </CarouselItem>
-                        ))}
+                                <CarouselItem
+                                    key={question.id}
+                                    className="w-full max-w-3xl flex-shrink-0"
+                                >
+                                    <div className="p-4 min-h-[160px]">
+                                        {question.question_type === "MULTIPLE_CHOICE" && (
+                                            <QuestionMultiple
+                                                question={question} // Pasamos la pregunta limpia
+                                                selectedValue={answers[question.number]}
+                                                onChange={(val) =>
+                                                    handleAnswerChange(question.number, val)
+                                                }
+                                            />
+                                        )}
+                                        {question.question_type === "TRUE_OR_FALSE" && (
+                                            <QuestionTF
+                                                question={question} // Pasamos la pregunta limpia
+                                                selectedValue={answers[question.number]}
+                                                onChange={(val) =>
+                                                    handleAnswerChange(question.number, val)
+                                                }
+                                            />
+                                        )}
+                                        {question.question_type === "WRITTEN" && (
+                                            <QuestionWritten
+                                                question={question} // Pasamos la pregunta limpia
+                                                selectedValue={answers[question.number]}
+                                                onChange={(val) =>
+                                                    handleAnswerChange(question.number, val)
+                                                }
+                                            />
+                                        )}
+                                        {isExamGraded && (
+                                            <CorrectionFeedback question={question} />
+                                        )}
+                                    </div>
+                                </CarouselItem>
+                            ))}
                     </CarouselContent>
                 </Carousel>
 
                 <button
                     onClick={handleNext}
                     aria-label="Siguiente pregunta"
-                    className="absolute right-[-3rem] top-1/2 -translate-y-1/2 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-md"
+                    className="absolute right-[-3rem] top-1/2 -translate-y-1/2 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-md disabled:opacity-50"
                     disabled={selectedIndex >= questions.length - 1}
                 >
                     <ChevronRight size={18} />
                 </button>
             </div>
 
-            {/* Overlay animado global */}
+            {/* Botón de envío debajo del carrusel */}
+            <div className="flex justify-end w-full max-w-3xl mx-auto">
+
+                {/* Ocultar si el examen ya está corregido */}
+                {!isExamGraded ? (
+                    <Form method="post" className="ml-auto">
+                        <input
+                            type="hidden"
+                            name="answers"
+                            value={JSON.stringify({
+                                answers_record: answers,
+                                questionsNumber: questions.length,
+                                exam_id: examId,
+                            })}
+                        />
+                        <Button
+                            type="submit"
+                            className="text-base px-5 py-3 rounded flex items-center justify-center gap-2"
+                            disabled={isLoading}
+                        >
+                            {isLoading ? (
+                                <>
+                                    <Spinner variant="circle-filled" size={20} />
+                                    Enviando...
+                                </>
+                            ) : (
+                                "Enviar examen"
+                            )}
+                        </Button>
+                    </Form>
+                ) : (
+                    <Button
+                        asChild
+                        className="text-base px-5 mt-0 rounded flex items-center justify-center gap-2 ml-auto"
+                    >
+                        <Link to="..">Volver al curso</Link>
+                    </Button>
+                )}
+            </div>
+
+            <AnimatePresence>
+                {isLoading && (
+                    <motion.div
+                        key="overlay"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <motion.div
+                            className="flex flex-col items-center gap-4"
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                        >
+                            <Spinner
+                                variant="circle-filled"
+                                size={48}
+                                className="text-white"
+                            />
+                            <p className="text-white font-semibold">
+                                {navigation.state === "submitting"
+                                    ? "Corrigiendo Examen..."
+                                    : "Cargando..."}
+                            </p>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Overlay animado global (Modal de respuesta) */}
             <AnimatePresence>
                 {showDialog &&
                     createPortal(
@@ -247,7 +340,7 @@ export default function Exam() {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.3 }}
-                            onClick={() => setShowDialog(false)} // cerrar al hacer clic fuera
+                            onClick={() => setShowDialog(false)}
                         >
                             <motion.div
                                 key="dialog-content"
@@ -256,7 +349,7 @@ export default function Exam() {
                                 exit={{ scale: 0.9, opacity: 0 }}
                                 transition={{ duration: 0.25 }}
                                 className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
-                                onClick={(e) => e.stopPropagation()} // evita cerrar al hacer clic dentro
+                                onClick={(e) => e.stopPropagation()}
                             >
                                 <h2
                                     className={`text-xl font-semibold mb-2 ${
@@ -302,10 +395,10 @@ export default function Exam() {
                                             className={
                                                 dialogInfo?.variant === "success"
                                                     ? "text-green-600"
-                                                    : "text-red-600"
+                                                    : "text-blue-600"
                                             }
                                         >
-                                            {dialogInfo?.title}
+                                            {dialogInfo?.variant === "success" ? dialogInfo?.title : '¡Lo estas haciendo genial!'}
                                         </DialogTitle>
                                         <DialogDescription className="text-base mt-2">
                                             {dialogInfo?.message}
@@ -349,7 +442,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
     const answer_object = Object.entries(answers_record);
     if (answer_object.length < questionsNumber)
-        return { error: "Faltan preguntas por responder" };
+        return { error: "Asegurate de responder todas las preguntas para una practica completa" };
 
     const answers: Answer[] = answer_object.map(([question_number, answer]) => ({
         number: Number(question_number),

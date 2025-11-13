@@ -23,7 +23,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function Index() {
     const { courses } = useLoaderData<{ courses: UserCourses[] }>();
 
-    console.log("courses:", courses);
     const [searchTerm, setSearchTerm] = useState("");
     const [hoveredCourse, setHoveredCourse] = useState<UserCourses | null>(null);
     const [hoveredPosition, setHoveredPosition] = useState<{
@@ -102,16 +101,23 @@ export default function Index() {
     /* ---------------------------
        Render
        --------------------------- */
+    // 🚨 NOTA: Se revierte la adición de bg-[hsl(var(--background))] min-h-screen aquí.
     return (
-        <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+        <div className="flex flex-col gap-4 px-6 mx-12 py-4 md:gap-6 md:py-6">
+
             {/* Header */}
+            <div className={`flex flex-row justify-between my-4 py-2 border-b border-[hsl(var(--border))]`}>
+                <h2 className={"text-4xl font-bold text-[hsl(var(--foreground))] inline tracking-tight"}>Mis Cursos</h2>
+            </div>
+
+            {/* Búsqueda */}
             <div className="flex justify-start items-center px-4 md:px-6">
                 <div className="relative w-full max-w-[280px]">
                     <Input
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Buscar cursos..."
-                        className="w-full pl-4 pr-10 border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))]"
+                        className="w-full pl-4 pr-10 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--input))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-[hsl(var(--primary))]"
                     />
                     {searchTerm && (
                         <button
@@ -126,72 +132,61 @@ export default function Index() {
             </div>
 
             {/* Grid */}
-
-            {filteredCourses.length > 0 ? (
-                <div
-                    ref={gridRef}
-                    className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 px-4 md:px-6"
-                >
-                    {filteredCourses.map((course) => (
-                        <motion.div
-                            key={course.course_id}
-                            onMouseEnter={(e) => handleMouseEnter(course, e)}
-                            onMouseLeave={handleMouseLeave}
-                            className="relative cursor-pointer rounded-xl border border-[hsl(var(--border))] shadow-sm bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden"
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -8 }}
+            <div
+                ref={gridRef}
+                className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-4 md:px-6"
+            >
+                {filteredCourses.map((course) => (
+                    <motion.div
+                        key={course.course_id}
+                        onMouseEnter={(e) => handleMouseEnter(course, e)}
+                        onMouseLeave={handleMouseLeave}
+                        className="relative cursor-pointer rounded-xl shadow-md dark:shadow-xl bg-white dark:bg-[hsl(var(--card))] hover:scale-[1.03] hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                    >
+                        <Link
+                            to={`/home/courses/${course.course_id}`}
+                            className="flex flex-col flex-1"
                         >
-                            <Link
-                                to={`/home/courses/${course.course_id}`}
-                                className="flex flex-col flex-1"
-                            >
-                                <div
-                                    className="card-img-top h-32 bg-cover bg-center"
-                                    style={{
-                                        backgroundImage: `url(${course.image_link})`,
-                                    }}
-                                />
+                            {/* Imagen */}
+                            <div
+                                className="card-img-top h-36 bg-cover bg-center transition-transform duration-500 group-hover:scale-[1.05]"
+                                style={{
+                                    backgroundImage: `url(${course.image_link})`,
+                                }}
+                            />
 
-                                <div className="p-3 flex-1 flex flex-col justify-between">
-                                    <div>
-                                        <p
-                                            className="text-[hsl(var(--foreground))] font-semibold break-words"
-                                            title={course.course_name}
-                                        >
-                                            {course.course_name}
+                            <div className="p-4 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <p
+                                        className="text-lg text-[hsl(var(--foreground))] font-bold break-words leading-snug"
+                                        title={course.course_name}
+                                    >
+                                        {course.course_name}
+                                    </p>
+
+                                    {course.course_description && (
+                                        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2 line-clamp-2">
+                                            {course.course_description}
                                         </p>
-
-                                        {course.course_description && (
-                                            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2">
-                                                {course.course_description}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div className="border-t border-[hsl(var(--border))] mt-2 pt-2 pb-1">
-                                        <span className="text-xs text-[hsl(var(--muted-foreground))] block text-left">
-                                            {translateRole(course.role)}
-                                        </span>
-                                    </div>
+                                    )}
                                 </div>
-                            </Link>
-                        </motion.div>
+                                        <div className="border-t border-[hsl(var(--border))] mt-4 pt-3 flex justify-end">
+                                        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md">
+                                    {translateRole(course.role)}
+                                </span>
+                            </div>
+                            </div>
+                        </Link>
+                    </motion.div>
                     ))}
-                </div>
-            ) : (
-                <h1 className="text-3xl font-bold text-center text-[hsl(var(--foreground))] mt-8">
-                    Todavía no te has unido a un curso!
-                </h1>
-            )}
-
+            </div>
         </div>
     );
 }
 
-/* ---------------------------
-   Helper
-   --------------------------- */
 export function convertCourseToCard(courses: UserCourses[]): CardData[] {
     if (!courses || courses.length === 0) return [];
 

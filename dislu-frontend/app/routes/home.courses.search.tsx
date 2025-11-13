@@ -22,8 +22,12 @@ export async function refreshCourses() {
     coursesCache = null;
 }
 
-// ✅ loader: trae todos los cursos y filtra los que el usuario NO tiene
+// ✅ loader: trae todos los cursos, filtra los que el usuario NO tiene, y APLICA EL FILTRO DE BÚSQUEDA
 export async function loader({ request }: LoaderFunctionArgs) {
+    const url = new URL(request.url);
+    // Usamos 'q' o 'searchTerm' del formulario, si existe, o de los parámetros de URL.
+    const query = url.searchParams.get("q") || "";
+
     const [allRes, userRes] = await Promise.all([
         fetchCourseData(request),
         fetchUserCourses(request),
@@ -33,12 +37,23 @@ export async function loader({ request }: LoaderFunctionArgs) {
     const userCourses: { course_id: string }[] = await userRes.json();
 
     const enrolledIds = new Set(userCourses.map((c) => c.course_id));
-    const availableCourses = allCourses.filter((c) => !enrolledIds.has(c.id));
+
+    let availableCourses = allCourses.filter((c) => !enrolledIds.has(c.id));
+
+    // ⬅️ Filtrar por término de búsqueda (case-insensitive)
+    if (query) {
+        const q = query.toLowerCase();
+        availableCourses = availableCourses.filter(
+            (c) =>
+                c.name.toLowerCase().includes(q) ||
+                (c.description ?? "").toLowerCase().includes(q)
+        );
+    }
 
     return json({
         courses: availableCourses,
         totalCourses: allCourses.length,
-        query: "",
+        query: query,
     });
 }
 
@@ -49,6 +64,7 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function SearchCourse() {
+    // Definimos el fetcher con el método GET para la búsqueda.
     const fetcher = useFetcher<{ courses: Course[]; totalCourses: number; query: string }>();
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
@@ -60,18 +76,27 @@ export default function SearchCourse() {
     } | null>(null);
     const data = useActionData<typeof action>();
 
-    // Cargar cursos al montar
+    // Cargar cursos al montar (usando el índice para asegurar la ruta)
     useEffect(() => {
-        fetcher.load(`?q=`);
+        fetcher.load(`?index&q=${encodeURIComponent(fetcher.data?.query || "")}`);
     }, []);
 
-    // Búsqueda en tiempo real
+    // Búsqueda en tiempo real (con debounce)
     useEffect(() => {
         const timeout = setTimeout(() => {
-            fetcher.load(`?q=${encodeURIComponent(searchTerm)}`);
+            // ⬅️ Usamos fetcher.submit para enviar el término de búsqueda al loader.
+            // Esto asegura que el loader se re-ejecute con el query string actualizado.
+            fetcher.submit({ q: searchTerm }, { method: "GET" });
         }, 300);
         return () => clearTimeout(timeout);
     }, [searchTerm]);
+
+    // Sincronizar el searchTerm local con el valor del fetcher
+    useEffect(() => {
+        if (fetcher.data && fetcher.data.query !== searchTerm) {
+            setSearchTerm(fetcher.data.query);
+        }
+    }, [fetcher.data?.query]);
 
     // Mostrar resultados de acción (éxito / error)
     useEffect(() => {
@@ -100,73 +125,79 @@ export default function SearchCourse() {
     const totalCourses = fetcher.data?.totalCourses ?? 0;
 
     return (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-4 px-6 mx-12 py-4 md:gap-6 md:py-6">
+
             {/* Header */}
-            <div className="flex items-baseline py-4 ml-4 mr-4">
-                <h1 className="text-xl font-semibold">Cursos disponibles para matricularse</h1>
+            <div className={`flex flex-row justify-between my-4 py-2 border-b border-[hsl(var(--border))]`}>
+                <h2 className={"text-4xl font-bold text-[hsl(var(--foreground))] inline tracking-tight"}>Todos los Cursos</h2>
             </div>
 
             {/* Campo de búsqueda */}
-            <div className="flex justify-start px-4 mb-2">
+            <div className="flex justify-start px-4 md:px-6">
                 <Input
                     type="text"
-                    className="w-[360px] rounded-md border border-[hsl(var(--border))] px-3 py-2 text-sm"
+                    className="w-full max-w-[280px] rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--input))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-[hsl(var(--primary))]"
                     placeholder="Buscar curso..."
+                    // ⬅️ FIX DE TIPOGRAFÍA: Corregido a e.target.value
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
 
             {/* Contador */}
-            <div className="px-4 text-sm text-[hsl(var(--muted-foreground))] mb-2">
+            <div className="px-4 md:px-6 text-base font-medium text-[hsl(var(--muted-foreground))] mb-2">
                 {courses.length > 0
                     ? `Mostrando ${courses.length} curso${
-                        totalCourses === 1 ? "" : "s"
-                    } disponible${totalCourses === 1 ? "" : "s"}`
+                        courses.length === 1 ? "" : "s"
+                    } disponible${courses.length === 1 ? "" : "s"}`
                     : "No hay cursos disponibles"}
             </div>
 
             {/* Grilla */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-4">
+            <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-4 md:px-6">
                 {courses.length > 0 ? (
                     courses.map((course) => (
                         <motion.div
                             key={course.id}
-                            className="relative cursor-pointer rounded-xl border border-[hsl(var(--border))] shadow-sm bg-white dark:bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden"
+                            className="relative cursor-pointer rounded-xl shadow-md dark:shadow-xl bg-white dark:bg-[hsl(var(--card))] hover:scale-[1.03] hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group"
                             onClick={() => setSelectedCourse(course)}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            style={{ minHeight: "260px" }}
                         >
                             <div
-                                className="card-img-top h-32 bg-cover bg-center"
+                                className="card-img-top h-36 bg-cover bg-center transition-transform duration-500 group-hover:scale-[1.05]"
                                 style={{
                                     backgroundImage: `url(${
                                         course.image_link})`,
                                 }}
                             />
-                            <div className="p-3 flex-1 flex flex-col justify-between overflow-hidden">
+                            <div className="p-4 flex-1 flex flex-col justify-between overflow-hidden">
                                 <div>
                                     <p
-                                        className="text-[hsl(var(--foreground))] font-semibold break-words"
+                                        className="text-lg text-[hsl(var(--foreground))] font-bold break-words leading-snug"
                                         title={course.name}
                                     >
                                         {course.name}
                                     </p>
-                                    <p className="text-sm text-gray-500 mt-1 line-clamp-3">
+                                    <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2 line-clamp-3">
                                         {course.description || "Sin descripción disponible."}
                                     </p>
+                                </div>
+                                <div className="border-t border-[hsl(var(--border))] mt-4 pt-3 flex justify-end">
+                                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))] shadow-md">
+                                        Disponible
+                                    </span>
                                 </div>
                             </div>
                         </motion.div>
                     ))
                 ) : (
-                    <p className="text-gray-500 px-4">No se encontraron cursos</p>
+                    <p className="text-[hsl(var(--muted-foreground))] px-4 md:px-6">No se encontraron cursos</p>
                 )}
             </div>
 
-            {/* ✅ MODAL con imagen del curso arriba */}
+            {/* ✅ MODAL de Matrícula */}
             <Dialog open={!!selectedCourse} onOpenChange={() => setSelectedCourse(null)}>
                 <Portal>
                     <AnimatePresence>
@@ -184,20 +215,22 @@ export default function SearchCourse() {
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
                                     transition={{ duration: 0.25, ease: "easeOut" }}
-                                    className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] border border-[hsl(var(--border))] shadow-xl"
+                                    className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] border border-[hsl(var(--border))] shadow-2xl"
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     {/* Imagen superior */}
                                     <div
-                                        className="h-48 w-full bg-cover bg-center rounded-t-2xl"
+                                        className="h-48 w-full bg-cover bg-center rounded-t-2xl relative"
                                         style={{
                                             backgroundImage: `url(${
                                                 selectedCourse.image_link})`,
                                         }}
                                     >
+                                        <div className="absolute inset-0 bg-black/30"></div>
                                         <button
                                             onClick={() => setSelectedCourse(null)}
-                                            className="absolute top-4 right-4 text-white hover:text-gray-200 transition-colors bg-black/40 p-1 rounded-full"
+                                            className="absolute top-4 right-4 text-white hover:text-gray-200 transition-colors bg-black/60 p-2 rounded-full z-10"
+                                            aria-label="Cerrar"
                                         >
                                             <X className="h-5 w-5" />
                                         </button>
@@ -229,11 +262,19 @@ export default function SearchCourse() {
                                                 <Input
                                                     name="matriculation_key"
                                                     type="password"
-                                                    className="border p-2 rounded"
+                                                    className="border border-[hsl(var(--border))] bg-[hsl(var(--input))] p-2 rounded-lg"
                                                     required
                                                 />
                                             </div>
-                                            <Button type="submit" className="self-end mt-2 rounded">
+                                            {/* 🚨 FIX 1: Botón Matricularse con hover forzado para evitar el blanco ilegible en modo claro */}
+                                            <Button
+                                                type="submit"
+                                                className="rounded self-end mt-2 group transition-colors duration-200
+                                                           bg-[hsl(var(--primary))]
+                                                           text-[hsl(var(--primary-foreground))]
+                                                           group-hover:!bg-blue-700
+                                                           dark:group-hover:bg-[hsl(var(--primary-dark))]"
+                                            >
                                                 Matricularse
                                             </Button>
                                         </Form>
@@ -245,7 +286,7 @@ export default function SearchCourse() {
                 </Portal>
             </Dialog>
 
-            {/* Dialog de resultado */}
+            {/* Dialog de resultado (Sin cambios) */}
             <Dialog open={showDialog} onOpenChange={setShowDialog}>
                 <Portal>
                     <AnimatePresence>
