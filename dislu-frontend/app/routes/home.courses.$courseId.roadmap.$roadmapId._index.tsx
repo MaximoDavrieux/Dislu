@@ -27,12 +27,12 @@ import { Dialog, Portal } from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 
 const getProgressColor = (progress: number): string => {
-    if (progress === 0) return `hsl(0 2% 69%)`;
-    if (progress <= 20) return `hsl(59 99% 50%)`;
-    if (progress <= 40) return `hsl(71 98% 50%)`;
-    if (progress <= 60) return `hsl(88 100% 49%)`;
-    if (progress <= 80) return `hsl(106 99% 49%)`;
-    if (progress <= 100) return `hsl(120 100% 46%)`;
+    if (progress === 0) return `hsl(0 2% 50%)`;
+    if (progress <= 20) return `hsl(59 99% 40%)`;
+    if (progress <= 40) return `hsl(71 98% 40%)`;
+    if (progress <= 60) return `hsl(88 100% 39%)`;
+    if (progress <= 80) return `hsl(106 99% 39%)`;
+    if (progress <= 100) return `hsl(120 100% 36%)`;
     return '';
 };
 // -----------------------------------------------------------------
@@ -136,19 +136,19 @@ export default function Roadmap() {
         let icon;
 
         if (progress >= 80) {
-            style = "text-[hsl(120,100%,46%)]";
+            style = "text-[hsl(120,100%,36%)]";
             icon = <CheckCircle className="w-5 h-5 text-green-600" />;
         } else if (progress > 60) {
-            style = "text-[hsl(106,99%,49%)]";
+            style = "text-[hsl(106,99%,39%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else if (progress > 40) {
-            style = "text-[hsl(88,100%,49%)]";
+            style = "text-[hsl(88,100%,39%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else if (progress > 20) {
-            style = "text-[hsl(71,98%,50%)]";
+            style = "text-[hsl(71,98%,40%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else if (progress > 0) {
-            style = "text-[hsl(59,99%,50%)]";
+            style = "text-[hsl(59,99%,40%)]";
             icon = <Clock className={`w-5 h-5 ${style}`} />;
         } else {
             style = "text-[hsl(var(--muted-foreground))]";

@@ -141,7 +141,6 @@ export default function Exam() {
         if (selectedIndex > 0) setSelectedIndex((s) => s - 1);
     };
 
-
     return (
         <div className="@container/main py-6">
 
@@ -218,6 +217,7 @@ export default function Exam() {
                                                 onChange={(val) =>
                                                     handleAnswerChange(question.number, val)
                                                 }
+                                                disabled={isExamGraded}
                                             />
                                         )}
                                         {question.question_type === "TRUE_OR_FALSE" && (
@@ -227,6 +227,7 @@ export default function Exam() {
                                                 onChange={(val) =>
                                                     handleAnswerChange(question.number, val)
                                                 }
+                                                disabled={isExamGraded}
                                             />
                                         )}
                                         {question.question_type === "WRITTEN" && (
@@ -236,8 +237,10 @@ export default function Exam() {
                                                 onChange={(val) =>
                                                     handleAnswerChange(question.number, val)
                                                 }
+                                                disabled={isExamGraded}
                                             />
                                         )}
+                                        {/* Mostramos la Devolución/Corrección en un componente separado y estilizado */}
                                         {isExamGraded && (
                                             <CorrectionFeedback question={question} />
                                         )}

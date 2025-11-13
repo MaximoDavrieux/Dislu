@@ -8,10 +8,12 @@ export function QuestionTF({
     question,
     selectedValue,
     onChange,
+    disabled,
 }: {
     question: Question;
     selectedValue: string | undefined;
     onChange: (val: string) => void;
+    disabled: boolean;
 }) {
     return (
         <div className="space-y-3">
@@ -24,6 +26,7 @@ export function QuestionTF({
                         value={selectedValue ?? ""}
                         onValueChange={onChange}
                         className="space-y-2"
+                        disabled={disabled}
                     >
                         <div className="flex items-center gap-3">
                             <RadioGroupItem
@@ -66,13 +69,6 @@ export function QuestionTF({
                             </Label>
                         </div>
                     </RadioGroup>
-
-                    {question.devolution && (
-                        <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
-                            <p>Score: {question.score}</p>
-                            <p>Devolución: {question.devolution}</p>
-                        </div>
-                    )}
                 </CardContent>
             </Card>
         </div>
@@ -83,10 +79,12 @@ export function QuestionMultiple({
     question,
     selectedValue,
     onChange,
+    disabled,
 }: {
     question: Question;
     selectedValue: string | undefined;
     onChange: (val: string) => void;
+    disabled: boolean;
 }) {
     return (
 
@@ -107,6 +105,7 @@ export function QuestionMultiple({
                                 <RadioGroupItem
                                     value={(id + 1).toString()}
                                     id={`${question.id}-${id}`}
+                                    disabled={disabled}
                                     className="
                 border border-gray-400 dark:border-gray-500
                 text-primary-light dark:text-primary-dark
@@ -125,13 +124,6 @@ export function QuestionMultiple({
                             </div>
                         ))}
                     </RadioGroup>
-
-                    {question.devolution && (
-                        <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
-                            <p>Score: {question.score}</p>
-                            <p>Devolución: {question.devolution}</p>
-                        </div>
-                    )}
                     <div></div>
                 </CardContent>
             </Card>
@@ -143,10 +135,12 @@ export function QuestionWritten({
     question,
     selectedValue,
     onChange,
+    disabled,
 }: {
     question: Question;
     selectedValue: string | undefined;
     onChange: (val: string) => void;
+    disabled: boolean;
 }) {
     const [value, setValue] = useState(selectedValue ?? "");
 
@@ -168,6 +162,7 @@ export function QuestionWritten({
                     <Textarea
                         placeholder="Ingresa tu respuesta"
                         value={value}
+                        disabled={disabled}
                         onChange={(e) => setValue(e.target.value)}
                         className="
           border border-gray-300 dark:border-gray-600
@@ -177,14 +172,6 @@ export function QuestionWritten({
           transition-colors duration-200
         "
                     />
-
-
-                    {question.devolution && (
-                        <div className="mt-2 text-sm text-text-light dark:text-text-dark/90">
-                            <p>Score: {question.score}</p>
-                            <p>Devolución: {question.devolution}</p>
-                        </div>
-                    )}
                 </CardContent>
             </Card>
         </div>
