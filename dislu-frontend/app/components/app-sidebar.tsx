@@ -30,14 +30,14 @@ const data = {
         email: "pepito@gmail.com",
         avatar: "/logo-dark.png",
     },
-    navMain: [
+    navMainAdmin: [
         { title: "Mis Cursos", url: "/home", icon: HouseIcon },
         { title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
         { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
         { title: "Administrar institucion", url: "/home/institution/admin", icon: UniversityIcon },
     ],
     navMainUser: [
-        { title: "Inicio", url: "/home", icon: HouseIcon },
+        { title: "Mis Cursos", url: "/home", icon: HouseIcon },
         { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
     ],
     /*navClouds: [
