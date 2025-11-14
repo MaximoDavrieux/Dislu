@@ -123,10 +123,10 @@ class RoadmapController {
     return true;
   }
 
-  public async upload_study_material(
-    roadmap_id: Id,
-    file: any
-  ): Promise<UploadStudyMaterialResponse> {
+    public async upload_study_material(
+        roadmap_id: Id,
+        file: Express.Multer.File
+    ): Promise<UploadStudyMaterialResponse> {
     // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
 
     const roadmap = await this.read_by_id(roadmap_id);

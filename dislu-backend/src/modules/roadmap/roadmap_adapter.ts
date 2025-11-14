@@ -99,46 +99,54 @@ router.post(
 );
 
 router.post(
-  "/upload_study_material",
-  upload.single("file"),
-  async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
-    try {
-      const create_roadmap_dto = req.body;
-      const roadmap = await roadmap_controller.read_by_id(
-        create_roadmap_dto.roadmap_id
-      );
+    "/upload_study_material",
+    upload.array("file", 5),   // 1 a 5 archivos
+    async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
+        try {
+            const { roadmap_id } = req.body;
 
-      const user_id: Id = req.jwt_payload!.userId;
-      //const user_id: Id = verifyJWT(req as Request, res);
-      await user_x_course_controller.does_the_user_have_permissions(
-        user_id,
-        roadmap.course_id,
-        Role.PROFESSOR
-      );
-      if (!req.file) {
-        throw new HTTPError(StatusCodes.BAD_REQUEST, "Not file received");
-      }
-      const response = await roadmap_controller.upload_study_material(
-        req.body.roadmap_id,
-        req.file
-      );
+            if (!roadmap_id) {
+                throw new HTTPError(StatusCodes.BAD_REQUEST, "Missing roadmap_id");
+            }
 
-      // Obtener el institution_id a través del curso
-      const course_controller = new CourseController();
-      const course = await course_controller.read_by_id(roadmap.course_id);
-      if (course.institution_id) {
-        connector_sync(
-          course.institution_id,
-          "study_material",
-          response.id,
-          "create"
-        );
-      }
-      res.status(StatusCodes.OK).json(response);
-    } catch (error: unknown) {
-      return_http_error(res, error);
+            const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+
+            const user_id: Id = req.jwt_payload!.userId;
+
+            await user_x_course_controller.does_the_user_have_permissions(
+                user_id,
+                roadmap.course_id,
+                Role.PROFESSOR
+            );
+
+            if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
+                throw new HTTPError(StatusCodes.BAD_REQUEST, "No files received");
+            }
+
+            const files = req.files as Express.Multer.File[];
+            const uploaded = [];
+
+            for (const file of files) {
+                const response = await roadmap_controller.upload_study_material(
+                    roadmap_id,
+                    file
+                );
+
+                uploaded.push(response);
+
+                // sincronizar cada archivo
+                const course_controller = new CourseController();
+                const course = await course_controller.read_by_id(roadmap.course_id);
+                if (course.institution_id) {
+                    connector_sync(course.institution_id, "study_material", response.id, "create");
+                }
+            }
+
+            res.status(StatusCodes.OK).json(uploaded);
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
     }
-  }
 );
 
 router.post(

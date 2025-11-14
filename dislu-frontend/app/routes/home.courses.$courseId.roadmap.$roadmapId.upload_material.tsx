@@ -40,17 +40,35 @@ export async function loader({ params }: LoaderFunctionArgs) {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
-    const formData = await request.formData();
-    const response = await uploadMaterial(request, formData);
-    console.log(response);
-    const json = await response.json();
+    console.log("Uploading material...");
 
-    if (response.ok) {
-        // Redirige al índice del curso con mensaje de éxito
-        return redirect(`../../?success=${encodeURIComponent("Material subido con éxito")}`);
+    try {
+        const response = await uploadMaterial(request, await request.formData());
+
+        // Leemos el body como texto
+        const text = await response.text();
+        console.log("Response text:", text);
+
+        // Intentamos parsear como JSON
+        let json: any;
+        try {
+            json = JSON.parse(text);
+        } catch {
+            json = { error: text || "Error desconocido" };
+        }
+
+        // Manejo de estado HTTP
+        if (!response.ok) {
+            // Cualquier error HTTP se envía al frontend como json.error
+            return json;
+        }
+
+        // Éxito
+        return json;
+    } catch (err: unknown) {
+        console.error("Error en action:", err);
+        return { error: (err as Error).message || "Error desconocido" };
     }
-
-    return json;
 }
 
 // ------------------------------------------------
@@ -130,7 +148,9 @@ export default function Upload() {
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const navigate = useNavigate();
 
+    // ✅ NUEVO: sincroniza Dropzone con input hidden
     const syncInputFiles = (updatedFiles: File[]) => {
+        setFiles(updatedFiles);
         if (fileInputRef.current) {
             const dt = new DataTransfer();
             updatedFiles.forEach((f) => dt.items.add(f));
@@ -153,14 +173,13 @@ export default function Upload() {
             }
         }
 
-        const updatedFiles = [...files, ...filesToAdd];
-        setFiles(updatedFiles);
-        syncInputFiles(updatedFiles);
+        // 🔹 usamos syncInputFiles en lugar de setFiles directamente
+        syncInputFiles([...files, ...filesToAdd]);
     };
 
     const handleRemove = (index: number) => {
         const updatedFiles = files.filter((_, i) => i !== index);
-        setFiles(updatedFiles);
+        // 🔹 usamos syncInputFiles en lugar de setFiles directamente
         syncInputFiles(updatedFiles);
     };
 
@@ -333,7 +352,6 @@ export default function Upload() {
                     </motion.div>
                 )}
             </AnimatePresence>
-
 
         </div>
     );
