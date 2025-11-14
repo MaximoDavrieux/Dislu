@@ -28,13 +28,18 @@ import { AnimatePresence, motion } from "framer-motion";
 import {Role} from "~/routes/types";
 
 const getProgressColor = (progress: number): string => {
-    if (progress === 0) return `hsl(0 2% 50%)`;
-    if (progress <= 20) return `hsl(59 99% 40%)`;
-    if (progress <= 40) return `hsl(71 98% 40%)`;
-    if (progress <= 60) return `hsl(88 100% 39%)`;
-    if (progress <= 80) return `hsl(106 99% 39%)`;
-    if (progress <= 100) return `hsl(120 100% 36%)`;
-    return '';
+    if (progress > 80){
+        return `hsl(120 100% 36%)`;}
+    else if (progress > 60){
+        return `hsl(106 99% 39%)`;}
+    else if (progress > 40){
+        return `hsl(88 100% 39%)`;}
+    else if (progress > 20){
+        return `hsl(71 98% 40%)`;}
+    else if (progress > 0){
+        return `hsl(59 99% 40%)`;}
+    else{
+        return `hsl(0 2% 50%)`;}
 };
 // -----------------------------------------------------------------
 
@@ -74,35 +79,6 @@ export default function Roadmap() {
     }, [dummy_subject]);
 
     useEffect(() => {
-        //NOTE: Version rama styles
-        /*
-                dummy_subject.forEach((s) => {
-                    const prevCount = prevExamsRef.current[s.subject_id] ?? 0;
-                    const currentCount = s.exams.length;
-                    if (currentCount > prevCount)
-                        setLoadingIds((prev) => ({ ...prev, [s.subject_id]: false }));
-                    prevExamsRef.current[s.subject_id] = currentCount;
-                });
-            }, [dummy_subject]);
-
-            const [highlightExamButton, setHighlightExamButton] = useState<string | null>(null);
-
-            useEffect(() => {
-                if (!generateResponse) return;
-
-                const msg = generateResponse?.message ?? generateResponse?.error;
-                const subjectId = generateResponse?.subject_id;
-
-                if (generateResponse?.error) {
-                    alert(msg);
-                    return;
-                }
-
-                if (generateResponse?.message && subjectId) {
-                    setHighlightExamButton(subjectId);
-                    setTimeout(() => setHighlightExamButton(null), 700);
-        =======
-        */
         if (generateResponse?.error) {
             setActionError(generateResponse.error);
         }
@@ -214,6 +190,7 @@ export default function Roadmap() {
                     </Button>
                     </div>
                 </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     {dummy_subject.map((subject, i) => {
                         const status = getSubjectStatus(subject);
@@ -225,17 +202,19 @@ export default function Roadmap() {
                                 key={subject.subject_id}
                                 onClick={() => openModal(subject)}
                                 className={`
-                                cursor-pointer rounded-xl p-4 shadow-lg
+                                cursor-pointer rounded-xl p-0 shadow-lg
                                 bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] 
                                 hover:ring-2 hover:shadow-2xl
                                 transition-all duration-300 border border-[hsl(var(--border))] 
                                 flex flex-col justify-between min-h-[160px]
+                                hover:-translate-y-1
                             `}
                                 style={{
                                     '--tw-ring-color': progressColor,
                                     '--tw-shadow-color': progressColor,
                                 }}
                             >
+                                <div className={"pt-4 pl-4 pr-4 flex flex-col justify-between h-full"}>
                                 <CardHeader className="p-0 mb-3 flex-grow">
                                     <div className="flex items-start justify-between gap-2">
                                         <CardTitle className="text-lg break-words whitespace-normal font-bold leading-snug">
@@ -268,8 +247,9 @@ export default function Roadmap() {
                                         </div>
                                     </div>
                                 </div>
+                                </div>
 
-                                <div className="mt-auto pt-3 border-t border-[hsl(var(--border))]/50">
+                                <div className="rounded-b-xl border-t border-[hsl(var(--border))]/50">
                                     <Form
                                         method="post"
                                         onClick={(e) => e.stopPropagation()}
@@ -282,18 +262,18 @@ export default function Roadmap() {
                                         <Button
                                             type="submit"
                                             disabled={submitting}
-                                            variant="ghost"
-                                            size="sm"
-                                            className={`w-full justify-center text-sm flex items-center gap-1 p-1 h-auto font-semibold ${status.style} hover:bg-[hsl(var(--primary))]/10`}
+                                            variant="default"
+                                            className={`rounded-b-xl w-full py-4 justify-center text-sm flex items-center gap-1 h-auto font-semibold ${status.style} hover:bg-[hsl(var(--primary))]/10`}
+                                            style={{backgroundColor: progressColor}}
                                         >
                                             {submitting ? (
                                                 <span className="flex items-center gap-2 text-[hsl(var(--primary))]">
                                             <Spinner size={14} /> Generando...
                                         </span>
                                             ) : (
-                                                <>
+                                                <span className={"text-white flex flex-row"}>
                                                     {status.buttonText} <ArrowRight className="w-4 h-4 ml-1" />
-                                                </>
+                                                </span>
                                             )}
                                         </Button>
                                     </Form>
