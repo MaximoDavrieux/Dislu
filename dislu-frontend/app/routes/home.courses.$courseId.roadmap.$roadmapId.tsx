@@ -17,7 +17,7 @@ export default function Roadmap() {
     const { roadmapData } = useLoaderData<{ roadmapData: RoadmapTableData }>();
 
     return (
-        <div className="@container/main ">
+        <div className="@container/main flex flex-1 flex-col h-full">
             <Outlet />
         </div>
     )

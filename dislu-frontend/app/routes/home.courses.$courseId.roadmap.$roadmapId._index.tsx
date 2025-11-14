@@ -25,6 +25,7 @@ import {
 } from "~/components/ui/accordion";
 import { Dialog, Portal } from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
+import {Role} from "~/routes/types";
 
 const getProgressColor = (progress: number): string => {
     if (progress === 0) return `hsl(0 2% 50%)`;
@@ -196,11 +197,22 @@ export default function Roadmap() {
             <div className={" px-6 mx-12"}>
                 <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
                 <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Contenido</h2>
-                    <Button asChild className="text-base px-5 py-3 rounded">
+                    <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
+                        <Button
+                            asChild
+                            variant={"ghost"}
+                            className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 rounded-l bg-muted/40 dark:bg-muted/20 shadow-sm`}
+                        >
                         <Link to="./materials">
                             Ver materiales
                         </Link>
                     </Button>
+                    <Button asChild className="text-base px-5 py-3 rounded-r transition-all hover:shadow-md hover:scale-105">
+                        <Link to="./tutoria">
+                            TutorIA
+                        </Link>
+                    </Button>
+                    </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     {dummy_subject.map((subject, i) => {
