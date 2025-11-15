@@ -25,7 +25,7 @@ import { Input } from "~/components/ui/input";
 import { useSearchParams } from "@remix-run/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Role } from "./types";
-import {RoadmapCards} from "~/components/roadmap-cards";
+import { RoadmapCards } from "~/components/roadmap-cards";
 
 
 export default function CourseIndex() {
@@ -35,7 +35,7 @@ export default function CourseIndex() {
     const courseUrl: URL = useLoaderData();
     if (!data) return null;
 
-    const {courseData} = data;
+    const { courseData } = data;
     const generateResponse = useActionData<typeof action>();
     const navigation = useNavigation();
 
@@ -123,102 +123,102 @@ export default function CourseIndex() {
             <AnimatePresence>
                 {successMessage && (
                     <motion.div
-                        initial={{opacity: 0, x: 50, y: -10}}
-                        animate={{opacity: 1, x: 0, y: 0}}
-                        exit={{opacity: 0, x: 50, y: -10}}
-                        transition={{duration: 0.3}}
+                        initial={{ opacity: 0, x: 50, y: -10 }}
+                        animate={{ opacity: 1, x: 0, y: 0 }}
+                        exit={{ opacity: 0, x: 50, y: -10 }}
+                        transition={{ duration: 0.3 }}
                         className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
                     >
                         {successMessage}
                     </motion.div>
                 )}
             </AnimatePresence>
-                <div className={" px-6 mx-12"}>
-                    <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
-                        <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del
-                            Curso</h2>
-                        <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
-                            {/* Botón Usuarios */}
-                            <Button
-                                asChild
-                                variant={"ghost"}
-                                className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role === Role.PROFESSOR ? "rounded-l" : "rounded"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
-                            >
-                                <Link to="./users">Miembros del curso</Link>
-                            </Button>
-                            <Button
-                                asChild
-                                variant={"ghost"}
-                                className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role === Role.PROFESSOR ? "" : "hidden"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
-                            >
-                                <Link to="./metrics">Metricas</Link>
-                            </Button>
-                            {/* Botón Crear roadmap */}
-                            {courseData?.student?.role === Role.PROFESSOR ? (
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
+            <div className={" px-6 mx-12"}>
+                <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
+                    <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Roadmaps del
+                        Curso</h2>
+                    <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
+                        {/* Botón Usuarios */}
+                        <Button
+                            asChild
+                            variant={"ghost"}
+                            className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role === Role.PROFESSOR ? "rounded-l" : "rounded"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
+                        >
+                            <Link to="./users">Miembros del curso</Link>
+                        </Button>
+                        <Button
+                            asChild
+                            variant={"ghost"}
+                            className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 ${courseData.student.role === Role.PROFESSOR ? "" : "hidden"} bg-muted/40 dark:bg-muted/20 shadow-sm`}
+                        >
+                            <Link to="./metrics">Metricas</Link>
+                        </Button>
+                        {/* Botón Crear roadmap */}
+                        {courseData?.student?.role === Role.PROFESSOR ? (
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
 
-                                            <div className="flex-1 max-w-[220px] group">
-                                                <Button
-                                                    asChild
-                                                    disabled={hasReachedLimit}
-                                                    className={`w-full rounded-r px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
-                                                        ? "bg-gray-400 text-white cursor-not-allowed"
-                                                        : "hover:shadow-md hover:scale-105"
+                                        <div className="flex-1 max-w-[220px] group">
+                                            <Button
+                                                asChild
+                                                disabled={hasReachedLimit}
+                                                className={`w-full rounded-r px-6 py-3 text-base inline-flex items-center justify-center gap-3 min-w-[180px] transition-all ${hasReachedLimit
+                                                    ? "bg-gray-400 text-white cursor-not-allowed"
+                                                    : "hover:shadow-md hover:scale-105"
                                                     }`}
+                                            >
+                                                <Link
+                                                    to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                                    onClick={(e) => {
+                                                        if (hasReachedLimit) e.preventDefault();
+                                                    }}
                                                 >
-                                                    <Link
-                                                        to={hasReachedLimit ? "#" : "./roadmap/create"}
-                                                        onClick={(e) => {
-                                                            if (hasReachedLimit) e.preventDefault();
-                                                        }}
-                                                    >
-                                                <span className="inline-flex items-center gap-2">
-                                                    {hasReachedLimit && (
-                                                        <motion.span
-                                                            key="alert"
-                                                            initial={{scale: 0.9, opacity: 0}}
-                                                            whileHover={{
-                                                                scale: [0.9, 1, 0.9],
-                                                                opacity: 1,
-                                                            }}
-                                                            transition={{
-                                                                duration: 1,
-                                                                repeat: Infinity,
-                                                            }}
-                                                            className="flex items-center"
-                                                        >
-                                                            <AlertTriangle
-                                                                size={18}
-                                                                className="text-yellow-400"
-                                                            />
-                                                        </motion.span>
-                                                    )}
-                                                    Crear nuevo roadmap +
-                                                </span>
-                                                    </Link>
-                                                </Button>
-                                            </div>
-                                        </TooltipTrigger>
+                                                    <span className="inline-flex items-center gap-2">
+                                                        {hasReachedLimit && (
+                                                            <motion.span
+                                                                key="alert"
+                                                                initial={{ scale: 0.9, opacity: 0 }}
+                                                                whileHover={{
+                                                                    scale: [0.9, 1, 0.9],
+                                                                    opacity: 1,
+                                                                }}
+                                                                transition={{
+                                                                    duration: 1,
+                                                                    repeat: Infinity,
+                                                                }}
+                                                                className="flex items-center"
+                                                            >
+                                                                <AlertTriangle
+                                                                    size={18}
+                                                                    className="text-yellow-400"
+                                                                />
+                                                            </motion.span>
+                                                        )}
+                                                        Crear nuevo roadmap +
+                                                    </span>
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    </TooltipTrigger>
 
-                                        {hasReachedLimit && (
-                                            <TooltipContent side="top">
-                                                <p className="text-sm">
-                                                    Límite de {MAX_ROADMAPS} roadmaps alcanzado
-                                                </p>
-                                            </TooltipContent>
-                                        )}
-                                    </Tooltip>
-                                </TooltipProvider>
-                            ) : (<></>)}
-                        </div>
-                    </div>
-                    <div className="grid gap-6 grid-cols-1">
-                        <RoadmapCards cards={cardsData}/>
+                                    {hasReachedLimit && (
+                                        <TooltipContent side="top">
+                                            <p className="text-sm">
+                                                Límite de {MAX_ROADMAPS} roadmaps alcanzado
+                                            </p>
+                                        </TooltipContent>
+                                    )}
+                                </Tooltip>
+                            </TooltipProvider>
+                        ) : (<></>)}
                     </div>
                 </div>
+                <div className="grid gap-6 grid-cols-1">
+                    <RoadmapCards cards={cardsData} />
+                </div>
             </div>
+        </div>
     );
 }
 export async function loader({ request }: LoaderFunctionArgs) {
