@@ -119,7 +119,8 @@ class InstitutionController {
 
   public async get_external(id: Id): Promise<Institution> {
     const institution = await this.repository.read_by_one(
-      eq(this.repository.table.external_reference, id)
+      eq(this.repository.table.external_reference, id),
+      undefined
     );
     if (!institution) {
       throw new HTTPError(StatusCodes.NOT_FOUND, "The institution wasnt found");
