@@ -50,7 +50,7 @@ export function RoadmapCards({ cards }: SectionCardsProps) {
                 const cardInner = (
                     <Card
                         key={card.id}
-                        className="flex flex-row justify-between @container/card h-full transition-colors duration-200 bg-card hover:bg-[hsl(var(--primary))]/10 hover:shadow-lg rounded-xl"
+                        className="relative flex flex-row justify-between @container/card h-full transition-colors duration-200 bg-card hover:bg-[hsl(var(--primary))]/10 hover:shadow-lg rounded-xl"
                     >
                         <div>
                             <CardHeader className="relative">

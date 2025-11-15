@@ -26,6 +26,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Role } from "./types";
 import { RoadmapCards } from "~/components/roadmap-cards";
 import {ConfirmDialog} from "~/components/ui/confirm-dialog";
+import { Trash2 } from "lucide-react";
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -318,43 +319,68 @@ function convertRoadmapToCard(
                     )}
                 </div>,
 
-                /* ---------------- ELIMINAR CON MODAL + ANIMACIÓN ---------------- */
-                <div key="delete" className="flex justify-end mt-1 pointer-events-auto">
-                    {!isSubmitting && (
-                        <>
-                            <ConfirmDialog
-                                message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
-                                onConfirm={async () => {
-                                    setRoadmaps((prev) => prev.filter((r) => r.id !== item.id));
-                                    await new Promise((res) => setTimeout(res, 200));
-                                    setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
+                /* ELIMINAR  */
+                (() => {
+                    const hasOtherActions =
+                        (!isGenerated && item.generated === false) || // subir material
+                        (!isGenerated && item.materials.length > 0);  // generar
 
-                                    const form = document.getElementById(`delete-form-${item.id}`) as HTMLFormElement;
-                                    form?.submit();
-                                }}
-                                trigger={(open) => (
-                                    <Button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            open();
+                    return (
+                        <div
+                            key="delete"
+                            className={
+                                hasOtherActions
+                                    ? "flex justify-end mt-2 pointer-events-auto"
+                                    : "absolute top-2 right-4 pointer-events-auto"
+                            }
+                        >
+                            {!isSubmitting && (
+                                <>
+                                    <ConfirmDialog
+                                        message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
+                                        onConfirm={async () => {
+                                            setRoadmaps((prev) =>
+                                                prev.filter((r) => r.id !== item.id)
+                                            );
+                                            await new Promise((res) => setTimeout(res, 200));
+                                            setLoadingIds((prev) => ({
+                                                ...prev,
+                                                [item.id]: true,
+                                            }));
+
+                                            const form = document.getElementById(
+                                                `delete-form-${item.id}`
+                                            ) as HTMLFormElement;
+                                            form?.submit();
                                         }}
-                                        variant="destructive"
-                                        className="inline-flex items-center gap-2 rounded bg-red-600 text-white px-3 py-1.5 hover:bg-red-700 transition-colors"
-                                    >
-                                        Eliminar
-                                    </Button>
-                                )}
-                            />
+                                        trigger={(open) => (
+                                            <Button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    open();
+                                                }}
+                                                variant="ghost"
+                                                className="p-1 h-auto w-auto text-red-600 hover:bg-red-100 rounded-full"
+                                            >
+                                                <Trash2 size={18} />
+                                            </Button>
+                                        )}
+                                    />
 
-                            {/* Form real que envía la acción */}
-                            <Form method="post" id={`delete-form-${item.id}`} className="hidden">
-                                <input type="hidden" name="roadmap_id" value={item.id} />
-                                <input type="hidden" name="action_type" value="delete" />
-                            </Form>
-                        </>
-                    )}
-                </div>
+                                    <Form
+                                        method="post"
+                                        id={`delete-form-${item.id}`}
+                                        className="hidden"
+                                    >
+                                        <input type="hidden" name="roadmap_id" value={item.id} />
+                                        <input type="hidden" name="action_type" value="delete" />
+                                    </Form>
+                                </>
+                            )}
+                        </div>
+                    );
+                })()
             ],
         };
     });
