@@ -126,7 +126,7 @@ export default function Create() {
                     <CardHeader />
 
                     <CardContent>
-                        <Form id="create-course-form" method="post" encType="multipart/form-data" className="flex flex-col gap-6">
+                        <Form id="create-course-form" method="post" encType={file ? "multipart/form-data" : undefined} className="flex flex-col gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nombre del curso:</Label>
                                 <Input name="name" type="text" placeholder="Introducción a ..." required />

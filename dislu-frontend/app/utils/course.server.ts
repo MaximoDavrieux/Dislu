@@ -29,7 +29,6 @@ export async function createCourse(request: Request, forwardData: FormData) {
 	const checkedRes = await checkErrorOnFetch(res,
 		{
 
-			400: "No se recibio el archivo",
 			403: "No estas a crear un curso",
 			500: "Ocurrio  al subir al crear el curso",
 			200: "Curso creado"
