@@ -101,6 +101,10 @@ export default function SearchCourse() {
     // Mostrar resultados de acción (éxito / error)
     useEffect(() => {
         if (!data) return;
+
+        // CERRAR EL MODAL APENAS LLEGUE LA RESPUESTA DEL ACTION
+        setSelectedCourse(null);
+
         const message = data?.message ?? data?.error;
         if (!message) return;
 
