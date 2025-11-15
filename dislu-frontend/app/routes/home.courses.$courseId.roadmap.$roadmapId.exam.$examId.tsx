@@ -163,9 +163,9 @@ export default function Exam() {
     };
 
     return (
+        <>
         <div className="@container/main py-6">
 
-            {/* Tabs de navegación */}
             <div className="flex justify-center">
                 <Tabs
                     value={questions[selectedIndex]?.id ?? ""}
@@ -324,8 +324,6 @@ export default function Exam() {
                     </Button>
                 )}
             </div>
-
-                </div>
 
                 <AnimatePresence>
                     {isLoading && (
