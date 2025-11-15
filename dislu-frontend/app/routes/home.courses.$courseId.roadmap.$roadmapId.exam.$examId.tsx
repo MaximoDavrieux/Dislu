@@ -245,14 +245,16 @@ export default function Exam() {
                                     )}
                                     {question.question_type === "WRITTEN" && (
                                         <QuestionWritten
-                                            question={question} // Pasamos la pregunta limpia
+                                            question={question}
                                             selectedValue={answers[question.number]}
                                             onChange={(val) =>
                                                 handleAnswerChange(question.number, val, "WRITTEN")
                                             }
                                             disabled={isExamGraded}
+                                            onEnter={handleNext} // <-- avanzamos a la siguiente pregunta al Enter
                                         />
                                     )}
+
                                     {/* Mostramos la Devolución/Corrección en un componente separado y estilizado */}
                                     {isExamGraded && (
                                         <CorrectionFeedback question={question} />
