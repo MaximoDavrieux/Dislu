@@ -15,6 +15,7 @@ export const refresh_session = function(req: any, res: any, next: any): void {
       req.url.includes("/users/create") ||
       req.url.includes("/auth/google") ||
       req.url.includes("/get_external_id/:id") ||
+      req.url.includes("/get_external/:id") ||
       req.url.includes("/connector")
     ) {
       return next();
@@ -67,6 +68,7 @@ export const validate_request = function(req: any, res: any, next: any): void {
       req.url.includes("/institution/data") ||
       req.url.includes("/auth/google") ||
       req.url.includes("/get_external_id/") ||
+      req.url.includes("/get_external/") ||
       req.url.includes("/connector")
     ) {
       return next();
