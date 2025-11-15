@@ -81,17 +81,30 @@ export default function CourseIndex() {
 
     // Filtrado local
     const filteredRoadmaps = useMemo(() => {
+        const userRole = courseData.student.role;
+
         return roadmaps.filter((r) => {
+            const isGenerated = generatedIds[r.id] === true;
+
+            // ✅ Si NO es profesor → ocultar "No generados"
+            if (userRole !== Role.PROFESSOR && !isGenerated) {
+                return false;
+            }
+
+            // Filtro de búsqueda
             const matchesSearch = r.name.toLowerCase().includes(searchTerm.toLowerCase());
+
+            // Filtro manual (todos / generados / no-generados)
             const matchesFilter =
                 filter === "todos"
                     ? true
                     : filter === "generados"
-                        ? generatedIds[r.id]
-                        : !generatedIds[r.id];
+                        ? isGenerated
+                        : !isGenerated;
+
             return matchesSearch && matchesFilter;
         });
-    }, [roadmaps, searchTerm, filter, generatedIds]);
+    }, [roadmaps, searchTerm, filter, generatedIds, courseData.student.role]);
 
     const cardsData = convertRoadmapToCard(
         filteredRoadmaps,
@@ -100,7 +113,8 @@ export default function CourseIndex() {
         loadingIds,
         setLoadingIds,
         generatedIds,
-        updateRoadmaps
+        updateRoadmaps,
+        courseData // <--- ahora pasamos courseData completo
     );
 
     const MAX_ROADMAPS = 5;
@@ -260,7 +274,8 @@ function convertRoadmapToCard(
     loadingIds: { [key: string]: boolean },
     setLoadingIds: React.Dispatch<React.SetStateAction<{ [key: string]: boolean }>>,
     generatedIds: { [key: string]: boolean },
-    setRoadmaps: (updater: (prev: RoadmapData[]) => RoadmapData[]) => void
+    setRoadmaps: (updater: (prev: RoadmapData[]) => RoadmapData[]) => void,
+    courseData: CourseData // <-- ahora recibimos courseData completo
 ) {
     return sections.map((item) => {
         const isSubmitting = loadingIds[item.id] === true;
@@ -269,6 +284,9 @@ function convertRoadmapToCard(
         const handleSubmit = () => {
             setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
         };
+
+        // Rol del usuario
+        const userRole = courseData?.student?.role;
 
         return {
             id: item.id,
@@ -324,6 +342,9 @@ function convertRoadmapToCard(
 
                     {/* ---------------- ELIMINAR ---------------- */}
                     {(() => {
+                        // SOLO se muestra si es profesor
+                        if (userRole !== Role.PROFESSOR) return null;
+
                         const hasOtherActions =
                             (!isGenerated && item.generated === false) || // subir material
                             (!isGenerated && item.materials.length > 0);  // generar
@@ -375,11 +396,20 @@ function convertRoadmapToCard(
                                             id={`delete-form-${item.id}`}
                                             className="hidden"
                                         >
-                                            <input type="hidden" name="roadmap_id" value={item.id} />
-                                            <input type="hidden" name="action_type" value="delete" />
+                                            <input
+                                                type="hidden"
+                                                name="roadmap_id"
+                                                value={item.id}
+                                            />
+                                            <input
+                                                type="hidden"
+                                                name="action_type"
+                                                value="delete"
+                                            />
                                         </Form>
                                     </>
                                 )}
+                                {/* CIERRE DE PROFESOR */}
                             </div>
                         );
                     })()}
