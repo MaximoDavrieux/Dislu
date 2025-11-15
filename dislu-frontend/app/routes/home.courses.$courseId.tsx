@@ -155,6 +155,19 @@ export type RoadmapData = {
     subjects: SubjectData[];
 };
 
+export type RoadmapTableData = {
+    id: string;
+    course_id: string;
+    name: string;
+    description: string;
+    professor_prompt: string | null;
+    generated: boolean | null;
+    enabled: boolean | null;
+    corpus_name: string | null;
+    created_at: Date;
+    modified_at: Date;
+};
+
 export type MaterialData = {
     id: string;
     name: string;

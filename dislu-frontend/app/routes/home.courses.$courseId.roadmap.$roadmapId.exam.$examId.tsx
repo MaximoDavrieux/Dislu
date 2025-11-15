@@ -5,7 +5,7 @@ import {
     Form,
     Link,
     useNavigation,
-    useNavigate,
+    useNavigate, useRouteLoaderData,
 } from "@remix-run/react";
 import {
     Question,
@@ -27,10 +27,12 @@ import {
     Dialog,
     DialogDescription,
     DialogTitle,
-    DialogOverlay,
-    DialogContent,
+    Portal,
 } from "@radix-ui/react-dialog";
 import { DialogHeader } from "~/components/ui/dialog";
+import ChatPage from "~/components/chatbot";
+import type {RoadmapTableData} from "~/routes/home.courses.$courseId";
+import {createPortal} from "react-dom";
 
 /* =========================================================================
    🚀 Componente Corrección
@@ -90,7 +92,10 @@ export default function Exam() {
         examId: string;
         initialAnswers: Record<number, string>;
     }>();
-
+    const data = useRouteLoaderData<{ roadmapData: RoadmapTableData }>(
+        "routes/home.courses.$courseId.roadmap.$roadmapId"
+    );
+    const {roadmapData} = data as any;
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [answers, setAnswers] = useState<Record<number, string>>(initialAnswers);
     const slidesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -108,9 +113,6 @@ export default function Exam() {
 
     const isExamGraded = questions.every((q) => q.devolution);
 
-    /* ---------------------------------------------------------------------
-       🔥 Fix 1: Avanzar automáticamente al responder
-       ---------------------------------------------------------------------*/
     const handleAnswerChange = (
         question_number: number,
         answer: string,
@@ -127,9 +129,6 @@ export default function Exam() {
         }
     };
 
-    /* ---------------------------------------------------------------------
-       🔥 Fix 2: Bloquear flechas de teclado
-       ---------------------------------------------------------------------*/
     useEffect(() => {
         const preventArrows = (e: KeyboardEvent) => {
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -145,9 +144,6 @@ export default function Exam() {
         };
     }, []);
 
-    /* ---------------------------------------------------------------------
-       Mostrar modal al recibir respuesta
-       ---------------------------------------------------------------------*/
     useEffect(() => {
         if (!response) return;
 
@@ -223,14 +219,21 @@ export default function Exam() {
                             let tabClass = "";
 
                             if (isAnswered && isSelected)
+                                tabClass = `${question.score === 0.5
+                                ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                            font-extrabold !text-white transition-colors scale-125 border border-white border-2`;
+                        else if (isAnswered)
+                                tabClass = `${question.score === 0.5
+                                ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                            text-white transition-colors`;
+                        else if (isSelected)
+                                tabClass = "font-extrabold bg-primary text-primary-foreground shadow-sm scale-125";
+                            // 🔑 Colores solo basados en respondido o seleccionado
+                            else
                                 tabClass =
-                                    "bg-blue-500 text-white scale-125 border border-white border-2";
-                            else if (isAnswered)
-                                tabClass = "bg-blue-500 text-white";
-                            else if (isSelected)
-                                tabClass =
-                                    "bg-primary text-primary-foreground scale-125 shadow-sm";
-                            else tabClass = "bg-muted/50 text-foreground";
+                                    "bg-muted/50 text-foreground hover:bg-muted transition-colors";
 
                             return (
                                 <TabsTrigger
@@ -374,29 +377,31 @@ export default function Exam() {
                 )}
             </div>
 
-            {/* ===============================================================
-                Overlay cargando
-            ===============================================================*/}
             <AnimatePresence>
                 {isLoading && (
                     <motion.div
-                        key="overlay-loading"
-                        className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/50"
+                        key="overlay"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.3 }}
                     >
                         <motion.div
-                            className="flex flex-col items-center gap-3"
+                            className="flex flex-col items-center gap-4"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
                         >
-                            <Spinner variant="circle-filled" size={48} className="text-white" />
+                            <Spinner
+                                variant="circle-filled"
+                                size={48}
+                                className="text-white"
+                            />
                             <p className="text-white font-semibold">
                                 {navigation.state === "submitting"
-                                    ? "Corrigiendo examen..."
+                                    ? "Corrigiendo Examen..."
                                     : "Cargando..."}
                             </p>
                         </motion.div>
@@ -404,52 +409,86 @@ export default function Exam() {
                 )}
             </AnimatePresence>
 
-            {/* ===============================================================
-                MODAL UNIFICADO (RADIX + FRAMER-MOTION)
-            ===============================================================*/}
-            <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                <AnimatePresence>
-                    {showDialog && (
-                        <>
-                            <DialogOverlay asChild>
-                                <motion.div
-                                    key="dialog-overlay"
-                                    className="fixed inset-0 bg-black/50 z-[9999]"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.2 }}
-                                />
-                            </DialogOverlay>
+            {/* Overlay animado global (Modal de respuesta) */}
+            <AnimatePresence>
+                {showDialog &&
+                    createPortal(
+                        <motion.div
+                            key="dialog-overlay"
+                            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            onClick={() => setShowDialog(false)}
+                        >
+                            <motion.div
+                                key="dialog-content"
+                                initial={{ scale: 0.9, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.9, opacity: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <h2
+                                    className={`text-xl font-semibold mb-2 ${
+                                        dialogInfo?.variant === "success"
+                                            ? "text-green-600"
+                                            : "text-red-600"
+                                    }`}
+                                >
+                                    {dialogInfo?.title}
+                                </h2>
+                                <p className="text-base">{dialogInfo?.message}</p>
+                            </motion.div>
+                        </motion.div>,
+                        document.body
+                    )}
+            </AnimatePresence>
 
-                            <DialogContent asChild>
+            {/* Modal con mismo estilo del Roadmap */}
+            {/* 🔹 Modal de confirmación */}
+            <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                <Portal>
+                    <AnimatePresence>
+                        {showDialog && (
+                            <motion.div
+                                key="overlay"
+                                className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                onClick={() => setShowDialog(false)} // cerrar al click fuera
+                            >
                                 <motion.div
-                                    key="dialog-content"
-                                    className="fixed z-[10000] top-1/2 left-1/2 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 bg-[hsl(var(--card))] p-6 rounded-2xl shadow-xl border border-[hsl(var(--border))]"
+                                    className="max-w-sm w-full rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-6 shadow-xl"
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
-                                    transition={{ duration: 0.25 }}
+                                    transition={{ duration: 0.25, ease: "easeOut" }}
+                                    onClick={(e) => e.stopPropagation()} // evitar cerrar al click dentro
                                 >
                                     <DialogHeader>
                                         <DialogTitle
                                             className={
                                                 dialogInfo?.variant === "success"
                                                     ? "text-green-600"
-                                                    : "text-red-600"
+                                                    : "text-blue-600"
                                             }
                                         >
-                                            {dialogInfo?.title}
+                                            {dialogInfo?.variant === "success" ? dialogInfo?.title : '¡Lo estas haciendo genial!'}
                                         </DialogTitle>
-                                        <DialogDescription className="mt-2 text-base">
+                                        <DialogDescription className="text-base mt-2">
                                             {dialogInfo?.message}
                                         </DialogDescription>
                                     </DialogHeader>
                                 </motion.div>
-                            </DialogContent>
-                        </>
-                    )}
-                </AnimatePresence>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </Portal>
             </Dialog>
         </div>
     );
