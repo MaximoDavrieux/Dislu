@@ -5,6 +5,7 @@ import {
     Form,
     useActionData,
     useNavigation,
+    useFetcher
 } from "@remix-run/react";
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Button } from "~/components/ui/button";
@@ -28,7 +29,6 @@ import { RoadmapCards } from "~/components/roadmap-cards";
 import {ConfirmDialog} from "~/components/ui/confirm-dialog";
 import { Trash2 } from "lucide-react";
 
-
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
         "routes/home.courses.$courseId"
@@ -40,15 +40,15 @@ export default function CourseIndex() {
     const generateResponse = useActionData<typeof action>();
     const navigation = useNavigation();
 
+    const deleteFetcher = useFetcher(); // ✅ Fetcher para evitar refresh
+
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
     const [generatedIds, setGeneratedIds] = useState<{ [key: string]: boolean }>(
         () => Object.fromEntries(courseData.roadmaps.map((r) => [r.id, r.generated]))
     );
 
-    // 🔹 Estado local de roadmaps
     const [roadmaps, setRoadmaps] = useState<RoadmapData[]>(courseData.roadmaps);
 
-    // Helper
     const updateRoadmaps = (updater: (prev: RoadmapData[]) => RoadmapData[]) => {
         setRoadmaps(updater);
     };
@@ -59,7 +59,6 @@ export default function CourseIndex() {
     );
     const [filterOpen, setFilterOpen] = useState(false);
 
-    // Procesamos respuesta de generación / borrado
     useEffect(() => {
         if (!generateResponse) return;
 
@@ -69,33 +68,18 @@ export default function CourseIndex() {
             setLoadingIds((prev) => ({ ...prev, [generatedRoadmapId]: false }));
         }
 
-        // 🔹 Aquí actualizamos localmente tras delete
-        if (generateResponse.success && generateResponse.action_type === "delete") {
-            updateRoadmaps((prev) =>
-                prev.filter((r) => r.id !== generateResponse.roadmap_id)
-            );
-        }
-
         const msg = generateResponse?.message ?? generateResponse?.error;
         if (msg) console.error(msg);
     }, [generateResponse]);
 
-    // Filtrado local
     const filteredRoadmaps = useMemo(() => {
         const userRole = courseData.student.role;
 
         return roadmaps.filter((r) => {
             const isGenerated = generatedIds[r.id] === true;
+            if (userRole !== Role.PROFESSOR && !isGenerated) return false;
 
-            // ✅ Si NO es profesor → ocultar "No generados"
-            if (userRole !== Role.PROFESSOR && !isGenerated) {
-                return false;
-            }
-
-            // Filtro de búsqueda
             const matchesSearch = r.name.toLowerCase().includes(searchTerm.toLowerCase());
-
-            // Filtro manual (todos / generados / no-generados)
             const matchesFilter =
                 filter === "todos"
                     ? true
@@ -115,7 +99,8 @@ export default function CourseIndex() {
         setLoadingIds,
         generatedIds,
         updateRoadmaps,
-        courseData // <--- ahora pasamos courseData completo
+        deleteFetcher, // ✅ Pasamos fetcher
+        courseData
     );
 
     const MAX_ROADMAPS = 5;
@@ -251,7 +236,6 @@ export async function action({ request }: ActionFunctionArgs) {
     if (body.action_type === "delete") {
         try {
             await disableRoadmap(request, body.roadmap_id as string);
-
             return {
                 success: true,
                 action_type: "delete",
@@ -276,18 +260,17 @@ function convertRoadmapToCard(
     setLoadingIds: React.Dispatch<React.SetStateAction<{ [key: string]: boolean }>>,
     generatedIds: { [key: string]: boolean },
     setRoadmaps: (updater: (prev: RoadmapData[]) => RoadmapData[]) => void,
-    courseData: CourseData // <-- ahora recibimos courseData completo
+    deleteFetcher: ReturnType<typeof useFetcher>,
+    courseData: CourseData
 ) {
     return sections.map((item) => {
         const isSubmitting = loadingIds[item.id] === true;
         const isGenerated = generatedIds[item.id] === true;
+        const userRole = courseData?.student?.role;
 
         const handleSubmit = () => {
             setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
         };
-
-        // Rol del usuario
-        const userRole = courseData?.student?.role;
 
         return {
             id: item.id,
@@ -311,7 +294,7 @@ function convertRoadmapToCard(
                     key="actions-wrapper"
                     className="flex flex-col items-end space-y-1 relative pointer-events-auto"
                 >
-                    {/* ---------------- SUBIR MATERIAL ---------------- */}
+                    {/* SUBIR MATERIAL */}
                     {!isGenerated && item.generated === false && (
                         <div className="flex justify-end w-full">
                             <Link
@@ -324,7 +307,7 @@ function convertRoadmapToCard(
                         </div>
                     )}
 
-                    {/* ---------------- GENERAR ---------------- */}
+                    {/* GENERAR */}
                     {!isGenerated && item.materials.length > 0 && (
                         <div className="flex justify-end w-full">
                             <Form method="post" onSubmit={handleSubmit}>
@@ -341,79 +324,47 @@ function convertRoadmapToCard(
                         </div>
                     )}
 
-                    {/* ---------------- ELIMINAR ---------------- */}
-                    {(() => {
-                        // SOLO se muestra si es profesor
-                        if (userRole !== Role.PROFESSOR) return null;
+                    {/* ELIMINAR */}
+                    {userRole === Role.PROFESSOR && (
+                        <div className="flex justify-end w-full">
+                            <ConfirmDialog
+                                message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
+                                onConfirm={() => {
+                                    // elimina localmente
+                                    setRoadmaps((prev) =>
+                                        prev.filter((r) => r.id !== item.id)
+                                    );
 
-                        const hasOtherActions =
-                            (!isGenerated && item.generated === false) || // subir material
-                            (!isGenerated && item.materials.length > 0);  // generar
-
-                        return (
-                            <div
-                                className={
-                                    hasOtherActions
-                                        ? "flex justify-end w-full"
-                                        : "absolute top-2 right-2"
-                                }
-                            >
-                                {!isSubmitting && (
-                                    <>
-                                        <ConfirmDialog
-                                            message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
-                                            onConfirm={async () => {
-                                                setRoadmaps((prev) =>
-                                                    prev.filter((r) => r.id !== item.id)
-                                                );
-                                                await new Promise((res) => setTimeout(res, 200));
-                                                setLoadingIds((prev) => ({
-                                                    ...prev,
-                                                    [item.id]: true,
-                                                }));
-
-                                                const form = document.getElementById(
-                                                    `delete-form-${item.id}`
-                                                ) as HTMLFormElement;
-                                                form?.submit();
-                                            }}
-                                            trigger={(open) => (
-                                                <Button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.preventDefault();
-                                                        open();
-                                                    }}
-                                                    variant="ghost"
-                                                    className="p-1 h-auto w-auto text-red-600 hover:bg-red-100 rounded-full"
-                                                >
-                                                    <Trash2 size={18} />
-                                                </Button>
-                                            )}
-                                        />
-
-                                        <Form
-                                            method="post"
-                                            id={`delete-form-${item.id}`}
-                                            className="hidden"
-                                        >
-                                            <input
-                                                type="hidden"
-                                                name="roadmap_id"
-                                                value={item.id}
-                                            />
-                                            <input
-                                                type="hidden"
-                                                name="action_type"
-                                                value="delete"
-                                            />
-                                        </Form>
-                                    </>
+                                    // envía al backend usando fetcher
+                                    deleteFetcher.submit(
+                                        {
+                                            roadmap_id: item.id,
+                                            action_type: "delete",
+                                        },
+                                        { method: "post" }
+                                    );
+                                }}
+                                trigger={(open) => (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        className="p-1 text-red-600 hover:bg-red-100 rounded-full"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            open();
+                                        }}
+                                    >
+                                        <Trash2 size={18} />
+                                    </Button>
                                 )}
-                                {/* CIERRE DE PROFESOR */}
-                            </div>
-                        );
-                    })()}
+                            />
+
+                            <deleteFetcher.Form method="post" className="hidden">
+                                <input type="hidden" name="roadmap_id" value={item.id} />
+                                <input type="hidden" name="action_type" value="delete" />
+                            </deleteFetcher.Form>
+                        </div>
+                    )}
                 </div>
             ],
         };
