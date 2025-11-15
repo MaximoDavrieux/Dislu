@@ -201,7 +201,7 @@ export default function Upload() {
 
             // Redirección separada para que el mensaje de éxito se muestre inmediatamente antes de la navegación
             setTimeout(() => {
-                navigate("..");
+                navigate("../.."); // vuelvo al listado de roadmaps directamente.
             }, 1500);
 
         } else if (result?.error) {
