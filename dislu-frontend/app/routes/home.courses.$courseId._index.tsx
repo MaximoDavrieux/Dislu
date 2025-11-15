@@ -25,6 +25,7 @@ import { useSearchParams } from "@remix-run/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Role } from "./types";
 import { RoadmapCards } from "~/components/roadmap-cards";
+import {ConfirmDialog} from "~/components/ui/confirm-dialog";
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -317,35 +318,41 @@ function convertRoadmapToCard(
                     )}
                 </div>,
 
-                /* ---------------- ELIMINAR (CORREGIDO) ---------------- */
+                /* ---------------- ELIMINAR CON MODAL + ANIMACIÓN ---------------- */
                 <div key="delete" className="flex justify-end mt-1 pointer-events-auto">
                     {!isSubmitting && (
-                        <Form
-                            method="post"
-                            onSubmit={(e) => {
-                                const confirmed = window.confirm(
-                                    `¿Eliminar roadmap "${item.name}" definitivamente?`
-                                );
-                                if (!confirmed) {
-                                    e.preventDefault();
-                                    return;
-                                }
+                        <>
+                            <ConfirmDialog
+                                message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
+                                onConfirm={async () => {
+                                    setRoadmaps((prev) => prev.filter((r) => r.id !== item.id));
+                                    await new Promise((res) => setTimeout(res, 200));
+                                    setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
 
-                                setLoadingIds((prev) => ({ ...prev, [item.id]: true }));
-                            }}
-                        >
-                            <input type="hidden" name="roadmap_id" value={item.id} />
-                            <input type="hidden" name="action_type" value="delete" />
+                                    const form = document.getElementById(`delete-form-${item.id}`) as HTMLFormElement;
+                                    form?.submit();
+                                }}
+                                trigger={(open) => (
+                                    <Button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            open();
+                                        }}
+                                        variant="destructive"
+                                        className="inline-flex items-center gap-2 rounded bg-red-600 text-white px-3 py-1.5 hover:bg-red-700 transition-colors"
+                                    >
+                                        Eliminar
+                                    </Button>
+                                )}
+                            />
 
-                            <Button
-                                type="submit"
-                                variant="destructive"
-                                disabled={isSubmitting}
-                                className="inline-flex items-center gap-2 rounded bg-red-600 text-white px-3 py-1.5 hover:bg-red-700 transition-colors"
-                            >
-                                {isSubmitting ? "Eliminando..." : "Eliminar"}
-                            </Button>
-                        </Form>
+                            {/* Form real que envía la acción */}
+                            <Form method="post" id={`delete-form-${item.id}`} className="hidden">
+                                <input type="hidden" name="roadmap_id" value={item.id} />
+                                <input type="hidden" name="action_type" value="delete" />
+                            </Form>
+                        </>
                     )}
                 </div>
             ],
