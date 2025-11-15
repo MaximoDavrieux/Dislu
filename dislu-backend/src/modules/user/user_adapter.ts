@@ -368,8 +368,6 @@ router.get("/get_external_id/:id", async (req, res: Response) => {
     const user_id: Id = req.params.id;
     const user_data = await controller.get_external(user_id);
     console.log("Got id " + user_data.id + " using external reference " + user_id);
-    console.log("ID TYPE:", typeof user_data.id);
-    console.log("ID RAW:", user_data.id);
     res.status(StatusCodes.OK).json({ id: user_data.id });
   } catch (error: unknown) {
     return_http_error(res, error);
