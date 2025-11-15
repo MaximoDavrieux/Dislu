@@ -6,6 +6,7 @@ import {
     Link,
     useNavigation,
     useNavigate,
+    useRouteLoaderData,
 } from "@remix-run/react";
 import {
     Question,
