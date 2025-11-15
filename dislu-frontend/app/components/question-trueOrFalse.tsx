@@ -132,15 +132,17 @@ export function QuestionMultiple({
 }
 
 export function QuestionWritten({
-    question,
-    selectedValue,
-    onChange,
-    disabled,
-}: {
+                                    question,
+                                    selectedValue,
+                                    onChange,
+                                    disabled,
+                                    onEnter, // <-- nuevo prop opcional
+                                }: {
     question: Question;
     selectedValue: string | undefined;
     onChange: (val: string) => void;
     disabled: boolean;
+    onEnter?: () => void; // <-- función a ejecutar al presionar Enter
 }) {
     const [value, setValue] = useState(selectedValue ?? "");
 
@@ -151,8 +153,16 @@ export function QuestionWritten({
         return () => clearTimeout(timeout);
     }, [value]);
 
-    return (
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault(); // evitar salto de línea
+            const target = e.target as HTMLTextAreaElement;
+            target.blur(); // quitar foco del textarea
+            if (onEnter) onEnter(); // avanzar a la siguiente pregunta
+        }
+    };
 
+    return (
         <div className="space-y-3">
             <Card>
                 <CardHeader>
@@ -164,18 +174,18 @@ export function QuestionWritten({
                         value={value}
                         disabled={disabled}
                         onChange={(e) => setValue(e.target.value)}
+                        onKeyDown={handleKeyDown} // <-- aquí agregamos
                         className="
-          border border-gray-300 dark:border-gray-600
-          text-text-light dark:text-text-dark
-          bg-background-light dark:bg-background-dark
-          focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark
-          transition-colors duration-200
-        "
+                          border border-gray-300 dark:border-gray-600
+                          text-text-light dark:text-text-dark
+                          bg-background-light dark:bg-background-dark
+                          focus:ring-2 focus:ring-primary-light dark:focus:ring-primary-dark
+                          transition-colors duration-200
+                        "
                     />
                 </CardContent>
             </Card>
         </div>
-
     );
 }
 

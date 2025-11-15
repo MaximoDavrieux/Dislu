@@ -60,7 +60,7 @@ async function create_generate_subjects(): Promise<void> {
 
   await create(
     "generate_subjects",
-    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
     "Promp que crea los temas",
     0.3,
     0.8
@@ -76,7 +76,7 @@ async function create_generate_questions(): Promise<void> {
 
   await create(
     "generate_questions",
-    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
     "Promp que crea las preguntas",
     0.5,
     0.8
@@ -122,7 +122,7 @@ async function create_generate_learning_progress(): Promise<void> {
 async function create_tutor(): Promise<void> {
   const params = {};
 
-  await create("tutor", "gemini-2.5-flash-lite", "tutor", 0.3, 0.8);
+  await create("tutor", "gemini-2.5-flash", "tutor", 0.3, 0.8);
 }
 
 async function main(): Promise<void> {

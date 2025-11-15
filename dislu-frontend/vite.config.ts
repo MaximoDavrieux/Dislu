@@ -18,13 +18,12 @@ export default defineConfig({
         v3_singleFetch: true,
         v3_lazyRouteDiscovery: true,
       },
-
     }),
     tsconfigPaths(),
   ],
   server: {
-    host: '0.0.0.0',
-    port: 3000,
+    host: "0.0.0.0",
+    port: process.env.PORT ? Number(process.env.PORT) : 3000,
     //allowedHosts: ['dislu.adaptardislu.com', 'localhost', 'adaptaria.adaptardislu.com']
-  }
+  },
 });

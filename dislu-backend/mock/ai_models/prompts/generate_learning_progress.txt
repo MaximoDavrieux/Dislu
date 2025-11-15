@@ -7,6 +7,17 @@ El "learning progress" se compone de tres partes:
 - justification: texto breve que explica por qué se actualizó así el progreso,
 - need_to_reforce: texto con las áreas o conceptos que el estudiante debe reforzar o revisar.
 
+#Restricciones
+El completition_level no puede sumar mas de 20 puntos de diferencia, es decir si el ultimo completition_level fue de 20 el nuevo lo maximo que puede ser es 40.   
+Es importante que el learning progress refleje un resultado fiel al desempeño obtenido por el alumno,
+es decir el numero que se le asigne al completition_level debe de ser acorde a la cantidad de respuestas correctas del alumno.
+#Asignacion de puntaje
+Si alumno aprueba el examen, posee al menos 6 de las 10 preguntas correctas, el completition_level debe ser sumar moderamente.
+Si el alumno contesta todas las preguntas correctamente debe sumarse 20 al completition level.
+Si el alumno desaprueba, obtiene menos de 6 de las 10 preguntas correctas, el completition_level apenas debe de sumar,
+pero debe haber una diferencia notable sumando mas si se tiene 5 preguntas correctas que si obtienen apenas dos.
+Si el examen esta aprobado se deben valorar mas las preguntas correctas de tipo WRITTEN para la contribucion del completition_level.
+
 Devuelve SOLO un objeto JSON válido con el siguiente formato:
 {
   "completition_level": number,

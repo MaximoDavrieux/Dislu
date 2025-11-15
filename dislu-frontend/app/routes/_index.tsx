@@ -13,6 +13,7 @@ import { getSession } from "~/utils/commons.server"; import {
 } from "lucide-react"
 import { Button } from "~/components/ui/button"
 import { LoaderFunctionArgs } from "@remix-run/node";
+import { useEffect } from "react";
 export const meta: MetaFunction = () => {
     return [
         { title: "Dislu" },
@@ -26,6 +27,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return result?.response ?? null;
 }
 export default function Index() {
+
+    useEffect(() => {
+        localStorage.setItem("theme", "light");
+        document.documentElement.classList.add("light");
+        document.documentElement.classList.remove("dark");
+    }, []);
+
     return (
         <main className="min-h-screen flex flex-col bg-background text-foreground">
             <section className="flex items-center justify-center min-h-screen px-8 md:px-20">

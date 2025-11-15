@@ -28,6 +28,7 @@ import { RoadmapCards } from "~/components/roadmap-cards";
 import {ConfirmDialog} from "~/components/ui/confirm-dialog";
 import { Trash2 } from "lucide-react";
 
+
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
         "routes/home.courses.$courseId"
