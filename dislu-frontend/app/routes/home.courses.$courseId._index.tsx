@@ -288,99 +288,102 @@ function convertRoadmapToCard(
             ),
             link: `${url}/roadmap/${item.id}`,
             actions: [
-
-                /* ---------------- SUBIR MATERIAL ---------------- */
-                <div key="upload" className="flex justify-end mt-1 pointer-events-auto">
+                <div
+                    key="actions-wrapper"
+                    className="flex flex-col items-end space-y-1 relative pointer-events-auto"
+                >
+                    {/* ---------------- SUBIR MATERIAL ---------------- */}
                     {!isGenerated && item.generated === false && (
-                        <Link
-                            key="link-upload"
-                            to={`${url}/roadmap/${item.id}/upload_material`}
-                            className="inline-block whitespace-nowrap rounded bg-secondary px-3 py-1.5 text-white hover:bg-secondary-dark transition-colors"
-                        >
-                            Subir material
-                        </Link>
-                    )}
-                </div>,
-
-                /* ---------------- GENERAR ---------------- */
-                <div key="generate" className="flex justify-end mt-1 pointer-events-auto">
-                    {!isGenerated && item.materials.length > 0 && (
-                        <Form method="post" onSubmit={handleSubmit}>
-                            <input type="hidden" name="roadmap_id" value={item.id} />
-                            <input type="hidden" name="course_id" value={course_id} />
-                            <Button
-                                type="submit"
-                                disabled={isSubmitting}
-                                className="inline-flex items-center gap-2 rounded bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors"
+                        <div className="flex justify-end w-full">
+                            <Link
+                                key="link-upload"
+                                to={`${url}/roadmap/${item.id}/upload_material`}
+                                className="inline-block whitespace-nowrap rounded bg-secondary px-3 py-1.5 text-white hover:bg-secondary-dark transition-colors"
                             >
-                                {isSubmitting ? "Generando..." : "Generar"}
-                            </Button>
-                        </Form>
-                    )}
-                </div>,
-
-                /* ELIMINAR  */
-                (() => {
-                    const hasOtherActions =
-                        (!isGenerated && item.generated === false) || // subir material
-                        (!isGenerated && item.materials.length > 0);  // generar
-
-                    return (
-                        <div
-                            key="delete"
-                            className={
-                                hasOtherActions
-                                    ? "flex justify-end mt-2 pointer-events-auto"
-                                    : "absolute top-2 right-4 pointer-events-auto"
-                            }
-                        >
-                            {!isSubmitting && (
-                                <>
-                                    <ConfirmDialog
-                                        message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
-                                        onConfirm={async () => {
-                                            setRoadmaps((prev) =>
-                                                prev.filter((r) => r.id !== item.id)
-                                            );
-                                            await new Promise((res) => setTimeout(res, 200));
-                                            setLoadingIds((prev) => ({
-                                                ...prev,
-                                                [item.id]: true,
-                                            }));
-
-                                            const form = document.getElementById(
-                                                `delete-form-${item.id}`
-                                            ) as HTMLFormElement;
-                                            form?.submit();
-                                        }}
-                                        trigger={(open) => (
-                                            <Button
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    open();
-                                                }}
-                                                variant="ghost"
-                                                className="p-1 h-auto w-auto text-red-600 hover:bg-red-100 rounded-full"
-                                            >
-                                                <Trash2 size={18} />
-                                            </Button>
-                                        )}
-                                    />
-
-                                    <Form
-                                        method="post"
-                                        id={`delete-form-${item.id}`}
-                                        className="hidden"
-                                    >
-                                        <input type="hidden" name="roadmap_id" value={item.id} />
-                                        <input type="hidden" name="action_type" value="delete" />
-                                    </Form>
-                                </>
-                            )}
+                                Subir material
+                            </Link>
                         </div>
-                    );
-                })()
+                    )}
+
+                    {/* ---------------- GENERAR ---------------- */}
+                    {!isGenerated && item.materials.length > 0 && (
+                        <div className="flex justify-end w-full">
+                            <Form method="post" onSubmit={handleSubmit}>
+                                <input type="hidden" name="roadmap_id" value={item.id} />
+                                <input type="hidden" name="course_id" value={course_id} />
+                                <Button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    className="inline-flex items-center gap-2 rounded bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors"
+                                >
+                                    {isSubmitting ? "Generando..." : "Generar"}
+                                </Button>
+                            </Form>
+                        </div>
+                    )}
+
+                    {/* ---------------- ELIMINAR ---------------- */}
+                    {(() => {
+                        const hasOtherActions =
+                            (!isGenerated && item.generated === false) || // subir material
+                            (!isGenerated && item.materials.length > 0);  // generar
+
+                        return (
+                            <div
+                                className={
+                                    hasOtherActions
+                                        ? "flex justify-end w-full"
+                                        : "absolute top-2 right-2"
+                                }
+                            >
+                                {!isSubmitting && (
+                                    <>
+                                        <ConfirmDialog
+                                            message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
+                                            onConfirm={async () => {
+                                                setRoadmaps((prev) =>
+                                                    prev.filter((r) => r.id !== item.id)
+                                                );
+                                                await new Promise((res) => setTimeout(res, 200));
+                                                setLoadingIds((prev) => ({
+                                                    ...prev,
+                                                    [item.id]: true,
+                                                }));
+
+                                                const form = document.getElementById(
+                                                    `delete-form-${item.id}`
+                                                ) as HTMLFormElement;
+                                                form?.submit();
+                                            }}
+                                            trigger={(open) => (
+                                                <Button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        open();
+                                                    }}
+                                                    variant="ghost"
+                                                    className="p-1 h-auto w-auto text-red-600 hover:bg-red-100 rounded-full"
+                                                >
+                                                    <Trash2 size={18} />
+                                                </Button>
+                                            )}
+                                        />
+
+                                        <Form
+                                            method="post"
+                                            id={`delete-form-${item.id}`}
+                                            className="hidden"
+                                        >
+                                            <input type="hidden" name="roadmap_id" value={item.id} />
+                                            <input type="hidden" name="action_type" value="delete" />
+                                        </Form>
+                                    </>
+                                )}
+                            </div>
+                        );
+                    })()}
+                </div>
             ],
         };
     });
