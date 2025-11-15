@@ -131,6 +131,29 @@ class UserController {
     return userWithoutPassword as User;
   }
 
+  public async unBanUser(user_id: Id): Promise<User> {
+    const user = await this.repository.read_by_id(user_id);
+
+    if (!user) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "User not found");
+    }
+
+    const updated_user = await this.repository.update({
+      ...user,
+      banned: false,
+    });
+
+    if (!updated_user) {
+      throw new HTTPError(
+        StatusCodes.INTERNAL_SERVER_ERROR,
+        "Failed to unban user"
+      );
+    }
+
+    const { password, ...userWithoutPassword } = updated_user;
+    return userWithoutPassword as User;
+  }
+
   public async get_hashed_password(id: Id): Promise<string | undefined | null> {
     const user = await this.repository.read_by_id(id);
     if (!user) {

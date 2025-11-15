@@ -25,6 +25,26 @@ export async function banInstitutionUser(
   return checkedRes;
 }
 
+export async function unBanInstitutionUser(
+  request: Request,
+  userId: string
+): Promise<Response> {
+  const res = await protectedFetch(
+    request,
+    `api/institution/users/${userId}/unban`,
+    "POST"
+  );
+
+  const checkedRes = await checkErrorOnFetch(res, {
+    200: "Usuario desbloqueado exitosamente",
+    403: "No tienes autorización para desbloquear usuarios",
+    404: "Usuario no encontrado",
+    500: "Error al desbloquear usuario",
+  });
+
+  return checkedRes;
+}
+
 export async function enrollOnCourse(
   request: Request,
   body: string

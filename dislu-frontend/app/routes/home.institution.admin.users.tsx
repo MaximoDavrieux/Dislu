@@ -3,10 +3,10 @@ import { fetchInstitutionUsers } from "~/utils/institution.server"
 import { useLoaderData, useRouteError, useFetcher } from "@remix-run/react"
 import { ErrorScreen } from "~/components/error-screen"
 import { useState, useMemo, useEffect } from "react"
-import { banInstitutionUser } from "~/utils/user.server"
+import { banInstitutionUser, unBanInstitutionUser } from "~/utils/user.server"
 import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
-import { ArrowUpDown, UserX, User as UserIcon } from "lucide-react"
+import { ArrowUpDown, UserX, User as UserIcon, UserPlus } from "lucide-react"
 import {
     Table,
     TableBody,
@@ -22,6 +22,7 @@ export type User = {
     surname: string
     email: string
     profile_picture: string
+    banned: boolean
 }
 
 type SortKey = keyof User;
@@ -41,6 +42,11 @@ export async function action({ request }: ActionFunctionArgs) {
 
     if (action === "ban" && userId) {
         const res = await banInstitutionUser(request, userId);
+        const result = await res.json();
+        return json(result);
+    }
+    if (action === "unban" && userId) {
+        const res = await unBanInstitutionUser(request, userId);
         const result = await res.json();
         return json(result);
     }
@@ -126,6 +132,15 @@ export default function UserDataTable() {
         );
     };
 
+    const handleUnBanUser = (userId: string) => {
+        if (!confirm('¿Está seguro que desea desbloquear a este usuario?')) return;
+
+        fetcher.submit(
+            { userId, action: "unban" },
+            { method: "post" }
+        );
+    };
+
     return (
         <div className="p-6 lg:p-8 flex-1 overflow-auto">
             <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between max-w-5xl mx-auto">
@@ -178,15 +193,30 @@ export default function UserDataTable() {
                                             {user.email}
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => handleBanUser(user.id)}
-                                                className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
-                                                title="Expulsar usuario"
-                                            >
-                                                <UserX className="h-4 w-4" />
-                                            </Button>
+                                            {!user.banned ? (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => handleBanUser(user.id)}
+                                                    className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                                                    title="Expulsar usuario"
+                                                >
+                                                    <UserX className="h-4 w-4" />
+                                                </Button>)
+
+                                                : (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => handleUnBanUser(user.id)}
+                                                        className="h-8 px-2 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950"
+                                                        title="Desbloquear usuario"
+                                                    >
+                                                        <UserPlus className="h-4 w-4" />
+                                                    </Button>
+                                                )
+
+                                            }
                                         </TableCell>
                                     </TableRow>
                                 ))
