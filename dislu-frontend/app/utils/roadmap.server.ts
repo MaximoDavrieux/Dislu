@@ -80,12 +80,11 @@ export async function generateRoadmap(request: Request, body: string) {
 export async function disableRoadmap(request: Request, roadmap_id: string) {
     console.log("Disabling roadmap", roadmap_id);
 
-    // Enviar la solicitud al endpoint de tu API que deshabilita el roadmap
     const res = await protectedFetch(
         request,
-        `api/roadmaps/${roadmap_id}/disable`, // <-- este endpoint debe existir en tu API
+        `api/roadmaps/disable`,
         "POST",
-        JSON.stringify({ enabled: false })    // payload opcional si tu API lo necesita
+        JSON.stringify({ roadmap_id })
     );
 
     const checkedRes = await checkErrorOnFetch(res, {

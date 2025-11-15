@@ -117,11 +117,33 @@ class RoadmapController {
     return roadmap;
   }
 
-  public async delete_existing_roadmap(
-    existing_roadmap: Roadmap
-  ): Promise<boolean> {
-    return true;
-  }
+    public async delete_existing_roadmap(existing_roadmap: Roadmap): Promise<boolean> {
+        if (!existing_roadmap) {
+            throw new HTTPError(StatusCodes.NOT_FOUND, "Roadmap not found");
+        }
+
+        if (existing_roadmap.generated) {
+            throw new HTTPError(StatusCodes.FORBIDDEN, "Cannot delete generated roadmap");
+        }
+
+        const study_material_controller = new StudyMaterialController();
+        const materials = await study_material_controller.getRoadmapMaterial(existing_roadmap.id);
+
+        for (const m of materials) {
+            await study_material_controller.delete(m.id);
+        }
+
+        await this.object_storage.delete_dir(
+            `${existing_roadmap.course_id}/${existing_roadmap.id}`
+        );
+
+        await this.repository.update({
+            id: existing_roadmap.id,
+            enabled: false,
+        });
+
+        return true;
+    }
 
     public async upload_study_material(
         roadmap_id: Id,
@@ -232,6 +254,14 @@ class RoadmapController {
       );
     return materials;
   }
+
+    public async disable_roadmap(id: Id): Promise<Roadmap> {
+        return await this.repository.update({
+            id,
+            enabled: false,
+            modified_at: new Date()
+        });
+    }
 }
 
 export default RoadmapController;
