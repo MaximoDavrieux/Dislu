@@ -1,11 +1,11 @@
-import { ActionFunctionArgs, LoaderFunctionArgs, redirect } from "@remix-run/node";
+import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import {
     useActionData,
     useLoaderData,
     Form,
     Link,
     useNavigation,
-    useNavigate,
+    useNavigate, useRouteLoaderData,
 } from "@remix-run/react";
 import {
     Question,
@@ -19,66 +19,86 @@ import { Button } from "~/components/ui/button";
 import { fetchExamQuestions, submitExam } from "~/utils/exam.server";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Carousel, CarouselContent, CarouselItem } from "~/components/ui/carousel";
-import { ChevronLeft, ChevronRight, CheckCircle, XCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Spinner } from "~/components/ui/spinner";
-import { motion, AnimatePresence } from "framer-motion";
-import {Dialog, DialogDescription, DialogTitle, Portal} from "@radix-ui/react-dialog";
-import {createPortal} from "react-dom";
-import {DialogHeader} from "~/components/ui/dialog";
 
-// =========================================================================
-// 🚀 MODIFICADO: Componente para mostrar la corrección destacada
-// =========================================================================
+import { motion, AnimatePresence } from "framer-motion";
+import {
+    Dialog,
+    DialogDescription,
+    DialogTitle,
+    Portal,
+} from "@radix-ui/react-dialog";
+import { DialogHeader } from "~/components/ui/dialog";
+import ChatPage from "~/components/chatbot";
+import type {RoadmapTableData} from "~/routes/home.courses.$courseId";
+import {createPortal} from "react-dom";
+
+/* =========================================================================
+   🚀 Componente Corrección
+   =======================================================================*/
 const CorrectionFeedback = ({ question }: { question: Question }) => {
-    // Si no hay devolución, no mostramos nada.
     if (!question.devolution) return null;
 
-    const variantClass = question.score === 0.5
-        ? 'bg-yellow-100 border-yellow-500 dark:bg-yellow-900/30 dark:border-yellow-600'
-            : (question.score === 1 ? 'bg-green-100 border-green-500 dark:bg-green-900/30 dark:border-green-600' : 'bg-red-100 border-red-500 dark:bg-red-900/30 dark:border-red-600')
-        ;
+    const variantClass =
+        question.score === 0.5
+            ? "bg-yellow-100 border-yellow-500 dark:bg-yellow-900/30 dark:border-yellow-600"
+            : question.score === 1
+                ? "bg-green-100 border-green-500 dark:bg-green-900/30 dark:border-green-600"
+                : "bg-red-100 border-red-500 dark:bg-red-900/30 dark:border-red-600";
 
     return (
         <div className={`mt-4 p-4 rounded-lg border-l-4 shadow-sm ${variantClass}`}>
             <div className="flex items-center justify-between font-bold text-base mb-2 pb-1 border-b border-current/30">
-                <span className={question.score === 0.5 ? 'text-yellow-700 dark:text-yellow-400' : (question.score === 1 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400')}>
+                <span
+                    className={
+                        question.score === 0.5
+                            ? "text-yellow-700 dark:text-yellow-400"
+                            : question.score === 1
+                                ? "text-green-700 dark:text-green-400"
+                                : "text-red-700 dark:text-red-400"
+                    }
+                >
                     Corrección
                 </span>
-
             </div>
 
             <div className="text-sm space-y-2">
                 <span className="font-semibold text-foreground/80">
-                        Puntaje: {question.score}
-                    </span>
+                    Puntaje: {question.score}
+                </span>
 
-                {/* Mostrar la devolución/explicación del profesor */}
                 {question.devolution && (
                     <div className="pt-2 border-t border-current/20">
-                        <p className="font-semibold text-foreground/80">Justificación: </p>
-                        <p className="italic text-foreground/70">{question.devolution}</p>
+                        <p className="font-semibold text-foreground/80">
+                            Justificación:
+                        </p>
+                        <p className="italic text-foreground/70">
+                            {question.devolution}
+                        </p>
                     </div>
                 )}
             </div>
         </div>
     );
 };
-// =========================================================================
 
+/* =========================================================================
+   🚀 EXAM COMPONENT
+   =======================================================================*/
 export default function Exam() {
-    const { questions, examId, initialAnswers } =
-        useLoaderData<{
-            questions: Question[];
-            examId: string;
-            initialAnswers: Record<number, string>;
-        }>();
-
+    const { questions, examId, initialAnswers } = useLoaderData<{
+        questions: Question[];
+        examId: string;
+        initialAnswers: Record<number, string>;
+    }>();
+    const data = useRouteLoaderData<{ roadmapData: RoadmapTableData }>(
+        "routes/home.courses.$courseId.roadmap.$roadmapId"
+    );
+    const {roadmapData} = data as any;
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [answers, setAnswers] = useState<Record<number, string>>(initialAnswers);
     const slidesContainerRef = useRef<HTMLDivElement | null>(null);
-    const navigate = useNavigate();
-
-    const selectedQuestion = questions[selectedIndex];
     const navigation = useNavigation();
     const isLoading =
         navigation.state === "loading" || navigation.state === "submitting";
@@ -91,12 +111,42 @@ export default function Exam() {
         variant: "success" | "error";
     } | null>(null);
 
-    // 🔑 Determinar si el examen ya fue enviado y corregido
-    const isExamGraded = questions.every(q => q.devolution);
+    const isExamGraded = questions.every((q) => q.devolution);
 
-    // Mostrar modal cuando haya respuesta del servidor
+    const handleAnswerChange = (
+        question_number: number,
+        answer: string,
+        type: string
+    ) => {
+        setAnswers((prev) => ({ ...prev, [question_number]: answer }));
+
+        if (type !== "WRITTEN") {
+            setTimeout(() => {
+                if (selectedIndex < questions.length - 1) {
+                    setSelectedIndex((i) => i + 1);
+                }
+            }, 200);
+        }
+    };
+
+    useEffect(() => {
+        const preventArrows = (e: KeyboardEvent) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        };
+
+        window.addEventListener("keydown", preventArrows, { capture: true });
+
+        return () => {
+            window.removeEventListener("keydown", preventArrows, { capture: true });
+        };
+    }, []);
+
     useEffect(() => {
         if (!response) return;
+
         const message = response?.message ?? response?.error;
         if (!message) return;
 
@@ -105,71 +155,80 @@ export default function Exam() {
             message,
             variant: response?.message ? "success" : "error",
         });
+
         setShowDialog(true);
+    }, [response]);
 
-        if (response?.message) {
-            const timer = setTimeout(() => {
-                setShowDialog(false);
-            }, 2500);
-            return () => clearTimeout(timer);
-        }
-    }, [response, navigate]);
-
-    // Scroll al slide visible al actualizar selectedIndex
+    /* ---------------------------------------------------------------------
+       Scroll del carrusel al cambiar selectedIndex
+       ---------------------------------------------------------------------*/
     useEffect(() => {
         const container = slidesContainerRef.current;
         if (!container) return;
+
         const slides = Array.from(container.children) as HTMLElement[];
         const slide = slides[selectedIndex];
+
         if (!slide) return;
-        slide.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+
+        slide.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "center",
+        });
     }, [selectedIndex]);
 
-    const handleAnswerChange = (question_number: number, answer: string) => {
-        setAnswers((prev) => ({ ...prev, [question_number]: answer }));
-    };
-
+    /* ---------------------------------------------------------------------
+       Tabs
+       ---------------------------------------------------------------------*/
     const handleTabChange = (val: string) => {
         const idx = questions.findIndex((q) => q.id === val);
         if (idx !== -1) setSelectedIndex(idx);
     };
 
     const handleNext = () => {
-        if (selectedIndex < questions.length - 1) setSelectedIndex((s) => s + 1);
+        if (selectedIndex < questions.length - 1) {
+            setSelectedIndex((i) => i + 1);
+        }
     };
     const handlePrevious = () => {
-        if (selectedIndex > 0) setSelectedIndex((s) => s - 1);
+        if (selectedIndex > 0) {
+            setSelectedIndex((i) => i - 1);
+        }
     };
 
+    /* =========================================================================
+       RENDER
+       =========================================================================*/
     return (
         <div className="@container/main py-6">
-
-            {/* Tabs de navegación */}
+            {/* ===============================================================
+                Tabs
+            ===============================================================*/}
             <div className="flex justify-center">
                 <Tabs
                     value={questions[selectedIndex]?.id ?? ""}
                     onValueChange={handleTabChange}
                     className="w-fit h-auto"
                 >
-                    <TabsList className="h-auto inline-flex flex-wrap items-center justify-center rounded-full bg-muted/30 p-1 gap-2">
+                    <TabsList className="h-auto inline-flex flex-wrap gap-2 p-1 bg-muted/30 rounded-full">
                         {questions.map((question, id) => {
-                            const isAnswered =
-                                Boolean(answers[question.number]) &&
-                                String(answers[question.number]).trim() !== "";
+                            const isAnswered = Boolean(answers[question.number]);
                             const isSelected = id === selectedIndex;
 
                             let tabClass = "";
+
                             if (isAnswered && isSelected)
                                 tabClass = `${question.score === 0.5
-                                    ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
-                                    : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
-                                            font-extrabold !text-white transition-colors scale-125 border border-white border-2`;
-                            else if (isAnswered)
+                                ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                            font-extrabold !text-white transition-colors scale-125 border border-white border-2`;
+                        else if (isAnswered)
                                 tabClass = `${question.score === 0.5
-                                            ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
-                                            : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
-                                            text-white transition-colors`;
-                            else if (isSelected)
+                                ? 'bg-yellow-500 dark:bg-yellow-600 hover:bg-yellow-600'
+                                : (question.score === 1 ? 'bg-green-500 hover:bg-green-600 dark:bg-green-600' : (question.score === 0 ? 'bg-red-500 hover:bg-red-600 dark:bg-red-600' : 'bg-blue-500 hover:bg-blue-600 dark:bg-blue-600'))}
+                            text-white transition-colors`;
+                        else if (isSelected)
                                 tabClass = "font-extrabold bg-primary text-primary-foreground shadow-sm scale-125";
                             // 🔑 Colores solo basados en respondido o seleccionado
                             else
@@ -181,7 +240,7 @@ export default function Exam() {
                                     key={question.id}
                                     value={question.id}
                                     onClick={() => setSelectedIndex(id)}
-                                    className={`rounded-full px-4 py-1.5 text-sm font-medium flex items-center justify-center transition-all duration-200 ${tabClass}`}
+                                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${tabClass}`}
                                 >
                                     {id + 1}
                                 </TabsTrigger>
@@ -191,81 +250,102 @@ export default function Exam() {
                 </Tabs>
             </div>
 
-            {/* Contenedor de preguntas con Carousel */}
+            {/* ===============================================================
+                Carrusel
+            ===============================================================*/}
             <div className="relative w-full max-w-3xl mx-auto">
-                <button
-                    onClick={handlePrevious}
-                    aria-label="Pregunta anterior"
-                    className="absolute left-[-3rem] top-1/2 -translate-y-1/2 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-md disabled:opacity-50"
-                    disabled={selectedIndex === 0}
-                >
-                    <ChevronLeft size={18} />
-                </button>
+                {/* 🔥 Fix 3: Ocultar flecha izquierda */}
+                {selectedIndex > 0 && (
+                    <button
+                        onClick={handlePrevious}
+                        aria-label="Pregunta anterior"
+                        className="
+            absolute left-[-3rem] top-1/2 -translate-y-1/2
+            z-20 flex items-center justify-center
+            h-10 w-10 rounded-full bg-muted text-foreground
+            hover:bg-primary hover:text-primary-foreground
+            transition-all shadow-md
+        "
+                    >
+                        <ChevronLeft className="h-5 w-5" />
+                    </button>
+                )}
 
                 <Carousel className="w-full" opts={{ align: "start", loop: false }}>
-                    <CarouselContent ref={slidesContainerRef as any} className="flex gap-4">
+                    <CarouselContent
+                        ref={slidesContainerRef as any}
+                        className="flex gap-4"
+                    >
                         {questions.map((question) => (
-                                <CarouselItem
-                                    key={question.id}
-                                    className="w-full max-w-3xl flex-shrink-0"
-                                >
-                                    <div className="p-4 min-h-[160px]">
-                                        {question.question_type === "MULTIPLE_CHOICE" && (
-                                            <QuestionMultiple
-                                                question={question} // Pasamos la pregunta limpia
-                                                selectedValue={answers[question.number]}
-                                                onChange={(val) =>
-                                                    handleAnswerChange(question.number, val)
-                                                }
-                                                disabled={isExamGraded}
-                                            />
-                                        )}
-                                        {question.question_type === "TRUE_OR_FALSE" && (
-                                            <QuestionTF
-                                                question={question} // Pasamos la pregunta limpia
-                                                selectedValue={answers[question.number]}
-                                                onChange={(val) =>
-                                                    handleAnswerChange(question.number, val)
-                                                }
-                                                disabled={isExamGraded}
-                                            />
-                                        )}
-                                        {question.question_type === "WRITTEN" && (
-                                            <QuestionWritten
-                                                question={question} // Pasamos la pregunta limpia
-                                                selectedValue={answers[question.number]}
-                                                onChange={(val) =>
-                                                    handleAnswerChange(question.number, val)
-                                                }
-                                                disabled={isExamGraded}
-                                            />
-                                        )}
-                                        {/* Mostramos la Devolución/Corrección en un componente separado y estilizado */}
-                                        {isExamGraded && (
-                                            <CorrectionFeedback question={question} />
-                                        )}
-                                    </div>
-                                </CarouselItem>
-                            ))}
+                            <CarouselItem
+                                key={question.id}
+                                className="w-full max-w-3xl flex-shrink-0"
+                            >
+                                <div className="p-4 min-h-[160px]">
+                                    {question.question_type === "MULTIPLE_CHOICE" && (
+                                        <QuestionMultiple
+                                            question={question}
+                                            selectedValue={answers[question.number]}
+                                            onChange={(val) =>
+                                                handleAnswerChange(question.number, val)
+                                            }
+                                            disabled={isExamGraded}
+                                        />
+                                    )}
+                                    {question.question_type === "TRUE_OR_FALSE" && (
+                                        <QuestionTF
+                                            question={question}
+                                            selectedValue={answers[question.number]}
+                                            onChange={(val) =>
+                                                handleAnswerChange(question.number, val)
+                                            }
+                                            disabled={isExamGraded}
+                                        />
+                                    )}
+                                    {question.question_type === "WRITTEN" && (
+                                        <QuestionWritten
+                                            question={question}
+                                            selectedValue={answers[question.number]}
+                                            onChange={(val) =>
+                                                handleAnswerChange(question.number, val)
+                                            }
+                                            disabled={isExamGraded}
+                                        />
+                                    )}
+
+                                    {isExamGraded && (
+                                        <CorrectionFeedback question={question} />
+                                    )}
+                                </div>
+                            </CarouselItem>
+                        ))}
                     </CarouselContent>
                 </Carousel>
 
-                <button
-                    onClick={handleNext}
-                    aria-label="Siguiente pregunta"
-                    className="absolute right-[-3rem] top-1/2 -translate-y-1/2 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-all shadow-md disabled:opacity-50"
-                    disabled={selectedIndex >= questions.length - 1}
-                >
-                    <ChevronRight size={18} />
-                </button>
+                {/* 🔥 Fix 3: Ocultar flecha derecha */}
+                {selectedIndex < questions.length - 1 && (
+                    <button
+                        onClick={handleNext}
+                        aria-label="Siguiente pregunta"
+                        className="
+            absolute right-[-3rem] top-1/2 -translate-y-1/2
+            z-20 flex items-center justify-center
+            h-10 w-10 rounded-full bg-muted text-foreground
+            hover:bg-primary hover:text-primary-foreground
+            transition-all shadow-md
+        "
+                    >
+                        <ChevronRight className="h-5 w-5" />
+                    </button>
+                )}
             </div>
 
-            {/* Botón de envío debajo del carrusel */}
-            <div className="flex justify-end w-full max-w-3xl mx-auto">
-
-                {/* Ocultar si el examen ya está corregido */}
+            {/* ===============================================================
+                Botón Enviar
+            ===============================================================*/}
+            <div className="flex justify-end w-full max-w-3xl mx-auto mt-4">
                 {!isExamGraded ? (
-                    <Form method="post" className="ml-auto">
+                    <Form method="post">
                         <input
                             type="hidden"
                             name="answers"
@@ -277,7 +357,7 @@ export default function Exam() {
                         />
                         <Button
                             type="submit"
-                            className="text-base px-5 py-3 rounded flex items-center justify-center gap-2"
+                            className="text-base px-5 py-3 rounded flex items-center gap-2"
                             disabled={isLoading}
                         >
                             {isLoading ? (
@@ -291,10 +371,7 @@ export default function Exam() {
                         </Button>
                     </Form>
                 ) : (
-                    <Button
-                        asChild
-                        className="text-base px-5 mt-0 rounded flex items-center justify-center gap-2 ml-auto"
-                    >
+                    <Button asChild className="px-5">
                         <Link to="..">Volver al curso</Link>
                     </Button>
                 )}
@@ -417,15 +494,9 @@ export default function Exam() {
     );
 }
 
-/* ============================
-   🔹 SERVER FUNCTIONS
-============================ */
-type Exam = {
-    id: string;
-    subject_name: string;
-    questions: Question[];
-};
-
+/* =========================================================================
+   🔥 SERVER
+   =========================================================================*/
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const raw = formData.get("answers");
@@ -441,23 +512,34 @@ export async function action({ request }: ActionFunctionArgs) {
         exam_id: string;
     } = JSON.parse(raw);
 
-    if (!answers_record) return { error: "No se recibieron las respuestas" };
+    if (!answers_record)
+        return { error: "No se recibieron las respuestas" };
 
     const answer_object = Object.entries(answers_record);
     if (answer_object.length < questionsNumber)
-        return { error: "Asegurate de responder todas las preguntas para una practica completa" };
+        return {
+            error:
+                "Asegurate de responder todas las preguntas para una práctica completa",
+        };
 
-    const answers: Answer[] = answer_object.map(([question_number, answer]) => ({
-        number: Number(question_number),
-        student_answer: answer,
-    }));
+    const answers: Answer[] = answer_object.map(
+        ([question_number, answer]) => ({
+            number: Number(question_number),
+            student_answer: answer,
+        })
+    );
 
-    const response = await submitExam(request, JSON.stringify({ exam_id, answers }));
+    const response = await submitExam(
+        request,
+        JSON.stringify({ exam_id, answers })
+    );
+
     return await response.json();
 }
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
     const initialAnswers: Record<number, string> = {};
+
     if (params.examId) {
         const questions: Question[] = await (
             await fetchExamQuestions(request, params.examId)
@@ -475,25 +557,25 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         };
     }
 
-    const exam = {
-        id: "1",
-        subject_name: "Sumas",
-        questions: [
-            {
-                id: "1",
-                number: 1,
-                question: "Cuánto es 2 + 2",
-                question_type: "MULTIPLE_CHOICE",
-                options: ["2", "5", "7", "90"],
-            },
-            {
-                id: "2",
-                number: 2,
-                question: "Homero?",
-                question_type: "TRUE_OR_FALSE",
-            },
-        ],
+    return {
+        exam: {
+            id: "1",
+            subject_name: "Sumas",
+            questions: [
+                {
+                    id: "1",
+                    number: 1,
+                    question: "Cuánto es 2 + 2",
+                    question_type: "MULTIPLE_CHOICE",
+                    options: ["2", "5", "7", "90"],
+                },
+                {
+                    id: "2",
+                    number: 2,
+                    question: "Homero?",
+                    question_type: "TRUE_OR_FALSE",
+                },
+            ],
+        },
     };
-
-    return { exam };
 }

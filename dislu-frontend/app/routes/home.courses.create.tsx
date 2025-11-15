@@ -163,7 +163,7 @@ export default function Create() {
                                     <SelectContent>
                                         {usersData.map((user) => (
                                             <SelectItem key={user.id} value={user.id}>
-                                                {user.name || user.email}
+                                                {`${user.name} ${user.surname} - ${user.email}`}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
