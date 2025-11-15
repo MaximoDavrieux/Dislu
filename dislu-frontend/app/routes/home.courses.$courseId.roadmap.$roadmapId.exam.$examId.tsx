@@ -94,21 +94,6 @@ export default function Exam() {
     // 🔑 Determinar si el examen ya fue enviado y corregido
     const isExamGraded = questions.every(q => q.devolution);
 
-    useEffect(() => {
-        const preventArrows = (e: KeyboardEvent) => {
-            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-        };
-
-        window.addEventListener("keydown", preventArrows, { capture: true });
-
-        return () => {
-            window.removeEventListener("keydown", preventArrows, { capture: true });
-        };
-    }, []);
-
     // Mostrar modal cuando haya respuesta del servidor
     useEffect(() => {
         if (!response) return;
