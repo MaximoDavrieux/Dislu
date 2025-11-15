@@ -227,4 +227,58 @@ router.get(
 
   }
 )
+
+router.post("/delete", async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
+    try {
+        const { roadmap_id } = req.body;
+        const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+        const user_id: Id = req.jwt_payload!.userId;
+
+        await user_x_course_controller.does_the_user_have_permissions(
+            user_id,
+            roadmap.course_id,
+            Role.PROFESSOR
+        );
+
+        await roadmap_controller.delete_existing_roadmap(roadmap);
+
+        // Opcional: sincronizar
+        if (roadmap.course_id) {
+            connector_sync(roadmap.course_id, "roadmap", roadmap_id, "delete");
+        }
+
+        res.status(StatusCodes.OK).json({ success: true, roadmap_id });
+    } catch (error: unknown) {
+        return_http_error(res, error);
+    }
+});
+
+router.post(
+    "/disable",
+    async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
+        try {
+            const { roadmap_id } = req.body;
+
+            const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+            const user_id: Id = req.jwt_payload!.userId;
+
+            await user_x_course_controller.does_the_user_have_permissions(
+                user_id,
+                roadmap.course_id,
+                Role.PROFESSOR
+            );
+
+            const updated = await roadmap_controller.disable_roadmap(roadmap_id);
+
+            res.status(StatusCodes.OK).json({
+                success: true,
+                roadmap_id,
+                updated
+            });
+        } catch (error: unknown) {
+            return_http_error(res, error);
+        }
+    }
+);
+
 export default router;

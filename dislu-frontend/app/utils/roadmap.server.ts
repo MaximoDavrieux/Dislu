@@ -77,5 +77,25 @@ export async function generateRoadmap(request: Request, body: string) {
 
 }
 
+export async function disableRoadmap(request: Request, roadmap_id: string) {
+    console.log("Disabling roadmap", roadmap_id);
+
+    const res = await protectedFetch(
+        request,
+        `api/roadmaps/disable`,
+        "POST",
+        JSON.stringify({ roadmap_id })
+    );
+
+    const checkedRes = await checkErrorOnFetch(res, {
+        403: "No estás autorizado a eliminar este roadmap",
+        404: "Roadmap no encontrado",
+        500: "Ocurrió un error al eliminar el roadmap",
+        200: "Roadmap eliminado correctamente",
+    });
+
+    return checkedRes;
+}
+
 
 
