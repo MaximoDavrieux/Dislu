@@ -7,7 +7,7 @@ import { parse } from "cookie";
 import { refresh_cookie_session } from "./jwt-utils.js";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 
-export const refresh_session = function(req: any, res: any, next: any): void {
+export const refresh_session = function (req: any, res: any, next: any): void {
   try {
     // Skip refresh for login, create, and connector routes
     if (
@@ -15,6 +15,7 @@ export const refresh_session = function(req: any, res: any, next: any): void {
       req.url.includes("/users/create") ||
       req.url.includes("/auth/google") ||
       req.url.includes("/get_external_id/:id") ||
+      req.url.includes("/get_external/:id") ||
       req.url.includes("/connector")
     ) {
       return next();
@@ -57,7 +58,7 @@ export const refresh_session = function(req: any, res: any, next: any): void {
   }
 };
 
-export const validate_request = function(req: any, res: any, next: any): void {
+export const validate_request = function (req: any, res: any, next: any): void {
   try {
     // Allow login, create, and connector routes without JWT authentication
     // Connector routes use their own authentication middleware (validate_connector_secret)
@@ -67,6 +68,7 @@ export const validate_request = function(req: any, res: any, next: any): void {
       req.url.includes("/institution/data") ||
       req.url.includes("/auth/google") ||
       req.url.includes("/get_external_id/") ||
+      req.url.includes("/get_external/") ||
       req.url.includes("/connector")
     ) {
       return next();
@@ -109,7 +111,7 @@ export const validate_request = function(req: any, res: any, next: any): void {
   }
 };
 
-export const logger = function(req: any, res: any, next: any): void {
+export const logger = function (req: any, res: any, next: any): void {
   if (req && req.method && req.originalUrl) {
     if (req.body && Object.keys(req.body).length > 0) {
       console.log(

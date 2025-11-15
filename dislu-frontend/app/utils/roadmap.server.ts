@@ -16,26 +16,28 @@ export async function createRoadmap(request: Request, body: string) {
 
 
 export async function uploadMaterial(request: Request, forwardData: FormData) {
-	console.log("Uploading material\n" + forwardData);
-	const cookie = request.headers.get('cookie');
-	//TODO: Actualizar para que use el protected fetch
-	const res = await fetch(getApiUrl() + "api/roadmaps/upload_study_material", {
-		method: "POST",
-		body: forwardData,
-		headers: {
-			"cookie": cookie || '',
-		}
-	});
-	const checkedRes = await checkErrorOnFetch(res,
-		{
+    const cookie = request.headers.get('cookie');
 
-			400: "No se recibio el archivo",
-			403: "No estas autorizado a subir el material para este roadmap",
-			500: "Ocurrio  al subir el archivo ",
-			200: "Se subio el material con exito"
-		})
-	return checkedRes
+    // No intentar loguear FormData directamente
+    console.log("Uploading material...");
 
+    const res = await fetch(getApiUrl() + "api/roadmaps/upload_study_material", {
+        method: "POST",
+        body: forwardData,              // <-- ENVIAR FORM DATA TAL CUAL
+        headers: {
+            cookie: cookie || "",       // <-- ÚNICO HEADER PERMITIDO
+        },
+        // NO agregar Content-Type
+    });
+
+    const checkedRes = await checkErrorOnFetch(res, {
+        400: "No se recibio el archivo",
+        403: "No estas autorizado a subir el material para este roadmap",
+        500: "Ocurrio un error al subir el archivo",
+        200: "Se subio el material con exito",
+    });
+
+    return checkedRes;
 }
 
 export async function fetchUserRoadmapData(request: Request, roadmap_id?: string) {

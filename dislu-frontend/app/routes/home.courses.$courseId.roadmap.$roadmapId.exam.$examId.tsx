@@ -22,9 +22,16 @@ import { Carousel, CarouselContent, CarouselItem } from "~/components/ui/carouse
 import { ChevronLeft, ChevronRight, CheckCircle, XCircle } from "lucide-react";
 import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
-import {Dialog, DialogDescription, DialogTitle, Portal} from "@radix-ui/react-dialog";
-import {createPortal} from "react-dom";
-import {DialogHeader} from "~/components/ui/dialog";
+import {
+    Dialog,
+    DialogDescription,
+    DialogTitle,
+    Portal,
+} from "@radix-ui/react-dialog";
+import { DialogHeader } from "~/components/ui/dialog";
+import ChatPage from "~/components/chatbot";
+import type { RoadmapTableData } from "~/routes/home.courses.$courseId";
+import { createPortal } from "react-dom";
 
 // =========================================================================
 // 🚀 MODIFICADO: Componente para mostrar la corrección destacada
@@ -66,13 +73,15 @@ const CorrectionFeedback = ({ question }: { question: Question }) => {
 // =========================================================================
 
 export default function Exam() {
-    const { questions, examId, initialAnswers } =
-        useLoaderData<{
-            questions: Question[];
-            examId: string;
-            initialAnswers: Record<number, string>;
-        }>();
-
+    const { questions, examId, initialAnswers } = useLoaderData<{
+        questions: Question[];
+        examId: string;
+        initialAnswers: Record<number, string>;
+    }>();
+    const data = useRouteLoaderData<{ roadmapData: RoadmapTableData }>(
+        "routes/home.courses.$courseId.roadmap.$roadmapId"
+    );
+    const { roadmapData } = data as any;
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [answers, setAnswers] = useState<Record<number, string>>(initialAnswers);
     const slidesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -316,120 +325,127 @@ export default function Exam() {
                 )}
             </div>
 
-            <AnimatePresence>
-                {isLoading && (
-                    <motion.div
-                        key="overlay"
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                    >
-                        <motion.div
-                            className="flex flex-col items-center gap-4"
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                        >
-                            <Spinner
-                                variant="circle-filled"
-                                size={48}
-                                className="text-white"
-                            />
-                            <p className="text-white font-semibold">
-                                {navigation.state === "submitting"
-                                    ? "Corrigiendo Examen..."
-                                    : "Cargando..."}
-                            </p>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                </div>
 
-            {/* Overlay animado global (Modal de respuesta) */}
-            <AnimatePresence>
-                {showDialog &&
-                    createPortal(
+                <AnimatePresence>
+                    {isLoading && (
                         <motion.div
-                            key="dialog-overlay"
-                            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                            key="overlay"
+                            className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.3 }}
-                            onClick={() => setShowDialog(false)}
                         >
                             <motion.div
-                                key="dialog-content"
+                                className="flex flex-col items-center gap-4"
                                 initial={{ scale: 0.9, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 exit={{ scale: 0.9, opacity: 0 }}
                                 transition={{ duration: 0.25 }}
-                                className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
-                                onClick={(e) => e.stopPropagation()}
                             >
-                                <h2
-                                    className={`text-xl font-semibold mb-2 ${
-                                        dialogInfo?.variant === "success"
-                                            ? "text-green-600"
-                                            : "text-red-600"
-                                    }`}
-                                >
-                                    {dialogInfo?.title}
-                                </h2>
-                                <p className="text-base">{dialogInfo?.message}</p>
+                                <Spinner
+                                    variant="circle-filled"
+                                    size={48}
+                                    className="text-white"
+                                />
+                                <p className="text-white font-semibold">
+                                    {navigation.state === "submitting"
+                                        ? "Corrigiendo Examen..."
+                                        : "Cargando..."}
+                                </p>
                             </motion.div>
-                        </motion.div>,
-                        document.body
+                        </motion.div>
                     )}
-            </AnimatePresence>
+                </AnimatePresence>
 
-            {/* Modal con mismo estilo del Roadmap */}
-            {/* 🔹 Modal de confirmación */}
-            <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                <Portal>
-                    <AnimatePresence>
-                        {showDialog && (
+                {/* Overlay animado global (Modal de respuesta) */}
+                <AnimatePresence>
+                    {showDialog &&
+                        createPortal(
                             <motion.div
-                                key="overlay"
+                                key="dialog-overlay"
                                 className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}
-                                transition={{ duration: 0.2 }}
-                                onClick={() => setShowDialog(false)} // cerrar al click fuera
+                                transition={{ duration: 0.3 }}
+                                onClick={() => setShowDialog(false)}
                             >
                                 <motion.div
-                                    className="max-w-sm w-full rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-6 shadow-xl"
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.9 }}
-                                    transition={{ duration: 0.25, ease: "easeOut" }}
-                                    onClick={(e) => e.stopPropagation()} // evitar cerrar al click dentro
+                                    key="dialog-content"
+                                    initial={{ scale: 0.9, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    exit={{ scale: 0.9, opacity: 0 }}
+                                    transition={{ duration: 0.25 }}
+                                    className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
+                                    onClick={(e) => e.stopPropagation()}
                                 >
-                                    <DialogHeader>
-                                        <DialogTitle
-                                            className={
-                                                dialogInfo?.variant === "success"
-                                                    ? "text-green-600"
-                                                    : "text-blue-600"
-                                            }
-                                        >
-                                            {dialogInfo?.variant === "success" ? dialogInfo?.title : '¡Lo estas haciendo genial!'}
-                                        </DialogTitle>
-                                        <DialogDescription className="text-base mt-2">
-                                            {dialogInfo?.message}
-                                        </DialogDescription>
-                                    </DialogHeader>
+                                    <h2
+                                        className={`text-xl font-semibold mb-2 ${dialogInfo?.variant === "success"
+                                            ? "text-green-600"
+                                            : "text-red-600"
+                                            }`}
+                                    >
+                                        {dialogInfo?.title}
+                                    </h2>
+                                    <p className="text-base">{dialogInfo?.message}</p>
                                 </motion.div>
-                            </motion.div>
+                            </motion.div>,
+                            document.body
                         )}
-                    </AnimatePresence>
-                </Portal>
-            </Dialog>
-        </div>
+                </AnimatePresence>
+
+                {/* Modal con mismo estilo del Roadmap */}
+                {/* 🔹 Modal de confirmación */}
+                <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                    <Portal>
+                        <AnimatePresence>
+                            {showDialog && (
+                                <motion.div
+                                    key="overlay"
+                                    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    onClick={() => setShowDialog(false)} // cerrar al click fuera
+                                >
+                                    <motion.div
+                                        className="max-w-sm w-full rounded-2xl bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] p-6 shadow-xl"
+                                        initial={{ opacity: 0, scale: 0.9 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.9 }}
+                                        transition={{ duration: 0.25, ease: "easeOut" }}
+                                        onClick={(e) => e.stopPropagation()} // evitar cerrar al click dentro
+                                    >
+                                        <DialogHeader>
+                                            <DialogTitle
+                                                className={
+                                                    dialogInfo?.variant === "success"
+                                                        ? "text-green-600"
+                                                        : "text-blue-600"
+                                                }
+                                            >
+                                                {dialogInfo?.variant === "success" ? dialogInfo?.title : '¡Lo estas haciendo genial!'}
+                                            </DialogTitle>
+                                            <DialogDescription className="text-base mt-2">
+                                                {dialogInfo?.message}
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                    </motion.div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </Portal>
+                </Dialog>
+
+
+
+            </div>
+
+            < ChatPage roadmapId={roadmapData.id} />
+        </>
     );
 }
 
