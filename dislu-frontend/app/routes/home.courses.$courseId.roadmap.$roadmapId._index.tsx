@@ -16,7 +16,7 @@ import * as Progress from "@radix-ui/react-progress";
 import { Card, CardHeader, CardTitle } from "~/components/ui/card";
 import { Spinner } from "~/components/ui/spinner";
 import { useEffect, useState, useRef } from "react";
-import {Clock, Eye, CheckCircle, AlertTriangle, ArrowRight} from "lucide-react";
+import { Clock, Eye, CheckCircle, AlertTriangle, ArrowRight } from "lucide-react";
 import {
     Accordion,
     AccordionContent,
@@ -25,21 +25,27 @@ import {
 } from "~/components/ui/accordion";
 import { Dialog, Portal } from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
-import {Role} from "~/routes/types";
+import { Role } from "~/routes/types";
 
 const getProgressColor = (progress: number): string => {
-    if (progress > 80){
-        return `hsl(120 100% 36%)`;}
-    else if (progress > 60){
-        return `hsl(106 99% 39%)`;}
-    else if (progress > 40){
-        return `hsl(88 100% 39%)`;}
-    else if (progress > 20){
-        return `hsl(71 98% 40%)`;}
-    else if (progress > 0){
-        return `hsl(59 99% 40%)`;}
-    else{
-        return `hsl(0 2% 50%)`;}
+    if (progress > 80) {
+        return `hsl(120 100% 36%)`;
+    }
+    else if (progress > 60) {
+        return `hsl(106 99% 39%)`;
+    }
+    else if (progress > 40) {
+        return `hsl(88 100% 39%)`;
+    }
+    else if (progress > 20) {
+        return `hsl(71 98% 40%)`;
+    }
+    else if (progress > 0) {
+        return `hsl(59 99% 40%)`;
+    }
+    else {
+        return `hsl(0 2% 50%)`;
+    }
 };
 // -----------------------------------------------------------------
 
@@ -172,22 +178,22 @@ export default function Roadmap() {
             {/* Grilla de TARJETAS DE TEMAS */}
             <div className={" px-6 mx-12"}>
                 <div className={`flex flex-row justify-between my-8 py-2 border-b-2 `}>
-                <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Contenido</h2>
+                    <h2 className={"text-3xl font-extrabold text-[hsl(var(--foreground))] inline"}>Contenido</h2>
                     <div className="flex justify-end items-center bg-muted/40 dark:bg-muted/20 shadow-sm h-min">
                         <Button
                             asChild
                             variant={"ghost"}
                             className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 rounded-l bg-muted/40 dark:bg-muted/20 shadow-sm`}
                         >
-                        <Link to="./materials">
-                            Ver materiales
-                        </Link>
-                    </Button>
-                    <Button asChild className="text-base px-5 py-3 rounded-r transition-all hover:shadow-md hover:scale-105">
-                        <Link to="./tutoria">
-                            TutorIA
-                        </Link>
-                    </Button>
+                            <Link to="./materials">
+                                Ver materiales
+                            </Link>
+                        </Button>
+                        <Button asChild className="text-base px-5 py-3 rounded-r transition-all hover:shadow-md hover:scale-105">
+                            <Link to="./tutoria">
+                                TutorIA
+                            </Link>
+                        </Button>
                     </div>
                 </div>
 
@@ -215,38 +221,38 @@ export default function Roadmap() {
                                 }}
                             >
                                 <div className={"pt-4 pl-4 pr-4 flex flex-col justify-between h-full"}>
-                                <CardHeader className="p-0 mb-3 flex-grow">
-                                    <div className="flex items-start justify-between gap-2">
-                                        <CardTitle className="text-lg break-words whitespace-normal font-bold leading-snug">
-                                            {subject.subject_name}
-                                        </CardTitle>
-                                        <div className="flex-shrink-0 pt-1">
-                                            {status.icon}
+                                    <CardHeader className="p-0 mb-3 flex-grow">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <CardTitle className="text-lg break-words whitespace-normal font-bold leading-snug">
+                                                {subject.subject_name}
+                                            </CardTitle>
+                                            <div className="flex-shrink-0 pt-1">
+                                                {status.icon}
+                                            </div>
                                         </div>
-                                    </div>
-                                </CardHeader>
+                                    </CardHeader>
 
-                                <div className="space-y-3 mb-4">
-                                    <div className="flex items-center gap-3">
-                                        <b className={`text-2xl font-extrabold ${status.style}`}>
-                                            {subject.exams.length === 0 ? 0 : subject.progress}%
-                                        </b>
-                                        <div className="flex-1">
-                                            <Progress.Root
-                                                className="relative h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]"
-                                                value={subject.progress}
-                                            >
-                                                <Progress.Indicator
-                                                    className="h-full transition-all duration-500 ease-out"
-                                                    style={{
-                                                        transform: `translateX(-${100 - subject.progress}%)`,
-                                                        backgroundColor: progressColor,
-                                                    }}
-                                                />
-                                            </Progress.Root>
+                                    <div className="space-y-3 mb-4">
+                                        <div className="flex items-center gap-3">
+                                            <b className={`text-2xl font-extrabold ${status.style}`}>
+                                                {subject.exams.length === 0 ? 0 : subject.progress}%
+                                            </b>
+                                            <div className="flex-1">
+                                                <Progress.Root
+                                                    className="relative h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]"
+                                                    value={subject.progress}
+                                                >
+                                                    <Progress.Indicator
+                                                        className="h-full transition-all duration-500 ease-out"
+                                                        style={{
+                                                            transform: `translateX(-${100 - subject.progress}%)`,
+                                                            backgroundColor: progressColor,
+                                                        }}
+                                                    />
+                                                </Progress.Root>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
                                 </div>
 
                                 <div className="rounded-b-xl border-t border-[hsl(var(--border))]/50">
@@ -264,12 +270,12 @@ export default function Roadmap() {
                                             disabled={submitting}
                                             variant="default"
                                             className={`rounded-b-xl w-full py-4 justify-center text-sm flex items-center gap-1 h-auto font-semibold ${status.style} hover:bg-[hsl(var(--primary))]/10`}
-                                            style={{backgroundColor: progressColor}}
+                                            style={{ backgroundColor: progressColor }}
                                         >
                                             {submitting ? (
                                                 <span className="flex items-center gap-2 text-[hsl(var(--primary))]">
-                                            <Spinner size={14} /> Generando...
-                                        </span>
+                                                    <Spinner size={14} /> Generando...
+                                                </span>
                                             ) : (
                                                 <span className={"text-white flex flex-row"}>
                                                     {status.buttonText} <ArrowRight className="w-4 h-4 ml-1" />
