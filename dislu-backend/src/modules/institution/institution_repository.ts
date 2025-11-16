@@ -43,18 +43,18 @@ class InstitutionRepository extends Repository<typeof institution_table> {
     // Returns all professors that belong to courses for a given institution id
     const results = await this.db
       .select({
-        user_id: student_profesor_view.user_id,
-        course_id: student_profesor_view.course_id,
+        user_id: user_x_course_table.user_id,
+        course_id: user_x_course_table.course_id,
       })
-      .from(student_profesor_view)
+      .from(user_x_course_table)
       .innerJoin(
         courses_table,
-        eq(student_profesor_view.course_id, courses_table.id)
+        eq(user_x_course_table.course_id, courses_table.id)
       )
       .where(
         and(
           eq(courses_table.institution_id, id),
-          eq(student_profesor_view.role, "PROFESSOR")
+          eq(user_x_course_table.role, "PROFESSOR")
         )
       );
     return results;
@@ -64,18 +64,18 @@ class InstitutionRepository extends Repository<typeof institution_table> {
     // Returns all students that belong to courses for a given institution id
     const results = await this.db
       .select({
-        user_id: student_profesor_view.user_id,
-        course_id: student_profesor_view.course_id,
+        user_id: user_x_course_table.user_id,
+        course_id: user_x_course_table.course_id,
       })
-      .from(student_profesor_view)
+      .from(user_x_course_table)
       .innerJoin(
         courses_table,
-        eq(student_profesor_view.course_id, courses_table.id)
+        eq(user_x_course_table.course_id, courses_table.id)
       )
       .where(
         and(
           eq(courses_table.institution_id, id),
-          eq(student_profesor_view.role, "STUDENT")
+          eq(user_x_course_table.role, "STUDENT")
         )
       );
     return results;
