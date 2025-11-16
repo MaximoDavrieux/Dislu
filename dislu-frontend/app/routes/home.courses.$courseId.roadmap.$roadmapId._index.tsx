@@ -216,8 +216,10 @@ export default function Roadmap() {
                                 hover:-translate-y-1
                             `}
                                 style={{
-                                    '--tw-ring-color': progressColor,
-                                    '--tw-shadow-color': progressColor,
+                                    ...( {
+                                        '--tw-ring-color': progressColor,
+                                        '--tw-shadow-color': progressColor,
+                                    } as React.CSSProperties)
                                 }}
                             >
                                 <div className={"pt-4 pl-4 pr-4 flex flex-col justify-between h-full"}>
@@ -235,7 +237,7 @@ export default function Roadmap() {
                                     <div className="space-y-3 mb-4">
                                         <div className="flex items-center gap-3">
                                             <b className={`text-2xl font-extrabold ${status.style}`}>
-                                                {subject.exams.length === 0 ? 0 : subject.progress}%
+                                                {subject.exams.length === 0 || !subject.progress ? 0 : subject.progress}%
                                             </b>
                                             <div className="flex-1">
                                                 <Progress.Root
@@ -363,7 +365,7 @@ export default function Roadmap() {
                                                     <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">Progreso del Tema</h3>
                                                     <div className="flex items-center gap-3">
                                                         <b className={`text-2xl font-extrabold ${getSubjectStatus(selectedSubject).style}`}>
-                                                            {selectedSubject.exams.length === 0 ? 0 : selectedSubject.progress}%
+                                                            {selectedSubject.exams.length === 0 || !selectedSubject.progress ? 0 : selectedSubject.progress}%
                                                         </b>
                                                         <div className="flex-1">
                                                             <Progress.Root
