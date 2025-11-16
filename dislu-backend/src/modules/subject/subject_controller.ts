@@ -158,7 +158,6 @@ class SubjectController {
     let res_prompt: string = prompt;
     const model_name = model.name;
     switch (model_name) {
-
       case `generate_questions`: {
         const genParams = params as GenerateExamParams;
         res_prompt = res_prompt.replace(
@@ -235,10 +234,14 @@ class SubjectController {
     corpus_id: string,
     professor_prompt?: string | null | undefined
   ): Promise<Array<SubjectDetected>> {
+    let base_user_prompt = "Analiza los temas dentro de este RAG.";
+    if (professor_prompt !== '' && professor_prompt !== null && professor_prompt !== undefined){
+    base_user_prompt = "Analiza los temas dentro de este RAG.  Tene en cuenta las siguientes indicaciones del profesor a la hora de hacerlo: " + professor_prompt;
+    }
     const resp = await this.generate(
       corpus_id,
       "generate_subjects",
-      "Analiza los temas dentro de este RAG.",
+        base_user_prompt,
       { professor_guidelines: professor_prompt }
     );
     console.log("Respuesta de los temas detectados" + resp)
