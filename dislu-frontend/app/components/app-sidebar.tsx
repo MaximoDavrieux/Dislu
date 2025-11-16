@@ -86,12 +86,13 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
     userData: UserData
 }
 
-export function AppSidebar({ userData, ...props }: AppSidebarProps) {
+export const AppSidebar = React.memo(function AppSidebar({ userData, ...props }: AppSidebarProps) {
     const [collapsed, setCollapsed] = React.useState(false)
-    console.log(userData.is_admin);
-    let showNav;
-    if (userData.is_admin) showNav = data.navMainAdmin;
-    else showNav = data.navMainUser;
+    
+    // Memoizar la navegación basada en el rol del usuario
+    const showNav = React.useMemo(() => {
+        return userData.is_admin ? data.navMainAdmin : data.navMainUser;
+    }, [userData.is_admin]);
     return (
         <Sidebar
             collapsible="icon" // modo mini sidebar
@@ -160,4 +161,4 @@ export function AppSidebar({ userData, ...props }: AppSidebarProps) {
 
         </Sidebar>
     )
-}
+});

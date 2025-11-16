@@ -8,6 +8,8 @@ import {
 import { renderToString } from "react-dom/server";
 import { Button } from "~/components/ui/button";
 import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "@remix-run/react";
+import React from "react";
 
 export type CardData = {
     id: string; // 🔹 Recomendado tener ID único
@@ -24,7 +26,7 @@ export type SectionCardsProps = {
     cards: CardData[];
 };
 
-export function RoadmapCards({ cards }: SectionCardsProps) {
+export const RoadmapCards = React.memo(function RoadmapCards({ cards }: SectionCardsProps) {
 
     const isNotGenerated = (title: string | React.ReactNode) => {
         const titleString = typeof title === "string" ? title : renderToString(title);
@@ -116,23 +118,25 @@ export function RoadmapCards({ cards }: SectionCardsProps) {
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ duration: 0.2 }}
                         className="rounded-xl overflow-hidden mb-4"
                     >
                         {isNotGenerated(card.footerTitle) ? (
-                            <a
-                                href={`${card.link}/upload_material`}
+                            <Link
+                                to={`${card.link}/upload_material`}
+                                prefetch="intent"
                                 className="group rounded-xl overflow-hidden transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary"
                             >
                                 {cardInner}
-                            </a>
+                            </Link>
                         ) : (card.link ? (
-                            <a
-                                href={card.link}
+                            <Link
+                                to={card.link}
+                                prefetch="intent"
                                 className="group rounded-xl overflow-hidden transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary"
                             >
                                 {cardInner}
-                            </a>
+                            </Link>
                         ) : (
                             cardInner
                         ))}
@@ -141,4 +145,4 @@ export function RoadmapCards({ cards }: SectionCardsProps) {
             })}
         </AnimatePresence>
     );
-}
+});
