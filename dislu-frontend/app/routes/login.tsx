@@ -211,7 +211,20 @@ export async function action({ request }: ActionFunctionArgs) {
 
     if (!response.ok) {
         const errorText = await response.text();
-        return json({ error: errorText || "Credenciales incorrectas" }, { status: response.status });
+        const status = response.status;
+
+        let userMessage = "Ha ocurrido un error. Inténtalo nuevamente.";
+
+        // --- Mapeo inteligente ---
+        if (status === 401 || status === 403) {
+            userMessage = "Credenciales incorrectas.";
+        }
+        // fallback por si el backend envía el texto antiguo
+        else if (errorText?.toLowerCase().includes("no matching credentials")) {
+            userMessage = "Credenciales incorrectas.";
+        }
+
+        return json({ error: userMessage }, { status });
     }
 
     const setCookie = response.headers.get("set-cookie");
