@@ -55,17 +55,17 @@ export default function Integrations() {
     const isSubmitting = navigation.state === "submitting";
 
     useEffect(() => {
+        if (isSubmitting) {
+            setStatus("in_progress");
+        }
+    }, [isSubmitting]);
+
+    useEffect(() => {
         if (actionData && navigation.state === "idle") {
             if (actionData.error) {
                 setStatus("error");
             } else {
-                setStatus("in_progress");
-                
-                const timer = setTimeout(() => {
-                    setStatus("synchronized");
-                }, 60000); // 1 minuto
-                
-                return () => clearTimeout(timer);
+                setStatus("synchronized");
             }
         }
     }, [actionData, navigation.state]);

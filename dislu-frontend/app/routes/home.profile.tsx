@@ -11,6 +11,7 @@ import { Label } from "app/components/ui/label";
 import { Input } from "app/components/ui/input";
 import {
     Dialog,
+    DialogContent,
     DialogHeader,
     DialogTitle,
     DialogDescription,
@@ -28,21 +29,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const response = await updateProfilePic(request, formData)
-    console.log(response);
     return await response.json();
 }
 
-
 export default function Profile() {
     const { userData } = useLoaderData<{ userData: UserData }>();
-    console.log(userData);
-    // Estado del dialog y de la imagen seleccionada
+
     const [open, setOpen] = useState(false);
     const [preview, setPreview] = useState<string | null>(userData.profile_picture);
     const [file, setFile] = useState<File | null>(null);
 
-
-    // Estado de edición
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState({
         name: userData.name,
@@ -55,6 +51,15 @@ export default function Profile() {
         location: "Buenos Aires, AR",
     });
 
+    // --- NUEVO: estados del Dialog de éxito/error ---
+    const [showDialog, setShowDialog] = useState(false);
+    const [dialogInfo, setDialogInfo] = useState({
+        title: "",
+        message: "",
+        variant: "success" as "success" | "error",
+    });
+    // ------------------------------------------------
+
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = event.target.files?.[0];
         if (selectedFile) {
@@ -65,52 +70,70 @@ export default function Profile() {
     };
 
     const fetcher = useFetcher<ActionResult>();
+
     const handleSave = () => {
-        // TODO: enviar la imagen o los datos actualizados al backend
-        if (!file) return alert("No file selected");
+        if (!file) return;
 
         const formData = new FormData();
-        formData.append("file", file)
+        formData.append("file", file);
 
         fetcher.submit(formData, {
             method: "post",
             encType: "multipart/form-data"
         });
 
-
         setOpen(false);
     };
 
     useEffect(() => {
-
         if (!fetcher.data) return;
 
-        console.log("Data de la actualizacion dataa", fetcher.data);
         const msg = fetcher.data?.message ?? fetcher.data?.error;
-        console.log(msg);
-        if (msg) alert(msg);
-    }
-        , [fetcher.data]);
+        if (!msg) return;
+
+        setDialogInfo({
+            title: fetcher.data?.message ? "Éxito" : "Error",
+            message: msg,
+            variant: fetcher.data?.message ? "success" : "error",
+        });
+
+        setShowDialog(true);
+        const timer = setTimeout(() => setShowDialog(false), 2000);
+        return () => clearTimeout(timer);
+    }, [fetcher.data]);
+    // ------------------------------------------------
 
     const handleEditClick = async () => {
         if (isEditing) {
-            // Guardar datos
-            console.log("Saving profile data:", formData);
             const res: Response = await fetch("/update_profile", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: formData.name, surname: formData.surname }),
+                body: JSON.stringify({
+                    name: formData.name,
+                    surname: formData.surname
+                }),
             });
 
-            if (res.ok || res.status === 302) {
-                alert("Datos de perfil modificados con exito");
+            const ok = res.ok || res.status === 302;
+            let msg = "";
+
+            if (ok) {
+                msg = "Datos de perfil modificados con éxito";
             } else {
-                const errorText = await res.text();
-                alert("Error al modificar perfil: " + errorText);
+                msg = "Error al modificar perfil: " + (await res.text());
             }
 
-            // Aquí podrías llamar a tu endpoint Remix Action
+            setDialogInfo({
+                title: ok ? "Éxito" : "Error",
+                message: msg,
+                variant: ok ? "success" : "error",
+            });
+
+            setShowDialog(true);
+            setTimeout(() => setShowDialog(false), 2000);
+            // -------------------------------------
         }
+
         setIsEditing(!isEditing);
     };
 
@@ -121,6 +144,8 @@ export default function Profile() {
 
     return (
         <div className="@xl/main:grid-cols-2 @5xl/main:grid-cols-4 grid grid-cols-1 gap-4 px-4 lg:px-6">
+
+            {/*       PERFIL            */}
             <Card className="mt-4">
                 <CardContent className="p-6">
                     <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
@@ -147,20 +172,14 @@ export default function Profile() {
                                 <h1 className="text-2xl font-bold">
                                     {formData.name} {formData.surname}
                                 </h1>
-                                {/*<Badge variant="secondary">Pro Member</Badge>*/}
                             </div>
-                            {/*<p className="text-muted-foreground">{userData.id}</p>
-                            <p className="text-muted-foreground">{formData.jobTitle}</p>
-                            */}
+
                             <div className="text-muted-foreground flex flex-wrap gap-4 text-sm">
                                 <div className="flex items-center gap-1">
                                     <Mail className="size-4" />
                                     {formData.email}
                                 </div>
-                                {/*<div className="flex items-center gap-1">
-                                    <MapPin className="size-4" />
-                                    {formData.location}
-                                </div>*/}
+
                                 <div className="flex items-center gap-1">
                                     <Calendar className="size-4" />
                                     Fecha de ingreso: {userData.signup_date}
@@ -179,6 +198,7 @@ export default function Profile() {
                 </CardContent>
             </Card>
 
+            {/*  INFORMACIÓN PERSONAL  */}
             <Card>
                 <CardHeader>
                     <CardTitle>Información personal</CardTitle>
@@ -206,64 +226,18 @@ export default function Profile() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                value={formData.email}
-                                disabled={true}
-                            />
+                            <Input id="email" type="email" value={formData.email} disabled />
                         </div>
-                        {/*<div className="space-y-2">
-                            <Label htmlFor="phone">Teléfono</Label>
-                            <Input
-                                id="phone"
-                                value={formData.phone}
-                                onChange={handleChange}
-                                disabled={!isEditing}
-                            />
-                        </div>*/}
-                        {/*<div className="space-y-2">
-                            <Label htmlFor="jobTitle">Puesto</Label>
-                            <Input
-                                id="jobTitle"
-                                value={formData.jobTitle}
-                                onChange={handleChange}
-                                disabled={!isEditing}
-                            />
-                        </div>*/}
+
                         <div className="space-y-2">
                             <Label htmlFor="company">Instituto</Label>
-                            <Input
-                                id="company"
-                                value={formData.company}
-                                onChange={handleChange}
-                                disabled={true}
-                            />
+                            <Input id="company" value={formData.company} disabled />
                         </div>
                     </div>
-                    {/*  <div className="space-y-2">
-                        <Label htmlFor="bio">Bio</Label>
-                        <Input
-                            id="bio"
-                            placeholder="Contanos sobre vos..."
-                            value={formData.bio}
-                            onChange={handleChange}
-                            disabled={!isEditing}
-                        />
-                    </div> 
-                    <div className="space-y-2">
-                        <Label htmlFor="location">Ubicación</Label>
-                        <Input
-                            id="location"
-                            value={formData.location}
-                            onChange={handleChange}
-                            disabled={!isEditing}
-                        />
-                    </div>*/}
                 </CardContent>
             </Card>
 
-            {/* Dialog de foto de perfil */}
+            {/* MODAL CAMBIO DE FOTO   */}
             <Dialog open={open} onOpenChange={setOpen}>
                 <AnimatePresence>
                     {open && (
@@ -281,25 +255,23 @@ export default function Profile() {
                                 exit={{ opacity: 0, scale: 0.9 }}
                                 transition={{ duration: 0.25, ease: "easeOut" }}
                                 className="relative w-full max-w-[480px] sm:max-w-[600px]
-                                           rounded-2xl p-6 shadow-xl
-                                           bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
-                                           border border-[hsl(var(--border))]
-                                           transition-colors duration-300"
+                                    rounded-2xl p-6 shadow-xl
+                                    bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+                                    border border-[hsl(var(--border))]
+                                    transition-colors duration-300"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <button
                                     onClick={() => setOpen(false)}
                                     className="absolute right-4 top-4 text-[hsl(var(--muted-foreground))]
-                                               hover:text-[hsl(var(--foreground))] transition-colors"
+                                        hover:text-[hsl(var(--foreground))] transition-colors"
                                 >
                                     ✕
                                 </button>
 
                                 <DialogHeader>
-                                    <DialogTitle className="text-xl font-semibold text-[hsl(var(--foreground))]">
-                                        Cambiar foto de perfil
-                                    </DialogTitle>
-                                    <DialogDescription className="text-[hsl(var(--muted-foreground))] mb-4">
+                                    <DialogTitle>Cambiar foto de perfil</DialogTitle>
+                                    <DialogDescription>
                                         Seleccioná una imagen desde tu computadora.
                                     </DialogDescription>
                                 </DialogHeader>
@@ -314,8 +286,8 @@ export default function Profile() {
                                     ) : (
                                         <div
                                             className="h-32 w-32 flex items-center justify-center rounded-full
-                                                       border border-dashed border-[hsl(var(--border))]
-                                                       text-[hsl(var(--muted-foreground))]"
+                                                border border-dashed border-[hsl(var(--border))]
+                                                text-[hsl(var(--muted-foreground))]"
                                         >
                                             <Upload className="h-6 w-6" />
                                         </div>
@@ -326,31 +298,68 @@ export default function Profile() {
                                         type="file"
                                         accept="image/*"
                                         onChange={handleFileChange}
-                                        className="cursor-pointer text-sm"
                                     />
                                 </div>
 
                                 <DialogFooter className="mt-6 flex justify-end gap-2">
-                                    <Button
-                                        variant="secondary"
-                                        onClick={() => setOpen(false)}
-                                        className="rounded px-4"
-                                    >
+                                    <Button variant="secondary" onClick={() => setOpen(false)}>
                                         Cancelar
                                     </Button>
-                                    <Button
-                                        onClick={handleSave}
-                                        className="rounded bg-primary text-primary-foreground hover:bg-primary/90"
-                                    >
-                                        Guardar
-                                    </Button>
+                                    <Button onClick={handleSave}>Guardar</Button>
                                 </DialogFooter>
                             </motion.div>
                         </motion.div>
                     )}
                 </AnimatePresence>
             </Dialog>
+
+            {/*   DIALOG STATUS  */}
+            <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                <AnimatePresence>
+                    {showDialog && (
+                        <motion.div
+                            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            onClick={() => setShowDialog(false)} // cerrar clickeando el fondo
+                        >
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.9 }}
+                                transition={{ duration: 0.25, ease: "easeOut" }}
+                                className="
+                        relative w-full max-w-[400px]
+                        rounded-2xl p-6 shadow-xl
+                        bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]
+                        border border-[hsl(var(--border))]
+                        transition-colors duration-300
+                    "
+                                onClick={(e) => e.stopPropagation()} // evitar cerrar tocando dentro
+                            >
+                                <DialogHeader>
+                                    <DialogTitle className="text-xl font-semibold">
+                                        {dialogInfo.title}
+                                    </DialogTitle>
+                                </DialogHeader>
+
+                                <p
+                                    className={`mt-4 ${
+                                        dialogInfo.variant === "success"
+                                            ? "text-green-600"
+                                            : "text-red-600"
+                                    }`}
+                                >
+                                    {dialogInfo.message}
+                                </p>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </Dialog>
+
         </div>
     );
 }
-
