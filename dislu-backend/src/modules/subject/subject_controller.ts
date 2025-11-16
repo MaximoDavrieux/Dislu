@@ -95,24 +95,6 @@ class SubjectController {
       model: model.model,
       user_prompt: user_prompt,
       system_prompt: model.system_prompt,
-      safety_settings: [
-        {
-          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-      ],
     };
 
     const generated_subjects = await this.generative_ai.send_message(req);
@@ -176,6 +158,15 @@ class SubjectController {
     let res_prompt: string = prompt;
     const model_name = model.name;
     switch (model_name) {
+      case `generate_subjects`: {
+        if(params) {
+          const professor_prompt = params?.professor_guidelines as string;
+          res_prompt = res_prompt.replace(
+              "{{professor_prompt}}",
+              professor_prompt)
+        }
+        break;
+      }
       case `generate_questions`: {
         const genParams = params as GenerateExamParams;
         res_prompt = res_prompt.replace(
@@ -255,7 +246,7 @@ class SubjectController {
     const resp = await this.generate(
       corpus_id,
       "generate_subjects",
-      "Analiza los temas dentro de este RAG.",
+      "Analiza los temas dentro de este RAG. Tene en cuenta las siguientes indicaciones especificadas por el profesor a la hora de hacerlo: {{professor_prompt}}",
       { professor_guidelines: professor_prompt }
     );
     console.log("Respuesta de los temas detectados" + resp)
