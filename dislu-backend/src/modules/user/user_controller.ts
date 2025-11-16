@@ -391,6 +391,9 @@ class UserController {
     console.log("Autenticando usuario con google" + email);
     const user = await this.repository.read_by_email(email);
     //const user_institution: Institution = await new InstitutionController().read_by_name("UTN");
+    if (user && user.banned)
+      throw new HTTPError(StatusCodes.FORBIDDEN, "User is banned");
+
     if (!user) {
       const user_id = await this.create({
         name: given_name ? given_name : "Missing user name",
