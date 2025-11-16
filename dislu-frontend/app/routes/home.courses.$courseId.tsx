@@ -171,6 +171,7 @@ export type RoadmapTableData = {
 export type MaterialData = {
     id: string;
     name: string;
+    link?: string;
 };
 
 export type SubjectData = {

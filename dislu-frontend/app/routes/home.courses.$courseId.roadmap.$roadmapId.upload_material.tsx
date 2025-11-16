@@ -32,33 +32,48 @@ export async function loader({ params }: LoaderFunctionArgs) {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
-    console.log("Uploading material...");
     const formData = await request.formData();
+    
+    // ✅ Verificar si hay archivos nuevos para subir
+    const hasNewFiles = Array.from(formData.values()).some(
+        value => value instanceof File && value.size > 0
+    );
+
     try {
-        const response = await uploadMaterial(request, formData);
+        // Solo ejecutar uploadMaterial si hay archivos nuevos
+        if (hasNewFiles) {
+            console.log("Uploading new material...");
+            const response = await uploadMaterial(request, formData);
 
-        // Leemos el body como texto
-        const text = await response.text();
-        console.log("Response text:", text);
+            // Leemos el body como texto
+            const text = await response.text();
+            console.log("Response text:", text);
 
-        // Intentamos parsear como JSON
-        let json: any;
-        try {
-            json = JSON.parse(text);
-        } catch {
-            json = { error: text || "Error desconocido" };
+            // Intentamos parsear como JSON
+            let json: any;
+            try {
+                json = JSON.parse(text);
+            } catch {
+                json = { error: text || "Error desconocido" };
+            }
+
+            // Manejo de estado HTTP
+            if (!response.ok) {
+                // Cualquier error HTTP se envía al frontend como json.error
+                return json;
+            }
+        } else {
+            console.log("No new files to upload, proceeding to generate roadmap...");
         }
 
-        // Manejo de estado HTTP
-        if (!response.ok) {
-            // Cualquier error HTTP se envía al frontend como json.error
-            return json;
-        }
+        // Extraer datos no-archivo del formData
         const cleanBody: Record<string, any> = {};
         for (const [key, value] of formData.entries()) {
             if (value instanceof File) continue;
             cleanBody[key] = value;
         }
+
+        // Generar el roadmap (siempre se ejecuta)
         const roadmapResponse = await generateRoadmap(
             request,
             JSON.stringify(cleanBody)
@@ -75,56 +90,95 @@ export async function action({ request }: ActionFunctionArgs) {
 // --- COMPONENTE DE LA LISTA DE ARCHIVOS ---
 // ------------------------------------------------
 
+type FileItem = {
+    type: 'new';
+    file: File;
+} | {
+    type: 'existing';
+    id: string;
+    name: string;
+    link?: string;
+};
+
 interface FileListProps {
     files: File[];
+    existingMaterials: { id: string; name: string; link?: string }[];
     handleRemove: (index: number) => void;
 }
 
-const UploadedFileList = ({ files, handleRemove }: FileListProps) => (
-    <div className="mt-4 p-4 border border-[hsl(var(--border))] rounded bg-[hsl(var(--secondary))]">
-        <h3 className="text-base font-semibold mb-3 text-[hsl(var(--foreground))] flex items-center gap-2">
-            <FileText size={18} />
-            Archivos seleccionados ({files.length}/5):
-        </h3>
-        <ul className="space-y-2">
-            {files.map((file, idx) => {
-                const previewUrl = URL.createObjectURL(file);
-                return (
-                    <li
-                        key={idx}
-                        className="flex justify-between items-center rounded border border-[hsl(var(--border))] p-3 bg-[hsl(var(--card))] text-sm"
-                    >
-                        <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <FileText className="text-[hsl(var(--primary))]" size={20} />
-                            <div className="min-w-0">
-                                <a
-                                    href={previewUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-medium text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] hover:underline truncate"
-                                    title={file.name}
-                                >
-                                    {file.name}
-                                </a>
-                                <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                                    {(file.size / 1024 / 1024).toFixed(2)} MB
-                                </p>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => handleRemove(idx)}
-                            className="ml-4 p-1 rounded-full text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] transition-colors"
-                            aria-label={`Eliminar ${file.name}`}
+const UploadedFileList = ({ files, existingMaterials, handleRemove }: FileListProps) => {
+    const allFiles: FileItem[] = [
+        ...existingMaterials.map(material => ({ type: 'existing' as const, ...material })),
+        ...files.map(file => ({ type: 'new' as const, file }))
+    ];
+
+    return (
+        <div className="mt-4 p-4 border border-[hsl(var(--border))] rounded bg-[hsl(var(--secondary))]">
+            <h3 className="text-base font-semibold mb-3 text-[hsl(var(--foreground))] flex items-center gap-2">
+                <FileText size={18} />
+                Archivos ({allFiles.length}/5):
+            </h3>
+            <ul className="space-y-2">
+                {allFiles.map((item, idx) => {
+                    const isExisting = item.type === 'existing';
+                    const fileName = isExisting ? item.name : item.file.name;
+                    const fileUrl = isExisting ? item.link : URL.createObjectURL(item.file);
+                    const fileSize = isExisting ? null : (item.file.size / 1024 / 1024).toFixed(2);
+                    
+                    return (
+                        <li
+                            key={isExisting ? item.id : `new-${idx}`}
+                            className="flex justify-between items-center rounded border border-[hsl(var(--border))] p-3 bg-[hsl(var(--card))] text-sm"
                         >
-                            <X size={16} />
-                        </button>
-                    </li>
-                );
-            })}
-        </ul>
-    </div>
-);
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                                <FileText className="text-[hsl(var(--primary))]" size={20} />
+                                <div className="min-w-0">
+                                    {fileUrl ? (
+                                        <a
+                                            href={fileUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="font-medium text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] hover:underline truncate"
+                                            title={fileName}
+                                        >
+                                            {fileName}
+                                        </a>
+                                    ) : (
+                                        <span className="font-medium text-[hsl(var(--foreground))] truncate" title={fileName}>
+                                            {fileName}
+                                        </span>
+                                    )}
+                                    <div className="flex items-center gap-2">
+                                        {fileSize && (
+                                            <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                                                {fileSize} MB
+                                            </p>
+                                        )}
+                                        {isExisting && (
+                                            <span className="text-xs text-[hsl(var(--muted-foreground))] italic">
+                                                (Cargado previamente)
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            {!isExisting && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleRemove(idx - existingMaterials.length)}
+                                    className="ml-4 p-1 rounded-full text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] transition-colors"
+                                    aria-label={`Eliminar ${fileName}`}
+                                >
+                                    <X size={16} />
+                                </button>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+};
 
 
 // ------------------------------------------------
@@ -159,18 +213,24 @@ export default function Upload() {
     };
 
     const handleDrop = (newFiles: File[]) => {
-        const currentCount = files.length;
-        const newTotal = currentCount + newFiles.length;
+        const existingCount = roadmapData?.materials.length || 0;
+        const currentNewCount = files.length;
+        const totalCount = existingCount + currentNewCount;
+        const availableSlots = 5 - totalCount;
+        
         let filesToAdd = newFiles;
 
-        // Limitar a 5 archivos totales
-        if (newTotal > 5) {
-            filesToAdd = newFiles.slice(0, 5 - currentCount);
-            if (filesToAdd.length === 0) {
-                setErrorMessage("Ya has alcanzado el límite de 5 archivos.");
-                setTimeout(() => setErrorMessage(null), 3000);
-                return;
-            }
+        // Limitar a 5 archivos totales (incluyendo los ya cargados)
+        if (availableSlots <= 0) {
+            setErrorMessage("Ya has alcanzado el límite de 5 archivos.");
+            setTimeout(() => setErrorMessage(null), 3000);
+            return;
+        }
+
+        if (newFiles.length > availableSlots) {
+            filesToAdd = newFiles.slice(0, availableSlots);
+            setErrorMessage(`Solo puedes agregar ${availableSlots} archivo(s) más.`);
+            setTimeout(() => setErrorMessage(null), 3000);
         }
 
         // 🔹 usamos syncInputFiles en lugar de setFiles directamente
@@ -187,6 +247,9 @@ export default function Upload() {
     const navigation = useNavigation();
     const isLoading =
         navigation.state === "loading" || navigation.state === "submitting";
+    
+    // ✅ Verificar si hay algún archivo (nuevo o existente)
+    const hasAnyFiles = files.length > 0 || (roadmapData?.materials.length || 0) > 0;
 
     // ✅ Mostrar modal flotante de éxito/error
     useEffect(() => {
@@ -227,7 +290,7 @@ export default function Upload() {
                         </Label>
                         <Dropzone
                             accept={{ "application/pdf": [] }}
-                            maxFiles={5}
+                            maxFiles={5 - (roadmapData?.materials.length || 0)}
                             maxSize={1024 * 1024 * 10} // 10 MB
                             minSize={1024}
                             onDrop={handleDrop}
@@ -242,8 +305,12 @@ export default function Upload() {
                     </div>
 
                     {/* ✅ Lista de Archivos (Componente Separado y Mejorado) */}
-                    {files.length > 0 && (
-                        <UploadedFileList files={files} handleRemove={handleRemove} />
+                    {(files.length > 0 || (roadmapData?.materials.length ?? 0) > 0) && (
+                        <UploadedFileList 
+                            files={files} 
+                            existingMaterials={roadmapData?.materials || []}
+                            handleRemove={handleRemove} 
+                        />
                     )}
 
                     {/* Campos ocultos requeridos por la API */}
@@ -275,7 +342,7 @@ export default function Upload() {
                             type="submit"
                             value="upload"
                             className="px-6 py-2 text-base flex items-center justify-center gap-2 rounded"
-                            disabled={files.length === 0 || isLoading}
+                            disabled={!hasAnyFiles || isLoading}
                         >
                             {isLoading ? (
                                 <>
