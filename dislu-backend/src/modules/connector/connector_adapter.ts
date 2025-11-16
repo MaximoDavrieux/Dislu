@@ -41,7 +41,7 @@ const roadmap_controller = new RoadmapController();
 // Aplicar middleware de autenticación a TODAS las rutas del connector
 router.use(validate_connector_secret);
 
-router.get("institution/:id/admins", async (req, res: Response) => {
+router.get("/institution/:id/admins", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
     const user_controller = new UserController();
@@ -60,7 +60,7 @@ router.get("institution/:id/admins", async (req, res: Response) => {
   }
 });
 
-router.get("institution/:id/users", async (req, res: Response) => {
+router.get("/institution/:id/users", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
     const user_controller = new UserController();
@@ -79,7 +79,7 @@ router.get("institution/:id/users", async (req, res: Response) => {
   }
 });
 
-router.get("institution/:id/professors", async (req, res: Response) => {
+router.get("/institution/:id/professors", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
     const professors = await institution_controller.list_professors(
@@ -92,7 +92,7 @@ router.get("institution/:id/professors", async (req, res: Response) => {
   }
 });
 
-router.get("institution/:id/students", async (req, res: Response) => {
+router.get("/institution/:id/students", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
     const professors = await institution_controller.list_students(
@@ -105,7 +105,7 @@ router.get("institution/:id/students", async (req, res: Response) => {
   }
 });
 
-router.get("institution/:id/roadmaps", async (req, res: Response) => {
+router.get("/institution/:id/roadmaps", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
     const professors = await institution_controller.list_roadmaps(
