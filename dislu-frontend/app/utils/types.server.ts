@@ -25,6 +25,7 @@ export type Course = {
 	name: string,
 	description: string,
 	institution_name: string,
+	is_self_enrollment_allowed: boolean,
 	image_link: string,
 	student_count?: number,
 	professor_count?: number,
