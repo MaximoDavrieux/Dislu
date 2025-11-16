@@ -5,6 +5,7 @@ import { Id } from "../shared/utils/types.js";
 import {
   CreateCourseDTO,
   CreateCourseDTOAux,
+  RemoveUserDTO,
   UpdateCourseDTO,
   UpdateCourseUsersDTO,
 } from "./models/course.js";
@@ -118,6 +119,42 @@ router.post(
   }
 );
 
+router.post(
+  "/remove_user",
+  async (req: TypedRequestBody<RemoveUserDTO>, res: Response) => {
+    try {
+
+      const user_controller = new UserController();
+      const user_course_controller = new UserXCourseController();
+      const removeUserDTO = req.body;
+      const user_req_id: Id = req.jwt_payload!.userId;
+      const user_req = await user_controller.read_by_id(user_req_id);
+      console.log("Expulsando usuario" + removeUserDTO.user_id + " del curso " + removeUserDTO.course_id);
+
+      const user_role = await user_course_controller.read_by_user_and_course(
+        user_req.id,
+        removeUserDTO.course_id!.toString()
+      );
+
+      if (
+        (!user_role.role || user_role.role != "PROFESSOR") &&
+        !user_req.is_admin
+      ) {
+        throw new HTTPError(StatusCodes.FORBIDDEN, "You are not allowed to remove a student from this course");
+      }
+
+
+      const removed_student = await course_controller.removeUser(removeUserDTO);
+      res.status(StatusCodes.OK).json({
+        message: "Usuario expulsado exitosamente",
+        user: removed_student,
+      });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+
+
+  });
 router.get("/get_external/:id", async (req, res: Response) => {
   try {
     const course_id: Id = req.params.id;

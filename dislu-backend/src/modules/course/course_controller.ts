@@ -13,6 +13,7 @@ import {
   courseUpdateResult,
   CourseUser,
   CreateCourseDTO,
+  RemoveUserDTO,
   UpdateCourseDTO,
   UpdateCourseUsersDTO,
 } from "./models/course.js";
@@ -27,6 +28,7 @@ import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 import { eq } from "drizzle-orm";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
+import UserRepository from "../user/user_repository.js";
 
 class CourseController {
   repository: CourseRepository;
@@ -305,6 +307,35 @@ class CourseController {
         "Error while getting users from course"
       );
     return users;
+  }
+
+  public async removeUser(removeUserDTO: RemoveUserDTO): Promise<UserXCourse> {
+
+    const user_x_course_repository = new UserXCourseRepository();
+    const user_x_course_controller = new UserXCourseController();
+    const user_controller = new UserController();
+    const user_to_remove = await user_controller.read_by_id(removeUserDTO.user_id);
+
+    const user_to_remove_role = await user_x_course_controller.read_by_user_and_course(
+      user_to_remove.id,
+      removeUserDTO.course_id!.toString()
+    );
+
+    if (user_to_remove_role.role == "PROFESSOR")
+      throw new HTTPError(StatusCodes.FORBIDDEN, "You cant kick a professor from course");
+
+
+
+    const removed_user = await user_x_course_repository.update(
+      {
+        ...user_to_remove_role,
+        banned: true
+      }
+    )
+    if (!removed_user)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while kicking user");
+    return removed_user;
   }
 
   public async updateUsers(

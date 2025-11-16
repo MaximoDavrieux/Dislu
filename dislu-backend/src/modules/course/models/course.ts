@@ -29,6 +29,11 @@ export type AddUser = {
   user_id: Id;
 };
 
+export type RemoveUserDTO = {
+  user_id: Id;
+  course_id: Id;
+};
+
 export type courseUpdateResult = {
   added: number;
   updated: number;

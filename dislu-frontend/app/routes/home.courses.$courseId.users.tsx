@@ -1,6 +1,6 @@
-import { LoaderFunctionArgs, json } from "@remix-run/node";
-import { useLoaderData, Link } from "@remix-run/react";
-import { fetchCourseUsers } from "~/utils/course.server";
+import { ActionFunctionArgs, LoaderFunctionArgs, json } from "@remix-run/node";
+import { useLoaderData, Link, useFetcher } from "@remix-run/react";
+import { fetchCourseUsers, removeUserFromCourse } from "~/utils/course.server";
 import { UserCourse } from "./home.institution.admin.courses.$courseId";
 import type { Handle } from "./home.courses.$courseId";
 import { useState, useMemo } from 'react';
@@ -14,7 +14,7 @@ import {
     TableHeader,
     TableRow,
 } from "~/components/ui/table";
-import { ArrowUpDown, User as UserIcon } from "lucide-react";
+import { ArrowUpDown, User as UserIcon, UserX } from "lucide-react";
 
 // ------------------------------------------------
 // --- CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
@@ -45,13 +45,30 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     }
 
     const course_users: UserCourse[] = await res.json();
-    return json({ course_users });
+    return json({ course_users, courseId: params.courseId });
 }
 
+export async function action({ request }: ActionFunctionArgs) {
+    const formData = await request.formData();
+    const userId = formData.get("userId") as string;
+
+    const courseId = formData.get("courseId") as string;
+    const action = formData.get("action") as string;
+
+    if (action === "remove") {
+        console.log("Expulsando usuario " + userId);
+        const body = JSON.stringify({ user_id: userId, course_id: courseId })
+        const res = await removeUserFromCourse(request, body);
+        const result = await res.json();
+        return json(result);
+    }
+
+}
 
 export default function CourseUsers() {
-    const { course_users } = useLoaderData<typeof loader>();
+    const { course_users, courseId } = useLoaderData<typeof loader>();
 
+    const fetcher = useFetcher();
     // --- ESTADO LOCAL PARA BÚSQUEDA Y ORDENAMIENTO (Mantenido) ---
     const [searchTerm, setSearchTerm] = useState('');
     const [sortKey, setSortKey] = useState<SortKey>('surname');
@@ -66,6 +83,13 @@ export default function CourseUsers() {
             setSortDirection('asc');
         }
     };
+
+    const handleRemoveUser = (userId: string) => {
+        fetcher.submit(
+            { userId, courseId, action: "remove" },
+            { method: "post" }
+        );
+    }
 
     // --- DATOS FILTRADOS Y ORDENADOS (Mantenido) ---
     const filteredAndSortedUsers = useMemo(() => {
@@ -113,7 +137,7 @@ export default function CourseUsers() {
                 className={`flex items-center space-x-1 ${
                     // Si el elemento está activo (ordenado) O si está en hover, lo ponemos extrabold
                     sortKey === key || 'group-hover:font-extrabold' ? 'font-extrabold' : ''
-                }`}
+                    }`}
             >
                 {/* Se envuelve el contenido en un 'group' para poder usar group-hover, pero
                    simplificaremos a una clase condicional directa para el efecto deseado, usando solo el hover del botón. */}
@@ -188,6 +212,10 @@ export default function CourseUsers() {
                                 <TableHead className="w-[120px] px-0 py-2">
                                     <SortableHeader title="Rol" sortKey="role" />
                                 </TableHead>
+                                <TableHead className="w-[120px] px-0 py-2">
+                                    <SortableHeader title="Acción" sortKey="role" />
+                                </TableHead>
+
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -212,13 +240,25 @@ export default function CourseUsers() {
                                                 className={`
                                                     inline-flex items-center rounded-full px-3 py-1 text-xs font-medium 
                                                     ${user.role.toLowerCase() === 'professor' ?
-                                                    'bg-blue-500/10 text-blue-600 dark:bg-blue-300/10 dark:text-blue-300' :
-                                                    'bg-green-500/10 text-green-600 dark:bg-green-300/10 dark:text-green-300'}
+                                                        'bg-blue-500/10 text-blue-600 dark:bg-blue-300/10 dark:text-blue-300' :
+                                                        'bg-green-500/10 text-green-600 dark:bg-green-300/10 dark:text-green-300'}
                                                 `}
                                             >
                                                 {user.role}
                                             </span>
                                         </TableCell>
+                                        <TableCell>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => handleRemoveUser(user.user_id)}
+                                                className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                                                title="Expulsar usuario"
+                                            >
+                                                <UserX className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+
                                     </TableRow>
                                 ))
                             ) : (
