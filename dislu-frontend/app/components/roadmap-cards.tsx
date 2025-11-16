@@ -25,6 +25,13 @@ export type SectionCardsProps = {
 };
 
 export function RoadmapCards({ cards }: SectionCardsProps) {
+
+    const isNotGenerated = (title: string | React.ReactNode) => {
+        const titleString = typeof title === "string" ? title : renderToString(title);
+        const notGenerated = titleString.includes("No");
+        return notGenerated;
+    };
+
     const getStatusBadge = (title: string | React.ReactNode) => {
         const titleString = typeof title === "string" ? title : renderToString(title);
         const notGenerated = titleString.includes("No");
@@ -112,7 +119,14 @@ export function RoadmapCards({ cards }: SectionCardsProps) {
                         transition={{ duration: 0.3 }}
                         className="rounded-xl overflow-hidden mb-4"
                     >
-                        {card.link ? (
+                        {isNotGenerated(card.footerTitle) ? (
+                            <a
+                                href={`${card.link}/upload_material`}
+                                className="group rounded-xl overflow-hidden transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary"
+                            >
+                                {cardInner}
+                            </a>
+                        ) : (card.link ? (
                             <a
                                 href={card.link}
                                 className="group rounded-xl overflow-hidden transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary"
@@ -121,7 +135,7 @@ export function RoadmapCards({ cards }: SectionCardsProps) {
                             </a>
                         ) : (
                             cardInner
-                        )}
+                        ))}
                     </motion.div>
                 );
             })}
