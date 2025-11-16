@@ -47,9 +47,11 @@ class CourseController {
       create_course_dto.institution_id
     );
 
+    // Caso 1: hay archivo
     if (file && !create_course_dto.image_link) {
       console.log("Subiendo imagen");
       const path = "courses_images";
+
       const upload_file_response = await this.object_storage.upload_file(
         path,
         create_course_dto.name,
@@ -57,21 +59,57 @@ class CourseController {
         ContentType.IMAGE,
         PublicFile.YES
       );
+
       const cacheBuster = `?v=${Date.now()}`;
-      const course_image: string =
+      create_course_dto.image_link =
         "https://storage.googleapis.com/dislu-bucket/" +
         encodeURIComponent(path) +
         "/" +
         encodeURIComponent(upload_file_response.file_name) +
         cacheBuster;
-      create_course_dto.image_link = course_image;
     }
-    created_course_id = await this.repository.create(create_course_dto);
 
+    // Caso 2: viene link → descargar y subir
+    else if (!file && create_course_dto.image_link) {
+      const response = await fetch(create_course_dto.image_link);
+      const arrayBuffer = await response.arrayBuffer();
+      const imageBuffer = Buffer.from(arrayBuffer);
+
+      // Obtener extensión real por Content-Type
+      const contentType = response.headers.get("content-type") || "image/jpeg";
+      console.log("AAA");
+      console.log(contentType);
+
+      const extension = contentType.split("/")[1]; // ej: image/jpeg → "jpeg"
+
+      const fileNameWithExt = `${create_course_dto.name}.${extension}`;
+
+      const path = "courses_images";
+
+      const upload_file_response = await this.object_storage.upload_file(
+        path,
+        fileNameWithExt,
+        imageBuffer,
+        ContentType.IMAGE,
+        PublicFile.YES
+      );
+
+      const cacheBuster = `?v=${Date.now()}`;
+      create_course_dto.image_link =
+        "https://storage.googleapis.com/dislu-bucket/" +
+        encodeURIComponent(path) +
+        "/" +
+        encodeURIComponent(upload_file_response.file_name) +
+        cacheBuster;
+    }
+
+    // Crear el curso
+    created_course_id = await this.repository.create(create_course_dto);
 
     if (!created_course_id) {
       throw new HTTPError(StatusCodes.CONFLICT, ReasonPhrases.CONFLICT);
     }
+
     return created_course_id;
   }
 
@@ -283,13 +321,15 @@ class CourseController {
     const coursesWithCounts = await Promise.all(
       institution_courses.map(async (course) => {
         const users = await this.getCourseUsers(course.id);
-        const studentCount = users.filter(u => u.role === "STUDENT").length;
-        const professorCount = users.filter(u => u.role === "PROFESSOR").length;
+        const studentCount = users.filter((u) => u.role === "STUDENT").length;
+        const professorCount = users.filter(
+          (u) => u.role === "PROFESSOR"
+        ).length;
 
         return {
           ...course,
           student_count: studentCount,
-          professor_count: professorCount
+          professor_count: professorCount,
         };
       })
     );

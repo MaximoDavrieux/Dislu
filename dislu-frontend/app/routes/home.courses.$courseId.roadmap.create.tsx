@@ -8,6 +8,8 @@ import { Label } from "~/components/ui/label";
 // Ya no usamos Card, CardHeader, CardTitle, CardContent, CardFooter para el formulario principal
 import { Loader2, AlertCircle, ArrowLeft } from "lucide-react";
 import { Role } from "./types";
+import {AnimatePresence, motion} from "framer-motion";
+import {Spinner} from "~/components/ui/spinner";
 
 export const handle: Handle = {
     breadcrumb: 'Crear Roadmap',
@@ -134,6 +136,37 @@ export default function CreateRoadmapView() {
                     </div>
                 </Form>
             </div>
+            <AnimatePresence>
+                {isSubmitting && (
+                    <motion.div
+                        key="overlay"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <motion.div
+                            className="flex flex-col items-center gap-4"
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                        >
+                            <Spinner
+                                variant="circle-filled"
+                                size={48}
+                                className="text-white"
+                            />
+                            <p className="text-white font-semibold">
+                                {navigation.state === "submitting"
+                                    ? "Generando Roadmap..."
+                                    : "Cargando..."}
+                            </p>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };

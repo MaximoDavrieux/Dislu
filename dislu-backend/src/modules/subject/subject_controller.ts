@@ -95,24 +95,6 @@ class SubjectController {
       model: model.model,
       user_prompt: user_prompt,
       system_prompt: model.system_prompt,
-      safety_settings: [
-        {
-          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-          threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
-        },
-      ],
     };
 
     const generated_subjects = await this.generative_ai.send_message(req);
@@ -252,10 +234,14 @@ class SubjectController {
     corpus_id: string,
     professor_prompt?: string | null | undefined
   ): Promise<Array<SubjectDetected>> {
+    let base_user_prompt = "Analiza los temas dentro de este RAG.";
+    if (professor_prompt !== '' && professor_prompt !== null && professor_prompt !== undefined){
+    base_user_prompt = "Analiza los temas dentro de este RAG.  Tene en cuenta las siguientes indicaciones del profesor a la hora de hacerlo: " + professor_prompt;
+    }
     const resp = await this.generate(
       corpus_id,
       "generate_subjects",
-      "Analiza los temas dentro de este RAG.",
+        base_user_prompt,
       { professor_guidelines: professor_prompt }
     );
     console.log("Respuesta de los temas detectados" + resp)

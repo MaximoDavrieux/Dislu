@@ -190,16 +190,9 @@ export default function CourseMetricsView() {
     };
 
     return (
-        <div className="space-y-8 p-4">
-
-            <h1 className="text-3xl font-extrabold text-foreground mb-6">
-                Métricas del Curso: {metrics.course_overview.course_name}
-            </h1>
-            <p className="text-muted-foreground -mt-4 mb-8">Análisis de rendimiento, actividad y progreso.</p>
-
-            {/* 1. Overview del Curso */}
+        <div className="space-y-8 px-6 mx-12 mb-6">
             <div>
-                <h2 className="text-xl font-bold mb-4">Resumen del Curso</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-xl font-bold mb-4">Resumen del Curso</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Total Alumnos"
@@ -224,7 +217,7 @@ export default function CourseMetricsView() {
 
             {/* 2. Gráficos de Rendimiento y Progreso */}
             <div>
-                <h2 className="text-xl font-bold mb-4 mt-8">Análisis de Rendimiento</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-xl font-bold mb-4 mt-8">Análisis de Rendimiento</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     {/* Gráfico de Progreso de Aprendizaje */}
                     <Card>
@@ -301,7 +294,7 @@ export default function CourseMetricsView() {
 
             {/* 3. Roadmaps y Subjects Detallados */}
             <div>
-                <h2 className="text-xl font-bold mb-4 mt-8">Métricas por Roadmap y Tema (Subject)</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-xl font-bold mb-4 mt-8">Métricas por Roadmap y Tema (Subject)</h2>
                 {metrics.roadmaps_data.length === 0 ? (
                     <div className="text-muted-foreground p-4 bg-muted rounded-lg border">
                         No hay roadmaps generados para este curso aún.
