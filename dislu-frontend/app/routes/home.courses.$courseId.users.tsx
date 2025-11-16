@@ -1,10 +1,11 @@
 import { ActionFunctionArgs, LoaderFunctionArgs, json } from "@remix-run/node";
-import { useLoaderData, Link, useFetcher } from "@remix-run/react";
-import { fetchCourseUsers, removeUserFromCourse } from "~/utils/course.server";
+import { useLoaderData, Link, useFetcher, useRouteLoaderData } from "@remix-run/react";
+import { fetchCourseData, fetchCourseUsers, removeUserFromCourse } from "~/utils/course.server";
 import { UserCourse } from "./home.institution.admin.courses.$courseId";
-import type { Handle } from "./home.courses.$courseId";
+import type { CourseData, Handle } from "./home.courses.$courseId";
 import { useState, useMemo } from 'react';
 import { Input } from "~/components/ui/input";
+import { Course } from "~/utils/types.server";
 import { Button } from "~/components/ui/button";
 import {
     Table,
@@ -15,6 +16,7 @@ import {
     TableRow,
 } from "~/components/ui/table";
 import { ArrowUpDown, User as UserIcon, UserX } from "lucide-react";
+import CourseManagementModal from "~/components/course-management-modal";
 
 // ------------------------------------------------
 // --- CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
@@ -55,6 +57,7 @@ export async function action({ request }: ActionFunctionArgs) {
     const courseId = formData.get("courseId") as string;
     const action = formData.get("action") as string;
 
+
     if (action === "remove") {
         console.log("Expulsando usuario " + userId);
         const body = JSON.stringify({ user_id: userId, course_id: courseId })
@@ -67,13 +70,25 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export default function CourseUsers() {
     const { course_users, courseId } = useLoaderData<typeof loader>();
+    const data = useRouteLoaderData<{ courseData: CourseData }>(
+        "routes/home.courses.$courseId"
+    );
 
+    const course: Course = {
+        id: data!.courseData.id!,
+        name: data!.courseData.name!,
+        description: "",
+        institution_name: "",
+        is_self_enrollment_allowed: false,
+        image_link: "",
+
+    };
     const fetcher = useFetcher();
     // --- ESTADO LOCAL PARA BÚSQUEDA Y ORDENAMIENTO (Mantenido) ---
     const [searchTerm, setSearchTerm] = useState('');
     const [sortKey, setSortKey] = useState<SortKey>('surname');
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-
+    const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
     // --- MANEJADORES (Mantenido) ---
     const handleSort = (key: SortKey) => {
         if (sortKey === key) {
@@ -183,7 +198,7 @@ export default function CourseUsers() {
             <div className="rounded border shadow-md bg-[hsl(var(--card))] max-w-5xl mx-auto">
 
                 {/* Controles: Búsqueda */}
-                <div className="p-4 flex items-center">
+                <div className="p-4 flex items-center justify-between">
                     <div className=" rounded relative w-full max-w-sm">
                         <Input
                             placeholder="Buscar por nombre, email o rol..."
@@ -193,6 +208,12 @@ export default function CourseUsers() {
                         />
                         <UserIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[hsl(var(--muted-foreground))]" />
                     </div>
+                    <Button onClick={() => setSelectedCourse(course)}
+                        className="px-3 py-3 text-sm flex items-center justify-end gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded shadow-md transition"
+
+                    >
+                        Administrar usuarios del curso
+                    </Button>
                 </div>
 
                 {/* --- TABLA DE DATOS --- */}
@@ -272,6 +293,12 @@ export default function CourseUsers() {
                     </Table>
                 </div>
             </div>
+            {selectedCourse && (
+                <CourseManagementModal
+                    course={selectedCourse}
+                    onClose={() => setSelectedCourse(null)}
+                />
+            )}
 
             {/* Mensaje de estado vacío general (Mantenido) */}
             {course_users.length === 0 && (
