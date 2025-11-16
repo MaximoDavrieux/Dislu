@@ -101,6 +101,10 @@ export default function SearchCourse() {
     // Mostrar resultados de acción (éxito / error)
     useEffect(() => {
         if (!data) return;
+
+        // CERRAR EL MODAL APENAS LLEGUE LA RESPUESTA DEL ACTION
+        setSelectedCourse(null);
+
         const message = data?.message ?? data?.error;
         if (!message) return;
 
@@ -185,9 +189,14 @@ export default function SearchCourse() {
                                     </p>
                                 </div>
                                 <div className="border-t border-[hsl(var(--border))] mt-4 pt-3 flex justify-end">
-                                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))] shadow-md">
-                                        Disponible
+                                    {course.is_self_enrollment_allowed ? (
+                                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-[hsl(var(--secondary-foreground))] shadow-md">
+                                        Abierto
+                                    </span>) : (
+                                        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-red-100 text-[hsl(var(--secondary-foreground))] shadow-md">
+                                        Cerrado
                                     </span>
+                                    )}
                                 </div>
                             </div>
                         </motion.div>
@@ -238,7 +247,7 @@ export default function SearchCourse() {
 
                                     {/* Contenido */}
                                     <div className="p-6 space-y-6">
-                                        <DialogHeader>
+                                        <DialogHeader className={"border-b pb-4 border-[hsl(var(--border))]"}>
                                             <DialogTitle className="text-2xl font-bold text-[hsl(var(--foreground))]">
                                                 {selectedCourse.name}
                                             </DialogTitle>
@@ -246,18 +255,19 @@ export default function SearchCourse() {
                                                 {selectedCourse.description || "Sin descripción disponible."}
                                             </DialogDescription>
                                         </DialogHeader>
-
+                                        {selectedCourse.is_self_enrollment_allowed ? (
                                         <Form
                                             method="post"
                                             onClick={(e) => e.stopPropagation()}
-                                            className="flex flex-col gap-4 pt-2"
+                                            className="flex flex-col"
                                         >
                                             <input
                                                 type="hidden"
                                                 name="course_id"
                                                 value={selectedCourse.id}
                                             />
-                                            <div className="flex flex-col gap-1">
+                                            <div className={"flex flex-row justify-between"}>
+                                            <div className="flex flex-col gap-1 w-full">
                                                 <Label htmlFor="matriculation_key">Clave de matriculación</Label>
                                                 <Input
                                                     name="matriculation_key"
@@ -277,7 +287,8 @@ export default function SearchCourse() {
                                             >
                                                 Matricularse
                                             </Button>
-                                        </Form>
+                                            </div>
+                                        </Form>) : <p className={"text-sm text-[hsl(var(--muted-foreground))] text-end"}>Auto-Matriculacion no habilitada, contactese con la institucion o el profesor de este curso para ser matriculado</p>}
                                     </div>
                                 </motion.div>
                             </motion.div>
