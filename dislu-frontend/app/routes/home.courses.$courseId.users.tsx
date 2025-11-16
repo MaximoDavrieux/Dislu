@@ -1,7 +1,6 @@
 import { ActionFunctionArgs, LoaderFunctionArgs, json } from "@remix-run/node";
 import { useLoaderData, Link, useFetcher, useRouteLoaderData } from "@remix-run/react";
 import { fetchCourseData, fetchCourseUsers, removeUserFromCourse } from "~/utils/course.server";
-import { UserCourse } from "./home.institution.admin.courses.$courseId";
 import type { CourseData, Handle } from "./home.courses.$courseId";
 import { useState, useMemo } from 'react';
 import { Input } from "~/components/ui/input";
@@ -15,8 +14,12 @@ import {
     TableHeader,
     TableRow,
 } from "~/components/ui/table";
-import { ArrowUpDown, User as UserIcon, UserX } from "lucide-react";
+import { ArrowUpDown, User as UserIcon, UserPlus, UserX } from "lucide-react";
 import CourseManagementModal from "~/components/course-management-modal";
+import { fetchInstitutionUsers } from "~/utils/institution.server";
+import { User } from "./home.institution.admin.users";
+import SearchableSelect from "~/components/searchable-select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
 
 // ------------------------------------------------
 // --- CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
@@ -39,6 +42,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     }
 
     const res = await fetchCourseUsers(request, params.courseId);
+    const institution_res = await fetchInstitutionUsers(request);
     if (!res.ok) {
         throw json(
             { message: "Failed to load course users" },
@@ -47,7 +51,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     }
 
     const course_users: UserCourse[] = await res.json();
-    return json({ course_users, courseId: params.courseId });
+    const users: User[] = await institution_res.json();
+    const courseUserIds = new Set(course_users.map(u => u.user_id));
+    const institution_users = users.filter((user) => !courseUserIds.has(user.id))
+    return json({ course_users, courseId: params.courseId, institution_users });
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -66,14 +73,18 @@ export async function action({ request }: ActionFunctionArgs) {
         return json(result);
     }
 
+    if (action === "open") {
+
+    }
+
 }
 
 export default function CourseUsers() {
-    const { course_users, courseId } = useLoaderData<typeof loader>();
+    const { course_users, courseId, institution_users } = useLoaderData<typeof loader>();
     const data = useRouteLoaderData<{ courseData: CourseData }>(
         "routes/home.courses.$courseId"
     );
-
+    console.log(institution_users);
     const course: Course = {
         id: data!.courseData.id!,
         name: data!.courseData.name!,
@@ -89,6 +100,12 @@ export default function CourseUsers() {
     const [sortKey, setSortKey] = useState<SortKey>('surname');
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
     const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+
+    const [selectedUser, setSelectedUser] = useState<string | null>(null);
+    const [selectedRole, setSelectedRole] = useState<"professor" | "student" | "">("");
+
+    const [searchOpen, setsearchOpen] = useState<boolean>(false);
+    console.log(selectedUser);
     // --- MANEJADORES (Mantenido) ---
     const handleSort = (key: SortKey) => {
         if (sortKey === key) {
@@ -104,6 +121,10 @@ export default function CourseUsers() {
             { userId, courseId, action: "remove" },
             { method: "post" }
         );
+    }
+
+    const handleOpenAddUser = () => {
+        setsearchOpen(true)
     }
 
     // --- DATOS FILTRADOS Y ORDENADOS (Mantenido) ---
@@ -269,26 +290,101 @@ export default function CourseUsers() {
                                             </span>
                                         </TableCell>
                                         <TableCell>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => handleRemoveUser(user.user_id)}
-                                                className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
-                                                title="Expulsar usuario"
-                                            >
-                                                <UserX className="h-4 w-4" />
-                                            </Button>
+                                            <div className="flex justify-center">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => handleRemoveUser(user.user_id)}
+                                                    className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                                                    title="Expulsar usuario"
+                                                >
+                                                    <UserX className="h-4 w-4" />
+                                                </Button>
+                                            </div>
                                         </TableCell>
 
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={4} className="h-24 text-center text-[hsl(var(--muted-foreground))]">
+                                    <TableCell colSpan={5} className="h-24 text-center text-[hsl(var(--muted-foreground))]">
                                         No se encontraron miembros.
                                     </TableCell>
                                 </TableRow>
                             )}
+
+                            <TableRow key="add" className="text-center text-md hover:bg-[hsl(var(--muted))]/50" >
+                                {searchOpen ? (
+                                    <>
+                                        <TableCell colSpan={3} >
+                                            <SearchableSelect id="user-select" selectedVal={selectedUser} handleChange={setSelectedUser} options={institution_users} />
+
+                                        </TableCell>
+                                        <TableCell colSpan={1}  >
+
+                                            <Select value={selectedRole} onValueChange={setSelectedRole}>
+                                                <SelectTrigger className="w-32 mx-auto bg-transparent border-0 shadow-none p-0">
+                                                    <SelectValue
+                                                        placeholder={
+                                                            <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium 
+                                    bg-gray-500/10 text-gray-600 dark:bg-gray-300/10 dark:text-gray-300">
+                                                                ROL
+                                                            </span>
+                                                        }
+                                                    >
+                                                        {selectedRole && (
+                                                            <span
+                                                                className={`
+                            inline-flex items-center rounded-full px-3 py-1 text-xs font-medium
+                            ${selectedRole.toLowerCase() === "professor" ?
+                                                                        "bg-blue-500/10 text-blue-600 dark:bg-blue-300/10 dark:text-blue-300" :
+                                                                        "bg-green-500/10 text-green-600 dark:bg-green-300/10 dark:text-green-300"}
+                        `}
+                                                            >
+                                                                {selectedRole}
+                                                            </span>
+                                                        )}
+                                                    </SelectValue>
+                                                </SelectTrigger>
+
+                                                <SelectContent>
+                                                    <SelectItem value="PROFESSOR" className="cursor-pointer">
+                                                        <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium
+                                 bg-blue-500/10 text-blue-600 dark:bg-blue-300/10 dark:text-blue-300">
+                                                            PROFESSOR
+                                                        </span>
+                                                    </SelectItem>
+
+                                                    <SelectItem value="STUDENT" className="cursor-pointer">
+                                                        <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium
+                                 bg-green-500/10 text-green-600 dark:bg-green-300/10 dark:text-green-300">
+                                                            STUDENT
+                                                        </span>
+                                                    </SelectItem>
+                                                </SelectContent>
+                                            </Select>
+
+                                        </TableCell>
+                                        <TableCell colSpan={1}  >
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-8 px-2 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950"
+                                                title="Agregar usuario"
+                                            >
+                                                <UserPlus className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+
+                                    </>
+
+                                ) :
+                                    (<TableCell colSpan={5} className="text-center text-md" onClick={() => setsearchOpen(true)} >
+                                        +
+
+                                    </TableCell>
+                                    )}
+                            </TableRow>
                         </TableBody>
                     </Table>
                 </div>
