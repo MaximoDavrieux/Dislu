@@ -126,7 +126,8 @@ export default function CourseIndex() {
                         initial={{ opacity: 0, x: 50, y: -10 }}
                         animate={{ opacity: 1, x: 0, y: 0 }}
                         exit={{ opacity: 0, x: 50, y: -10 }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ duration: 0.2 }}
+                        style={{ willChange: 'transform, opacity' }}
                         className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
                     >
                         {successMessage}
@@ -146,7 +147,7 @@ export default function CourseIndex() {
                                 courseData.student.role === Role.PROFESSOR ? "rounded-l" : "rounded"
                             } bg-muted/40 dark:bg-muted/20 shadow-sm`}
                         >
-                            <Link to="./users">Miembros del curso</Link>
+                            <Link to="./users" prefetch="intent">Miembros del curso</Link>
                         </Button>
                         <Button
                             asChild
@@ -155,7 +156,7 @@ export default function CourseIndex() {
                                 courseData.student.role === Role.PROFESSOR ? "" : "hidden"
                             } bg-muted/40 dark:bg-muted/20 shadow-sm`}
                         >
-                            <Link to="./metrics">Metricas</Link>
+                            <Link to="./metrics" prefetch="intent">Metricas</Link>
                         </Button>
                         {courseData?.student?.role === Role.PROFESSOR && (
                             <TooltipProvider>
@@ -173,6 +174,7 @@ export default function CourseIndex() {
                                             >
                                                 <Link
                                                     to={hasReachedLimit ? "#" : "./roadmap/create"}
+                                                    prefetch="intent"
                                                     onClick={(e) => {
                                                         if (hasReachedLimit) e.preventDefault();
                                                     }}
@@ -186,7 +188,7 @@ export default function CourseIndex() {
                                                                     scale: [0.9, 1, 0.9],
                                                                     opacity: 1,
                                                                 }}
-                                                                transition={{ duration: 1, repeat: Infinity }}
+                                                                transition={{ duration: 0.6, repeat: Infinity }}
                                                                 className="flex items-center"
                                                             >
                                                                 <AlertTriangle

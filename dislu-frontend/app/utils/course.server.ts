@@ -2,8 +2,6 @@ import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 
 // course.server.ts
 export async function createCourse_deprecated(request: Request, body: string) {
-	console.log("Creating course " + body);
-	console.log("BODY ENVIADO A API:", body);
 	const res = await protectedFetch(request, "api/courses/create", "POST", body);
 
 	const checkedRes = await checkErrorOnFetch(res, {
@@ -39,7 +37,6 @@ export async function createCourse(request: Request, forwardData: FormData) {
 
 export async function fetchCourseData(request: Request, course_id?: string): Promise<Response> {
 
-	console.log("Buscando datos del curso " + course_id);
 	const res = await protectedFetch(request, 'api/courses/fetch/' + (course_id ?? ""), 'GET');
 	if (course_id) {
 		const checkedRes = await checkErrorOnFetch(res,
@@ -50,7 +47,6 @@ export async function fetchCourseData(request: Request, course_id?: string): Pro
 				500: "Ocurrio un error al pedir los datos del curso",
 			})
 
-		console.log(checkedRes);
 		return checkedRes;
 	}
 	return res;
@@ -65,7 +61,6 @@ export async function fetchUserCourses(request: Request): Promise<Response> {
 export async function fetchCourseUsers(request: Request, course_id: string): Promise<Response> {
 	const res = await protectedFetch(request, 'api/courses/' + course_id + '/users/'
 		, 'GET');
-	console.log(res);
 	return res;
 }
 

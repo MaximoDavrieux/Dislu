@@ -11,6 +11,10 @@ import { Separator } from "~/components/ui/separator";
 import { AppSidebar } from "~/components/app-sidebar";
 import { UserData } from "~/utils/types.server";
 
+// Cache en memoria del cliente para datos del usuario
+let userDataCache: { userData: UserData; timestamp: number } | null = null;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
+
 export async function loader({ request }: LoaderFunctionArgs) {
     const res = await getSession(request);
     if (!res.ok) throw redirect("/login");
@@ -18,6 +22,28 @@ export async function loader({ request }: LoaderFunctionArgs) {
     userData = await userData.json();
     return { userData };
 }
+
+// clientLoader se ejecuta en el navegador y puede usar cache
+export async function clientLoader({ request, serverLoader }: any) {
+    // Si hay cache válido, usarlo
+    if (userDataCache && Date.now() - userDataCache.timestamp < CACHE_DURATION) {
+        return userDataCache;
+    }
+    
+    // Si no hay cache, obtener del servidor
+    const data = await serverLoader();
+    
+    // Guardar en cache
+    userDataCache = {
+        userData: data.userData,
+        timestamp: Date.now()
+    };
+    
+    return data;
+}
+
+// Habilitar hidratación para usar clientLoader
+clientLoader.hydrate = true;
 
 export default function Home() {
     const { userData } = useLoaderData<{ userData: UserData }>();

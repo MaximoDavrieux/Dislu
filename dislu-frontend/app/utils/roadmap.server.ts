@@ -2,7 +2,6 @@ import { checkErrorOnFetch, getApiUrl, protectedFetch } from "./commons.server";
 
 
 export async function createRoadmap(request: Request, body: string) {
-	console.log("Creating roadmap " + body);
 	const res = await protectedFetch(request, 'api/roadmaps/create', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
@@ -17,9 +16,6 @@ export async function createRoadmap(request: Request, body: string) {
 
 export async function uploadMaterial(request: Request, forwardData: FormData) {
     const cookie = request.headers.get('cookie');
-
-    // No intentar loguear FormData directamente
-    console.log("Uploading material...");
 
     const res = await fetch(getApiUrl() + "api/roadmaps/upload_study_material", {
         method: "POST",
@@ -41,13 +37,11 @@ export async function uploadMaterial(request: Request, forwardData: FormData) {
 }
 
 export async function fetchUserRoadmapData(request: Request, roadmap_id?: string) {
-	console.log("Fetching roadmaps");
 	const res = await protectedFetch(request, 'api/users/roadmap_data/' + roadmap_id, 'GET');
 	return res;
 }
 
 export async function fetchRoadmapData(request: Request, roadmap_id?: string) {
-	console.log("Fetching roadmap data");
 	const res = await protectedFetch(request, 'api/roadmaps/' + roadmap_id + '/data', 'GET');
 	return res;
 }
@@ -63,7 +57,6 @@ export async function fetchRoadmapMaterials(request: Request, roadmap_id: string
 }
 
 export async function generateRoadmap(request: Request, body: string) {
-	console.log("Generating roadmap");
 	const res = await protectedFetch(request, 'api/roadmaps/generate', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
@@ -72,14 +65,11 @@ export async function generateRoadmap(request: Request, body: string) {
 			200: "Roadmap generado con exito",
 			201: "Roadmap generado con exito"
 		})
-	console.log(checkedRes);
 	return checkedRes
 
 }
 
 export async function disableRoadmap(request: Request, roadmap_id: string) {
-    console.log("Disabling roadmap", roadmap_id);
-
     const res = await protectedFetch(
         request,
         `api/roadmaps/disable`,

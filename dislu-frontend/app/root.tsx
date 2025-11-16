@@ -4,10 +4,12 @@ import {
     Outlet,
     Scripts,
     ScrollRestoration,
+    useNavigation,
 } from "@remix-run/react";
 import type { LinksFunction } from "@remix-run/node";
 import "./tailwind.css";
 import { Toaster } from "sonner";
+import { useEffect, useState } from "react";
 
 export const links: LinksFunction = () => [
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -81,5 +83,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-    return <Outlet />;
+    const navigation = useNavigation();
+    const [showProgress, setShowProgress] = useState(false);
+
+    // Mostrar indicador solo si la navegación tarda más de 200ms
+    useEffect(() => {
+        if (navigation.state === "loading" || navigation.state === "submitting") {
+            const timer = setTimeout(() => setShowProgress(true), 200);
+            return () => clearTimeout(timer);
+        } else {
+            setShowProgress(false);
+        }
+    }, [navigation.state]);
+
+    return (
+        <>
+            {/* Barra de progreso en la parte superior */}
+            {showProgress && (
+                <div 
+                    className="fixed top-0 left-0 right-0 z-[9999] h-1 bg-primary animate-pulse"
+                    style={{
+                        animation: "progressBar 1s ease-in-out infinite",
+                    }}
+                />
+            )}
+            <Outlet />
+            <style dangerouslySetInnerHTML={{
+                __html: `
+                    @keyframes progressBar {
+                        0% { width: 0%; margin-left: 0%; }
+                        50% { width: 50%; margin-left: 25%; }
+                        100% { width: 0%; margin-left: 100%; }
+                    }
+                `
+            }} />
+        </>
+    );
 }

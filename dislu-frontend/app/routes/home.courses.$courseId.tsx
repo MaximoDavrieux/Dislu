@@ -16,16 +16,26 @@ export default function Course() {
     const breadcrumbRef = useRef<HTMLDivElement>(null);
     const [breadcrumbHeight, setBreadcrumbHeight] = useState(0);
 
-    // ⬇️ Medir altura dinámica del breadcrumb
+    // ⬇️ Medir altura dinámica del breadcrumb con debouncing
     useEffect(() => {
         if (!breadcrumbRef.current) return;
 
+        let timeoutId: NodeJS.Timeout;
         const observer = new ResizeObserver(() => {
-            setBreadcrumbHeight(breadcrumbRef.current!.offsetHeight);
+            // Debounce para evitar re-renderizaciones excesivas
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                if (breadcrumbRef.current) {
+                    setBreadcrumbHeight(breadcrumbRef.current.offsetHeight);
+                }
+            }, 100);
         });
 
         observer.observe(breadcrumbRef.current);
-        return () => observer.disconnect();
+        return () => {
+            clearTimeout(timeoutId);
+            observer.disconnect();
+        };
     }, []);
 
     const coursePath = `/home/courses/${courseData.id}`;
@@ -54,6 +64,7 @@ export default function Course() {
                     ) : (
                         <Link
                             to={match.pathname}
+                            prefetch="intent"
                             className="
                                 text-2xl font-semibold text-[hsl(var(--muted-foreground))]
                                 transition-all duration-200 ease-in-out
@@ -88,6 +99,7 @@ export default function Course() {
                     ) : (
                         <Link
                             to={coursePath}
+                            prefetch="intent"
                             className="
                                 text-2xl font-semibold text-[hsl(var(--muted-foreground))]
                                 transition-all duration-200 ease-in-out flex items-center gap-1

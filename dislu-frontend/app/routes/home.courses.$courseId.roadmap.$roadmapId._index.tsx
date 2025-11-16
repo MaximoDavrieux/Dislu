@@ -166,7 +166,8 @@ export default function Roadmap() {
                         initial={{ y: -50, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         exit={{ y: -50, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.15 }}
+                        style={{ willChange: 'transform, opacity' }}
                     >
                         <AlertTriangle className="w-5 h-5" />
                         <p className="font-semibold text-sm">{actionError}</p>
@@ -185,12 +186,12 @@ export default function Roadmap() {
                             variant={"ghost"}
                             className={`text-base px-5 py-3 hover:shadow-md hover:scale-105 rounded-l bg-muted/40 dark:bg-muted/20 shadow-sm`}
                         >
-                            <Link to="./materials">
+                            <Link to="./materials" prefetch="intent">
                                 Ver materiales
                             </Link>
                         </Button>
                         <Button asChild className="text-base px-5 py-3 rounded-r transition-all hover:shadow-md hover:scale-105">
-                            <Link to="./tutoria">
+                            <Link to="./tutoria" prefetch="intent">
                                 TutorIA
                             </Link>
                         </Button>
@@ -308,10 +309,11 @@ export default function Roadmap() {
                                 onClick={closeModal}
                             >
                                 <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    initial={{ opacity: 0, scale: 0.95 }}
                                     animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.9 }}
-                                    transition={{ duration: 0.25, ease: "easeOut" }}
+                                    exit={{ opacity: 0, scale: 0.95 }}
+                                    transition={{ duration: 0.2, ease: "easeOut" }}
+                                    style={{ willChange: 'transform, opacity' }}
                                     className="
                                         relative w-full max-w-4xl max-h-[90vh] overflow-y-auto
                                         rounded-2xl p-6 shadow-xl
@@ -399,6 +401,7 @@ export default function Roadmap() {
                                                                 <Clock className="text-yellow-500 w-4 h-4" />
                                                                 <Link
                                                                     to={`./exam/${exam.id}`}
+                                                                    prefetch="intent"
                                                                     className="text-[hsl(var(--foreground))] hover:underline"
                                                                 >
                                                                     Examen {exam.id}
@@ -463,13 +466,14 @@ export default function Roadmap() {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.3 }}
                     >
-                        <motion.div
-                            className="flex flex-col items-center gap-4"
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                        >
+                            <motion.div
+                                className="flex flex-col items-center gap-4"
+                                initial={{ scale: 0.95, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.95, opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                style={{ willChange: 'transform, opacity' }}
+                            >
                             <Spinner
                                 variant="circle-filled"
                                 size={48}
@@ -513,22 +517,22 @@ export function ErrorBoundary() {
         <div className="text-center mt-10">
             <h1 className="text-2xl font-bold text-red-500">Error</h1>
             <p className="text-lg text-red-400">{errorMessage}</p>
-            <div className="flex justify-center gap-4 mt-4">
-                <Button
-                    asChild
-                    variant="secondary"
-                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                >
-                    <Link to={`./upload_material`}>Subir material</Link>
-                </Button>
-                <Button
-                    asChild
-                    variant="secondary"
-                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                >
-                    <Link to="..">Volver</Link>
-                </Button>
-            </div>
+                            <div className="flex justify-center gap-4 mt-4">
+                                <Button
+                                    asChild
+                                    variant="secondary"
+                                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                                >
+                                    <Link to={`./upload_material`} prefetch="intent">Subir material</Link>
+                                </Button>
+                                <Button
+                                    asChild
+                                    variant="secondary"
+                                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                                >
+                                    <Link to=".." prefetch="intent">Volver</Link>
+                                </Button>
+                            </div>
         </div>
     );
 }
