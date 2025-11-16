@@ -10,7 +10,7 @@ import { CardDescription, CardTitle } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 // -------------------------------------------------
 
 const LOGO_SRC = "/logo-light.png";
@@ -40,34 +40,47 @@ export default function Login() {
     // --- Lógica de Google Sign-In ---
     useEffect(() => {
         const googleWindow = window as any;
-        if (googleWindow.googleRendered) return;
 
+        // If script already loaded, just render the button again
+        if (googleWindow.google) {
+            renderGoogleButton();
+            return;
+        }
+
+        // If script NOT loaded, load it
         const script = document.createElement("script");
         script.src = "https://accounts.google.com/gsi/client";
         script.async = true;
         script.defer = true;
 
         script.onload = () => {
-            if (!googleWindow.google) {
-                console.error("Google script did not load correctly");
-                return;
-            }
+            renderGoogleButton();
+        };
+
+        document.body.appendChild(script);
+
+        function renderGoogleButton() {
+            const div = document.getElementById("googleSignInDiv");
+            if (!div) return;
+
+            // Reset the container (Google fails if there's previous content)
+            div.innerHTML = "";
 
             googleWindow.google.accounts.id.initialize({
                 client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID!,
                 callback: handleGoogleCredential,
             });
 
-            googleWindow.google.accounts.id.renderButton(
-                document.getElementById("googleSignInDiv"),
-                { theme: "outline", size: "large", width: "100%" }
-            );
-        };
-
-        googleWindow.googleRendered = true;
-        document.body.appendChild(script);
+            googleWindow.google.accounts.id.renderButton(div, {
+                theme: "outline",
+                size: "large",
+                width: "100%",
+            });
+        }
     }, []);
 
+
+    const [googleError, setGoogleError] = useState<string | null>(null);
     async function handleGoogleCredential(response: any) {
         const idToken = response.credential;
         const res: Response = await fetch("/auth/google", {
@@ -79,8 +92,8 @@ export default function Login() {
         if (res.ok || res.status === 302) {
             window.location.href = "/home";
         } else {
-            const errorText = await res.text();
-            alert("Google login failed: " + errorText);
+            const errorText = await res.json();
+            setGoogleError(errorText.error);
         }
     }
     // --- Fin Lógica de Google Sign-In ---
@@ -159,6 +172,12 @@ export default function Login() {
                                     </div>
                                 )}
 
+                                {googleError && (
+                                    <div className="text-red-600 text-sm text-center bg-red-100 dark:bg-red-900/20 p-2 rounded-lg">
+                                        ⚠️ {googleError}
+                                    </div>
+                                )}
+
                                 {/* Separador */}
                                 <div className="relative my-2">
                                     <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-gray-200 dark:border-gray-700" /></div>
@@ -210,8 +229,8 @@ export async function action({ request }: ActionFunctionArgs) {
     const response = await dummy_authenticate(email, password);
 
     if (!response.ok) {
-        const errorText = await response.text();
-        return json({ error: errorText || "Credenciales incorrectas" }, { status: response.status });
+        const errorText = await response.json();
+        return json({ error: errorText.error || "Credenciales incorrectas" }, { status: response.status });
     }
 
     const setCookie = response.headers.get("set-cookie");
