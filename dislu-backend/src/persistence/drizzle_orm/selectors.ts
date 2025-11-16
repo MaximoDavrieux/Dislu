@@ -7,7 +7,8 @@ export const user_data_selector = {
   surname: users_table.surname,
   email: users_table.email,
   profile_picture: users_table.profile_picture,
-  signup_date: users_table.created_at
+  signup_date: users_table.created_at,
+  banned: users_table.banned
 };
 
 

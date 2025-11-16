@@ -54,7 +54,7 @@ export default function CourseManagementModal({ course, onClose }: CourseManagem
 
     useEffect(() => {
         if (!course) return;
-        
+
         const loadData = async () => {
             try {
                 setIsLoading(true);
@@ -146,7 +146,7 @@ export default function CourseManagementModal({ course, onClose }: CourseManagem
     };
 
     const currentList = currentTab === "teachers" ? teachers : students;
-    
+
     const filteredAndSortedUsers = useMemo(() => {
         const filtered = currentList.filter(user => {
             const fullName = `${user.name} ${user.surname}`.toLowerCase();
@@ -208,11 +208,12 @@ export default function CourseManagementModal({ course, onClose }: CourseManagem
 
             const result = await response.json();
             const msg = result?.message ?? result?.error;
-            
+
+            /*
             if (msg) {
                 alert(msg);
-            }
-            
+            }*/
+
             if (response.ok) {
                 revalidator.revalidate();
                 onClose();
@@ -238,13 +239,13 @@ export default function CourseManagementModal({ course, onClose }: CourseManagem
                     <div className="flex flex-col gap-4 overflow-hidden">
                         <Tabs value={currentTab} onValueChange={setCurrentTab} className="flex-1 flex flex-col">
                             <TabsList className="grid w-full grid-cols-2">
-                                <TabsTrigger 
+                                <TabsTrigger
                                     value="teachers"
                                     className="data-[state=active]:bg-blue-500 data-[state=active]:text-white transition-colors duration-200"
                                 >
                                     Profesores ({teachers.length})
                                 </TabsTrigger>
-                                <TabsTrigger 
+                                <TabsTrigger
                                     value="students"
                                     className="data-[state=active]:bg-blue-500 data-[state=active]:text-white transition-colors duration-200"
                                 >
