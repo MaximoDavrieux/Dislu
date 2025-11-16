@@ -176,6 +176,9 @@ router.post(
       const users: UpdateCourseUsersDTO = req.body;
       const user_id: Id = req.jwt_payload!.userId;
       //TODO: Agregar validacion que el usuario sea administrador de la institucion del curso
+      //
+      //
+      console.log("Users to update:")
       console.log(users);
       const user_controller = new UserController();
       if (!(await user_controller.is_admin(user_id))) {
@@ -412,15 +415,15 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
       const avg_completion =
         subject_list.length > 0
           ? subject_list.reduce(
-              (sum, subject) =>
-                sum +
-                normalizeMetric(
-                  subject.avg_completion_percentage,
-                  "avg_completion_percentage",
-                  `roadmap:${roadmap.id}`
-                ),
-              0
-            ) / subject_list.length
+            (sum, subject) =>
+              sum +
+              normalizeMetric(
+                subject.avg_completion_percentage,
+                "avg_completion_percentage",
+                `roadmap:${roadmap.id}`
+              ),
+            0
+          ) / subject_list.length
           : 0;
 
       // Averages only for subjects with one or more exams generated
@@ -435,15 +438,15 @@ router.get("/:id/metrics/data", async (req, res: Response) => {
       const avg_score =
         subjectsWithExams.length > 0
           ? subjectsWithExams.reduce(
-              (sum, subject) =>
-                sum +
-                normalizeMetric(
-                  subject.avg_score,
-                  "avg_score",
-                  `roadmap:${roadmap.id}`
-                ),
-              0
-            ) / subjectsWithExams.length
+            (sum, subject) =>
+              sum +
+              normalizeMetric(
+                subject.avg_score,
+                "avg_score",
+                `roadmap:${roadmap.id}`
+              ),
+            0
+          ) / subjectsWithExams.length
           : 0;
 
       // Fetch active students for roadmap

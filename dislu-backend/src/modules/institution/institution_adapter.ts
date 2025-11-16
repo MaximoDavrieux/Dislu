@@ -140,6 +140,30 @@ router.post(
   }
 );
 
+router.post(
+  "/users/:userId/unban",
+  async (req: TypedRequestBody<any>, res: Response) => {
+    try {
+      const admin_id: Id = req.jwt_payload!.userId;
+      const user_id: Id = req.params.userId;
+
+      // Check if requester is admin
+      await institution_controller.checkInstitutionAdmin(admin_id);
+
+      // Ban the user
+      const user_controller = new UserController();
+      const unbanned_user = await user_controller.unBanUser(user_id);
+
+      res.status(StatusCodes.OK).json({
+        message: "Usuario debloqueado exitosamente",
+        user: unbanned_user,
+      });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
+);
+
 router.get("/:id/admins", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;

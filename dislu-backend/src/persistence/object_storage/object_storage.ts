@@ -151,16 +151,47 @@ class ObjectStorage {
     }
   }
 
-  public async delete_file(
-    base_path: string,
-    file_name: string
-  ): Promise<void> {
-    const file_path = `${base_path}/${file_name}`;
-    const file = this.bucket.file(file_path);
+    public async delete_file(base_path: string, file_name: string): Promise<void> {
+        try {
+            const file_path = `${base_path}/${file_name}`;
+            const file = this.bucket.file(file_path);
 
-    await file.delete({ ignoreNotFound: true });
-    console.log(`File deleted succesfully :${file_path}`);
-  }
+            // Elimina el archivo, ignorando si no existe
+            await file.delete({ ignoreNotFound: true });
+
+            console.log(`File deleted successfully: ${file_path}`);
+        } catch (error) {
+            console.error(`Error deleting file ${base_path}/${file_name}:`, error);
+            throw new HTTPError(
+                StatusCodes.INTERNAL_SERVER_ERROR,
+                "Error while deleting file from the bucket"
+            );
+        }
+    }
+
+
+    public async delete_dir(path: string): Promise<void> {
+        try {
+            // Obtener todos los archivos dentro del "directorio"
+            const [files] = await this.bucket.getFiles({ prefix: path });
+
+            if (files.length === 0) {
+                console.log(`No files found for path: ${path}`);
+                return;
+            }
+
+            // Borrar todos los archivos
+            await Promise.all(files.map(file => file.delete({ ignoreNotFound: true })));
+
+            console.log(`Directory deleted successfully: ${path}`);
+        } catch (error) {
+            console.error(`Error deleting directory ${path}:`, error);
+            throw new HTTPError(
+                StatusCodes.INTERNAL_SERVER_ERROR,
+                `Error deleting directory: ${path}`
+            );
+        }
+    }
 }
 
 export default ObjectStorage;

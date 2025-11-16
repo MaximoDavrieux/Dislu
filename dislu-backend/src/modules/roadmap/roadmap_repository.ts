@@ -17,6 +17,22 @@ class RoadmapRepository extends Repository<typeof roadmap_table> {
   //Esto ya toma el CRUD del repository
   //Repositry recibe como parametro Course (parametro de tipo)
 
+    async update(model: Partial<Roadmap> & { id: Id }): Promise<Roadmap> {
+        await this.db
+            .update(this.table)
+            .set(model)
+            .where(eq(this.table.id, model.id));
+
+        const updated = await this.read_by_id(model.id);
+
+        if (!updated) {
+            // Esto solo pasa si se borró entre el update y el select (muy improbable)
+            throw new Error("Unexpected: update succeeded but roadmap not found");
+        }
+
+        return updated;
+    }
+
   async read_by_name(
     course_id: Id,
     name: string

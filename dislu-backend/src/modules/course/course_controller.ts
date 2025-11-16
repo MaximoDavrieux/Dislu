@@ -358,6 +358,8 @@ class CourseController {
     const studentSet = new Set(updateCourseUsersdto.students);
     const profesorSet = new Set(updateCourseUsersdto.profesors);
 
+    console.log("Estudiantes a agregar" + studentSet);
+
     const user_x_course_repository = new UserXCourseRepository();
 
     const students_to_add: CreateUserXCourseDTO[] =
@@ -381,10 +383,12 @@ class CourseController {
     const change_to_student: Id[] = updateCourseUsersdto.students.filter(
       (student_id) => usersMap.get(student_id)?.role == Role.PROFESSOR
     );
+    console.log("Cambiar de profesor a estudiante" + change_to_student);
     const change_to_profesor: Id[] = updateCourseUsersdto.profesors.filter(
-      (profesor_id) => usersMap.get(profesor_id)?.banned == Role.STUDENT
+      (profesor_id) => usersMap.get(profesor_id)?.role == Role.STUDENT
     );
 
+    console.log("Cambiar de estudiante a profesor" + change_to_profesor);
     const re_add_student: Id[] = updateCourseUsersdto.students
       .concat(updateCourseUsersdto.profesors)
       .filter((user_id) => usersMap.get(user_id)?.banned == true);

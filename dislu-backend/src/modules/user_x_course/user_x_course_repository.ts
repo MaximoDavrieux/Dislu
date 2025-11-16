@@ -114,12 +114,16 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
         await tx
           .update(this.table)
           .set({ role: Role.STUDENT })
-          .where(inArray(this.table.user_id, change_to_student));
+          .where(and(inArray(this.table.user_id, change_to_student),
+            eq(this.table.course_id, course_id))
+          );
 
         await tx
           .update(this.table)
           .set({ role: Role.PROFESSOR })
-          .where(inArray(this.table.user_id, change_to_profesor));
+          .where(and(inArray(this.table.user_id, change_to_profesor),
+            eq(this.table.course_id, course_id))
+          );
 
         await tx
           .update(this.table)
