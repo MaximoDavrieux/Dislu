@@ -1,3 +1,5 @@
+import axios from "axios";
+
 /**
  * Sincroniza cambios desde Dislu hacia el Connector
  * El Connector luego propagará los cambios a Adaptaria
@@ -12,7 +14,7 @@ export async function connector_sync(
   entity: string,
   entity_id: string,
   method: string
-): Promise<Response | undefined> {
+): Promise<any> {
   const connectorUrl = process.env.CONNECTOR_URL || "http://localhost:5000";
   const disluSecret = process.env.CONNECTOR_SECRET;
 
@@ -24,29 +26,25 @@ export async function connector_sync(
   }
 
   try {
-    const response = await fetch(`${connectorUrl}/sync`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        authorization: `Bearer ${disluSecret}`,
-      },
-      body: JSON.stringify({
+    const response = await axios.post(
+      `${connectorUrl}/sync`,
+      {
         institution_id: institution_id,
         entity: entity,
         entity_id: entity_id,
         origin: "dislu",
         method: method,
-      }),
-    });
-    if (!response.ok) {
-      console.warn(
-        `[ConnectorSync] - Sync failed with status ${response.status} for ${entity} ${entity_id}`
-      );
-    } else {
-      console.log(
-        `[ConnectorSync] - Synced ${entity} ${entity_id} with method ${method} for institution ${institution_id}`
-      );
-    }
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${disluSecret}`,
+        },
+      }
+    );
+    console.log(
+      `[ConnectorSync] - Synced ${entity} ${entity_id} with method ${method} for institution ${institution_id}`
+    );
     return response;
   } catch (error) {
     console.error(
