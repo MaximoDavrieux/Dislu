@@ -294,35 +294,6 @@ function convertRoadmapToCard(
                     key="actions-wrapper"
                     className="flex flex-col items-end space-y-1 relative pointer-events-auto"
                 >
-                    {/* SUBIR MATERIAL */}
-                    {!isGenerated && item.generated === false && (
-                        <div className="flex justify-end w-full">
-                            <Link
-                                key="link-upload"
-                                to={`${url}/roadmap/${item.id}/upload_material`}
-                                className="inline-block whitespace-nowrap rounded bg-secondary px-3 py-1.5 text-white hover:bg-secondary-dark transition-colors"
-                            >
-                                Subir material
-                            </Link>
-                        </div>
-                    )}
-
-                    {/* GENERAR */}
-                    {!isGenerated && item.materials.length > 0 && (
-                        <div className="flex justify-end w-full">
-                            <Form method="post" onSubmit={handleSubmit}>
-                                <input type="hidden" name="roadmap_id" value={item.id} />
-                                <input type="hidden" name="course_id" value={course_id} />
-                                <Button
-                                    type="submit"
-                                    disabled={isSubmitting}
-                                    className="inline-flex items-center gap-2 rounded bg-primary text-white px-3 py-1.5 hover:bg-primary-dark transition-colors"
-                                >
-                                    {isSubmitting ? "Generando..." : "Generar"}
-                                </Button>
-                            </Form>
-                        </div>
-                    )}
 
                     {/* ELIMINAR */}
                     {userRole === Role.PROFESSOR && (

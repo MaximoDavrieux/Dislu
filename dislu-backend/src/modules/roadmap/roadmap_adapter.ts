@@ -151,23 +151,29 @@ router.post(
 
 router.post(
   "/generate",
-  async (req: TypedRequestBody<GenerateRoadmapDTO>, res: Response) => {
+  async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
     try {
-      const generate_roadmap_dto = req.body;
+        const { roadmap_id } = req.body;
 
-      const user_id: Id = req.jwt_payload!.userId;
-      //const user_id: Id = verifyJWT(req as Request, res);
-      await user_x_course_controller.does_the_user_have_permissions(
-        user_id,
-        generate_roadmap_dto.course_id,
-        Role.PROFESSOR
-      );
-      console.log("Generando roadmap " + generate_roadmap_dto);
-      const roadmap_id = await roadmap_controller.generate_roadmap(
-        generate_roadmap_dto.roadmap_id
+        if (!roadmap_id) {
+            throw new HTTPError(StatusCodes.BAD_REQUEST, "Missing roadmap_id");
+        }
+
+        const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+
+        const user_id: Id = req.jwt_payload!.userId;
+
+        await user_x_course_controller.does_the_user_have_permissions(
+            user_id,
+            roadmap.course_id,
+            Role.PROFESSOR
+        );
+      console.log("Generando roadmap " + roadmap_id);
+      const gen_roadmap_id = await roadmap_controller.generate_roadmap(
+        roadmap_id
       );
 
-      res.status(StatusCodes.CREATED).json({ id: roadmap_id });
+      res.status(StatusCodes.CREATED).json({ id: gen_roadmap_id });
     } catch (error: unknown) {
       return_http_error(res, error);
     }

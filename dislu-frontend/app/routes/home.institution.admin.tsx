@@ -36,11 +36,9 @@ export default function InstitutionAdmin() {
     else if (path.endsWith("/integrationsAux")) currentTab = "integrations";
 
     return (
-        <div className="@container/main">
-            <h3 className="mt-2 ml-2 text-xl font-bold">Panel de administración</h3>
-
-            <div className="text-center mt-5">
-                <h1 className="text-2xl font-bold">{institution_data.name}</h1>
+        <div className="@container/main px-6 mx-12 py-4 md:gap-6 md:py-6">
+            <div className={`flex flex-row justify-between mt-4 mb-6 py-2 border-b border-[hsl(var(--border))]`}>
+                <h2 className={"text-4xl font-bold text-[hsl(var(--foreground))] inline tracking-tight"}>Panel de administracion: {institution_data.name}</h2>
             </div>
 
             <div className="mt-6 mb-6 px-4">

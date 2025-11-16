@@ -23,17 +23,9 @@ import { Spinner } from "~/components/ui/spinner";
 
 import { X, FileText, UploadCloud } from "lucide-react"; // Importar icono UploadCloud
 import { useState, useRef, useEffect } from "react";
-import { uploadMaterial } from "~/utils/roadmap.server";
+import {generateRoadmap, uploadMaterial} from "~/utils/roadmap.server";
 import { motion, AnimatePresence } from "framer-motion";
-import {Handle} from "~/routes/home.courses.$courseId";
 
-// ------------------------------------------------
-// --- NUEVO: CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
-// ------------------------------------------------
-export const handle: Handle = {
-    // Título estático para esta ruta
-    breadcrumb: 'Subir Material',
-};
 
 export async function loader({ params }: LoaderFunctionArgs) {
     return params.roadmapId;
@@ -41,9 +33,9 @@ export async function loader({ params }: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
     console.log("Uploading material...");
-
+    const formData = await request.formData();
     try {
-        const response = await uploadMaterial(request, await request.formData());
+        const response = await uploadMaterial(request, formData);
 
         // Leemos el body como texto
         const text = await response.text();
@@ -62,9 +54,17 @@ export async function action({ request }: ActionFunctionArgs) {
             // Cualquier error HTTP se envía al frontend como json.error
             return json;
         }
-
-        // Éxito
-        return json;
+        const cleanBody: Record<string, any> = {};
+        for (const [key, value] of formData.entries()) {
+            if (value instanceof File) continue;
+            cleanBody[key] = value;
+        }
+        const roadmapResponse = await generateRoadmap(
+            request,
+            JSON.stringify(cleanBody)
+        );
+        const jsonResponse = await roadmapResponse.json();
+        return { ...jsonResponse, roadmap_id: cleanBody.roadmap_id };
     } catch (err: unknown) {
         console.error("Error en action:", err);
         return { error: (err as Error).message || "Error desconocido" };
@@ -280,10 +280,10 @@ export default function Upload() {
                             {isLoading ? (
                                 <>
                                     <Spinner variant="circle-filled" size={18} />
-                                    Subiendo...
+                                    Generando...
                                 </>
                             ) : (
-                                "Subir Material"
+                                "Generar Roadmap"
                             )}
                         </Button>
                     </div>
@@ -315,7 +315,7 @@ export default function Upload() {
                             />
                             <p className="text-white font-semibold">
                                 {navigation.state === "submitting"
-                                    ? "Subiendo archivos..."
+                                    ? "Generando roadmap..."
                                     : "Cargando..."}
                             </p>
                         </motion.div>
