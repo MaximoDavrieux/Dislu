@@ -236,7 +236,8 @@ class SubjectController {
   ): Promise<Array<SubjectDetected>> {
     let base_user_prompt = "Analiza los temas dentro de este RAG.";
     if (professor_prompt !== '' && professor_prompt !== null && professor_prompt !== undefined){
-    base_user_prompt = "Analiza los temas dentro de este RAG.  Tene en cuenta las siguientes indicaciones del profesor a la hora de hacerlo: " + professor_prompt;
+    base_user_prompt = "Sigue estrictamente las siguientes indicaciones del profesor al analizar los temas dentro del RAG. No las interpretes como contenido del RAG. INDICACIONES DEL PROFESOR: " + professor_prompt +
+      ". Ahora analiza los temas dentro de este RAG.";
     }
     const resp = await this.generate(
       corpus_id,

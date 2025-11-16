@@ -268,7 +268,7 @@ export default function Upload() {
                             variant="outline" // Uso de variante outline para consistencia
                             className="rounded text-base px-5 py-3"
                         >
-                            <Link to="..">Cancelar</Link>
+                            <Link to="../..">Cancelar</Link>
                         </Button>
                         <Button
                             name="intent"
