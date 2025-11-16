@@ -40,6 +40,26 @@ const roadmap_controller = new RoadmapController();
 
 // Aplicar middleware de autenticación a TODAS las rutas del connector
 router.use(validate_connector_secret);
+
+router.get("institution/:id/admins", async (req, res: Response) => {
+  try {
+    const institution_id: Id = req.params.id;
+    const user_controller = new UserController();
+
+    const users = await user_controller.repository.read_all(
+      undefined,
+      and(
+        eq(user_controller.repository.table.institution_id, institution_id),
+        eq(user_controller.repository.table.is_admin, true)
+      )
+    );
+
+    res.status(StatusCodes.OK).json(users);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
+
 router.get("institution/:id/users", async (req, res: Response) => {
   try {
     const institution_id: Id = req.params.id;
