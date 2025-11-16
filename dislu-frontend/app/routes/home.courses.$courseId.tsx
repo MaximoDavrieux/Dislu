@@ -78,7 +78,7 @@ export default function Course() {
             {/* BREADCRUMB (NO FIJO) */}
             <div ref={breadcrumbRef}>
                 <nav
-                    className="flex items-center text-4xl font-bold border-b pb-4 mb-4 border-[hsl(var(--border))] px-6 pt-6"
+                    className="flex items-center text-4xl font-bold border-b pb-4 mb-4 border-[hsl(var(--border))] mx-6 pt-6"
                     aria-label="Breadcrumb"
                 >
                     {isOnCourseIndex ? (

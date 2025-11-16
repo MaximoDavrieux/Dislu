@@ -189,7 +189,7 @@ export default function InstitutionInfo() {
         <div className="space-y-8 p-4">
             {/* Overview General */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">Panorama General</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-2xl font-bold mb-4">Panorama General</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Total Usuarios"
@@ -214,7 +214,7 @@ export default function InstitutionInfo() {
 
             {/* Sección de Estudiantes */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">Estudiantes</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-2xl font-bold mb-4">Estudiantes</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Cantidad de Estudiantes"
@@ -239,7 +239,7 @@ export default function InstitutionInfo() {
 
             {/* Sección de Profesores */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">Profesores</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-2xl font-bold mb-4">Profesores</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Cantidad de Profesores"
@@ -264,7 +264,7 @@ export default function InstitutionInfo() {
 
             {/* Sección de Cursos */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">Cursos</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-2xl font-bold mb-4">Cursos</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Estudiantes por Curso"
@@ -289,7 +289,7 @@ export default function InstitutionInfo() {
 
             {/* Sección de Actividad */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">Actividad</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-2xl font-bold mb-4">Actividad</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <MetricCard
                         title="Conversaciones con IA"
@@ -314,7 +314,7 @@ export default function InstitutionInfo() {
 
             {/* Sección de Gráficos */}
             <div>
-                <h2 className="text-2xl font-bold mb-4">Análisis y Tendencias</h2>
+                <h2 className="text-[hsl(var(--foreground))] text-2xl font-bold mb-4">Análisis y Tendencias</h2>
                 
                 {/* Gráficos en dos columnas */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
