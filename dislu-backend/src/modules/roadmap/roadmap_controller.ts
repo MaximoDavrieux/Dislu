@@ -82,19 +82,24 @@ class RoadmapController {
     return roadmap_x_material;
   }
 
-  public async create(create_roadmap_dto: CreateRoadmapDTO): Promise<Id> {
+  public async create(
+    create_roadmap_dto: CreateRoadmapDTO,
+    connector: Boolean = false
+  ): Promise<Id> {
     await this.course_controller.read_by_id(create_roadmap_dto.course_id);
 
     const existing_roadmap_list = await this.repository.list_by_course(
       create_roadmap_dto.course_id
     );
 
-    const max_roadmap_per_course = 5;
-    if (existing_roadmap_list.length >= max_roadmap_per_course) {
-      throw new HTTPError(
-        StatusCodes.FORBIDDEN,
-        "Max roadmaps amount reached."
-      );
+    if (!connector) {
+      const max_roadmap_per_course = 5;
+      if (existing_roadmap_list.length >= max_roadmap_per_course) {
+        throw new HTTPError(
+          StatusCodes.FORBIDDEN,
+          "Max roadmaps amount reached."
+        );
+      }
     }
 
     const new_roadmap_id = await this.repository.create(create_roadmap_dto);
@@ -117,38 +122,48 @@ class RoadmapController {
     return roadmap;
   }
 
-    public async delete_existing_roadmap(existing_roadmap: Roadmap): Promise<boolean> {
-        if (!existing_roadmap) {
-            throw new HTTPError(StatusCodes.NOT_FOUND, "Roadmap not found");
-        }
-
-        if (existing_roadmap.generated) {
-            throw new HTTPError(StatusCodes.FORBIDDEN, "Cannot delete generated roadmap");
-        }
-
-        const study_material_controller = new StudyMaterialController();
-        const materials = await study_material_controller.getRoadmapMaterial(existing_roadmap.id);
-
-        for (const m of materials) {
-            await study_material_controller.delete(m.id);
-        }
-
-        await this.object_storage.delete_dir(
-            `${existing_roadmap.course_id}/${existing_roadmap.id}`
-        );
-
-        await this.repository.update({
-            id: existing_roadmap.id,
-            enabled: false,
-        });
-
-        return true;
+  public async delete_existing_roadmap(
+    existing_roadmap: Roadmap
+  ): Promise<boolean> {
+    if (!existing_roadmap) {
+      throw new HTTPError(StatusCodes.NOT_FOUND, "Roadmap not found");
     }
 
-    public async upload_study_material(
-        roadmap_id: Id,
-        file: Express.Multer.File
-    ): Promise<UploadStudyMaterialResponse> {
+    if (existing_roadmap.generated) {
+      throw new HTTPError(
+        StatusCodes.FORBIDDEN,
+        "Cannot delete generated roadmap"
+      );
+    }
+
+    const study_material_controller = new StudyMaterialController();
+    const materials = await study_material_controller.getRoadmapMaterial(
+      existing_roadmap.id
+    );
+
+    for (const m of materials) {
+      await study_material_controller.delete(m.id);
+    }
+
+    await this.object_storage.delete_dir(
+      `${existing_roadmap.course_id}/${existing_roadmap.id}`
+    );
+
+    console.log(`[ROADMAP] disable roadmap: ${existing_roadmap.id}`);
+
+    await this.repository.update({
+      id: existing_roadmap.id,
+      enabled: false,
+    });
+    console.log(`[ROADMAP] Deleted: ${existing_roadmap.id}`);
+
+    return true;
+  }
+
+  public async upload_study_material(
+    roadmap_id: Id,
+    file: Express.Multer.File
+  ): Promise<UploadStudyMaterialResponse> {
     // IF STUDY_MATERIAL IS VALID, We can validate it using a prompt idk
 
     const roadmap = await this.read_by_id(roadmap_id);
@@ -255,13 +270,13 @@ class RoadmapController {
     return materials;
   }
 
-    public async disable_roadmap(id: Id): Promise<Roadmap> {
-        return await this.repository.update({
-            id,
-            enabled: false,
-            modified_at: new Date()
-        });
-    }
+  public async disable_roadmap(id: Id): Promise<Roadmap> {
+    return await this.repository.update({
+      id,
+      enabled: false,
+      modified_at: new Date(),
+    });
+  }
 }
 
 export default RoadmapController;

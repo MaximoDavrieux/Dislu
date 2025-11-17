@@ -235,12 +235,14 @@ router.get("/:id/data", async (req: TypedRequestBody<any>, res: Response) => {
 });
 
 router.post(
-  "/delete",
+  "/disable",
   async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
     try {
       const { roadmap_id } = req.body;
       const roadmap = await roadmap_controller.read_by_id(roadmap_id);
       const user_id: Id = req.jwt_payload!.userId;
+      const course_controller = new CourseController();
+      const course = await course_controller.read_by_id(roadmap.course_id!);
 
       await user_x_course_controller.does_the_user_have_permissions(
         user_id,
@@ -248,12 +250,12 @@ router.post(
         Role.PROFESSOR
       );
 
+      console.log(`[ROADMAP] Deleting: ${roadmap_id}`);
       await roadmap_controller.delete_existing_roadmap(roadmap);
 
-      const course_controller = new CourseController();
-      const course = await course_controller.read_by_id(roadmap.course_id!);
-      if (course.institution_id) {
-        connector_sync(roadmap.course_id, "roadmap", roadmap_id, "delete");
+      console.log(`[ROAD] ${course}`);
+      if (course.external_reference) {
+        connector_sync(course.institution_id, "roadmap", roadmap_id, "delete");
       }
 
       res.status(StatusCodes.OK).json({ success: true, roadmap_id });
@@ -264,7 +266,7 @@ router.post(
 );
 
 router.post(
-  "/disable",
+  "/disabled",
   async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
     try {
       const { roadmap_id } = req.body;

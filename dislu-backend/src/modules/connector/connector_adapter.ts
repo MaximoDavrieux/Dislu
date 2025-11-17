@@ -366,7 +366,10 @@ router.post(
         `[CONNECTOR] Creando roadmap para curso: ${req.body.course_id}`
       );
       const create_roadmap_dto = req.body;
-      const roadmap_id = await roadmap_controller.create(create_roadmap_dto);
+      const roadmap_id = await roadmap_controller.create(
+        create_roadmap_dto,
+        true
+      );
 
       res.status(StatusCodes.CREATED).json({ id: roadmap_id });
     } catch (error: unknown) {

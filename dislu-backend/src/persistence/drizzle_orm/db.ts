@@ -39,4 +39,3 @@ export async function closeDbConnection(): Promise<void> {
     console.log("Database connection pool closed");
   }
 }
-

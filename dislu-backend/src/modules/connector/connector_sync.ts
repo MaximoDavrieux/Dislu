@@ -35,6 +35,9 @@ export async function connector_sync(
   }
 
   try {
+    console.log(
+      `[ConnectorSync] - Syncing ${entity} ${entity_id} with method ${method} for institution ${institution_id}`
+    );
     const response = await axios.post(
       `${connectorUrl}/sync`,
       {
