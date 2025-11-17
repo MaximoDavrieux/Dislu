@@ -95,3 +95,15 @@ export async function removeUserFromCourse(request: Request, body: string) {
 	return checkedRes;
 
 }
+
+export async function addUserToCourse(request: Request, body: string) {
+	const res = await protectedFetch(request, 'api/courses/add_user', "POST", body);
+	const checkedRes = await checkErrorOnFetch(res,
+		{
+			401: "No estas autorizado para agregar usuarios",
+			500: "Ocurrio un error al agreagar un usuario del curso",
+			200: "Se agrego el usuario"
+		})
+	return checkedRes;
+
+}

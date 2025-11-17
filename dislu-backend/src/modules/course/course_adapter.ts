@@ -3,6 +3,7 @@ import CourseController from "./course_controller.js";
 import { TypedRequestBody } from "../shared/models/typed_request.js";
 import { Id } from "../shared/utils/types.js";
 import {
+  AddUserDTO,
   CreateCourseDTO,
   CreateCourseDTOAux,
   RemoveUserDTO,
@@ -144,7 +145,7 @@ router.post(
       }
 
 
-      const removed_student = await course_controller.removeUser(removeUserDTO);
+      const removed_student = await course_controller.removeUser(removeUserDTO, user_req);
       res.status(StatusCodes.OK).json({
         message: "Usuario expulsado exitosamente",
         user: removed_student,
@@ -153,6 +154,44 @@ router.post(
       return_http_error(res, error);
     }
 
+
+  });
+
+router.post(
+  "/add_user",
+  async (req: TypedRequestBody<AddUserDTO>, res: Response) => {
+
+    try {
+      const user_controller = new UserController();
+      const user_course_controller = new UserXCourseController();
+
+      const addUserDTO = req.body;
+      const user_req_id: Id = req.jwt_payload!.userId;
+      const user_req = await user_controller.read_by_id(user_req_id);
+      console.log("Agregando usuario" + addUserDTO.user_id + " del curso " + addUserDTO.course_id + " con rol " + addUserDTO.role);
+
+      const user_role = await user_course_controller.read_by_user_and_course(
+        user_req.id,
+        addUserDTO.course_id!.toString()
+      );
+      console.log("-----------------------------------");
+
+      if (
+        (!user_role.role || user_role.role != "PROFESSOR") &&
+        !user_req.is_admin
+      ) {
+        throw new HTTPError(StatusCodes.FORBIDDEN, "You are not allowed to remove a student from this course");
+      }
+
+      console.log("-----------------------------------");
+      const added_user = await course_controller.addUser(addUserDTO);
+      res.status(StatusCodes.OK).json({
+        message: "Usuario  exitosamente",
+        user: added_user,
+      });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
 
   });
 router.get("/get_external/:id", async (req, res: Response) => {

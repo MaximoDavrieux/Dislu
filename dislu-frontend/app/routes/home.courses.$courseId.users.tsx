@@ -1,6 +1,6 @@
 import { ActionFunctionArgs, LoaderFunctionArgs, json } from "@remix-run/node";
 import { useLoaderData, Link, useFetcher, useRouteLoaderData } from "@remix-run/react";
-import { fetchCourseData, fetchCourseUsers, removeUserFromCourse } from "~/utils/course.server";
+import { addUserToCourse, fetchCourseData, fetchCourseUsers, removeUserFromCourse } from "~/utils/course.server";
 import type { CourseData, Handle } from "./home.courses.$courseId";
 import { useState, useMemo } from 'react';
 import { Input } from "~/components/ui/input";
@@ -52,7 +52,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
     const course_users: UserCourse[] = await res.json();
     const users: User[] = await institution_res.json();
+    console.log("Usuarios de la institucion", users);
     const courseUserIds = new Set(course_users.map(u => u.user_id));
+
     const institution_users = users.filter((user) => !courseUserIds.has(user.id))
     return json({ course_users, courseId: params.courseId, institution_users });
 }
@@ -63,6 +65,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
     const courseId = formData.get("courseId") as string;
     const action = formData.get("action") as string;
+    const role = formData.get("role") as string;
 
 
     if (action === "remove") {
@@ -70,11 +73,17 @@ export async function action({ request }: ActionFunctionArgs) {
         const body = JSON.stringify({ user_id: userId, course_id: courseId })
         const res = await removeUserFromCourse(request, body);
         const result = await res.json();
+        console.log(result);
         return json(result);
     }
 
-    if (action === "open") {
-
+    if (action === "add") {
+        console.log("Agregando usuario " + userId + "con rol " + role);
+        const body = JSON.stringify({ user_id: userId, course_id: courseId, role: role })
+        const res = await addUserToCourse(request, body);
+        const result = await res.json();
+        console.log(result);
+        return json(result);
     }
 
 }
@@ -106,6 +115,7 @@ export default function CourseUsers() {
 
     const [searchOpen, setsearchOpen] = useState<boolean>(false);
     console.log(selectedUser);
+    console.log("ROL:", selectedRole);
     // --- MANEJADORES (Mantenido) ---
     const handleSort = (key: SortKey) => {
         if (sortKey === key) {
@@ -123,8 +133,11 @@ export default function CourseUsers() {
         );
     }
 
-    const handleOpenAddUser = () => {
-        setsearchOpen(true)
+    const handleOpenAddUser = (userId: string, role: string) => {
+        fetcher.submit(
+            { userId, courseId, role, action: "add" },
+            { method: "post" }
+        );
     }
 
     // --- DATOS FILTRADOS Y ORDENADOS (Mantenido) ---
@@ -370,6 +383,8 @@ export default function CourseUsers() {
                                                 variant="ghost"
                                                 size="sm"
                                                 className="h-8 px-2 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950"
+                                                onClick={() => handleOpenAddUser(selectedUser!, selectedRole)}
+                                                disabled={!selectedUser && !(selectedRole == "student" || selectedRole == "professor")}
                                                 title="Agregar usuario"
                                             >
                                                 <UserPlus className="h-4 w-4" />

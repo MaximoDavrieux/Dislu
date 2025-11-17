@@ -8,6 +8,7 @@ import {
   InferSelectViewModel,
 } from "drizzle-orm";
 import { Id } from "../../shared/utils/types.js";
+import Role from "../../user_x_course/models/role.js";
 
 export type Course = InferSelectModel<typeof courses_table>;
 export type CreateCourseDTO = InferInsertModel<typeof courses_table>;
@@ -32,6 +33,12 @@ export type AddUser = {
 export type RemoveUserDTO = {
   user_id: Id;
   course_id: Id;
+};
+
+export type AddUserDTO = {
+  user_id: Id;
+  course_id: Id;
+  role: Role;
 };
 
 export type courseUpdateResult = {
