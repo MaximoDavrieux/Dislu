@@ -136,7 +136,37 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     const res = await fetchCourseData(request, params.courseId);
     const response_data: CourseData = await res.json();
     if (!res.ok) throw { response_data, status: res.status };
-    return json({ courseData: response_data });
+    return json({ courseData: response_data }, {
+        headers: {
+            "Cache-Control": "no-store, max-age=0"
+        }
+    });
+}
+
+// Forzar revalidación después de acciones que modifiquen roadmaps
+export function shouldRevalidate({
+    formAction,
+    currentUrl,
+    nextUrl,
+    defaultShouldRevalidate,
+}: {
+    formAction?: string;
+    currentUrl: URL;
+    nextUrl: URL;
+    defaultShouldRevalidate: boolean;
+}) {
+    // Siempre revalidar después de acciones relacionadas con roadmaps
+    if (formAction?.includes('/roadmap/')) {
+        return true;
+    }
+    
+    // Revalidar cuando se navega de vuelta desde crear roadmap
+    if (currentUrl.pathname.includes('/roadmap/create') && !nextUrl.pathname.includes('/roadmap/create')) {
+        return true;
+    }
+    
+    // Para otras acciones, usar el comportamiento por defecto
+    return defaultShouldRevalidate;
 }
 
 export function ErrorBoundary() {

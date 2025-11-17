@@ -41,6 +41,23 @@ class UserXCourseRepository extends Repository<typeof user_x_course_table> {
 
     return user_x_course;
   }
+  public async read_by_user_and_course_banned(
+    user_id: Id,
+    course_id: Id
+  ): Promise<UserXCourse> {
+    const [user_x_course] = await this.db
+      .select()
+      .from(this.table)
+      .where(
+        and(
+          eq(this.table.user_id, user_id),
+          eq(this.table.course_id, course_id),
+        )
+      )
+      .limit(1);
+
+    return user_x_course;
+  }
 
   public async get_professor_by_external_id(
     external_reference: Id

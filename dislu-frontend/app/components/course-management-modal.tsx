@@ -20,7 +20,7 @@ import {
     TableRow,
 } from "~/components/ui/table";
 
-type UserCourse = {
+export type UserCourse = {
     user_id: string;
     name: string;
     surname: string;

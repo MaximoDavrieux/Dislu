@@ -17,6 +17,7 @@ import {
 } from "drizzle-orm";
 
 import { users_table } from "../../persistence/drizzle_orm/schema.js";
+import { getDbConnection } from "../../persistence/drizzle_orm/db.js";
 
 abstract class Repository<T extends PgTable> {
   db: NodePgDatabase;
@@ -24,7 +25,7 @@ abstract class Repository<T extends PgTable> {
   protected views: { [key: string]: PgView } = {};
   //NOTE: Ver de agregar las views que tenga la tabla
   constructor() {
-    this.db = drizzle(process.env.DB_URL!);
+    this.db = getDbConnection();
   }
 
   public async create(entity: InferInsertModel<T>): Promise<Id | undefined> {
@@ -73,6 +74,11 @@ abstract class Repository<T extends PgTable> {
         "Error:",
         error instanceof Error ? error.message : String(error)
       );
+      // Log the full error for debugging
+      if (error instanceof Error && error.stack) {
+        console.error("Stack trace:", error.stack);
+      }
+      console.error("Full error object:", error);
       return undefined;
     }
   }
