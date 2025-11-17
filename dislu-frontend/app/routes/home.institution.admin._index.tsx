@@ -2,9 +2,9 @@ import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "~/com
 import { Users, GraduationCap, BookOpen, TrendingUp, MessageSquare, FileText } from "lucide-react"
 import { Bar, BarChart as RechartsBarChart, Line, LineChart, Area, AreaChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from "~/components/ui/chart"
-import { LoaderFunctionArgs } from "@remix-run/node"
+import {json, LoaderFunctionArgs} from "@remix-run/node"
 import { useLoaderData } from "@remix-run/react"
-import { getMetrics } from "~/utils/institution.server"
+import {fetchInstitutionMetrics} from "~/utils/institution.server"
 
 type InstitutionMetrics = {
     // Overview general
@@ -84,13 +84,13 @@ const learningProgressData = [
     { month: "Jun", progress: 67.5 },
 ]
 
-const topCoursesData = [
+/*const topCoursesData = [
     { course: "Programación I", students: 45, exams: 234 },
     { course: "Matemática", students: 38, exams: 198 },
     { course: "Física", students: 32, exams: 176 },
     { course: "Química", students: 28, exams: 145 },
     { course: "Inglés", students: 25, exams: 132 },
-]
+]*/
 
 
 
@@ -124,10 +124,8 @@ const coursesChartConfig = {
 } satisfies ChartConfig
 
 export async function loader({ request }: LoaderFunctionArgs) {
-    const res = await getMetrics(request);
-    const response_data: InstitutionMetrics = await res.json();
-    if (!res.ok) throw { response_data, status: res.status };
-    return { metrics: response_data };
+    const metrics = await fetchInstitutionMetrics(request);
+    return json({ metrics });
 }
 
 export default function InstitutionInfo() {
@@ -152,10 +150,19 @@ export default function InstitutionInfo() {
     ]
 
     // Calcular actividad (exámenes por estudiante) para cada curso
-    const topCoursesWithActivity = topCoursesData.map(course => ({
+    const coursesRaw =
+        Array.isArray(metrics.topCoursesData) ? metrics.topCoursesData : [];
+
+    console.log("metrics:", metrics);
+    console.log("coursesRaw: ",coursesRaw);
+
+    const topCoursesWithActivity = coursesRaw.map(course => ({
         ...course,
-        activity: course.students > 0 ? Number((course.exams / course.students).toFixed(1)) : 0
-    }))
+        activity:
+            course.students > 0
+                ? Number((course.exams / course.students).toFixed(1))
+                : 0,
+    }));
 
     // Formatear datos de tendencia de actividad
     const activityTrendFormatted = (metrics.activityTrendData || activityTrendData).map(item => {
