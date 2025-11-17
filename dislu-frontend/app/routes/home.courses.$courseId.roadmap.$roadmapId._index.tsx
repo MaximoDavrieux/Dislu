@@ -498,14 +498,35 @@ export default function Roadmap() {
 // --- Loader, ErrorBoundary y Action (Sin cambios, ya son correctos) ---
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
-    if (params.roadmapId) {
-        const subjectData: SubjectData[] = await (
-            await fetchUserRoadmapData(request, params.roadmapId)
-        ).json();
-        if (subjectData.length > 0)
+    if (!params.roadmapId) {
+        throw new Response("Este no es un roadmap existente", { status: 404 });
+    }
+
+    try {
+        const response = await fetchUserRoadmapData(request, params.roadmapId);
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Response(
+                errorData.error || "No se pudo cargar el roadmap. Es posible que los datos estén desactualizados.", 
+                { status: response.status }
+            );
+        }
+        
+        const subjectData: SubjectData[] = await response.json();
+        
+        if (subjectData.length > 0) {
             return { subjectData, roadmapId: params.roadmapId };
-        else throw new Response("No se han generado los temas para este roadmap", { status: 404 });
-    } else throw new Response("Este no es un roadmap existente", { status: 404 });
+        } else {
+            throw new Response("No se han generado los temas para este roadmap", { status: 404 });
+        }
+    } catch (error) {
+        if (error instanceof Response) {
+            throw error;
+        }
+        console.error("Error cargando roadmap:", error);
+        throw new Response("Error al cargar el roadmap. Intenta recargar la página.", { status: 500 });
+    }
 }
 
 // ErrorBoundary
@@ -514,25 +535,35 @@ export function ErrorBoundary() {
     const errorMessage = (caught as any)?.data || "Unexpected Error";
 
     return (
-        <div className="text-center mt-10">
+        <div className="text-center mt-10 px-6">
             <h1 className="text-2xl font-bold text-red-500">Error</h1>
-            <p className="text-lg text-red-400">{errorMessage}</p>
-                            <div className="flex justify-center gap-4 mt-4">
-                                <Button
-                                    asChild
-                                    variant="secondary"
-                                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                                >
-                                    <Link to={`./upload_material`} prefetch="intent">Subir material</Link>
-                                </Button>
-                                <Button
-                                    asChild
-                                    variant="secondary"
-                                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
-                                >
-                                    <Link to=".." prefetch="intent">Volver</Link>
-                                </Button>
-                            </div>
+            <p className="text-lg text-red-400 mb-4">{errorMessage}</p>
+            <p className="text-sm text-muted-foreground mb-6">
+                Si acabas de crear este roadmap, intenta recargar la página o volver al curso.
+            </p>
+            <div className="flex justify-center gap-4 mt-4">
+                <Button
+                    variant="outline"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                    onClick={() => window.location.reload()}
+                >
+                    Recargar página
+                </Button>
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                >
+                    <Link to={`./upload_material`} prefetch="intent">Subir material</Link>
+                </Button>
+                <Button
+                    asChild
+                    variant="secondary"
+                    className="flex-1 max-w-[160px] rounded px-5 py-3 text-base"
+                >
+                    <Link to=".." prefetch="intent">Volver</Link>
+                </Button>
+            </div>
         </div>
     );
 }

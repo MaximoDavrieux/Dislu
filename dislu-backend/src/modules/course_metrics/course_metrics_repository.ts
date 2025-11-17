@@ -11,12 +11,13 @@ import {
 } from "../../persistence/drizzle_orm/schema.js";
 import { and, eq, sql } from "drizzle-orm";
 import {CourseMetrics} from "./models/course_metrics";
+import { getDbConnection } from "../../persistence/drizzle_orm/db.js";
 
 class CourseMetricsRepository {
     private db;
 
     constructor() {
-        this.db = drizzle(process.env.DB_URL!);
+        this.db = getDbConnection();
     }
 
     async get_course_metrics(course_id: string): Promise<CourseMetrics> {
