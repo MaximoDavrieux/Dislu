@@ -280,42 +280,61 @@ class InstitutionRepository extends Repository<typeof institution_table> {
     return total;
   }
 
-  async top_active_courses(id: Id): Promise<any> {
-    const results = await this.db
-      .select({
-        course: courses_table.name,
-        students: countDistinct(user_x_course_table.user_id),
-        exams: countDistinct(exam_table.id),
-        activity: sql<number>`COALESCE(CAST(COUNT(DISTINCT ${exam_table.id}) AS FLOAT) / NULLIF(COUNT(DISTINCT ${user_x_course_table.user_id}), 0), 0)`,
-      })
-      .from(courses_table)
-      .leftJoin(
-        user_x_course_table,
-        and(
-          eq(user_x_course_table.course_id, courses_table.id),
-          eq(user_x_course_table.role, "STUDENT")
-        )
-      )
-      .leftJoin(
-        student_x_subject_table,
-        eq(student_x_subject_table.student_id, user_x_course_table.id)
-      )
-      .leftJoin(
-        exam_table,
-        eq(exam_table.student_x_subject_id, student_x_subject_table.id)
-      )
-      .where(eq(courses_table.institution_id, id))
-      .groupBy(courses_table.id, courses_table.name)
-      .orderBy(
-        desc(
-          sql`CAST(COUNT(DISTINCT ${exam_table.id}) AS FLOAT) / NULLIF(COUNT(DISTINCT ${user_x_course_table.user_id}), 0)`
-        )
-      )
-      .limit(5);
+    async top_active_courses(id: Id): Promise<any> {
+        const results = await this.db
+            .select({
+                course: courses_table.name,
+                students: countDistinct(user_x_course_table.user_id),
+                exams: countDistinct(exam_table.id),
 
-    console.log(results);
-    return results;
-  }
+                activity: sql<number>`
+                    COALESCE(
+                    CAST(COUNT(DISTINCT ${exam_table.id}) AS FLOAT)
+                    / NULLIF(COUNT(DISTINCT ${user_x_course_table.user_id}), 0),
+                    0
+                    )
+                `,
+            })
+            .from(courses_table)
+
+            // Students del curso
+            .leftJoin(
+                user_x_course_table,
+                and(
+                    eq(user_x_course_table.course_id, courses_table.id),
+                    eq(user_x_course_table.role, "STUDENT")
+                )
+            )
+
+            // student_x_subject.student_id -> user_x_course.id
+            .leftJoin(
+                student_x_subject_table,
+                eq(student_x_subject_table.student_id, user_x_course_table.id)
+            )
+
+            // Exámenes conectados a student_x_subject
+            .leftJoin(
+                exam_table,
+                eq(exam_table.student_x_subject_id, student_x_subject_table.id)
+            )
+
+            .where(eq(courses_table.institution_id, id))
+
+            .groupBy(courses_table.id, courses_table.name)
+
+            .orderBy(
+                desc(sql`
+                    CAST(COUNT(DISTINCT ${exam_table.id}) AS FLOAT)
+                    /
+                    NULLIF(COUNT(DISTINCT ${user_x_course_table.user_id}), 0)
+                `)
+            )
+
+            .limit(5);
+
+        console.log("top_active_courses SQL results:", results);
+        return results;
+    }
 
   async get_activity_trend(id: Id): Promise<any> {
     // Query para obtener exámenes por mes

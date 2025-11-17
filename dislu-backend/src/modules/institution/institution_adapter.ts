@@ -601,4 +601,93 @@ router.get("/:id", async (req, res: Response) => {
     return_http_error(res, error);
   }
 });
+
+
+router.get("/:id/metrics", async (req, res: Response) => {
+    try {
+        const institution_id: Id = req.params.id;
+
+        const repo = institution_controller.repository;
+
+        const [
+            total_users,
+            total_courses,
+            total_roadmaps,
+            total_students,
+            average_progress,
+            total_exams,
+            total_professors,
+            total_professors_assignation,
+            total_subjects,
+            total_conversations,
+            total_messages,
+            top_active_courses,
+            activity_trend,
+            learning_progress_trend
+        ] = await Promise.all([
+            repo.get_total_users(institution_id),
+            repo.get_total_courses(institution_id),
+            repo.get_total_roadmaps(institution_id),
+            repo.get_total_students(institution_id),
+            repo.get_average_progress(institution_id),
+            repo.get_total_generated_exams(institution_id),
+            repo.get_total_professors(institution_id),
+            repo.get_total_professors_assignation(institution_id),
+            repo.get_total_subjects(institution_id),
+            repo.get_total_conversations(institution_id),
+            repo.get_total_messages(institution_id),
+            repo.top_active_courses(institution_id),
+            repo.get_activity_trend(institution_id),
+            repo.get_learning_progress_trend(institution_id),
+        ]);
+
+        const safe = (a: number, b: number) => (b ? a / b : 0);
+
+        const metrics = {
+            total_users: total_users?.data || 0,
+            total_courses: total_courses?.data || 0,
+            total_roadmaps: total_roadmaps?.data || 0,
+
+            students: {
+                total_students: total_students?.data || 0,
+                avg_learning_progress: average_progress?.data || 0,
+                avg_exams_per_student: safe(total_exams?.data || 0, total_students?.data || 0),
+            },
+
+            professors: {
+                total_professors: total_professors?.data || 0,
+                avg_courses_per_professor: safe(
+                    total_professors_assignation?.data || 0,
+                    total_professors?.data || 0
+                ),
+                total_subjects_created: total_subjects?.data || 0,
+            },
+
+            courses: {
+                avg_students_per_course: safe(total_students?.data || 0, total_courses?.data || 0),
+                avg_professors_per_course: safe(total_professors?.data || 0, total_courses?.data || 0),
+                avg_roadmaps_per_course: safe(total_roadmaps?.data || 0, total_courses?.data || 0),
+            },
+
+            activity: {
+                total_conversations: total_conversations?.data || 0,
+                total_exams_taken: total_exams?.data || 0,
+                avg_messages_per_conversation: safe(
+                    total_messages?.data || 0,
+                    total_conversations?.data || 0
+                ),
+            },
+
+            topCoursesData: top_active_courses || [],
+
+            activityTrendData: activity_trend || [],
+            learningProgressTrendData: learning_progress_trend || [],
+        };
+
+        res.status(StatusCodes.OK).json(metrics);
+    } catch (error: unknown) {
+        return_http_error(res, error);
+    }
+});
+
 export default router;
