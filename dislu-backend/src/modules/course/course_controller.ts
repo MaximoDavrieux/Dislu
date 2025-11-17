@@ -9,10 +9,12 @@ import CourseRepository from "./course_repository.js";
 import Role from "../user_x_course/models/role.js";
 import { ContentType, Id, PublicFile } from "../shared/utils/types.js";
 import {
+  AddUserDTO,
   Course,
   courseUpdateResult,
   CourseUser,
   CreateCourseDTO,
+  RemoveUserDTO,
   UpdateCourseDTO,
   UpdateCourseUsersDTO,
 } from "./models/course.js";
@@ -27,6 +29,7 @@ import AssignProfessorDTO from "../user/models/assign_professor_dto.js";
 import { eq } from "drizzle-orm";
 import UserXCourseController from "../user_x_course/user_x_course_controller.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
+import UserRepository from "../user/user_repository.js";
 
 class CourseController {
   repository: CourseRepository;
@@ -345,6 +348,76 @@ class CourseController {
         "Error while getting users from course"
       );
     return users;
+  }
+
+  public async removeUser(removeUserDTO: RemoveUserDTO, user_req: User): Promise<UserXCourse> {
+
+    const user_x_course_repository = new UserXCourseRepository();
+    const user_x_course_controller = new UserXCourseController();
+    const user_controller = new UserController();
+    const user_to_remove = await user_controller.read_by_id(removeUserDTO.user_id);
+
+    const user_to_remove_role = await user_x_course_controller.read_by_user_and_course(
+      user_to_remove.id,
+      removeUserDTO.course_id!.toString()
+    );
+
+    if (user_to_remove_role.role == "PROFESSOR")
+      throw new HTTPError(StatusCodes.FORBIDDEN, "You cant kick a professor from course");
+
+
+
+    const removed_user = await user_x_course_repository.update(
+      {
+        ...user_to_remove_role,
+        banned: true
+      }
+    )
+    if (!removed_user)
+      throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error while kicking user");
+    return removed_user;
+  }
+
+
+  public async addUser(addUserDTO: AddUserDTO): Promise<Id> {
+    const user_x_course_repository = new UserXCourseRepository();
+    const user_controller = new UserController();
+    const user_to_add = await user_controller.read_by_id(addUserDTO.user_id);
+    const user_to_add_role = await user_x_course_repository.read_by_user_and_course_banned(
+      user_to_add.id,
+      addUserDTO.course_id!.toString()
+    );
+    const course = await this.read_by_id(
+      addUserDTO.course_id!.toString());
+
+
+
+    if (user_to_add_role) {
+      const added_user = await user_x_course_repository.update(
+        {
+          ...user_to_add_role,
+          banned: false,
+          role: addUserDTO.role
+        }
+      )
+      if (added_user?.user_id) return added_user.user_id
+      else throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+        "Error in adding the user back on the course");
+
+    } else {
+      switch (addUserDTO.role) {
+        case Role.PROFESSOR:
+          return this.assign_professor({ user_id: addUserDTO.user_id, course_id: addUserDTO.course_id })
+        case Role.STUDENT:
+          const enroll: EnrollStudentDTO = { user_id: addUserDTO.user_id, course_id: addUserDTO.course_id, matriculation_key: course.matriculation_key! }
+          return this.enroll_student(enroll, true);
+        default:
+          throw new HTTPError(StatusCodes.INTERNAL_SERVER_ERROR,
+            "The passed role doesnt exists");
+      }
+    }
+
   }
 
   public async updateUsers(

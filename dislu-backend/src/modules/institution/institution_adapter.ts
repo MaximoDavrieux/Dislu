@@ -87,9 +87,12 @@ router.get("/info", async (req: TypedRequestBody<any>, res: Response) => {
 router.get("/users", async (req: TypedRequestBody<any>, res: Response) => {
   try {
     const user_id: Id = req.jwt_payload!.userId;
-    const institution_data = await institution_controller.checkInstitutionAdmin(
-      user_id
-    );
+    //const institution_data = await institution_controller.checkInstitutionAdmin(
+    // user_id
+    //);
+    const user_controller = new UserController()
+    const user_data = await user_controller.read_by_id(user_id);
+    const institution_data = await institution_controller.read_by_id(user_data.institution_id);
 
     const institution_users = await institution_controller.getInstitutionUsers(
       institution_data.id
