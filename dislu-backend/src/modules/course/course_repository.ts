@@ -193,59 +193,62 @@ class CourseRepository extends Repository<typeof courses_table> {
     const results = Array.from(monthsMap.values())
     .sort((a, b) => a.month.localeCompare(b.month))
     .slice(-6); // Últimos 6 meses
-    
+
     return results;
   }
   */
 
-  async get_learning_progress_trend(id: Id): Promise<any> {
-    // Primero obtener el total de subjects del curso
-    const [totalSubjectsResult] = await this.db
-      .select({ total: count(subject_table.id) })
-      .from(subject_table)
-      .innerJoin(roadmap_table, eq(subject_table.roadmap_id, roadmap_table.id))
-      .where(eq(roadmap_table.course_id, id));
+    async get_learning_progress_trend(id: Id): Promise<any> {
+        // 1) Progreso promedio por estudiante por mes
+        const perStudentPerMonth = await this.db
+            .select({
+                month: sql<string>`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`,
+                student_id: student_x_subject_table.student_id,
+                avg_completion: avg(learning_progress_table.completition_level),
+            })
+            .from(learning_progress_table)
+            .innerJoin(
+                student_x_subject_table,
+                eq(
+                    learning_progress_table.student_x_subject_id,
+                    student_x_subject_table.id
+                )
+            )
+            .innerJoin(
+                user_x_course_table,
+                eq(student_x_subject_table.student_id, user_x_course_table.id)
+            )
+            .where(
+                and(
+                    eq(user_x_course_table.course_id, id),
+                    eq(user_x_course_table.role, "STUDENT")
+                )
+            )
+            .groupBy(
+                sql`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`,
+                student_x_subject_table.student_id
+            );
 
-    const totalSubjects = Number(totalSubjectsResult?.total) || 1; // Usar 1 para evitar división por 0
+        // 2) Reagrupar para obtener promedio del curso por mes
+        const grouped: Record<string, number[]> = {};
 
-    // Query para obtener el progreso promedio de aprendizaje por mes
-    // dividido por el total de subjects del curso
-    const progressPerMonth = await this.db
-      .select({
-        month: sql<string>`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`,
-        progress_sum: sum(learning_progress_table.completition_level),
-      })
-      .from(learning_progress_table)
-      .innerJoin(
-        student_x_subject_table,
-        eq(
-          learning_progress_table.student_x_subject_id,
-          student_x_subject_table.id
-        )
-      )
-      .innerJoin(
-        user_x_course_table,
-        eq(student_x_subject_table.student_id, user_x_course_table.id)
-      )
-      .where(
-        and(
-          eq(user_x_course_table.course_id, id),
-          eq(user_x_course_table.role, "STUDENT")
-        )
-      )
-      .groupBy(sql`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`)
-      .orderBy(sql`TO_CHAR(${learning_progress_table.modified_at}, 'YYYY-MM')`);
+        for (const row of perStudentPerMonth) {
+            if (!grouped[row.month]) grouped[row.month] = [];
+            grouped[row.month].push(Number(row.avg_completion));
+        }
 
-    // Formatear resultados dividiendo por el total de subjects y tomar últimos 6 meses
-    const results = progressPerMonth
-      .map((item) => ({
-        month: item.month,
-        progress_percentage: Number(item.progress_sum) / totalSubjects,
-      }))
-      .slice(-6);
+        const results = Object.entries(grouped)
+            .map(([month, arr]) => ({
+                month,
+                progress_percentage: arr.reduce((a, b) => a + b, 0) / arr.length,
+            }))
+            // ordenar por mes
+            .sort((a, b) => (a.month < b.month ? -1 : 1))
+            // tomar últimos 6 meses
+            .slice(-6);
 
-    return results;
-  }
+        return results;
+    }
 
   async get_score_distribution(id: Id): Promise<any> {
     // Query para obtener todas las notas de exámenes del curso
