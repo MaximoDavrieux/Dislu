@@ -267,8 +267,8 @@ export default function CourseUsers() {
                                 <TableHead className="w-[120px] px-0 py-2">
                                     <SortableHeader title="Rol" sortKey="role" />
                                 </TableHead>
+
                                 <TableHead className="w-[120px] px-0 py-2">
-                                    <SortableHeader title="Acción" sortKey="role" />
                                 </TableHead>
 
                             </TableRow>
