@@ -1,4 +1,5 @@
 import axios from "axios";
+import InstitutionController from "../institution/institution_controller.js";
 
 /**
  * Sincroniza cambios desde Dislu hacia el Connector
@@ -17,6 +18,14 @@ export async function connector_sync(
 ): Promise<any> {
   const connectorUrl = process.env.CONNECTOR_URL || "http://localhost:5000";
   const disluSecret = process.env.CONNECTOR_SECRET;
+
+  const institution_controller = new InstitutionController();
+  const institution = await institution_controller.read_by_id(institution_id);
+
+  if (!institution.external_reference) {
+    console.log("[ConnectorSync] - Not synced");
+    return;
+  }
 
   if (!disluSecret) {
     console.error(
