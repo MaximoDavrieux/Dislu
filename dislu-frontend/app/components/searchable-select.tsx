@@ -81,7 +81,7 @@ export default function SearchableSelect({
                         border-gray-300 dark:border-gray-700
                         placeholder-gray-400 dark:placeholder-gray-500
                     "
-                    placeholder="Buscar usuario..."
+                    placeholder="Buscar usuario a agregar..."
                     value={displayValue}
                     onChange={(e) => {
                         setQuery(e.target.value);
