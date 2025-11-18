@@ -50,7 +50,7 @@ export default function CourseIndex() {
 
     const [roadmaps, setRoadmaps] = useState<RoadmapData[]>(courseData.roadmaps);
 
-    // Sincronizar el estado local con los datos del curso cuando cambien
+    // Sincronizar el estado local con los datos del curso cuando cambien.
     useEffect(() => {
         setRoadmaps(courseData.roadmaps);
         setGeneratedIds(Object.fromEntries(courseData.roadmaps.map((r) => [r.id, r.generated])));
