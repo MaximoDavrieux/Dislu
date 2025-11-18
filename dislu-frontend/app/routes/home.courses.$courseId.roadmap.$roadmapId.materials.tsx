@@ -1,9 +1,8 @@
 import { LoaderFunctionArgs } from "@remix-run/node";
-import { Link, useLoaderData } from "@remix-run/react";
+import { useLoaderData } from "@remix-run/react";
 import { fetchRoadmapMaterials } from "~/utils/roadmap.server";
 import { RoadmapMaterial } from "~/utils/types.server";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "~/components/ui/button";
 import {
     Select,
     SelectTrigger,
@@ -14,6 +13,7 @@ import {
 import {BookOpen, Loader2} from "lucide-react";
 import ChatPage from "~/components/chatbot";
 import {Handle} from "~/routes/home.courses.$courseId";
+import { fixUtf8Encoding } from "~/lib/utils";
 
 // ------------------------------------------------
 // --- NUEVO: CONFIGURACIÓN DEL BREADCRUMB (HANDLE) ---
@@ -117,7 +117,7 @@ export default function Materials() {
                             <SelectValue placeholder="Seleccionar material">
                                 {/* SPAN CORREGIDO: Elimina restricciones de ancho innecesarias */}
                                 <span className="truncate block">
-                                    {selected.name}
+                                    {fixUtf8Encoding(selected.name)}
                                 </span>
                             </SelectValue>
                         </SelectTrigger>
@@ -132,7 +132,7 @@ export default function Materials() {
                                     value={mat.name}
                                     className="text-base py-2 px-4 hover:bg-primary/10 data-[state=checked]:bg-primary/20 data-[state=checked]:text-foreground rounded-none"
                                 >
-                                    {mat.name || `Archivo ${index + 1}`}
+                                    {fixUtf8Encoding(mat.name) || `Archivo ${index + 1}`}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -153,6 +153,7 @@ export default function Materials() {
                 <iframe
                     key={selected.link}
                     src={selected.link}
+                    title={fixUtf8Encoding(selected.name)}
                     width="100%"
                     height={iframeHeight}
                     className="border border-input bg-background rounded shadow-sm"

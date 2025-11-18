@@ -28,6 +28,7 @@ import { Role } from "./types";
 import { RoadmapCards } from "~/components/roadmap-cards";
 import {ConfirmDialog} from "~/components/ui/confirm-dialog";
 import { Trash2 } from "lucide-react";
+import { fixUtf8Encoding } from "~/lib/utils";
 
 export default function CourseIndex() {
     const data = useRouteLoaderData<{ courseData: CourseData }>(
@@ -291,7 +292,7 @@ function convertRoadmapToCard(
                     <p>Materiales:</p>
                     <ul>
                         {item.materials.map((material, index) => (
-                            <li key={index}>{material.name}</li>
+                            <li key={index}>{fixUtf8Encoding(material.name)}</li>
                         ))}
                     </ul>
                 </div>
