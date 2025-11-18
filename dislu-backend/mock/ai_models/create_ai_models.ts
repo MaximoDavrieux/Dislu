@@ -110,7 +110,7 @@ async function create_generate_learning_progress(): Promise<void> {
 
   await create(
     "generate_learning_progress",
-    "gemini-2.5-flash-lite",
+    "gemini-2.5-pro",
     "Prompt que evalúa el progreso del estudiante",
     0.4,
     0.8

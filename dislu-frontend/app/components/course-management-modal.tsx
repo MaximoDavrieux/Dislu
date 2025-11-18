@@ -42,6 +42,9 @@ export default function CourseManagementModal({ course, onClose }: CourseManagem
     const [students, setStudents] = useState<UserCourse[]>([]);
     const [users, setUsers] = useState<UserData[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [searchTermCourseUsers, setSearchTermCourseUsers] = useState("");
+    const [searchTermInstitutionUsers, setSearchTermInstituonUsers] = useState("");
+
     const [searchTerm, setSearchTerm] = useState("");
     const [showSearch, setShowSearch] = useState(false);
     const [sortKey, setSortKey] = useState<'name' | 'surname' | 'email'>('surname');
