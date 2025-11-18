@@ -122,9 +122,11 @@ export default function InstitutionCourses() {
                                 <TableHead className="px-0 py-2">
                                     <SortableHeader title="Nombre" sortKey="name" />
                                 </TableHead>
+                                {/*
                                 <TableHead className="hidden lg:table-cell px-0 py-2">
                                     <SortableHeader title="Descripción" sortKey="description" />
                                 </TableHead>
+                                */}
                                 <TableHead className="px-0 py-2 text-center">
                                     <SortableHeader title="Estudiantes" sortKey="student_count" />
                                 </TableHead>
@@ -136,8 +138,8 @@ export default function InstitutionCourses() {
                         <TableBody>
                             {filteredAndSortedCourses.length > 0 ? (
                                 filteredAndSortedCourses.map((course) => (
-                                    <TableRow 
-                                        key={course.id} 
+                                    <TableRow
+                                        key={course.id}
                                         className="hover:bg-[hsl(var(--muted))]/50 cursor-pointer"
                                         onClick={() => setSelectedCourse(course)}
                                     >
@@ -147,11 +149,12 @@ export default function InstitutionCourses() {
                                         <TableCell className="font-medium">
                                             {course.name}
                                         </TableCell>
+                                        {/*
                                         <TableCell className="hidden lg:table-cell text-[hsl(var(--muted-foreground))]">
                                             <div className="max-w-md truncate" title={course.description}>
                                                 {course.description}
                                             </div>
-                                        </TableCell>
+                                        </TableCell>*/}
                                         <TableCell className="text-center">
                                             {course.student_count || 0}
                                         </TableCell>

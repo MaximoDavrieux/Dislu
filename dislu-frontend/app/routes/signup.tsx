@@ -203,6 +203,7 @@ export default function Signup() {
                             </div>
                         ) : null}
                         {/* Separador */}
+                        {/*
                         <div className="relative my-1">
                             <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-gray-200 dark:border-gray-700" /></div>
                             <div className="relative flex justify-center text-xs uppercase">
@@ -212,9 +213,9 @@ export default function Signup() {
                             </div>
                         </div>
 
-                        {/* Contenedor de Google */}
+                         Contenedor de Google 
                         <div id="googleSignInDiv" className="w-full flex justify-center" />
-
+*/}
 
                         {/* Link de Login */}
                         <div className="mt-4 text-center text-sm">
