@@ -20,7 +20,7 @@ import { Button } from "~/components/ui/button";
 import { fetchExamQuestions, submitExam } from "~/utils/exam.server";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Carousel, CarouselContent, CarouselItem } from "~/components/ui/carousel";
-import { ChevronLeft, ChevronRight, CheckCircle, XCircle } from "lucide-react";
+import {ChevronLeft, ChevronRight, CheckCircle, XCircle, BadgeCheck, BadgeX, Award} from "lucide-react";
 import { Spinner } from "~/components/ui/spinner";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -380,6 +380,10 @@ export default function Exam() {
                                     className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
                                     onClick={(e) => e.stopPropagation()}
                                 >
+                                    <div className={"flex justify-center align-middle w-full mb-4"}>
+                                        {dialogInfo?.variant === "success" ? (
+                                            <BadgeCheck color="#16a34a" size={80}/>) : (<BadgeX color="#dc2626" size={80}/>)}
+                                    </div>
                                     <h2
                                         className={`text-xl font-semibold mb-2 ${dialogInfo?.variant === "success"
                                             ? "text-green-600"
@@ -418,17 +422,21 @@ export default function Exam() {
                                         transition={{ duration: 0.25, ease: "easeOut" }}
                                         onClick={(e) => e.stopPropagation()} // evitar cerrar al click dentro
                                     >
+                                        <div className={"flex justify-center align-middle w-full mb-4"}>
+                                            {dialogInfo?.variant === "success" ? (
+                                                <BadgeCheck color="#16a34a" size={80}/>) : (<Award color="#2563eb" size={80}/>)}
+                                        </div>
                                         <DialogHeader>
                                             <DialogTitle
-                                                className={
-                                                    dialogInfo?.variant === "success"
+                                                className={`flex justify-center
+                                                    ${dialogInfo?.variant === "success"
                                                         ? "text-green-600"
-                                                        : "text-blue-600"
+                                                        : "text-blue-600"}`
                                                 }
                                             >
                                                 {dialogInfo?.variant === "success" ? dialogInfo?.title : '¡Lo estas haciendo genial!'}
                                             </DialogTitle>
-                                            <DialogDescription className="text-base mt-2">
+                                            <DialogDescription className="flex justify-center text-base mt-2">
                                                 {dialogInfo?.message}
                                             </DialogDescription>
                                         </DialogHeader>
@@ -442,8 +450,8 @@ export default function Exam() {
 
 
             </div>
-
-            < ChatPage roadmapId={roadmapData.id} />
+            {isExamGraded && (
+            < ChatPage roadmapId={roadmapData.id} />)})
         </>
     );
 }

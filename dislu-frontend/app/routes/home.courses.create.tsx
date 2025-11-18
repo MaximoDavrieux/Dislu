@@ -26,7 +26,7 @@ import {
     SelectValue,
 } from "~/components/ui/select";
 import { Textarea } from "~/components/ui/textarea";
-import { X } from "lucide-react";
+import {BadgeCheck, BadgeX, X } from "lucide-react";
 import { ErrorScreen } from "~/components/error-screen";
 
 // --- Loader y Action (Sin cambios) ---
@@ -91,7 +91,7 @@ export default function Create() {
         if (!message) return;
 
         setDialogInfo({
-            title: data?.message ? "Curso creado" : "Error",
+            title: data?.message ? "Exito" : "Error",
             message,
             variant: data?.message ? "success" : "error",
         });
@@ -388,6 +388,10 @@ export default function Create() {
                                 className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
                                 onClick={(e) => e.stopPropagation()}
                             >
+                                <div className={"flex justify-center align-middle w-full mb-4"}>
+                                    {dialogInfo?.variant === "success" ? (
+                                    <BadgeCheck color="#16a34a" size={80}/>) : (<BadgeX color="#dc2626" size={80}/>)}
+                                </div>
                                 <h2
                                     className={`text-xl font-semibold mb-2 ${dialogInfo?.variant === "success" ? "text-green-600" : "text-red-600"
                                     }`}

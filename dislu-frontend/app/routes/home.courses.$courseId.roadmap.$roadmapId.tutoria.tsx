@@ -17,6 +17,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger
 } from "~/components/ui/dropdown-menu";
+import {motion} from "framer-motion";
 
 // ------------------------------------------------------------------
 // --- TIPOS Y COMPONENTES REQUERIDOS ---
@@ -90,20 +91,9 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
                         key={index}
                         className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}
                     >
-                        <div className={`flex items-start gap-3 max-w-3xl w-full ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
-                            <div className="flex-shrink-0 mt-1">
-                                <Avatar className="w-8 h-8 border">
-                                    {isUser ? (
-                                        <AvatarFallback className="text-sm bg-blue-500 text-white">TÚ</AvatarFallback>
-                                    ) : (
-                                        <AvatarFallback className="bg-neutral-300 dark:bg-neutral-800 text-text-light dark:text-text-dark">
-                                            <Bot className="w-5 h-5" />
-                                        </AvatarFallback>
-                                    )}
-                                </Avatar>
-                            </div>
+                        <div className={`flex max-w-3xl w-full ${isUser ? 'justify-end' : 'justify-start'}`}>
 
-                            <div className={`p-3 rounded-xl max-w-full shadow-sm ${bgColor} ${textColor} text-left`}>
+                        <div className={`p-3 rounded-xl max-w-full shadow-sm ${bgColor} ${textColor} text-left`}>
                                 <div className="prose text-inherit dark:text-inherit">
                                     <ReactMarkdown>
                                         {message.message}
@@ -121,17 +111,6 @@ function MessagesHistory({ messages }: { messages: Message[] }) {
 function TypingIndicator() {
     return (
         <div className="flex w-full justify-start mt-4">
-            <div className="flex items-start gap-3 max-w-lg">
-                {/* Avatar del Bot */}
-                <div className="flex-shrink-0 mt-1">
-                    <Avatar className="w-8 h-8 border">
-                        <AvatarFallback className="bg-neutral-300 dark:bg-neutral-800 text-text-light dark:text-text-dark">
-                            <Bot className="w-5 h-5" />
-                        </AvatarFallback>
-                    </Avatar>
-                </div>
-
-                {/* Burbuja de los 3 Puntos */}
                 <div className="p-3 rounded-xl shadow-sm bg-neutral-200 dark:bg-neutral-700 text-text-light dark:text-text-dark text-left">
                     <div className="flex space-x-1 items-end h-6">
                         <div className="w-2 h-2 rounded-full bg-gray-500 dark:bg-gray-400 animate-[bounce_1s_infinite_100ms]"></div>
@@ -139,7 +118,6 @@ function TypingIndicator() {
                         <div className="w-2 h-2 rounded-full bg-gray-500 dark:bg-gray-400 animate-[bounce_1s_infinite_300ms]"></div>
                     </div>
                 </div>
-            </div>
         </div>
     );
 }
@@ -329,7 +307,27 @@ export default function FullscreenChatPage() {
                     )}
 
                     {/* 2. MOSTRAR INDICADOR DE ESCRITURA */}
-                    {isAwaitingResponse && <TypingIndicator />}
+                    {isAwaitingResponse && <motion.div
+                        className="flex items-center w-fit gap-2 bg-muted border border-input rounded-xl p-3 max-w-[30%]"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                    >
+                        <motion.span
+                            className="h-2 w-2 bg-foreground rounded-full"
+                            animate={{ y: [0, -4, 0] }}
+                            transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut" }}
+                        />
+                        <motion.span
+                            className="h-2 w-2 bg-foreground rounded-full"
+                            animate={{ y: [0, -4, 0] }}
+                            transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut", delay: 0.2 }}
+                        />
+                        <motion.span
+                            className="h-2 w-2 bg-foreground rounded-full"
+                            animate={{ y: [0, -4, 0] }}
+                            transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut", delay: 0.4 }}
+                        />
+                    </motion.div>}
 
                     <div ref={bottomRef} /> {/* Referencia para el scroll */}
                 </div>
