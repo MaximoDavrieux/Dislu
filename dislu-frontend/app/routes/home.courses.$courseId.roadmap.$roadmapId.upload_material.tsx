@@ -34,9 +34,9 @@ export async function loader({ params }: LoaderFunctionArgs) {
 export async function action({ request, params }: ActionFunctionArgs) {
     const formData = await request.formData();
     const files = formData.getAll("file");
-    console.log(`Log files: ${files}`);
 
-    const hasFiles = files.length > 0 && files.some(f => f instanceof File && (f as File).size > 0);
+
+    const hasFiles = files.length > 0 && files.some(f => f && typeof f === 'object' && 'size' in f && f.size > 0);
 
     try {
         // Si hay archivos nuevos, subirlos primero
