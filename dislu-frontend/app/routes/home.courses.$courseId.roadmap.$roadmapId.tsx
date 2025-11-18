@@ -2,7 +2,6 @@ import {Outlet, useLoaderData} from "@remix-run/react"
 import type { RoadmapTableData, Handle } from "./home.courses.$courseId";
 import {LoaderFunctionArgs} from "@remix-run/node";
 import {fetchRoadmapData} from "~/utils/roadmap.server";
-import { CardTitle } from "~/components/ui/card";
 
 
 export const handle: Handle = {
