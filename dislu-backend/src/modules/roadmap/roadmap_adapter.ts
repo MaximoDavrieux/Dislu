@@ -99,75 +99,80 @@ router.post(
 );
 
 router.post(
-    "/upload_study_material",
-    upload.array("file", 5),   // 1 a 5 archivos
-    async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
-        try {
-            const { roadmap_id } = req.body;
+  "/upload_study_material",
+  upload.array("file", 5), // 1 a 5 archivos
+  async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
+    try {
+      const { roadmap_id } = req.body;
 
-            if (!roadmap_id) {
-                throw new HTTPError(StatusCodes.BAD_REQUEST, "Missing roadmap_id");
-            }
+      if (!roadmap_id) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "Missing roadmap_id");
+      }
 
-            const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+      const roadmap = await roadmap_controller.read_by_id(roadmap_id);
 
-            const user_id: Id = req.jwt_payload!.userId;
+      const user_id: Id = req.jwt_payload!.userId;
 
-            await user_x_course_controller.does_the_user_have_permissions(
-                user_id,
-                roadmap.course_id,
-                Role.PROFESSOR
-            );
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        roadmap.course_id,
+        Role.PROFESSOR
+      );
 
-            if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
-                throw new HTTPError(StatusCodes.BAD_REQUEST, "No files received");
-            }
+      if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "No files received");
+      }
 
-            const files = req.files as Express.Multer.File[];
-            const uploaded = [];
+      const files = req.files as Express.Multer.File[];
+      const uploaded = [];
 
-            for (const file of files) {
-                const response = await roadmap_controller.upload_study_material(
-                    roadmap_id,
-                    file
-                );
+      for (const file of files) {
+        const response = await roadmap_controller.upload_study_material(
+          roadmap_id,
+          file
+        );
 
-                uploaded.push(response);
+        uploaded.push(response);
 
-                // sincronizar cada archivo
-                const course_controller = new CourseController();
-                const course = await course_controller.read_by_id(roadmap.course_id);
-                if (course.institution_id) {
-                    connector_sync(course.institution_id, "study_material", response.id, "create");
-                }
-            }
-
-            res.status(StatusCodes.OK).json(uploaded);
-        } catch (error: unknown) {
-            return_http_error(res, error);
+        // sincronizar cada archivo
+        const course_controller = new CourseController();
+        const course = await course_controller.read_by_id(roadmap.course_id);
+        if (course.institution_id) {
+          connector_sync(
+            course.institution_id,
+            "study_material",
+            response.id,
+            "create"
+          );
         }
+      }
+
+      res.status(StatusCodes.OK).json(uploaded);
+    } catch (error: unknown) {
+      return_http_error(res, error);
     }
+  }
 );
 
 router.post(
   "/generate",
   async (req: TypedRequestBody<UploadStudyMaterial>, res: Response) => {
     try {
-        const { roadmap_id } = req.body;
+      const { roadmap_id } = req.body;
 
-        if (!roadmap_id) {
-            throw new HTTPError(StatusCodes.BAD_REQUEST, "Missing roadmap_id");
-        }
+      if (!roadmap_id) {
+        throw new HTTPError(StatusCodes.BAD_REQUEST, "Missing roadmap_id");
+      }
 
-        const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+      const roadmap = await roadmap_controller.read_by_id(roadmap_id);
 
-        const user_id: Id = req.jwt_payload!.userId;
+      const user_id: Id = req.jwt_payload!.userId;
 
-        await user_x_course_controller.does_the_user_have_permissions(
-            user_id,
-            roadmap.course_id,
-            Role.PROFESSOR
-        );
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        roadmap.course_id,
+        Role.PROFESSOR
+      );
       console.log("Generando roadmap " + roadmap_id);
       const gen_roadmap_id = await roadmap_controller.generate_roadmap(
         roadmap_id
@@ -216,75 +221,75 @@ router.get("/:id", async (req, res: Response) => {
   }
 });
 
-
-router.get(
-
-  "/:id/data",
-  async (req: TypedRequestBody<any>, res: Response) => {
-
-    try {
-      const user_id: Id = req.jwt_payload!.userId;
-      const roadmap_id: Id = req.params.id;
-      const roadmap_data: Roadmap = await roadmap_controller.read_by_id(roadmap_id);
-      res.status(StatusCodes.CREATED).json(roadmap_data);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
-
+router.get("/:id/data", async (req: TypedRequestBody<any>, res: Response) => {
+  try {
+    const user_id: Id = req.jwt_payload!.userId;
+    const roadmap_id: Id = req.params.id;
+    const roadmap_data: Roadmap = await roadmap_controller.read_by_id(
+      roadmap_id
+    );
+    res.status(StatusCodes.CREATED).json(roadmap_data);
+  } catch (error: unknown) {
+    return_http_error(res, error);
   }
-)
-
-router.post("/delete", async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
-    try {
-        const { roadmap_id } = req.body;
-        const roadmap = await roadmap_controller.read_by_id(roadmap_id);
-        const user_id: Id = req.jwt_payload!.userId;
-
-        await user_x_course_controller.does_the_user_have_permissions(
-            user_id,
-            roadmap.course_id,
-            Role.PROFESSOR
-        );
-
-        await roadmap_controller.delete_existing_roadmap(roadmap);
-
-        // Opcional: sincronizar
-        if (roadmap.course_id) {
-            connector_sync(roadmap.course_id, "roadmap", roadmap_id, "delete");
-        }
-
-        res.status(StatusCodes.OK).json({ success: true, roadmap_id });
-    } catch (error: unknown) {
-        return_http_error(res, error);
-    }
 });
 
 router.post(
-    "/disable",
-    async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
-        try {
-            const { roadmap_id } = req.body;
+  "/delete",
+  async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
+    try {
+      const { roadmap_id } = req.body;
+      const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+      const user_id: Id = req.jwt_payload!.userId;
 
-            const roadmap = await roadmap_controller.read_by_id(roadmap_id);
-            const user_id: Id = req.jwt_payload!.userId;
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        roadmap.course_id,
+        Role.PROFESSOR
+      );
 
-            await user_x_course_controller.does_the_user_have_permissions(
-                user_id,
-                roadmap.course_id,
-                Role.PROFESSOR
-            );
+      await roadmap_controller.delete_existing_roadmap(roadmap);
 
-            const updated = await roadmap_controller.disable_roadmap(roadmap_id);
+      // Sync: Borrar roadmap
+      const course_controller = new CourseController();
+      const course = await course_controller.read_by_id(roadmap.course_id);
+      if (course.institution_id) {
+        connector_sync(course.institution_id, "roadmap", roadmap_id, "delete");
+      }
 
-            res.status(StatusCodes.OK).json({
-                success: true,
-                roadmap_id,
-                updated
-            });
-        } catch (error: unknown) {
-            return_http_error(res, error);
-        }
+      res.status(StatusCodes.OK).json({ success: true, roadmap_id });
+    } catch (error: unknown) {
+      return_http_error(res, error);
     }
+  }
+);
+
+router.post(
+  "/disable",
+  async (req: TypedRequestBody<{ roadmap_id: Id }>, res: Response) => {
+    try {
+      const { roadmap_id } = req.body;
+
+      const roadmap = await roadmap_controller.read_by_id(roadmap_id);
+      const user_id: Id = req.jwt_payload!.userId;
+
+      await user_x_course_controller.does_the_user_have_permissions(
+        user_id,
+        roadmap.course_id,
+        Role.PROFESSOR
+      );
+
+      const updated = await roadmap_controller.disable_roadmap(roadmap_id);
+
+      res.status(StatusCodes.OK).json({
+        success: true,
+        roadmap_id,
+        updated,
+      });
+    } catch (error: unknown) {
+      return_http_error(res, error);
+    }
+  }
 );
 
 export default router;
