@@ -57,11 +57,20 @@ export async function loader({ request }: LoaderFunctionArgs) {
     });
 }
 
+import { redirect, json } from "@remix-run/node";
+
 export async function action({ request }: ActionFunctionArgs) {
-    const enrollData = Object.fromEntries(await request.formData());
-    const response = await enrollOnCourse(request, JSON.stringify(enrollData));
-    return response.json();
+    const formData = Object.fromEntries(await request.formData());
+    const response = await enrollOnCourse(request, JSON.stringify(formData));
+    const result = await response.json();
+
+    // 🔥 Agregar manualmente el course_id a la respuesta
+    return json({
+        ...result,
+        course_id: formData.course_id
+    });
 }
+
 
 export default function SearchCourse() {
     // Definimos el fetcher con el método GET para la búsqueda.
@@ -75,6 +84,33 @@ export default function SearchCourse() {
         variant: "success" | "error";
     } | null>(null);
     const data = useActionData<typeof action>();
+
+    useEffect(() => {
+        if (!data) return;
+
+        const message = data?.message ?? data?.error;
+        if (!message) return;
+
+        setDialogInfo({
+            title: data?.message ? "Éxito" : "Error",
+            message,
+            variant: data?.message ? "success" : "error",
+        });
+        setShowDialog(true);
+
+        // ⬅️ Si es ÉXITO → mostrar el mensaje 2.5s y luego redirigir
+        if (data?.message) {
+            setTimeout(() => {
+                window.location.href = `/home/courses/${data.course_id}`;
+            }, 2500);
+        }
+
+        // Si es error, solo cerramos el mensaje
+        const timer = setTimeout(() => setShowDialog(false), 3000);
+        return () => clearTimeout(timer);
+
+    }, [data]);
+
 
     // Cargar cursos al montar (usando el índice para asegurar la ruta)
     useEffect(() => {
@@ -271,7 +307,7 @@ export default function SearchCourse() {
                                                 <Label htmlFor="matriculation_key">Clave de matriculación</Label>
                                                 <Input
                                                     name="matriculation_key"
-                                                    type="password"
+                                                    type="text"
                                                     className="border border-[hsl(var(--border))] bg-[hsl(var(--input))] p-2 rounded-lg"
                                                     required
                                                 />
