@@ -1,4 +1,65 @@
 import { checkErrorOnFetch, protectedFetch } from "./commons.server";
+
+// --------------------------------------------------------------------------------------
+// BASICS
+// --------------------------------------------------------------------------------------
+
+export async function fetchInstitutions(request: Request) {
+    const res = await protectedFetch(request, "api/institution/data", "GET");
+    return res;
+}
+
+export async function checkInstitutionAdmin(request: Request) {
+    const res = await protectedFetch(request, "api/institution/admin", "GET");
+    return await checkErrorOnFetch(res, {
+        403: "No tienes autorizacion para administrar la institucion",
+    });
+}
+
+export async function fetchInstitutionData(request: Request) {
+    const res = await protectedFetch(request, "api/institution/info", "GET");
+    return await checkErrorOnFetch(res, {});
+}
+
+export async function fetchInstitutionUsers(request: Request) {
+    const res = await protectedFetch(request, "api/institution/users", "GET");
+    return res;
+}
+
+export async function fetchInstitutionCourses(request: Request) {
+    const res = await protectedFetch(request, "api/institution/courses", "GET");
+    return res;
+}
+
+// --------------------------------------------------------------------------------------
+//  NUEVO: MÉTRICAS UNIFICADAS
+// --------------------------------------------------------------------------------------
+
+export async function fetchInstitutionMetrics(request: Request) {
+    // 1. Obtener institution_id
+    const adminCheck = await checkInstitutionAdmin(request);
+    const adminData = await adminCheck.json();
+    const institution_id = adminData.id;
+
+    // 2. Llamar al endpoint agregador
+    const res = await protectedFetch(
+        request,
+        `api/institution/${institution_id}/metrics`,
+        "GET"
+    );
+
+    // 3. Manejo de errores
+    const checkedRes = await checkErrorOnFetch(res, {
+        403: "No tienes autorización para ver las métricas",
+    });
+
+    // 4. Devolver JSON directo
+    return checkedRes.json();
+}
+
+
+/*
+
 export async function fetchInstitutions(request: Request) {
   const res = await protectedFetch(request, "api/institution/data", "GET");
 
@@ -260,40 +321,42 @@ export async function getMetrics(request: Request) {
     return num / den;
   };
 
-  const metrics = {
-    total_users: total_users || 0,
-    total_courses: total_courses || 0,
-    total_roadmaps: total_roadmaps || 0,
-    students: {
-      total_students: total_students || 0,
-      avg_learning_progress: average_progress || 0,
-      avg_exams_per_student: safeDivide(total_exams, total_students),
-    },
-    professors: {
-      total_professors: total_professors || 0,
-      avg_courses_per_professor: safeDivide(
-        total_professors_assignation,
-        total_professors
-      ),
-      total_subjects_created: total_subjects || 0,
-    },
-    courses: {
-      avg_students_per_course: safeDivide(total_students, total_courses),
-      avg_professors_per_course: safeDivide(total_professors, total_courses),
-      avg_roadmaps_per_course: safeDivide(total_roadmaps, total_courses),
-    },
-    activity: {
-      total_conversations: total_conversations || 0,
-      total_exams_taken: total_exams || 0,
-      avg_messages_per_conversation: safeDivide(
-        total_messages,
-        total_conversations
-      ),
-    },
-    topCoursesData: top_active_courses,
-    activityTrendData: activity_trend,
-    learningProgressTrendData: learning_progress_trend,
-  };
+    const metrics = {
+        total_users: total_users || 0,
+        total_courses: total_courses || 0,
+        total_roadmaps: total_roadmaps || 0,
+        students: {
+            total_students: total_students || 0,
+            avg_learning_progress: average_progress || 0,
+            avg_exams_per_student: safeDivide(total_exams, total_students),
+        },
+        professors: {
+            total_professors: total_professors || 0,
+            avg_courses_per_professor: safeDivide(
+                total_professors_assignation,
+                total_professors
+            ),
+            total_subjects_created: total_subjects || 0,
+        },
+        courses: {
+            avg_students_per_course: safeDivide(total_students, total_courses),
+            avg_professors_per_course: safeDivide(total_professors, total_courses),
+            avg_roadmaps_per_course: safeDivide(total_roadmaps, total_courses),
+        },
+        activity: {
+            total_conversations: total_conversations || 0,
+            total_exams_taken: total_exams || 0,
+            avg_messages_per_conversation: safeDivide(
+                total_messages,
+                total_conversations
+            ),
+        },
+
+        topCoursesData: top_active_courses,
+
+        activityTrendData: activity_trend,
+        learningProgressTrendData: learning_progress_trend,
+    };
 
   return new Response(JSON.stringify(metrics), {
     status: 200,
@@ -301,73 +364,5 @@ export async function getMetrics(request: Request) {
   });
 }
 
-export function getMetricsMock() {
-  const mockMetrics = {
-    total_users: 450,
-    total_courses: 28,
-    total_roadmaps: 85,
-    students: {
-      total_students: 385,
-      avg_learning_progress: 67.5,
-      avg_exams_per_student: 12.3,
-      avg_score: 7.8,
-    },
-    professors: {
-      total_professors: 65,
-      avg_courses_per_professor: 2.4,
-      total_subjects_created: 342,
-      avg_roadmaps_per_professor: 4.2,
-    },
-    courses: {
-      total_courses: 28,
-      avg_professors_per_course: 2.1,
-      avg_students_per_course: 13.8,
-      avg_roadmaps_per_course: 3.0,
-    },
-    activity: {
-      total_conversations: 1247,
-      total_exams_taken: 4738,
-      total_study_materials: 456,
-      avg_messages_per_conversation: 8.5,
-    },
-  };
+*/
 
-  const activityTrendData = [
-    { month: "Ene", exams: 320, conversations: 85, materials: 28 },
-    { month: "Feb", exams: 412, conversations: 102, materials: 35 },
-    { month: "Mar", exams: 498, conversations: 128, materials: 42 },
-    { month: "Abr", exams: 585, conversations: 145, materials: 51 },
-    { month: "May", exams: 672, conversations: 168, materials: 58 },
-    { month: "Jun", exams: 734, conversations: 189, materials: 67 },
-  ];
-
-  const learningProgressData = [
-    { month: "Ene", progress: 45.2 },
-    { month: "Feb", progress: 52.8 },
-    { month: "Mar", progress: 58.3 },
-    { month: "Abr", progress: 61.7 },
-    { month: "May", progress: 65.4 },
-    { month: "Jun", progress: 67.5 },
-  ];
-
-  const topCoursesData = [
-    { course: "Programación I", students: 45, exams: 234, activity: 234 / 45 },
-    { course: "Matemática", students: 38, exams: 198, activity: 198 / 38 },
-    { course: "Física", students: 32, exams: 176, activity: 176 / 32 },
-    { course: "Química", students: 28, exams: 145, activity: 145 / 28 },
-    { course: "Inglés", students: 25, exams: 132, activity: 132 / 25 },
-  ];
-
-  const userDistributionData = [
-    { name: "Estudiantes", value: 385, color: "hsl(var(--chart-1))" },
-    { name: "Profesores", value: 65, color: "hsl(var(--chart-2))" },
-  ];
-
-  return {
-    metrics: mockMetrics,
-    activityTrendData,
-    learningProgressData,
-    topCoursesData,
-    userDistributionData,
-  };
-}
