@@ -79,7 +79,7 @@ export default function Create() {
 
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="description">Descripcion: </Label>
+                                <Label htmlFor="description">Descripción: </Label>
                                 <Textarea
                                     name="description"
                                     className="

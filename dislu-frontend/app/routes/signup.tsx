@@ -98,7 +98,7 @@ export default function Signup() {
                             Comienza a <span className="text-yellow-300">transformar</span> tu experiencia educativa.
                         </h2>
                         <p className="mt-3 text-blue-200 dark:text-gray-300 text-base">
-                            Regístrate para acceder a tutorías asistidas por IA y herramientas de evaluación que elevan el nivel del aprendizaje.
+                            Registrate para acceder a tutorías asistidas por IA y herramientas de evaluación que elevan el nivel del aprendizaje.
                         </p>
                     </div>
 

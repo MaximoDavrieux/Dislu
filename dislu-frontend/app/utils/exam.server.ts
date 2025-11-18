@@ -12,10 +12,10 @@ export async function submitExam(request: Request, body: string) {
 	const res = await protectedFetch(request, 'api/subjects/generate_evaluation', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
-			401: "No estas autorizado responder este examen",
-			500: "Ocurrio un error al evaluar este examen",
-			201: "Examen corregido con exito",
-			200: "Examen corregido con exito"
+			401: "No estás autorizado a responder este examen",
+			500: "Ocurrió un error al evaluar este examen",
+			201: "Examen corregido con éxito",
+			200: "Examen corregido con éxito"
 		})
 	return checkedRes;
 

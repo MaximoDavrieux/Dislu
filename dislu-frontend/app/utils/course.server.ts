@@ -5,9 +5,9 @@ export async function createCourse_deprecated(request: Request, body: string) {
 	const res = await protectedFetch(request, "api/courses/create", "POST", body);
 
 	const checkedRes = await checkErrorOnFetch(res, {
-		401: "No estas autorizado para crear un curso",
-		500: "Ocurrio un error al crear el curso",
-		201: "Curso creado con exito",
+		401: "No estás autorizado para crear un curso",
+		500: "Ocurrió un error al crear el curso",
+		201: "Curso creado con éxito",
 	});
 
 	return checkedRes;
@@ -27,8 +27,8 @@ export async function createCourse(request: Request, forwardData: FormData) {
 	const checkedRes = await checkErrorOnFetch(res,
 		{
 
-			403: "No estas a crear un curso",
-			500: "Ocurrio  al subir al crear el curso",
+			403: "No estás autorizado a crear un curso",
+			500: "Ocurrió un error al crear el curso",
 			200: "Curso creado"
 		})
 	return checkedRes
@@ -42,9 +42,9 @@ export async function fetchCourseData(request: Request, course_id?: string): Pro
 		const checkedRes = await checkErrorOnFetch(res,
 			{
 				200: "Curso encontrado",
-				403: "No estas autorizado a ver este curso",
+				403: "No estás autorizado a ver este curso",
 				404: "Curso no encontrado",
-				500: "Ocurrio un error al pedir los datos del curso",
+				500: "Ocurrió un error al pedir los datos del curso",
 			})
 
 		return checkedRes;
@@ -71,9 +71,9 @@ export async function updateCourseUsers(request: Request, body: string, course_i
 	const checkedRes = await checkErrorOnFetch(res,
 		{
 			//NOTE: Esto es un 403 en realidad
-			401: "No estas autorizado para actualizar este curso",
-			500: "Ocurrio un error al actualizar los usuarios del curso",
-			200: "Los usuarios se actualizaron con exito"
+			401: "No estás autorizado para actualizar este curso",
+			500: "Ocurrió un error al actualizar los usuarios del curso",
+			200: "Los usuarios se actualizaron con éxito"
 		})
 	return checkedRes;
 
@@ -83,9 +83,9 @@ export async function removeUserFromCourse(request: Request, body: string) {
 	const res = await protectedFetch(request, 'api/courses/remove_user', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
-			401: "No estas autorizado para expulsar usuarios",
-			500: "Ocurrio un error al expulsar el usuario del curso",
-			200: "Se expulso el usuario"
+			401: "No estás autorizado para expulsar usuarios",
+			500: "Ocurrió un error al expulsar el usuario del curso",
+			200: "Se expulsó el usuario"
 		})
 	return checkedRes;
 
@@ -95,9 +95,9 @@ export async function addUserToCourse(request: Request, body: string) {
 	const res = await protectedFetch(request, 'api/courses/add_user', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
-			401: "No estas autorizado para agregar usuarios",
-			500: "Ocurrio un error al agreagar un usuario del curso",
-			200: "Se agrego el usuario"
+			401: "No estás autorizado para agregar usuarios",
+			500: "Ocurrió un error al agregar un usuario del curso",
+			200: "Se agregó el usuario"
 		})
 	return checkedRes;
 

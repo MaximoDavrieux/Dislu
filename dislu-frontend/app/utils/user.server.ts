@@ -71,8 +71,8 @@ export async function updateProfile(
   const res = await protectedFetch(request, "api/users/update_profile", "POST", body);
 
   const checkedRes = await checkErrorOnFetch(res, {
-    202: "Datos del perfil modificados con exito",
-    403: "No puedes modifcar los datos de usuario",
+    202: "Datos del perfil modificados con éxito",
+    403: "No puedes modificar los datos de usuario",
     500: "Error al modificar los datos del usuario",
   });
 

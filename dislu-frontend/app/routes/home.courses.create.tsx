@@ -39,7 +39,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     const res = await fetchInstitutionUsers(request);
 
     const allUsers: UserData[] = await res.json();
-    if (!res.ok) throw { response_data: { "error": "No tienes autorizacion para administrar esta institucion" }, status: res.status };
+    if (!res.ok) throw { response_data: { "error": "No tienes autorización para administrar esta institución" }, status: res.status };
 
     // Filtramos solo los de la institución seleccionada
     const usersData = allUsers.filter(user => user.institution_id === institutionId);
@@ -158,7 +158,7 @@ export default function Create() {
                         <Form id="create-course-form" method="post" encType={file ? "multipart/form-data" : undefined} className="flex flex-col gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nombre del curso <span className="text-red-500">*</span></Label>
-                                <Input name="name" type="text" placeholder="Introducción a ..." required className="rounded" />
+                                <Input name="name" type="text" placeholder="Introducción a..." required className="rounded" />
                             </div>
 
                             <div className="grid gap-2">
@@ -208,7 +208,7 @@ export default function Create() {
                                     value="true"
                                 />
                                 <Label htmlFor="is_self_enrollment_allowed" className="cursor-pointer select-none">
-                                    Habilitar Auto-Matriculacion
+                                    Habilitar Auto-Matriculación
                                 </Label>
                             </div>
 
@@ -394,7 +394,7 @@ export default function Create() {
                                 >
                                     {dialogInfo?.title}
                                 </h2>
-                                <p className="text-base">Curso creado con exito</p>
+                                <p className="text-base">Curso creado con éxito</p>
                             </motion.div>
                         </motion.div>
                     </Portal>

@@ -38,7 +38,7 @@ export default function InstitutionAdmin() {
     return (
         <div className="@container/main px-6 mx-12 py-4 md:gap-6 md:py-6">
             <div className={`flex flex-row justify-between mt-4 mb-6 py-2 border-b border-[hsl(var(--border))]`}>
-                <h2 className={"text-4xl font-bold text-[hsl(var(--foreground))] inline tracking-tight"}>Panel de administracion: {institution_data.name}</h2>
+                <h2 className={"text-4xl font-bold text-[hsl(var(--foreground))] inline tracking-tight"}>Panel de administración: {institution_data.name}</h2>
             </div>
 
             <div className="mt-6 mb-6 px-4">

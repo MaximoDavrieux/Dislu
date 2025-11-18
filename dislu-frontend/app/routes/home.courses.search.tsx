@@ -288,7 +288,7 @@ export default function SearchCourse() {
                                                 Matricularse
                                             </Button>
                                             </div>
-                                        </Form>) : <p className={"text-sm text-[hsl(var(--muted-foreground))] text-end"}>Auto-Matriculacion no habilitada, contactese con la institucion o el profesor de este curso para ser matriculado</p>}
+                                        </Form>) : <p className={"text-sm text-[hsl(var(--muted-foreground))] text-end"}>Auto-Matriculación no habilitada, contáctese con la institución o el profesor de este curso para ser matriculado</p>}
                                     </div>
                                 </motion.div>
                             </motion.div>

@@ -115,7 +115,7 @@ export default function Login() {
                     {/* Contenido principal - Textos nuevos y concisos */}
                     <div className="mt-auto mb-auto max-w-xs">
                         <h2 className="text-4xl font-extrabold leading-tight">
-                            Accede a tu plataforma de <span className="text-yellow-300">tutoría IA</span>.
+                            Accedé a tu plataforma de <span className="text-yellow-300">tutoría IA</span>.
                         </h2>
                         <p className="mt-3 text-blue-200 dark:text-gray-300 text-base">
                             Toda la potencia de la Inteligencia Artificial para la evaluación, el refuerzo académico y la toma de decisiones.

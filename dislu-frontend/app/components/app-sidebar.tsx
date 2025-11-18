@@ -34,7 +34,7 @@ const data = {
         { title: "Mis Cursos", url: "/home", icon: HouseIcon },
         { title: "Crear curso", url: "/home/courses/create", icon: LayoutDashboardIcon },
         { title: "Buscar Cursos", url: "/home/courses/search", icon: ListIcon },
-        { title: "Administrar institucion", url: "/home/institution/admin", icon: UniversityIcon },
+        { title: "Administrar institución", url: "/home/institution/admin", icon: UniversityIcon },
     ],
     navMainUser: [
         { title: "Mis Cursos", url: "/home", icon: HouseIcon },

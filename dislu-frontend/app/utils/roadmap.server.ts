@@ -5,9 +5,9 @@ export async function createRoadmap(request: Request, body: string) {
 	const res = await protectedFetch(request, 'api/roadmaps/create', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
-			401: "No estas autorizado a crear este roadmap",
-			500: "Ocurrio un error al crear el roadmap",
-			201: "Roadmap creado con exito"
+			401: "No estás autorizado a crear este roadmap",
+			500: "Ocurrió un error al crear el roadmap",
+			201: "Roadmap creado con éxito"
 		})
 	return checkedRes;
 }
@@ -27,10 +27,10 @@ export async function uploadMaterial(request: Request, forwardData: FormData) {
     });
 
     const checkedRes = await checkErrorOnFetch(res, {
-        400: "No se recibio el archivo",
-        403: "No estas autorizado a subir el material para este roadmap",
-        500: "Ocurrio un error al subir el archivo",
-        200: "Se subio el material con exito",
+        400: "No se recibió el archivo",
+        403: "No estás autorizado a subir el material para este roadmap",
+        500: "Ocurrió un error al subir el archivo",
+        200: "Se subió el material con éxito",
     });
 
     return checkedRes;
@@ -60,10 +60,10 @@ export async function generateRoadmap(request: Request, body: string) {
 	const res = await protectedFetch(request, 'api/roadmaps/generate', "POST", body);
 	const checkedRes = await checkErrorOnFetch(res,
 		{
-			403: "No estas autorizado a generar este roadmap",
-			500: "Ocurrio un error al generar el roadmap",
-			200: "Roadmap generado con exito",
-			201: "Roadmap generado con exito"
+			403: "No estás autorizado a generar este roadmap",
+			500: "Ocurrió un error al generar el roadmap",
+			200: "Roadmap generado con éxito",
+			201: "Roadmap generado con éxito"
 		})
 	return checkedRes
 

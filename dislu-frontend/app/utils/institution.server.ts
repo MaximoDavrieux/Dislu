@@ -12,7 +12,7 @@ export async function fetchInstitutions(request: Request) {
 export async function checkInstitutionAdmin(request: Request) {
     const res = await protectedFetch(request, "api/institution/admin", "GET");
     return await checkErrorOnFetch(res, {
-        403: "No tienes autorizacion para administrar la institucion",
+        403: "No tienes autorización para administrar la institución",
     });
 }
 
