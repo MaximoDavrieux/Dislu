@@ -451,7 +451,8 @@ export default function Exam() {
 
             </div>
             {isExamGraded && (
-            < ChatPage roadmapId={roadmapData.id} />)})
+                <ChatPage roadmapId={roadmapData.id} />
+            )}
         </>
     );
 }
