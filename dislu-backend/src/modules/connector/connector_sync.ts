@@ -22,7 +22,7 @@ export async function connector_sync(
   const institution_controller = new InstitutionController();
   const institution = await institution_controller.read_by_id(institution_id);
 
-  if (!institution.external_reference) {
+  if (!institution.external_reference && method !== "sync") {
     console.log("[ConnectorSync] - Not synced");
     return;
   }
