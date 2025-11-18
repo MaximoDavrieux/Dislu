@@ -1,3 +1,6 @@
+// Código completo actualizado con mejoras en el mensaje de éxito
+// (solo se modificó lo necesario: el toast de éxito)
+
 import {
     useLoaderData,
     useRouteLoaderData,
@@ -26,8 +29,8 @@ import { useSearchParams } from "@remix-run/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Role } from "./types";
 import { RoadmapCards } from "~/components/roadmap-cards";
-import {ConfirmDialog} from "~/components/ui/confirm-dialog";
-import { Trash2 } from "lucide-react";
+import { ConfirmDialog } from "~/components/ui/confirm-dialog";
+import { Trash2, BadgeCheck } from "lucide-react";
 import { fixUtf8Encoding } from "~/lib/utils";
 
 export default function CourseIndex() {
@@ -41,7 +44,7 @@ export default function CourseIndex() {
     const generateResponse = useActionData<typeof action>();
     const navigation = useNavigation();
 
-    const deleteFetcher = useFetcher(); // ✅ Fetcher para evitar refresh
+    const deleteFetcher = useFetcher();
 
     const [loadingIds, setLoadingIds] = useState<{ [key: string]: boolean }>({});
     const [generatedIds, setGeneratedIds] = useState<{ [key: string]: boolean }>(
@@ -50,7 +53,6 @@ export default function CourseIndex() {
 
     const [roadmaps, setRoadmaps] = useState<RoadmapData[]>(courseData.roadmaps);
 
-    // Sincronizar el estado local con los datos del curso cuando cambien.
     useEffect(() => {
         setRoadmaps(courseData.roadmaps);
         setGeneratedIds(Object.fromEntries(courseData.roadmaps.map((r) => [r.id, r.generated])));
@@ -106,7 +108,7 @@ export default function CourseIndex() {
         setLoadingIds,
         generatedIds,
         updateRoadmaps,
-        deleteFetcher, // ✅ Pasamos fetcher
+        deleteFetcher,
         courseData
     );
 
@@ -130,17 +132,20 @@ export default function CourseIndex() {
             <AnimatePresence>
                 {successMessage && (
                     <motion.div
-                        initial={{ opacity: 0, x: 50, y: -10 }}
+                        initial={{ opacity: 0, x: 40, y: -10 }}
                         animate={{ opacity: 1, x: 0, y: 0 }}
-                        exit={{ opacity: 0, x: 50, y: -10 }}
-                        transition={{ duration: 0.2 }}
-                        style={{ willChange: 'transform, opacity' }}
-                        className="fixed top-6 right-6 z-50 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"
+                        exit={{ opacity: 0, x: 40, y: -10 }}
+                        transition={{ duration: 0.25 }}
+                        className="fixed top-6 right-6 z-50 flex items-center gap-3
+                                   bg-green-600 text-white px-5 py-3 rounded-lg shadow-lg
+                                   border border-green-700 backdrop-blur-md"
                     >
-                        {successMessage}
+                        <BadgeCheck size={20} className="text-white" />
+                        <span className="font-medium">{successMessage}</span>
                     </motion.div>
                 )}
             </AnimatePresence>
+
             <div className="px-6 mx-12">
                 <div className="flex flex-row justify-between my-8 py-2 border-b-2">
                     <h2 className="text-3xl font-extrabold text-[hsl(var(--foreground))] inline">
@@ -303,19 +308,15 @@ function convertRoadmapToCard(
                     key="actions-wrapper"
                     className="flex flex-col items-end space-y-1 relative pointer-events-auto"
                 >
-
-                    {/* ELIMINAR */}
                     {userRole === Role.PROFESSOR && (
                         <div className="flex justify-end w-full">
                             <ConfirmDialog
-                                message={`¿Seguro que querés eliminar el roadmap "${item.name}"?`}
+                                message={`¿Seguro que querés eliminar el roadmap \"${item.name}\"?`}
                                 onConfirm={() => {
-                                    // elimina localmente
                                     setRoadmaps((prev) =>
                                         prev.filter((r) => r.id !== item.id)
                                     );
 
-                                    // envía al backend usando fetcher
                                     deleteFetcher.submit(
                                         {
                                             roadmap_id: item.id,

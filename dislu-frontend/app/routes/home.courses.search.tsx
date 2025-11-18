@@ -15,7 +15,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { fetchCourseData, fetchUserCourses } from "~/utils/course.server";
 import { enrollOnCourse } from "~/utils/user.server";
 import { Course } from "~/utils/types.server";
-import { X } from "lucide-react";
+import {BadgeCheck, BadgeX, X} from "lucide-react";
 
 export let coursesCache: Course[] | null = null;
 export async function refreshCourses() {
@@ -110,7 +110,7 @@ export default function SearchCourse() {
 
         setDialogInfo({
             title: data?.message ? "Éxito" : "Error",
-            message,
+            message: data?.message ? "Usuario matriculado con exito" : "Clave de matriculacion incorrecta",
             variant: data?.message ? "success" : "error",
         });
         setShowDialog(true);
@@ -319,17 +319,21 @@ export default function SearchCourse() {
                                     transition={{ duration: 0.25, ease: "easeOut" }}
                                     onClick={(e) => e.stopPropagation()}
                                 >
+                                    <div className={"flex justify-center align-middle w-full mb-4"}>
+                                        {dialogInfo?.variant === "success" ? (
+                                            <BadgeCheck color="#16a34a" size={80}/>) : (<BadgeX color="#dc2626" size={80}/>)}
+                                    </div>
                                     <DialogHeader>
                                         <DialogTitle
-                                            className={
-                                                dialogInfo?.variant === "success"
+                                            className={`flex justify-center
+                                                ${dialogInfo?.variant === "success"
                                                     ? "text-green-600"
-                                                    : "text-red-600"
+                                                    : "text-red-600"}`
                                             }
                                         >
                                             {dialogInfo?.title}
                                         </DialogTitle>
-                                        <DialogDescription className="text-base mt-2">
+                                        <DialogDescription className="flex justify-center text-base mt-2">
                                             {dialogInfo?.message}
                                         </DialogDescription>
                                     </DialogHeader>

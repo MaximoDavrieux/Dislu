@@ -1,3 +1,6 @@
+// Código completo actualizado con estilo C1 (burbujas tipo ChatGPT)
+// + indicador de typing animado con framer-motion
+
 import { Link, useLoaderData } from "@remix-run/react"
 import {
     DropdownMenu,
@@ -5,22 +8,18 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuGroup,
 } from "app/components/ui/dropdown-menu"
-import { Avatar, AvatarImage, AvatarFallback } from "app/components/ui/avatar"
 import { Textarea } from "app/components/ui/textarea"
 import {
     Bot,
-    Pen,
     ChevronDown,
-    Sparkles,
-    Zap,
     Send,
 } from "lucide-react"
 import { Card } from "~/components/ui/card"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "./ui/button"
 import ReactMarkdown from "react-markdown"
+import { motion } from "framer-motion"
 
 type Message = {
     conversation_actor: string,
@@ -28,14 +27,12 @@ type Message = {
 }
 
 interface EmptyConversationProps {
-    onSetMessage: (message: string) => void; // cambia el contenido del textarea
+    onSetMessage: (message: string) => void;
 }
 
 export function EmptyConversation({ onSetMessage }: EmptyConversationProps) {
-    // Selecciona una variante aleatoria (1 a 5) solo una vez
     const variant = useMemo(() => Math.floor(Math.random() * 5) + 1, []);
 
-    // Ícono común a todas las variantes
     const BotIcon = () => (
         <div className="rounded-full bg-primary/10 p-3 mb-4 shadow-sm">
             <Bot className="h-7 w-7 text-primary" />
@@ -102,49 +99,33 @@ export function EmptyConversation({ onSetMessage }: EmptyConversationProps) {
 }
 
 function MessagesHistory({ messages }: { messages: Message[] }) {
-    console.log("Mensajes " + messages.length);
     return (
-        <div>
+        <div className="flex flex-col gap-4">
             {messages?.map((message, index) => {
-                if (message.conversation_actor == "user") {
+                if (message.conversation_actor === "user") {
                     return (
-                        <>
-                            <div className="font-bold justify-end text-right">Vos</div>
-                            <Card className="ml-auto max-w-[80%] p-4 border border-input rounded-2xl shadow-sm">
-                                <div key={index} className="flex items-start gap-4 mt-4 justify-end text-right">
-                                    <div className="grid gap-1 ">
-                                        <div className="prose ">
-                                            <p>
-                                                <ReactMarkdown>{message.message}</ReactMarkdown>
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </Card>
-                        </>
-                    )
-                } else if (message.conversation_actor == "model") {
-                    return (
-                        <>
-                            <div className="font-bold">Dislu</div>
-                            <Card className="max-w-[80%] p-4 border border-input rounded-3xl shadow-sm">
-                                <div key={index} className="flex items-start gap-4">
-                                    <div className="grid gap-1">
-                                        <div className="prose ">
-                                            <p>
-                                                <ReactMarkdown>{message.message}</ReactMarkdown>
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </Card>
-                        </>
-                    )
+                        <div key={index} className="flex flex-col items-end text-right">
+                            <div className="bg-primary text-primary-foreground p-3 rounded-xl max-w-[75%] shadow-sm">
+                                <ReactMarkdown>{message.message}</ReactMarkdown>
+                            </div>
+                        </div>
+                    );
                 }
-                return null
+
+                if (message.conversation_actor === "model") {
+                    return (
+                        <div key={index} className="flex flex-col items-start">
+                            <div className="bg-muted p-3 rounded-xl max-w-[75%] shadow-sm border border-border">
+                                <ReactMarkdown>{message.message}</ReactMarkdown>
+                            </div>
+                        </div>
+                    );
+                }
+
+                return null;
             })}
         </div>
-    )
+    );
 }
 
 type Conversation = {
@@ -155,46 +136,32 @@ type Conversation = {
 }
 
 export default function ChatPage(
-    { roadmapId, correction }:
-        { roadmapId: string, correction?: string }) {
+    { roadmapId }: { roadmapId: string }) {
+
     const [messages, setMessages] = useState<Message[]>([]);
     const [conversations, setConversations] = useState<Conversation[]>([]);
     const [actual_conversation, setActualConv] = useState<Conversation | null>(null);
     const [message, setMessage] = useState("");
     const [isCreatingConversation, setIsCreatingConversation] = useState(false);
+    const [isTyping, setIsTyping] = useState(false);
 
     useEffect(() => {
         async function fetchConversations() {
             const res = await fetch(`/chat/conversations/${roadmapId}`);
             const data = await res.json();
-            console.log(data);
             setConversations(data.conversations.user_conversations);
         }
         fetchConversations();
     }, [roadmapId]);
 
-    useEffect(() => {
-        const handleResize = () => {
-            if (window.innerWidth < 768) {
-                setIsOpen(false);
-            }
-        };
-        handleResize();
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, []);
-
     async function getConversationMessages(conversation_id: string, index: number) {
-        console.log(conversation_id, index);
         const res = await fetch(`/chat/conversation/messages/${conversation_id}`);
         const data = await res.json();
 
         setActualConv(conversations[index]);
         if (data.messages.messages) {
             const msgs: Message[] = data.messages.messages;
-            console.log("Se recibio estos mensajes" + msgs);
-            if (msgs.length > 0) setMessages(msgs);
-            else setMessages([]);
+            setMessages(msgs.length > 0 ? msgs : []);
             return;
         }
         setMessages([]);
@@ -205,7 +172,6 @@ export default function ChatPage(
 
         let conversation = actual_conversation;
 
-        // Si no hay conversación activa → crearla al enviar el primer mensaje
         if (!conversation) {
             setIsCreatingConversation(true);
             try {
@@ -214,36 +180,20 @@ export default function ChatPage(
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ roadmap_id: roadmapId }),
                 });
-                if (!createRes.ok) {
-                    console.error("Error al crear conversación:", createRes.statusText);
-                    setIsCreatingConversation(false);
-                    return;
-                }
 
                 const newConv = await createRes.json();
                 const created = newConv?.conversation ?? newConv;
-                if (!created?.id) {
-                    console.error("No se recibió el ID de la conversación recién creada.");
-                    setIsCreatingConversation(false);
-                    return;
-                }
 
                 setConversations(prev => [created, ...prev]);
                 setActualConv(created);
                 setMessages([]);
                 conversation = created;
-            } catch (err) {
-                console.error("Error creando conversación:", err);
+            } finally {
                 setIsCreatingConversation(false);
-                return;
             }
-            setIsCreatingConversation(false);
         }
 
-        if (!conversation?.id) {
-            console.error("No se encontró una conversación válida para enviar mensaje.");
-            return;
-        }
+        if (!conversation?.id) return;
 
         const cache_message: Message = {
             conversation_actor: "user",
@@ -251,6 +201,7 @@ export default function ChatPage(
         };
         setMessages(prev => [...prev, cache_message]);
         setMessage("");
+        setIsTyping(true);
 
         try {
             const res = await fetch(`/chat/message`, {
@@ -267,21 +218,19 @@ export default function ChatPage(
                 conversation_actor: "model",
                 message: data.response_message,
             };
+
             setMessages(prev => [...prev, tutor_response]);
-        } catch (err) {
-            console.error("Error enviando mensaje:", err);
+        } finally {
+            setIsTyping(false);
         }
     }
 
     const [isOpen, setIsOpen] = useState(false);
     const bottomRef = useRef<HTMLDivElement | null>(null);
-    console.log(isOpen);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [messages, isOpen]);
-
-
+    }, [messages, isOpen, isTyping]);
 
     return (
         <>
@@ -294,6 +243,7 @@ export default function ChatPage(
                     <img src="/logo-dark.png" alt="Logo" className="w-8 h-8 hidden dark:block" />
                 </button>
             )}
+
             <div
                 className="absolute bottom-4 right-4 z-50 origin-bottom-right transition-all duration-200 ease-out"
                 style={{
@@ -302,9 +252,7 @@ export default function ChatPage(
                     opacity: isOpen ? 1 : 0,
                 }}
             >
-                <Card className="flex flex-col min-h-md w-[500px]
-                      border border-input bg-background-light dark:bg-background-dark
-                      text-text-light dark:text-text-dark rounded-xl shadow-sm">
+                <Card className="flex flex-col min-h-md w-[500px] border border-input bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark rounded-xl shadow-sm">
 
                     <div className="flex flex-col">
                         <div className="flex justify-between items-center mt-2 mx-2 mb-4">
@@ -322,11 +270,11 @@ export default function ChatPage(
                                     </Button>
                                 </DropdownMenuTrigger>
 
+                                {/** 🔧 FIX: Clase corregida (se removió z-[9999]:border) */}
                                 <DropdownMenuContent
-                                    className="w-[230px] ml-3 z-[9999] border border-input rounded shadow-sm
-                                            bg-white dark:bg-neutral-900"
-                                    sideOffset={6}>
-
+                                    className="w-[230px] ml-3 z-[9999] border border-input rounded shadow-sm bg-white dark:bg-neutral-900"
+                                    sideOffset={6}
+                                >
                                     <DropdownMenuItem
                                         onClick={() => {
                                             setActualConv(null);
@@ -360,12 +308,37 @@ export default function ChatPage(
                             </button>
                         </div>
 
-                        <div className="max-h-[400px] overflow-y-auto flex flex-col gap-2 p-4">
+                        <div className="max-h-[400px] overflow-y-auto flex flex-col gap-4 p-4">
                             {messages.length === 0 ? (
                                 <EmptyConversation onSetMessage={(text) => setMessage(text)} />
                             ) : (
                                 <MessagesHistory messages={messages} />
                             )}
+
+                            {isTyping && (
+                                <motion.div
+                                    className="flex items-center w-fit gap-2 bg-muted border border-input rounded-xl p-3 max-w-[30%]"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                >
+                                    <motion.span
+                                        className="h-2 w-2 bg-foreground rounded-full"
+                                        animate={{ y: [0, -4, 0] }}
+                                        transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut" }}
+                                    />
+                                    <motion.span
+                                        className="h-2 w-2 bg-foreground rounded-full"
+                                        animate={{ y: [0, -4, 0] }}
+                                        transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut", delay: 0.2 }}
+                                    />
+                                    <motion.span
+                                        className="h-2 w-2 bg-foreground rounded-full"
+                                        animate={{ y: [0, -4, 0] }}
+                                        transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut", delay: 0.4 }}
+                                    />
+                                </motion.div>
+                            )}
+
                             <div ref={bottomRef} />
                         </div>
 
@@ -383,9 +356,7 @@ export default function ChatPage(
                                     }}
                                     value={message}
                                     rows={1}
-                                    className="min-h-[48px] resize-none p-4 pr-12 rounded-xl border-input shadow-sm
-                                            bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark
-                                            placeholder:text-text-light/70 dark:placeholder:text-text-dark/70"
+                                    className="min-h-[48px] resize-none p-4 pr-12 rounded-xl border-input shadow-sm bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark placeholder:text-text-light/70 dark:placeholder:text-text-dark/70"
                                 />
                                 <button
                                     onClick={() => sendMessage(message)}
@@ -400,5 +371,5 @@ export default function ChatPage(
                 </Card>
             </div>
         </>
-    )
+    );
 }

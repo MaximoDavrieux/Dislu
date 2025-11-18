@@ -16,6 +16,10 @@ import {
     TableRow,
 } from "~/components/ui/table"
 
+import { Portal } from "@radix-ui/react-portal"
+import { motion, AnimatePresence } from "framer-motion"
+import { BadgeCheck, BadgeX } from "lucide-react"
+
 export type User = {
     id: string
     name: string
@@ -56,11 +60,21 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export default function UserDataTable() {
     const { institution_users } = useLoaderData<{ institution_users: User[] }>();
-    console.log(institution_users);
     const fetcher = useFetcher();
+
     const [searchTerm, setSearchTerm] = useState('');
     const [sortKey, setSortKey] = useState<SortKey>('surname');
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+
+    // 🔥 Estados del diálogo (AGREGADO campo icon)
+    const [showDialog, setShowDialog] = useState(false);
+    const [dialogInfo, setDialogInfo] = useState<{
+        title: string;
+        message: string;
+        variant: "success" | "error" | "confirm";
+        icon?: "ban" | "unban";
+        onConfirm?: () => void;
+    } | null>(null);
 
     const handleSort = (key: SortKey) => {
         if (sortKey === key) {
@@ -110,35 +124,53 @@ export default function UserDataTable() {
         </Button>
     );
 
+    // 🔥 Si llegó respuesta del servidor → modal de éxito/error
     useEffect(() => {
         if (fetcher.data) {
             const data = fetcher.data as { message?: string; error?: string };
-            const msg = data.message ?? data.error;
-            if (msg) {
-                alert(msg);
-                if (data.message) {
-                    window.location.reload();
-                }
-            }
+
+            setDialogInfo({
+                title: data.error ? "Error" : "Acción completada",
+                message: data.error ?? data.message ?? "",
+                variant: data.error ? "error" : "success",
+            });
+
+            setShowDialog(true);
         }
     }, [fetcher.data]);
 
+    // 🔥 Modal de confirmación (BAN)
     const handleBanUser = (userId: string) => {
-        if (!confirm('¿Está seguro que desea expulsar a este usuario?')) return;
-
-        fetcher.submit(
-            { userId, action: "ban" },
-            { method: "post" }
-        );
+        setDialogInfo({
+            title: "Confirmar expulsión",
+            message: "¿Estás seguro de que querés expulsar a este usuario?",
+            variant: "confirm",
+            icon: "ban",
+            onConfirm: () => {
+                fetcher.submit(
+                    { userId, action: "ban" },
+                    { method: "post" }
+                );
+            }
+        });
+        setShowDialog(true);
     };
 
+    // 🔥 Modal de confirmación (UNBAN) – ÍCONO USERPLUS
     const handleUnBanUser = (userId: string) => {
-        if (!confirm('¿Está seguro que desea desbloquear a este usuario?')) return;
-
-        fetcher.submit(
-            { userId, action: "unban" },
-            { method: "post" }
-        );
+        setDialogInfo({
+            title: "Confirmar desbloqueo",
+            message: "¿Estás seguro de que querés desbloquear a este usuario?",
+            variant: "confirm",
+            icon: "unban",
+            onConfirm: () => {
+                fetcher.submit(
+                    { userId, action: "unban" },
+                    { method: "post" }
+                );
+            }
+        });
+        setShowDialog(true);
     };
 
     return (
@@ -202,21 +234,18 @@ export default function UserDataTable() {
                                                     title="Expulsar usuario"
                                                 >
                                                     <UserX className="h-4 w-4" />
-                                                </Button>)
-
-                                                : (
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleUnBanUser(user.id)}
-                                                        className="h-8 px-2 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950"
-                                                        title="Desbloquear usuario"
-                                                    >
-                                                        <UserPlus className="h-4 w-4" />
-                                                    </Button>
-                                                )
-
-                                            }
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => handleUnBanUser(user.id)}
+                                                    className="h-8 px-2 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950"
+                                                    title="Desbloquear usuario"
+                                                >
+                                                    <UserPlus className="h-4 w-4" />
+                                                </Button>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -242,6 +271,75 @@ export default function UserDataTable() {
                     </p>
                 </div>
             )}
+
+            {/* 🔥 MODAL PARA CONFIRMAR Y MOSTRAR MENSAJES */}
+            <AnimatePresence>
+                {showDialog && dialogInfo && (
+                    <Portal>
+                        <motion.div
+                            key="dialog-overlay"
+                            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            onClick={() => setShowDialog(false)}
+                        >
+                            <motion.div
+                                key="dialog-content"
+                                initial={{ scale: 0.9, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.9, opacity: 0 }}
+                                transition={{ duration: 0.25 }}
+                                className="relative bg-[hsl(var(--card))] dark:bg-neutral-900 text-[hsl(var(--card-foreground))] rounded-2xl shadow-xl p-6 w-full max-w-sm text-center border border-[hsl(var(--border))]"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <div className="flex justify-center mb-4">
+                                    {dialogInfo.variant === "success" ? (
+                                        <BadgeCheck color="#16a34a" size={80} />
+                                    ) : dialogInfo.variant === "error" ? (
+                                        <BadgeX color="#dc2626" size={80} />
+                                    ) : dialogInfo.icon === "unban" ? (
+                                        <UserPlus color="#16a34a" size={80} />
+                                    ) : (
+                                        <UserX color="#dc2626" size={80} />
+                                    )}
+                                </div>
+
+                                <h2 className="text-xl font-semibold mb-2">
+                                    {dialogInfo.title}
+                                </h2>
+
+                                <p className="text-base mb-6">
+                                    {dialogInfo.message}
+                                </p>
+
+                                {dialogInfo.variant === "confirm" && (
+                                    <div className="flex justify-center gap-3">
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => setShowDialog(false)}
+                                            className={"rounded"}
+                                        >
+                                            Cancelar
+                                        </Button>
+                                        <Button
+                                            variant="destructive"
+                                            className={`rounded ${dialogInfo.icon === "unban" ? "bg-green-600 hover:bg-green-900" : ""}`}
+                                            onClick={() => {
+                                                dialogInfo.onConfirm?.();
+                                                setShowDialog(false);
+                                            }}
+                                        >
+                                            Confirmar
+                                        </Button>
+                                    </div>
+                                )}
+                            </motion.div>
+                        </motion.div>
+                    </Portal>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
