@@ -163,7 +163,7 @@ export default function Login() {
                                 {/* Botón de Login */}
                                 <Button type="submit" disabled={isSubmitting}
                                     className="rounded w-full h-10 text-white font-semibold bg-blue-600 hover:bg-blue-700 transition-colors shadow-md mt-1">
-                                    {isSubmitting ? "Accediendo..." : "Login"}
+                                    {isSubmitting ? "Accediendo..." : "Iniciar Sesion"}
                                 </Button>
 
                                 {data?.error && (
