@@ -279,63 +279,6 @@ export default function CourseUsers() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {filteredAndSortedUsers.length > 0 ? (
-                                filteredAndSortedUsers.map((user) => (
-                                    <TableRow key={user.user_id} className="hover:bg-[hsl(var(--muted))]/50">
-
-                                        {/* Nombre */}
-                                        <TableCell>{user.name}</TableCell>
-
-                                        {/* Apellido */}
-                                        <TableCell>{user.surname}</TableCell>
-
-                                        {/* Email */}
-                                        <TableCell className="hidden sm:table-cell text-[hsl(var(--muted-foreground))]">
-                                            {user.email}
-                                        </TableCell>
-
-                                        {/* Rol (con estilo de badge) */}
-                                        <TableCell>
-                                            <span
-                                                className={`
-                                                    inline-flex items-center rounded-full px-3 py-1 text-xs font-medium 
-                                                    ${user.role.toLowerCase() === 'professor' ?
-                                                        'bg-blue-500/10 text-blue-600 dark:bg-blue-300/10 dark:text-blue-300' :
-                                                        'bg-green-500/10 text-green-600 dark:bg-green-300/10 dark:text-green-300'}
-                                                `}
-                                            >
-                                                {user.role.toLowerCase() === "professor" ? "Profesor" : "Estudiante"}
-
-                                            </span>
-                                        </TableCell>
-
-
-                                        {data?.courseData.student.role == Role.PROFESSOR && (
-                                            <TableCell>
-                                                <div className="flex justify-center">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleRemoveUser(user.user_id)}
-                                                        className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
-                                                        title="Expulsar usuario"
-                                                    >
-                                                        <UserX className="h-4 w-4" />
-                                                    </Button>
-                                                </div>
-                                            </TableCell>
-                                        )}
-
-                                    </TableRow>
-                                ))
-                            ) : (
-                                <TableRow>
-                                    <TableCell colSpan={5} className="h-24 text-center text-[hsl(var(--muted-foreground))]">
-                                        No se encontraron miembros.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-
                             {data?.courseData.student.role == Role.PROFESSOR && (
                                 <TableRow key="add" className="text-center text-md hover:bg-[hsl(var(--muted))]/50" >
                                     {/*{searchOpen ? (*/}
@@ -413,6 +356,64 @@ export default function CourseUsers() {
                                         )*/}
                                 </TableRow>
                             )}
+
+                            {filteredAndSortedUsers.length > 0 ? (
+                                filteredAndSortedUsers.map((user) => (
+                                    <TableRow key={user.user_id} className="hover:bg-[hsl(var(--muted))]/50">
+
+                                        {/* Nombre */}
+                                        <TableCell>{user.name}</TableCell>
+
+                                        {/* Apellido */}
+                                        <TableCell>{user.surname}</TableCell>
+
+                                        {/* Email */}
+                                        <TableCell className="hidden sm:table-cell text-[hsl(var(--muted-foreground))]">
+                                            {user.email}
+                                        </TableCell>
+
+                                        {/* Rol (con estilo de badge) */}
+                                        <TableCell>
+                                            <span
+                                                className={`
+                                                    inline-flex items-center rounded-full px-3 py-1 text-xs font-medium 
+                                                    ${user.role.toLowerCase() === 'professor' ?
+                                                        'bg-blue-500/10 text-blue-600 dark:bg-blue-300/10 dark:text-blue-300' :
+                                                        'bg-green-500/10 text-green-600 dark:bg-green-300/10 dark:text-green-300'}
+                                                `}
+                                            >
+                                                {user.role.toLowerCase() === "professor" ? "Profesor" : "Estudiante"}
+
+                                            </span>
+                                        </TableCell>
+
+
+                                        {data?.courseData.student.role == Role.PROFESSOR && (
+                                            <TableCell>
+                                                <div className="flex justify-center">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => handleRemoveUser(user.user_id)}
+                                                        className="h-8 px-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                                                        title="Expulsar usuario"
+                                                    >
+                                                        <UserX className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        )}
+
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="h-24 text-center text-[hsl(var(--muted-foreground))]">
+                                        No se encontraron miembros.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+
                         </TableBody>
                     </Table>
                 </div>
