@@ -35,7 +35,7 @@ router.post(
       if (create_user_dto.institution_id) {
         connector_sync(
           create_user_dto.institution_id,
-          "user",
+          "student",
           create_user_dto.id!,
           "create"
         );
@@ -55,7 +55,12 @@ router.post("/login", async (req: Request, res: Response) => {
 
     //TODO: Meter esto en una funcion
     const six_hours: number = 60 * 60 * 1000 * 6;
-    console.log("Login user with id " + user.id + " and external reference " + user.external_reference);
+    console.log(
+      "Login user with id " +
+        user.id +
+        " and external reference " +
+        user.external_reference
+    );
     const payload = { userId: user.id, id: user.external_reference };
     const private_key = process.env.JWT!;
     const jwt_options = {
@@ -108,7 +113,7 @@ router.post(
           enrolled_user.institution_id,
           "student",
           enroll_student_dto.user_id + "/" + enroll_student_dto.course_id,
-          "create"
+          "update"
         );
       }
 
@@ -242,10 +247,11 @@ router.post(
         }),
       };
 
-
       res.cookie("access_token", token, cookie_options);
 
-      res.status(StatusCodes.ACCEPTED).send("User logged with google auth succesfully");
+      res
+        .status(StatusCodes.ACCEPTED)
+        .send("User logged with google auth succesfully");
     } catch (error: unknown) {
       return_http_error(res, error);
     }
@@ -267,8 +273,8 @@ router.get("/list", async (req: TypedRequestBody<{}>, res: Response) => {
 router.get("/session", async (req: TypedRequestBody<any>, res: Response) => {
   const userId = req.jwt_payload!.userId;
 
-  console.log("AdaptarIA id " + req.jwt_payload!.id)
-  console.log("Dislu id " + req.jwt_payload!.userId)
+  console.log("AdaptarIA id " + req.jwt_payload!.id);
+  console.log("Dislu id " + req.jwt_payload!.userId);
   if (!userId) return res.sendStatus(401);
   res.json({ userId });
 });
@@ -317,22 +323,20 @@ router.get(
     } catch (error: unknown) {
       return_http_error(res, error);
     }
-  });
-
-router.get(
-  "/list",
-  async (req: TypedRequestBody<{}>, res: Response) => {
-    try {
-      const user_id: Id = req.jwt_payload!.userId;
-      if (!user_id) return res.sendStatus(401);
-
-      const users = await controller.getAllUsers();
-      return res.status(200).json(users);
-    } catch (error: unknown) {
-      return_http_error(res, error);
-    }
   }
 );
+
+router.get("/list", async (req: TypedRequestBody<{}>, res: Response) => {
+  try {
+    const user_id: Id = req.jwt_payload!.userId;
+    if (!user_id) return res.sendStatus(401);
+
+    const users = await controller.getAllUsers();
+    return res.status(200).json(users);
+  } catch (error: unknown) {
+    return_http_error(res, error);
+  }
+});
 
 router.post(
   "/update_profile",
@@ -340,7 +344,7 @@ router.post(
     try {
       const user_id: Id = req.jwt_payload!.userId;
       if (!user_id) return res.sendStatus(401);
-      const user_data = { name: req.body.name, surname: req.body.surname }
+      const user_data = { name: req.body.name, surname: req.body.surname };
 
       const response = await controller.updateProfile(user_data, user_id);
       return res
@@ -367,7 +371,9 @@ router.get("/get_external_id/:id", async (req, res: Response) => {
   try {
     const user_id: Id = req.params.id;
     const user_data = await controller.get_external(user_id);
-    console.log("Got id " + user_data.id + " using external reference " + user_id);
+    console.log(
+      "Got id " + user_data.id + " using external reference " + user_id
+    );
     res.status(StatusCodes.OK).json({ id: user_data.id });
   } catch (error: unknown) {
     return_http_error(res, error);
