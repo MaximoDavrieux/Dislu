@@ -36,7 +36,7 @@ router.post(
         connector_sync(
           create_user_dto.institution_id,
           "student",
-          create_user_dto.id!,
+          user_id,
           "create"
         );
       }
