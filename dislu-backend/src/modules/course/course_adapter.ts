@@ -67,7 +67,7 @@ router.post(
           create_course_dto.institution_id,
           "professor",
           professor_id + "/" + course_id,
-          "create"
+          "update"
         );
         /*
         connector_sync(
