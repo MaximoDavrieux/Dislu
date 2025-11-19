@@ -165,18 +165,22 @@ export default function InstitutionInfo() {
     }));
 
     // Formatear datos de tendencia de actividad
+    console.log("activityTrendData RAW:", metrics.activityTrendData);
     const activityTrendFormatted = (metrics.activityTrendData || activityTrendData).map(item => {
         // Si viene del backend, el formato es YYYY-MM, necesitamos convertirlo a nombre de mes
         if (item.month && item.month.includes('-')) {
             const [, monthNum] = item.month.split('-');
             const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-            return {
+            const formatted = {
                 ...item,
                 month: monthNames[parseInt(monthNum) - 1]
             };
+            console.log("Formatted item:", formatted);
+            return formatted;
         }
         return item;
     })
+    console.log("activityTrendFormatted FINAL:", activityTrendFormatted);
 
     // Formatear datos de tendencia de progreso de aprendizaje
     const learningProgressFormatted = (metrics.learningProgressTrendData || learningProgressData).map(item => {
