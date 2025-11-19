@@ -65,10 +65,18 @@ router.post(
       if (create_course_dto.institution_id) {
         connector_sync(
           create_course_dto.institution_id,
+          "professor",
+          professor_id + "/" + course_id,
+          "create"
+        );
+        /*
+        connector_sync(
+          create_course_dto.institution_id,
           "course",
           course_id,
           "create"
         );
+        */
       }
       res.status(StatusCodes.CREATED).json({ id: course_id });
     } catch (error: unknown) {
