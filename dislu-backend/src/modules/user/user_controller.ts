@@ -25,6 +25,7 @@ import { eq } from "drizzle-orm";
 import { UpdateProfilePictureResponse } from "./models/update_profile_picture_dto.js";
 import ObjectStorage from "../../persistence/object_storage/object_storage.js";
 import { OAuth2Client } from "google-auth-library";
+import { connector_sync } from "../connector/connector_sync.js";
 
 class UserController {
   repository: UserRepository;
@@ -407,6 +408,15 @@ class UserController {
           StatusCodes.INTERNAL_SERVER_ERROR,
           "There was an error creating the user in the google oauth process"
         );
+      if (created_user.institution_id) {
+        connector_sync(
+          created_user.institution_id,
+          "student",
+          user_id,
+          "create"
+        );
+      }
+
       return created_user;
     } else return user;
   }
